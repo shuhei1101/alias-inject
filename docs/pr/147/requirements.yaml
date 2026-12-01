@@ -8,7 +8,9 @@ docs:
   - page: docs/layout/LAY-1.yaml
     new: false
     change: docs/pr/ の命名に files.yml と今の PR ドキュメントのファイル名（README.mark.md・tasks.yaml・requirements.yaml 等）を、schemas/ に pr-tasks.schema.yaml を追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-01T11:55:15.300831+00:00'
   - page: docs/pr/files.yml
     new: true
     change: PR ドキュメントの Markdown の名前・概要・タグを記載する管理用の YAML を新設する

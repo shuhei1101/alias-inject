@@ -85,8 +85,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-01T11:52:21.981734+00:00'
   - process: ドキュメント修正
-    status: todo
+    status: done
     note: docs/layout/LAY-1.yaml の docs/pr/ と schemas/ を配置したファイルに合わせる
+    updated_by: planner
+    updated_at: '2026-12-01T11:55:23.358960+00:00'
   - process: 単体テスト作成
     status: skipped
     reason: コードを変えないため対象外（タスク一覧の変換を案 C にする場合は todo へ戻す）

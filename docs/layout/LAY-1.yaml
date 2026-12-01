@@ -164,7 +164,7 @@ entries:
               - skill
   - type: folder
     name: schemas
-    contents: 他のリポジトリが取り込むエイリアスの元の行のスキーマ
+    contents: 他のリポジトリが取り込むエイリアスの元の行のスキーマと、配信元の設定が指すスキーマ
     content_types:
       - schema
     naming:
@@ -173,6 +173,11 @@ entries:
       - type: file
         name: aliases.schema.yaml
         contents: エイリアスの元の行のスキーマ（mdmark・dev-docs がリリースのタグを指定して取り込む）
+        content_types:
+          - schema
+      - type: file
+        name: pr-tasks.schema.yaml
+        contents: PR ドキュメントのタスク一覧（`docs/pr/{pr}/tasks.yaml`）のスキーマ
         content_types:
           - schema
   - type: folder
@@ -381,11 +386,14 @@ entries:
             content_types:
               - pr_doc
             naming:
+              - README.mark.md
               - README.md
+              - 要件.mark.md
               - 要件.md
-              - 要件.yaml
-              - タスク一覧.yaml
-              - 確認ログ.yaml
+              - requirements.yaml
+              - tasks.yaml
+              - confirmations.yaml
+              - '{plan}.mark.md'
               - '{plan}.md'
             children:
               - type: folder
@@ -412,6 +420,15 @@ entries:
                       - '{stage}.py'
                       - common.py
                       - dry-run.log
+          - type: file
+            name: files.yml
+            contents: PR ドキュメントの Markdown の管理用の YAML
+            content_types:
+              - index
+        naming:
+          - files.yml
+        content_types:
+          - index
       - type: folder
         name: _theme
         contents: ドキュメントサイトの共通レイアウト
