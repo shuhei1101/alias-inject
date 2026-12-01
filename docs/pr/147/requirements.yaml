@@ -1,0 +1,22 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-6.yaml
+    impact: none
+    detail: 参照するリポジトリの配信元の設定から照合に使う行を読み込むが、追加する行は照合に使う行に当たらないため、読み込む単語は変わらない
+    depends_on: []
+docs:
+  - page: docs/layout/LAY-1.yaml
+    new: false
+    change: docs/pr/ の命名に files.yml と今の PR ドキュメントのファイル名（README.mark.md・tasks.yaml・requirements.yaml 等）を、schemas/ に pr-tasks.schema.yaml を追加する
+    status: todo
+  - page: docs/pr/files.yml
+    new: true
+    change: PR ドキュメントの Markdown の名前・概要・タグを記載する管理用の YAML を新設する
+    status: todo
+scope_out:
+  - item: PR ドキュメントの確認ログ（confirmations.yaml）・要件の表（requirements.yaml）・反映作業の一覧（反映作業/index.yaml）の配信
+    reason: 要望は手本の files_pr・pr_tasks の行に合わせるもので、手本もこれらの YAML を配信していない
+    plan: none
+  - item: nav への PR ドキュメントのタブの追加
+    reason: 要望は作業 PR の本文のリンクから開けるようにするもので、サイドバーから辿る導線は含まない（手本も nav に記載していない）
+    plan: none
