@@ -166,6 +166,12 @@ files:
   tags:
   - topic:エイリアス
   - topic:設定ファイル
+- path: schemas/pr-tasks.schema.yaml
+  name: PR ドキュメントのタスク一覧のスキーマ
+  description: 作業 PR の工程ごとの状態（docs/pr/{PR 番号}/tasks.yaml）の構造を受け持ち、配信元の設定の pr_tasks の行で検査・表示するタスク一覧のキーを修正するときに参照する。
+  tags:
+  - topic:pr
+  - topic:スキーマ
 - path: scripts/gen-aliases-schema.mjs
   name: スキーマのオブジェクトの生成のスクリプト
   description: エイリアスの元の行のスキーマから同梱するスキーマのオブジェクトを生成して一致を確認する処理を受け持ち、スキーマを書き換えた後に生成し直すときに参照する。

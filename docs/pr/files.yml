@@ -1,0 +1,816 @@
+files:
+- path: 5/README.md
+  name: 'PR #5 目次と概要'
+  description: 'PR #5「alias-inject を Claude Code の mod の単独のプラグインとして立ち上げる」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 5/プラグイン.md
+  name: 'PR #5 プラグインの計画書'
+  description: 'PR #5「alias-inject を Claude Code の mod の単独のプラグインとして立ち上げる」のプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 5/要件.md
+  name: 'PR #5 要件と変更箇所の由来'
+  description: 'PR #5「alias-inject を Claude Code の mod の単独のプラグインとして立ち上げる」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 7/README.md
+  name: 'PR #7 目次と概要'
+  description: 'PR #7「入力の語を設定の YAML と照合し、引用の文脈をモデルに追加する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 7/プラグイン.md
+  name: 'PR #7 プラグインの計画書'
+  description: 'PR #7「入力の語を設定の YAML と照合し、引用の文脈をモデルに追加する」のプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 7/確認ログ.md
+  name: 'PR #7 確認ログ'
+  description: 'PR #7「入力の語を設定の YAML と照合し、引用の文脈をモデルに追加する」のユーザーへの確認事項の決着を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 7/要件.md
+  name: 'PR #7 要件と変更箇所の由来'
+  description: 'PR #7「入力の語を設定の YAML と照合し、引用の文脈をモデルに追加する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 13/README.md
+  name: 'PR #13 目次と概要'
+  description: 'PR #13「エイリアスの共通の形 aliases[] のスキーマ schemas/aliases.schema.yaml を SSOT として置く」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 13/プラグイン.md
+  name: 'PR #13 プラグインの計画書'
+  description: 'PR #13「エイリアスの共通の形 aliases[] のスキーマ schemas/aliases.schema.yaml を SSOT として置く」のプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 13/要件.md
+  name: 'PR #13 要件と変更箇所の由来'
+  description: 'PR #13「エイリアスの共通の形 aliases[] のスキーマ schemas/aliases.schema.yaml を SSOT として置く」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 14/README.md
+  name: 'PR #14 目次と概要'
+  description: 'PR #14「設定を aliases[] の共通の構造に合わせ、リポジトリの dev-docs.yaml の aliases[] を読む」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 14/プラグイン.md
+  name: 'PR #14 プラグインの計画書'
+  description: 'PR #14「設定を aliases[] の共通の構造に合わせ、リポジトリの dev-docs.yaml の aliases[] を読む」のプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 14/確認ログ.md
+  name: 'PR #14 確認ログ'
+  description: 'PR #14「設定を aliases[] の共通の構造に合わせ、リポジトリの dev-docs.yaml の aliases[] を読む」のユーザーへの確認事項の決着を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 14/要件.md
+  name: 'PR #14 要件と変更箇所の由来'
+  description: 'PR #14「設定を aliases[] の共通の構造に合わせ、リポジトリの dev-docs.yaml の aliases[] を読む」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 15/README.md
+  name: 'PR #15 目次と概要'
+  description: 'PR #15「読んだ本文の !{名前} に同じ名前の環境変数の値を文脈として追加する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 15/プラグイン.md
+  name: 'PR #15 プラグインの計画書'
+  description: 'PR #15「読んだ本文の !{名前} に同じ名前の環境変数の値を文脈として追加する」のプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 15/要件.md
+  name: 'PR #15 要件と変更箇所の由来'
+  description: 'PR #15「読んだ本文の !{名前} に同じ名前の環境変数の値を文脈として追加する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 17/README.md
+  name: 'PR #17 目次と概要'
+  description: 'PR #17「release/v0.1.0」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 18/README.md
+  name: 'PR #18 目次と概要'
+  description: 'PR #18「引用の種類に skill・tool・path・env・avoid を追加する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 18/プラグイン.md
+  name: 'PR #18 プラグインの計画書'
+  description: 'PR #18「引用の種類に skill・tool・path・env・avoid を追加する」のプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 18/要件.md
+  name: 'PR #18 要件と変更箇所の由来'
+  description: 'PR #18「引用の種類に skill・tool・path・env・avoid を追加する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 21/README.md
+  name: 'PR #21 目次と概要'
+  description: 'PR #21「共通のスキーマを「エイリアスの元の行」に変え、dev-docs.yaml の documents から読む」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 21/プラグイン.md
+  name: 'PR #21 プラグインの計画書'
+  description: 'PR #21「共通のスキーマを「エイリアスの元の行」に変え、dev-docs.yaml の documents から読む」のプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 21/要件.md
+  name: 'PR #21 要件と変更箇所の由来'
+  description: 'PR #21「共通のスキーマを「エイリアスの元の行」に変え、dev-docs.yaml の documents から読む」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 26/README.md
+  name: 'PR #26 目次と概要'
+  description: 'PR #26「E2E の補助 harness.py の _drain の読み飛ばしと、test_error_when_values_unavailable の仕込みを修正する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 26/プラグイン.md
+  name: 'PR #26 プラグインの計画書'
+  description: 'PR #26「E2E の補助 harness.py の _drain の読み飛ばしと、test_error_when_values_unavailable の仕込みを修正する」のプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 26/確認ログ.md
+  name: 'PR #26 確認ログ'
+  description: 'PR #26「E2E の補助 harness.py の _drain の読み飛ばしと、test_error_when_values_unavailable の仕込みを修正する」のユーザーへの確認事項の決着を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 26/要件.md
+  name: 'PR #26 要件と変更箇所の由来'
+  description: 'PR #26「E2E の補助 harness.py の _drain の読み飛ばしと、test_error_when_values_unavailable の仕込みを修正する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 29/README.md
+  name: 'PR #29 目次と概要'
+  description: 'PR #29「release/v0.2.0」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 32/README.md
+  name: 'PR #32 目次と概要'
+  description: 'PR #32「エイリアスを登録するかの判定フローチャートを使い方に追加し、dev-docs で配信する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 32/要件.md
+  name: 'PR #32 要件と変更箇所の由来'
+  description: 'PR #32「エイリアスを登録するかの判定フローチャートを使い方に追加し、dev-docs で配信する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 35/README.md
+  name: 'PR #35 目次と概要'
+  description: 'PR #35「alias-inject の既存の文書を dev-docs.yaml に載せて dev-docs で配信する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 35/要件.md
+  name: 'PR #35 要件と変更箇所の由来'
+  description: 'PR #35「alias-inject の既存の文書を dev-docs.yaml に載せて dev-docs で配信する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 36/README.md
+  name: 'PR #36 目次と概要'
+  description: 'PR #36「release/v0.2.1」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 41/README.md
+  name: 'PR #41 目次と概要'
+  description: 'PR #41「エイリアスの元の行の alias_type を行の属性に移し、metadata を列名だけにして dev-docs.yaml から defaults[]・custom をなくす」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 41/プラグイン.md
+  name: 'PR #41 プラグインの計画書'
+  description: 'PR #41「エイリアスの元の行の alias_type を行の属性に移し、metadata を列名だけにして dev-docs.yaml から defaults[]・custom をなくす」のプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 41/要件.md
+  name: 'PR #41 要件と変更箇所の由来'
+  description: 'PR #41「エイリアスの元の行の alias_type を行の属性に移し、metadata を列名だけにして dev-docs.yaml から defaults[]・custom をなくす」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 42/README.md
+  name: 'PR #42 目次と概要'
+  description: 'PR #42「dev-docs.yaml の documents[] の否定の glob（[!i]*.yaml）を exclude[] へ書き換える」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 42/要件.md
+  name: 'PR #42 要件と変更箇所の由来'
+  description: 'PR #42「dev-docs.yaml の documents[] の否定の glob（[!i]*.yaml）を exclude[] へ書き換える」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 43/README.md
+  name: 'PR #43 目次と概要'
+  description: 'PR #43「release/v0.3.0」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 46/README.md
+  name: 'PR #46 目次と概要'
+  description: 'PR #46「AI Monitor v0.3.0 の配布物へ追従する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 46/要件.md
+  name: 'PR #46 要件と変更箇所の由来'
+  description: 'PR #46「AI Monitor v0.3.0 の配布物へ追従する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 48/README.md
+  name: 'PR #48 目次と概要'
+  description: 'PR #48「複数の物理ファイルにまたがるモジュール構成の設計書を物理ファイルごとに分ける」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 48/プラグイン.md
+  name: 'PR #48 プラグインの計画書'
+  description: 'PR #48「複数の物理ファイルにまたがるモジュール構成の設計書を物理ファイルごとに分ける」のプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 48/要件.md
+  name: 'PR #48 要件と変更箇所の由来'
+  description: 'PR #48「複数の物理ファイルにまたがるモジュール構成の設計書を物理ファイルごとに分ける」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 50/README.md
+  name: 'PR #50 目次と概要'
+  description: 'PR #50「dev-docs.yaml を設定のバージョン 3 へ移し替え、docs の文書でないファイルを除外する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 50/要件.md
+  name: 'PR #50 要件と変更箇所の由来'
+  description: 'PR #50「dev-docs.yaml を設定のバージョン 3 へ移し替え、docs の文書でないファイルを除外する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 52/README.md
+  name: 'PR #52 目次と概要'
+  description: 'PR #52「ツールの結果の本文にも用語の照合をかけ、引用の文脈を追加する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 52/プラグイン.md
+  name: 'PR #52 プラグインの計画書'
+  description: 'PR #52「ツールの結果の本文にも用語の照合をかけ、引用の文脈を追加する」のプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 52/確認ログ.md
+  name: 'PR #52 確認ログ'
+  description: 'PR #52「ツールの結果の本文にも用語の照合をかけ、引用の文脈を追加する」のユーザーへの確認事項の決着を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 52/要件.md
+  name: 'PR #52 要件と変更箇所の由来'
+  description: 'PR #52「ツールの結果の本文にも用語の照合をかけ、引用の文脈を追加する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 58/README.md
+  name: 'PR #58 目次と概要'
+  description: 'PR #58「文書ごとに AND・OR・NOT の照合条件を持たせ、名前が当たっても条件に当たらない文書を案内しない」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 58/プラグイン.md
+  name: 'PR #58 プラグインの計画書'
+  description: 'PR #58「文書ごとに AND・OR・NOT の照合条件を持たせ、名前が当たっても条件に当たらない文書を案内しない」のプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 58/要件.md
+  name: 'PR #58 要件と変更箇所の由来'
+  description: 'PR #58「文書ごとに AND・OR・NOT の照合条件を持たせ、名前が当たっても条件に当たらない文書を案内しない」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 64/README.md
+  name: 'PR #64 目次と概要'
+  description: 'PR #64「エイリアスの元の行ごとに、引用の文脈を追加する作業場所（cwd）を glob で絞れるようにする」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 64/プラグイン.md
+  name: 'PR #64 プラグインの計画書'
+  description: 'PR #64「エイリアスの元の行ごとに、引用の文脈を追加する作業場所（cwd）を glob で絞れるようにする」のプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 64/要件.md
+  name: 'PR #64 要件と変更箇所の由来'
+  description: 'PR #64「エイリアスの元の行ごとに、引用の文脈を追加する作業場所（cwd）を glob で絞れるようにする」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 65/README.md
+  name: 'PR #65 目次と概要'
+  description: 'PR #65「端末の設定を既定のパスとシェルの環境変数からも参照し、セットアップのスキル global-setup を作る」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 65/プラグイン.md
+  name: 'PR #65 プラグインの計画書'
+  description: 'PR #65「端末の設定を既定のパスとシェルの環境変数からも参照し、セットアップのスキル global-setup を作る」のプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 65/要件.md
+  name: 'PR #65 要件と変更箇所の由来'
+  description: 'PR #65「端末の設定を既定のパスとシェルの環境変数からも参照し、セットアップのスキル global-setup を作る」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 69/README.md
+  name: 'PR #69 目次と概要'
+  description: 'PR #69「今ある E2E のテストと、E2E だけが使う部品を develop から削除する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 69/プラグイン.md
+  name: 'PR #69 プラグインの計画書'
+  description: 'PR #69「今ある E2E のテストと、E2E だけが使う部品を develop から削除する」のプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 69/要件.md
+  name: 'PR #69 要件と変更箇所の由来'
+  description: 'PR #69「今ある E2E のテストと、E2E だけが使う部品を develop から削除する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 71/README.md
+  name: 'PR #71 目次と概要'
+  description: 'PR #71「dev/ を廃止して文書を docs/ 1 つにまとめ、ai-monitor#3307 と同じ構成へ移す」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 71/プラグイン.md
+  name: 'PR #71 プラグインの計画書'
+  description: 'PR #71「dev/ を廃止して文書を docs/ 1 つにまとめ、ai-monitor#3307 と同じ構成へ移す」のプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 71/要件.md
+  name: 'PR #71 要件と変更箇所の由来'
+  description: 'PR #71「dev/ を廃止して文書を docs/ 1 つにまとめ、ai-monitor#3307 と同じ構成へ移す」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 73/README.md
+  name: 'PR #73 目次と概要'
+  description: 'PR #73「用語の avoid の単語が本文に出たら、避ける語として用語の title を案内する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 73/プラグイン.md
+  name: 'PR #73 プラグインの計画書'
+  description: 'PR #73「用語の avoid の単語が本文に出たら、避ける語として用語の title を案内する」のプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 73/要件.md
+  name: 'PR #73 要件と変更箇所の由来'
+  description: 'PR #73「用語の avoid の単語が本文に出たら、避ける語として用語の title を案内する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 75/README.md
+  name: 'PR #75 目次と概要'
+  description: 'PR #75「設計書・公開ドキュメント・設定の例の配信元の設定のファイル名を dev-docs.yaml から project-index.yaml にする」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 75/プラグイン.md
+  name: 'PR #75 プラグインの計画書'
+  description: 'PR #75「設計書・公開ドキュメント・設定の例の配信元の設定のファイル名を dev-docs.yaml から project-index.yaml にする」のプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 75/要件.md
+  name: 'PR #75 要件と変更箇所の由来'
+  description: 'PR #75「設計書・公開ドキュメント・設定の例の配信元の設定のファイル名を dev-docs.yaml から project-index.yaml にする」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 78/README.md
+  name: 'PR #78 目次と概要'
+  description: 'PR #78「セットアップの手順が取得する settings.sample.yaml の URL を master から develop にする」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 78/要件.md
+  name: 'PR #78 要件と変更箇所の由来'
+  description: 'PR #78「セットアップの手順が取得する settings.sample.yaml の URL を master から develop にする」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 79/README.md
+  name: 'PR #79 目次と概要'
+  description: 'PR #79「設計書とテストに記載した dev-docs の文書の MCP のツールの完全名を、project-index のプラグインの名前に書き換える」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 79/プラグイン.md
+  name: 'PR #79 プラグインの計画書'
+  description: 'PR #79「設計書とテストに記載した dev-docs の文書の MCP のツールの完全名を、project-index のプラグインの名前に書き換える」のプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 79/要件.md
+  name: 'PR #79 要件と変更箇所の由来'
+  description: 'PR #79「設計書とテストに記載した dev-docs の文書の MCP のツールの完全名を、project-index のプラグインの名前に書き換える」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 81/README.md
+  name: 'PR #81 目次と概要'
+  description: 'PR #81「配信元の設定 dev-docs.yaml を project-index.yaml へ改名し、端末の設定の config を書き換える」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 81/要件.md
+  name: 'PR #81 要件と変更箇所の由来'
+  description: 'PR #81「配信元の設定 dev-docs.yaml を project-index.yaml へ改名し、端末の設定の config を書き換える」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 83/README.md
+  name: 'PR #83 目次と概要'
+  description: 'PR #83「エイリアスのスキーマの title・description の文言を AI slop の単語の対応表に合わせて修正する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 83/プラグイン.md
+  name: 'PR #83 プラグインの計画書'
+  description: 'PR #83「エイリアスのスキーマの title・description の文言を AI slop の単語の対応表に合わせて修正する」のプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 83/要件.md
+  name: 'PR #83 要件と変更箇所の由来'
+  description: 'PR #83「エイリアスのスキーマの title・description の文言を AI slop の単語の対応表に合わせて修正する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 86/README.md
+  name: 'PR #86 目次と概要'
+  description: 'PR #86「エイリアスのスキーマを説明する公開ドキュメント・設定の設計書の文言を AI slop の単語の対応表に合わせて修正する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 86/プラグイン.md
+  name: 'PR #86 プラグインの計画書'
+  description: 'PR #86「エイリアスのスキーマを説明する公開ドキュメント・設定の設計書の文言を AI slop の単語の対応表に合わせて修正する」のプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 86/要件.md
+  name: 'PR #86 要件と変更箇所の由来'
+  description: 'PR #86「エイリアスのスキーマを説明する公開ドキュメント・設定の設計書の文言を AI slop の単語の対応表に合わせて修正する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 87/README.md
+  name: 'PR #87 目次と概要'
+  description: 'PR #87「引用の文脈の見出しと文書の呼び名「避ける語」を変えるかを決め、変える場合は AI slop の単語の対応表に合わせて修正する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 87/プラグイン.md
+  name: 'PR #87 プラグインの計画書'
+  description: 'PR #87「引用の文脈の見出しと文書の呼び名「避ける語」を変えるかを決め、変える場合は AI slop の単語の対応表に合わせて修正する」のプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 87/要件.md
+  name: 'PR #87 要件と変更箇所の由来'
+  description: 'PR #87「引用の文脈の見出しと文書の呼び名「避ける語」を変えるかを決め、変える場合は AI slop の単語の対応表に合わせて修正する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 89/README.md
+  name: 'PR #89 目次と概要'
+  description: 'PR #89「設計書・公開ドキュメント・コードのコメントに残る AI slop の単語を対応表に合わせて修正する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 89/プラグイン.md
+  name: 'PR #89 プラグインの計画書'
+  description: 'PR #89「設計書・公開ドキュメント・コードのコメントに残る AI slop の単語を対応表に合わせて修正する」のプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 89/要件.md
+  name: 'PR #89 要件と変更箇所の由来'
+  description: 'PR #89「設計書・公開ドキュメント・コードのコメントに残る AI slop の単語を対応表に合わせて修正する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 94/README.md
+  name: 'PR #94 目次と概要'
+  description: 'PR #94「テスト・README.md・CLAUDE.md・スキル・スクリプトに残る AI slop の単語を対応表に合わせて修正する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 94/プラグイン.md
+  name: 'PR #94 プラグインの計画書'
+  description: 'PR #94「テスト・README.md・CLAUDE.md・スキル・スクリプトに残る AI slop の単語を対応表に合わせて修正する」のプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 94/要件.md
+  name: 'PR #94 要件と変更箇所の由来'
+  description: 'PR #94「テスト・README.md・CLAUDE.md・スキル・スクリプトに残る AI slop の単語を対応表に合わせて修正する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 96/README.md
+  name: 'PR #96 目次と概要'
+  description: 'PR #96「hooks が出力する警告・エラーの文言に残る AI slop の単語を対応表に合わせて修正する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 96/プラグイン.md
+  name: 'PR #96 プラグインの計画書'
+  description: 'PR #96「hooks が出力する警告・エラーの文言に残る AI slop の単語を対応表に合わせて修正する」のプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 96/要件.md
+  name: 'PR #96 要件と変更箇所の由来'
+  description: 'PR #96「hooks が出力する警告・エラーの文言に残る AI slop の単語を対応表に合わせて修正する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 97/README.md
+  name: 'PR #97 目次と概要'
+  description: 'PR #97「配信元の設定 project-index.yaml に description と when を記載する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 97/要件.md
+  name: 'PR #97 要件と変更箇所の由来'
+  description: 'PR #97「配信元の設定 project-index.yaml に description と when を記載する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 98/README.md
+  name: 'PR #98 目次と概要'
+  description: 'PR #98「plugin.json・settings.sample.yaml・rules.yaml に残る AI slop の単語を対応表に合わせて修正する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 98/プラグイン.md
+  name: 'PR #98 プラグインの計画書'
+  description: 'PR #98「plugin.json・settings.sample.yaml・rules.yaml に残る AI slop の単語を対応表に合わせて修正する」のプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 98/要件.md
+  name: 'PR #98 要件と変更箇所の由来'
+  description: 'PR #98「plugin.json・settings.sample.yaml・rules.yaml に残る AI slop の単語を対応表に合わせて修正する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 100/README.md
+  name: 'PR #100 目次と概要'
+  description: 'PR #100「フォルダ構成の設計書（layout）を作成し、今のフォルダ構成をレビューの観点で確認する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 100/プラグイン.md
+  name: 'PR #100 プラグインの計画書'
+  description: 'PR #100「フォルダ構成の設計書（layout）を作成し、今のフォルダ構成をレビューの観点で確認する」のプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 100/要件.md
+  name: 'PR #100 要件と変更箇所の由来'
+  description: 'PR #100「フォルダ構成の設計書（layout）を作成し、今のフォルダ構成をレビューの観点で確認する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 103/README.md
+  name: 'PR #103 目次と概要'
+  description: 'PR #103「dev/ の廃止の後に残った PR #71 の PR ドキュメントを docs/pr/71/ へ移す」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 103/要件.md
+  name: 'PR #103 要件と変更箇所の由来'
+  description: 'PR #103「dev/ の廃止の後に残った PR #71 の PR ドキュメントを docs/pr/71/ へ移す」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 105/README.md
+  name: 'PR #105 目次と概要'
+  description: 'PR #105「.gitignore に .claude-plugin/types/ を追加し、__pycache__/ を削除する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 105/プラグイン.md
+  name: 'PR #105 プラグインの計画書'
+  description: 'PR #105「.gitignore に .claude-plugin/types/ を追加し、__pycache__/ を削除する」のプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 105/要件.md
+  name: 'PR #105 要件と変更箇所の由来'
+  description: 'PR #105「.gitignore に .claude-plugin/types/ を追加し、__pycache__/ を削除する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 106/README.md
+  name: 'PR #106 目次と概要'
+  description: 'PR #106「アーキテクチャ図の repository.layout を除き、設計書のスキーマを knowledge の参照へ移してコピーを削除する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 106/プラグイン.md
+  name: 'PR #106 プラグインの計画書'
+  description: 'PR #106「アーキテクチャ図の repository.layout を除き、設計書のスキーマを knowledge の参照へ移してコピーを削除する」のプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 106/要件.md
+  name: 'PR #106 要件と変更箇所の由来'
+  description: 'PR #106「アーキテクチャ図の repository.layout を除き、設計書のスキーマを knowledge の参照へ移してコピーを削除する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 108/README.md
+  name: 'PR #108 目次と概要'
+  description: 'PR #108「フォルダ構成の設計書の複製の元と git で管理する生成物を generated_from.source・tracked で記載する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 108/プラグイン.md
+  name: 'PR #108 プラグインの計画書'
+  description: 'PR #108「フォルダ構成の設計書の複製の元と git で管理する生成物を generated_from.source・tracked で記載する」のプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 108/要件.md
+  name: 'PR #108 要件と変更箇所の由来'
+  description: 'PR #108「フォルダ構成の設計書の複製の元と git で管理する生成物を generated_from.source・tracked で記載する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 109/README.md
+  name: 'PR #109 目次と概要'
+  description: 'PR #109「テスト実行方法の層ごとに実行場所を決め、ランナーで回せる層を GitHub Actions の workflow で回す」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 109/プラグイン.md
+  name: 'PR #109 プラグインの計画書'
+  description: 'PR #109「テスト実行方法の層ごとに実行場所を決め、ランナーで回せる層を GitHub Actions の workflow で回す」のプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 109/要件.md
+  name: 'PR #109 要件と変更箇所の由来'
+  description: 'PR #109「テスト実行方法の層ごとに実行場所を決め、ランナーで回せる層を GitHub Actions の workflow で回す」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 112/README.md
+  name: 'PR #112 目次と概要'
+  description: 'PR #112「テストの全件実行の workflow をランナーで初めて回し、skip の件数の比較とタイムアウトの再計算と動作確認を記録する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 112/プラグイン.md
+  name: 'PR #112 プラグインの計画書'
+  description: 'PR #112「テストの全件実行の workflow をランナーで初めて回し、skip の件数の比較とタイムアウトの再計算と動作確認を記録する」のプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 112/要件.md
+  name: 'PR #112 要件と変更箇所の由来'
+  description: 'PR #112「テストの全件実行の workflow をランナーで初めて回し、skip の件数の比較とタイムアウトの再計算と動作確認を記録する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 114/README.md
+  name: 'PR #114 目次と概要'
+  description: 'PR #114「AI Monitor v0.4.0 の配布物へ追従する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 114/要件.md
+  name: 'PR #114 要件と変更箇所の由来'
+  description: 'PR #114「AI Monitor v0.4.0 の配布物へ追従する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 116/README.md
+  name: 'PR #116 目次と概要'
+  description: 'PR #116「テストの全件実行の workflow の E2E テストを作り、本物の GitHub Actions でフローごとに回す」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 116/プラグイン.md
+  name: 'PR #116 プラグインの計画書'
+  description: 'PR #116「テストの全件実行の workflow の E2E テストを作り、本物の GitHub Actions でフローごとに回す」のプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 116/要件.md
+  name: 'PR #116 要件と変更箇所の由来'
+  description: 'PR #116「テストの全件実行の workflow の E2E テストを作り、本物の GitHub Actions でフローごとに回す」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 118/README.md
+  name: 'PR #118 目次と概要'
+  description: 'PR #118「AI Monitor v0.5.0 の配布物へ追従する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 118/要件.md
+  name: 'PR #118 要件と変更箇所の由来'
+  description: 'PR #118「AI Monitor v0.5.0 の配布物へ追従する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 119/README.md
+  name: 'PR #119 目次と概要'
+  description: 'PR #119「開発ドキュメントのタブの並びとサイドバーのグループを nav で定義し、目次を並べない」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 119/要件.md
+  name: 'PR #119 要件と変更箇所の由来'
+  description: 'PR #119「開発ドキュメントのタブの並びとサイドバーのグループを nav で定義し、目次を並べない」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 121/README.md
+  name: 'PR #121 目次と概要'
+  description: 'PR #121「テスト実行方法と開発コマンドの設計書に lead を記載する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 121/要件.md
+  name: 'PR #121 要件と変更箇所の由来'
+  description: 'PR #121「テスト実行方法と開発コマンドの設計書に lead を記載する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 124/README.md
+  name: 'PR #124 目次と概要'
+  description: 'PR #124「テスト実行方法の run_runner で、起動した run を参照できるまで待ってから gh run watch を呼ぶ」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 124/プラグイン.md
+  name: 'PR #124 プラグインの計画書'
+  description: 'PR #124「テスト実行方法の run_runner で、起動した run を参照できるまで待ってから gh run watch を呼ぶ」のプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 124/要件.md
+  name: 'PR #124 要件と変更箇所の由来'
+  description: 'PR #124「テスト実行方法の run_runner で、起動した run を参照できるまで待ってから gh run watch を呼ぶ」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 126/README.md
+  name: 'PR #126 目次と概要'
+  description: 'PR #126「配信元 alias-inject の検索の対象とメタデータを project-index の setup の推奨の範囲と付け方に合わせる」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 126/プラグイン.md
+  name: 'PR #126 プラグインの計画書'
+  description: 'PR #126「配信元 alias-inject の検索の対象とメタデータを project-index の setup の推奨の範囲と付け方に合わせる」のプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 126/要件.md
+  name: 'PR #126 要件と変更箇所の由来'
+  description: 'PR #126「配信元 alias-inject の検索の対象とメタデータを project-index の setup の推奨の範囲と付け方に合わせる」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 128/README.md
+  name: 'PR #128 目次と概要'
+  description: 'PR #128「#111 で入った workflow の E2E テストと、そのテストだけが使う記載を develop から削除する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 128/プラグイン.md
+  name: 'PR #128 プラグインの計画書'
+  description: 'PR #128「#111 で入った workflow の E2E テストと、そのテストだけが使う記載を develop から削除する」のプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 128/要件.md
+  name: 'PR #128 要件と変更箇所の由来'
+  description: 'PR #128「#111 で入った workflow の E2E テストと、そのテストだけが使う記載を develop から削除する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 129/README.md
+  name: 'PR #129 目次と概要'
+  description: 'PR #129「既存の文書を mdmark の記載方法と表し方の優先順位に移行し、メタデータを再設定する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 129/プラグイン.md
+  name: 'PR #129 プラグインの計画書'
+  description: 'PR #129「既存の文書を mdmark の記載方法と表し方の優先順位に移行し、メタデータを再設定する」のプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 129/要件.md
+  name: 'PR #129 要件と変更箇所の由来'
+  description: 'PR #129「既存の文書を mdmark の記載方法と表し方の優先順位に移行し、メタデータを再設定する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 130/README.md
+  name: 'PR #130 目次と概要'
+  description: 'PR #130「文書のマーカーを mdmark の JSON の記載へ移す」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 130/要件.md
+  name: 'PR #130 要件と変更箇所の由来'
+  description: 'PR #130「文書のマーカーを mdmark の JSON の記載へ移す」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 133/README.md
+  name: 'PR #133 目次と概要'
+  description: 'PR #133「単語がヒットして文脈を追加したことを、利用者の画面にも表示する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 133/プラグイン.md
+  name: 'PR #133 プラグインの計画書'
+  description: 'PR #133「単語がヒットして文脈を追加したことを、利用者の画面にも表示する」のプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 133/要件.md
+  name: 'PR #133 要件と変更箇所の由来'
+  description: 'PR #133「単語がヒットして文脈を追加したことを、利用者の画面にも表示する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 134/README.md
+  name: 'PR #134 目次と概要'
+  description: 'PR #134「Claude Code が書き込む内容と応答の文でも単語を照合して引用の文脈を追加する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 134/プラグイン.md
+  name: 'PR #134 プラグインの計画書'
+  description: 'PR #134「Claude Code が書き込む内容と応答の文でも単語を照合して引用の文脈を追加する」のプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 134/要件.md
+  name: 'PR #134 要件と変更箇所の由来'
+  description: 'PR #134「Claude Code が書き込む内容と応答の文でも単語を照合して引用の文脈を追加する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 138/README.md
+  name: 'PR #138 目次と概要'
+  description: 'PR #138「応答の文の照合で追加した単語も、利用者の画面に表示する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 138/プラグイン.md
+  name: 'PR #138 プラグインの計画書'
+  description: 'PR #138「応答の文の照合で追加した単語も、利用者の画面に表示する」のプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 138/要件.md
+  name: 'PR #138 要件と変更箇所の由来'
+  description: 'PR #138「応答の文の照合で追加した単語も、利用者の画面に表示する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 141/README.md
+  name: 'PR #141 目次と概要'
+  description: 'PR #141「文脈を追加したときの表示の行から「文脈を追加: 」を削除する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 141/プラグイン.md
+  name: 'PR #141 プラグインの計画書'
+  description: 'PR #141「文脈を追加したときの表示の行から「文脈を追加: 」を削除する」のプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 141/要件.md
+  name: 'PR #141 要件と変更箇所の由来'
+  description: 'PR #141「文脈を追加したときの表示の行から「文脈を追加: 」を削除する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 145/README.mark.md
+  name: 'PR #145 目次と概要'
+  description: 'PR #145「開発ドキュメントのサイドバーで、入れ子にすべきグループを入れ子にする」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 145/要件.mark.md
+  name: 'PR #145 要件と変更箇所の由来'
+  description: 'PR #145「開発ドキュメントのサイドバーで、入れ子にすべきグループを入れ子にする」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 147/README.mark.md
+  name: 'PR #147 目次と概要'
+  description: 'PR #147「配信元の設定で PR ドキュメント（docs/pr/**）を配信する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 147/要件.mark.md
+  name: 'PR #147 要件と変更箇所の由来'
+  description: 'PR #147「配信元の設定で PR ドキュメント（docs/pr/**）を配信する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
