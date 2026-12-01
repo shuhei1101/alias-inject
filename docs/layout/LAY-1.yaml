@@ -391,8 +391,12 @@ entries:
               - 要件.mark.md
               - 要件.md
               - requirements.yaml
+              - 要件.yaml
               - tasks.yaml
+              - タスク一覧.yaml
               - confirmations.yaml
+              - 確認ログ.yaml
+              - 確認ログ.md
               - '{plan}.mark.md'
               - '{plan}.md'
             children:
