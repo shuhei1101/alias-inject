@@ -1,0 +1,7 @@
+confirmations:
+  - topic: 配信の設定の変更後の画面（PR ドキュメントとタスク一覧の配信）
+    decision: この設定でマージし、マージの後に dev-docs で画面を確認する（推奨案 A）
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit: 97adcc6
+    thread: https://github.com/shuhei1101/alias-inject/pull/147#discussion_r4753931323

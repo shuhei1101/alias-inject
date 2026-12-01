@@ -42,13 +42,27 @@ documents:
   - id: repo
     title: 直下・設定・スキーマ・スクリプト・スキル・型・目次・公開サイトのテーマ
     paths: [files.yml]
-    exclude: [".git", "docs/pr/**"]
+    exclude: [".git"]
     records: files
     body_file: path
     schema:
       source: knowledge
       path: schemas/knowledge-files.schema.yaml
       ref: design-schemas/v8.3.0
+  - id: files_pr
+    title: PR ドキュメントの Markdown
+    paths: [docs/pr/files.yml]
+    exclude: ["*.yaml", "*.log", "*.py", "*.sh", "*.png", "*.tsv"]
+    records: files
+    body_file: path
+    schema:
+      source: knowledge
+      path: schemas/knowledge-files.schema.yaml
+      ref: design-schemas/v8.3.0
+  - id: pr_tasks
+    title: PR ドキュメントのタスク一覧
+    paths: ["docs/pr/*/tasks.yaml"]
+    schema: schemas/pr-tasks.schema.yaml
   - id: hooks
     title: プラグインのコード
     paths: [hooks/files.yml]
