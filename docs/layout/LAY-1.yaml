@@ -424,6 +424,20 @@ entries:
                       - '{stage}.py'
                       - common.py
                       - dry-run.log
+              - type: folder
+                name: 画面
+                contents: 作業 PR で撮った画面の画像
+                content_types:
+                  - pr_doc
+                naming:
+                  - '{scene}.png'
+              - type: folder
+                name: 画像
+                contents: 作業 PR で撮った画面の画像
+                content_types:
+                  - pr_doc
+                naming:
+                  - '{scene}_{viewport}.png'
           - type: file
             name: files.yml
             contents: PR ドキュメントの Markdown の管理用の YAML
