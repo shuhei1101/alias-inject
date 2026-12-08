@@ -832,3 +832,9 @@ files:
   tags:
   - topic:pr
   - pr:149
+- path: 154/README.md
+  name: 'PR #154 目次と概要'
+  description: 'PR #154「引用の種類ごとの定義を 1 つの表にまとめ、設定ファイルのスキーマを作る」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:154
