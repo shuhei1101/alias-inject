@@ -1,4 +1,5 @@
 import { expect, test } from 'claude-code/testing'
+import { ALIAS_TYPES } from '../../../../hooks/lib/alias-types'
 import { ALIAS_SCHEMA } from '../../../../hooks/lib/aliases-schema'
 import {
   SchemaError,
@@ -86,9 +87,7 @@ test('test_check_keywords_when_unsupported', () => {
 test('test_validate_schema', () => {
   // 準備
   const items = [
-    ...['term', 'doc', 'command', 'url', 'skill', 'tool', 'path', 'env', 'avoid'].map((aliasType) =>
-      makeTypedItem(aliasType),
-    ),
+    ...ALIAS_TYPES.map((aliasType) => makeTypedItem(aliasType)),
     makeItem({ metadata: { name: 'title', description: 'meta.summary' } }),
     makeItem({
       enabled: true,
