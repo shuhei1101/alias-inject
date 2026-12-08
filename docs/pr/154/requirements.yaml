@@ -43,27 +43,39 @@ docs:
   - page: docs/config/CFG-1.yaml
     new: false
     change: 引用の種類ごとの見出し・必須のキー・並べるキー・インラインコードのキーを補足『引用の種類ごとの定義』の表 1 か所に記載し、alias_type と metadata.* の種類ごとの説明をその表への参照にする。設定ファイルのキー・既定値の一覧を schemas/settings.schema.yaml と一致させる
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-08T10:29:14.360735+00:00'
   - page: docs/layout/LAY-1.yaml
     new: false
     change: schemas/settings.schema.yaml と、そこから生成する同梱のスキーマのオブジェクトの配置を追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-08T10:29:14.360735+00:00'
   - page: docs/dev-command/CMD-1.yaml
     new: false
     change: スキーマから同梱のオブジェクトを生成するコマンドに設定ファイルのスキーマを加える
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-08T10:29:14.360735+00:00'
   - page: docs/guide/設定ファイル.md
     new: false
     change: 設定ファイルのスキーマの場所を記載し、キー・既定値の表をスキーマと一致させる
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-08T10:29:14.360735+00:00'
   - page: docs/guide/エイリアスのスキーマ.md
     new: false
     change: '`## alias_type ごとの metadata のキー` の表を引用の種類の定義と一致させ（`gen-schemas.mjs --check` の対象）、種類ごとの必須のキーはスキーマでなく読み込み時の確認で検証することを記載する'
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-08T10:29:14.360735+00:00'
   - page: docs/test-procedure/TP-1.yaml
     new: false
     change: lint（TL-6）の説明と `run_all` のコマンドを `scripts/gen-schemas.mjs --check` とその確認の範囲（2 つのスキーマの生成物の一致と、引用の種類の定義とスキーマ・設計書・ガイドの表の一致）に合わせる
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-08T10:29:14.360735+00:00'
 scope_out:
   - item: 設定ファイルのキー・既定値と、引用の種類・文脈の文字列の変更
     reason: 要望は定義の持ち方の整理で、受け付ける設定と出力する文脈は変えない

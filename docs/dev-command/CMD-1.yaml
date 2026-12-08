@@ -64,15 +64,15 @@ categories:
       - TP-1#layers[lint]
   - name: ビルド・生成
     commands: |-
-      1. `schemas/aliases.schema.yaml` を書き換えた後に、hooks モジュールが import する `hooks/lib/aliases-schema.ts` を再生成する
+      1. `schemas/aliases.schema.yaml`・`schemas/settings.schema.yaml` を書き換えた後に、hooks モジュールが import する `hooks/lib/aliases-schema.ts`・`hooks/lib/settings-schema.ts` を再生成する
 
       ```bash
-      node scripts/gen-aliases-schema.mjs
+      node scripts/gen-schemas.mjs
       ```
     verification:
-      state: 済
+      state: 未確認
       date: '2026-10-26'
-      detail: 作業ツリーで `node scripts/gen-aliases-schema.mjs` が終了コード 0 で `hooks/lib/aliases-schema.ts` を書き出し、続けて `--check` が終了コード 0 で通ることを確認した。書き出した後に `hooks/lib/aliases-schema.ts` を書き換えると `--check` が終了コード 1 になることも確認した
+      detail: '`scripts/gen-schemas.mjs` は作業 PR #154 の実装で作るため、実装の後に確認する'
   - name: 取り込み前の検査
     commands: 未確定
   - name: 管理作業
