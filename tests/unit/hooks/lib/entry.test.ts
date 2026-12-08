@@ -9,7 +9,7 @@ import { MemoryFs } from '../support/memory-fs'
 const ORIGIN = '/home/u/.config/alias-inject/settings.yaml'
 
 // テスト用の行。上書きしたいキーだけ指定する
-function makeAlias(overrides: Partial<ResolvedAlias> = {}): ResolvedAlias {
+const makeAlias = (overrides: Partial<ResolvedAlias> = {}): ResolvedAlias => {
   return {
     id: 'terms',
     paths: ['/d/term/*.yaml'],
@@ -22,12 +22,12 @@ function makeAlias(overrides: Partial<ResolvedAlias> = {}): ResolvedAlias {
 }
 
 // ファイルを 1 件の文書にしたときの文書
-function fileDocument(value: Record<string, unknown>, path = '/d/term/doc.yaml'): SourceDocument {
+const fileDocument = (value: Record<string, unknown>, path = '/d/term/doc.yaml'): SourceDocument => {
   return { path, index: null, value }
 }
 
 // `records` の要素を文書にしたときの文書
-function recordDocument(value: Record<string, unknown>, index: number, path = '/d/command.yaml'): SourceDocument {
+const recordDocument = (value: Record<string, unknown>, index: number, path = '/d/command.yaml'): SourceDocument => {
   return { path, index, value }
 }
 

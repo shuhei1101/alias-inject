@@ -14,7 +14,7 @@ import { MemoryFs } from '../support/memory-fs'
 import { thrown } from '../support/thrown'
 
 // 指定した id と paths の term の aliases の行（設定ファイルに記載する構造）
-function rawAlias(id: string, path: string) {
+const rawAlias = (id: string, path: string) => {
   return {
     id,
     paths: [path],
@@ -23,12 +23,12 @@ function rawAlias(id: string, path: string) {
 }
 
 // 設定ファイルの値を検証して Config にする
-function parse(value: unknown) {
+const parse = (value: unknown) => {
   return parseConfig(value, SETTINGS_SCHEMA)
 }
 
 // warnings に、prefix で始まる理由があるか
-function hasWarning(warnings: string[], prefix: string, suffix = ''): boolean {
+const hasWarning = (warnings: string[], prefix: string, suffix = ''): boolean => {
   return warnings.some((warning) => warning.startsWith(prefix) && warning.endsWith(suffix))
 }
 

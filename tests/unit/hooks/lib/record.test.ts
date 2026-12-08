@@ -5,7 +5,7 @@ import { createFakeEngine } from '../support/engine'
 import { thrownAsync } from '../support/thrown'
 
 // 受け取った記録済みのキーに無い候補を選ぶ select。受け取ったキーを calls に残す
-function selectMissing(candidates: string[], calls: string[][]) {
+const selectMissing = (candidates: string[], calls: string[][]) => {
   return (recorded: ReadonlySet<string>): Selection | null => {
     calls.push([...recorded].sort())
     const keys = candidates.filter((key) => !recorded.has(key))

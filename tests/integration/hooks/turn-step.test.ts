@@ -8,12 +8,12 @@ const TURN_ID = 'turn-1'
 const ANSWER = '用語エーの説明'
 
 // 正常系の要求の結果
-function expectedResult(answer: string = ANSWER) {
+const expectedResult = (answer: string = ANSWER) => {
   return stepResult(answer, { turnId: TURN_ID, index: 0 })
 }
 
 // 利用者の画面に出した行（`to: transcript`）
-function transcriptLines(logs: { text: string; to: string }[]): string[] {
+const transcriptLines = (logs: { text: string; to: string }[]): string[] => {
   return logs.filter((line) => line.to === 'transcript').map((line) => line.text)
 }
 
@@ -33,7 +33,7 @@ describe('応答の文への引用の文脈の追加', () => {
     expect(result).toEqual(expectedResult())
     const rows = world.appended()
     expect(rows.length).toBe(1)
-    expect((rows[0]?.message as { type: string }).type).toBe('user')
+    expect(rows[0]?.message).toMatchObject({ type: 'user' })
     const text = JSON.stringify(rows[0]?.message)
     expect(text).toContain('# この発言に出る用語')
     expect(text).toContain('## 用語')

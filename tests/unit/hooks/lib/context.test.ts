@@ -6,10 +6,10 @@ import type { Hit } from '../../../../hooks/lib/match'
 const HEADING = 'この発言に出る用語'
 
 // テスト用の単語。説明を指定すると description の列を持つ
-function makeEntry(
+const makeEntry = (
   id: string,
   options: { origin?: string; aliasId?: string; type?: Entry['type']; description?: string; avoid?: string } = {},
-): Entry {
+): Entry => {
   return {
     aliasIndex: 0,
     itemIndex: 0,
@@ -28,7 +28,7 @@ function makeEntry(
 }
 
 // 照合の結果の構造にする
-function makeHit(entry: Entry, position: number): Hit {
+const makeHit = (entry: Entry, position: number): Hit => {
   return { entry, position, length: entry.word.length, count: 1 }
 }
 
@@ -171,7 +171,7 @@ test('test_select_entries_when_over_item_limit', () => {
   const selection = selectEntries(hits, new Set(), { limits: { ...LIMITS, maxItems: 2 } })
 
   // 検証
-  expect(selection?.keys).toEqual([entryKey(entries[0]!), entryKey(entries[1]!)])
+  expect(selection?.keys).toEqual(entries.slice(0, 2).map((entry) => entryKey(entry)))
 })
 
 // 追加すると maxChars を超える単語を飛ばし、後ろの収まる単語を追加する（正常系）

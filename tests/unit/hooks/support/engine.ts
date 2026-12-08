@@ -1,4 +1,4 @@
-import type { EngineInterface, On } from 'claude-code'
+import type { EngineInterface, On, ProcessRunResult, Settings, ToolCallInput, ToolCallResult } from 'claude-code'
 import { mock } from 'claude-code/testing'
 import type { Engine } from 'claude-code/testing'
 import { MemoryFs } from './memory-fs'
@@ -7,7 +7,7 @@ import { MemoryFs } from './memory-fs'
 export const HOME = '/home/u'
 
 /** 設定ファイルのパスを指定するユーザースコープの settings */
-export function userSettingsWithConfig(path: string): unknown {
+export const userSettingsWithConfig = (path: string): Settings => {
   return { env: { ALIAS_INJECT_CONFIG: path } }
 }
 
@@ -29,14 +29,19 @@ export type FakeStateSetHook = (
 ) => FakeStateSetResult
 
 // settings.read の結果から、ドットでつないだキーの値を取り出す
-function pick(settings: unknown, key: string | undefined): unknown {
+const pick = (settings: unknown, key: string | undefined): unknown => {
   if (key === undefined) return settings
   let current: unknown = settings
   for (const part of key.split('.')) {
     if (typeof current !== 'object' || current === null) return undefined
-    current = (current as Record<string, unknown>)[part]
+    current = new Map(Object.entries(current)).get(part)
   }
   return current
+}
+
+// 例外の理由の文字列
+const messageOf = (error: unknown): string => {
+  return error instanceof Error ? error.message : String(error)
 }
 
 export type FakeEngineOptions = {
@@ -58,7 +63,7 @@ export type FakeEngine = {
 }
 
 /** プラグインの `$` の代わりになる、メモリ上の `$`。ライブラリの関数を直接呼ぶ単体テストで使用する */
-export function createFakeEngine(options: FakeEngineOptions = {}): FakeEngine {
+export const createFakeEngine = (options: FakeEngineOptions = {}): FakeEngine => {
   const fs = options.fs ?? new MemoryFs()
   const home = options.home ?? HOME
   const logs: LogLine[] = []
@@ -96,13 +101,15 @@ export function createFakeEngine(options: FakeEngineOptions = {}): FakeEngine {
     },
     ui: { log: (text: string, opts?: { to?: string }) => void logs.push({ text, to: opts?.to ?? 'transcript' }) },
   }
+  // テストで呼ぶ $ の一部だけを実装したテストダブルのため、EngineInterface として扱う
+  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
   return { $: fake as unknown as EngineInterface, fs, logs }
 }
 
 export type WorldOptions = {
   fs: MemoryFs
   /** `$.settings.read` が返却するユーザースコープの settings */
-  settings: unknown
+  settings: Settings
   home?: string
   /** `mock.env` で指定する `HOME` のほかの環境変数 */
   env?: Record<string, string>
@@ -125,31 +132,31 @@ export type World = {
 }
 
 /** エンジンの代わりに、プラグインが呼ぶ `$` の呼び出しを応答する処理をテストの `on` へ登録する */
-export function installWorld(on: On, options: WorldOptions): World {
+export const installWorld = (on: On, options: WorldOptions): World => {
   const { fs } = options
   const world: World = { logs: [], sessionId: options.sessionId ?? 's1', compactResult: { messages: [COMPACTED_MESSAGE] } }
 
   mock.env(on, { HOME: options.home ?? HOME, ...options.env })
-  on('settings.read', () => ({ value: options.settings }) as never)
+  on('settings.read', () => ({ value: options.settings }))
   on('fs.read', (_, e) => {
     try {
       return { value: fs.read(e.path) }
     } catch (error) {
-      return { deny: (error as Error).message }
+      return { deny: messageOf(error) }
     }
   })
   on('fs.stat', (_, e) => {
     try {
       return { value: fs.stat(e.path, e.resolve) }
     } catch (error) {
-      return { deny: (error as Error).message }
+      return { deny: messageOf(error) }
     }
   })
   on('fs.list', (_, e) => {
     try {
       return { value: fs.list(e.path) }
     } catch (error) {
-      return { deny: (error as Error).message }
+      return { deny: messageOf(error) }
     }
   })
   on('session.id', () => ({ value: world.sessionId }))
@@ -163,17 +170,17 @@ export function installWorld(on: On, options: WorldOptions): World {
 
   // 一番下の処理は、届いた入力をそのまま返却する
   on('prompt.submit', (_, e) => ({ text: e.text, context: e.context }))
-  on('session.compact', () => world.compactResult as never)
+  on('session.compact', () => world.compactResult)
   on('session.end', (_, e) => ({ sessionId: e.sessionId }))
   return world
 }
 
 /** 入力を送信して、返却された `text` と `context` を返却する */
-export async function submit(
+export const submit = async (
   $: Engine,
   text: string,
   extra: { context?: readonly string[]; kind?: 'composer' | 'plugin'; command?: { name: string; args: string } } = {},
-) {
+) => {
   const origin = extra.kind === 'plugin' ? { kind: 'plugin' as const, name: 'test' } : { kind: 'composer' as const }
   return $.prompt.submit({
     text,
@@ -187,11 +194,19 @@ export async function submit(
 /** `process.run` に届いた argv と待ちの上限 */
 export type ProcessRun = { argv: readonly string[]; timeoutMs: number | undefined }
 
+/** `process.run` の一番下の処理の応答 */
+export type ProcessRunAnswer = { value: ProcessRunResult } | { deny: string }
+
+/** 子プロセスが stdout を出力して終わった応答 */
+export const processAnswer = (stdout: string, exitCode = 0): ProcessRunAnswer => {
+  return { value: { exitCode, stdout, stderr: '', isStdoutTruncated: false, isStderrTruncated: false } }
+}
+
 export type ToolWorld = {
   /** `tool.call` の一番下の処理が返却するツールの結果 */
-  answer: unknown
+  answer: ToolCallResult
   /** `process.run` の応答。`{ value }` は子プロセスの結果、`{ deny }` は例外 */
-  run: unknown
+  run: ProcessRunAnswer
   /** `process.run` に届いた argv と待ちの上限 */
   runs: ProcessRun[]
   /** `$.ui.log` に届いた行 */
@@ -201,22 +216,22 @@ export type ToolWorld = {
 }
 
 /** ツールの結果と子プロセスの応答をテストの `on` へ登録する。応答はテストの途中で書き換えられる。`options` を指定すると設定ファイルと YAML のファイル表も登録し、指定しないと設定ファイルのパスの無い settings を返却する */
-export function installToolWorld(on: On, options?: WorldOptions): ToolWorld {
+export const installToolWorld = (on: On, options?: WorldOptions): ToolWorld => {
   const fileWorld = options === undefined ? undefined : installWorld(on, options)
   const world: ToolWorld = {
     answer: { result: 'r' },
-    run: { value: { exitCode: 0, stdout: '' } },
+    run: processAnswer(''),
     runs: [],
     logs: fileWorld?.logs ?? [],
     files: fileWorld,
   }
-  on('tool.call', () => world.answer as never)
+  on('tool.call', () => world.answer)
   on('process.run', (_, e) => {
     world.runs.push({ argv: e.argv, timeoutMs: e.init?.timeoutMs })
-    return world.run as never
+    return world.run
   })
   if (fileWorld === undefined) {
-    on('settings.read', () => ({ value: {} }) as never)
+    on('settings.read', () => ({ value: {} }))
     on('ui.log', (_, e) => {
       world.logs.push({ text: e.text, to: e.to })
       return { value: undefined }
@@ -226,15 +241,15 @@ export function installToolWorld(on: On, options?: WorldOptions): ToolWorld {
 }
 
 /** ツールを呼び、返却されたツールの結果を返却する。`input` を指定しないと Read の呼び出しにする */
-export async function callTool($: Engine, input: Record<string, unknown> = { tool: 'Read', file_path: '/repo/sample/note.md' }) {
-  return $.tool.call(input as never)
+export const callTool = async ($: Engine, input: ToolCallInput = { tool: 'Read', tool_use_id: 't1', file_path: '/repo/sample/note.md' }) => {
+  return $.tool.call(input)
 }
 
 /** `turn.step` の一番下の処理が送信するチャンク */
 export const STEP_CHUNK = { kind: 'text' as const, index: 0, text: '応答' }
 
 /** `turn.step` の一番下の処理が返却する、`answer` を持つ結果 */
-export function stepResult(answer: string, input: { turnId: string; index: number }, toolUses: readonly StepToolUse[] = []) {
+export const stepResult = (answer: string, input: { turnId: string; index: number }, toolUses: readonly StepToolUse[] = []) => {
   return { turnId: input.turnId, index: input.index, answer, toolUses, stopReason: 'end_turn' as const, usage: null }
 }
 
@@ -255,7 +270,7 @@ export type StepWorld = {
 }
 
 /** 設定ファイルと YAML のファイル表と、`turn.step` の一番下の処理・追加された行の記録をテストの `on` へ登録する */
-export function installStepWorld(on: On, options: WorldOptions): StepWorld {
+export const installStepWorld = (on: On, options: WorldOptions): StepWorld => {
   const files = installWorld(on, options)
   const world: StepWorld = { answer: '', toolUses: [], denyAppend: undefined, appended: () => [], files }
   on('turn.step', async function* (_, e) {
@@ -264,13 +279,13 @@ export function installStepWorld(on: On, options: WorldOptions): StepWorld {
   })
   const session = mock.session(on)
   // プラグインが追加する行（door が note）を拒む
-  on('session.append', { door: 'note' }, (_, e, next) => (world.denyAppend === undefined ? next(e) : { deny: world.denyAppend }) as never)
+  on('session.append', { door: 'note' }, (_, e, next) => (world.denyAppend === undefined ? next(e) : { deny: world.denyAppend }))
   world.appended = () => session.appended()
   return world
 }
 
 /** モデルへの要求を 1 回発火し、受け取ったチャンクと結果を返却する */
-export async function step($: Engine, agentId?: string, turnId = 't-1') {
+export const step = async ($: Engine, agentId?: string, turnId = 't-1') => {
   const stream = $.turn.step({ turnId, index: 0, model: 'haiku', messageCount: 1, ...(agentId === undefined ? {} : { agentId }) })
   const chunks: unknown[] = []
   let current = await stream.next()
@@ -282,6 +297,6 @@ export async function step($: Engine, agentId?: string, turnId = 't-1') {
 }
 
 /** `NAME_01` の書式の名前を `count` 個並べる */
-export function numberedNames(count: number): string[] {
+export const numberedNames = (count: number): string[] => {
   return Array.from({ length: count }, (_, index) => `NAME_${String(index + 1).padStart(2, '0')}`)
 }

@@ -23,12 +23,12 @@ export const DOCS_DIR = `${KNOWLEDGE_DIR}/docs`
 export const SETTINGS = userSettingsWithConfig('~/.config/alias-inject/settings.yaml')
 
 /** 行の先頭に空白を `width` 個置く */
-export function indent(lines: string[], width: number): string[] {
+export const indent = (lines: string[], width: number): string[] => {
   return lines.map((line) => `${' '.repeat(width)}${line}`)
 }
 
 /** エイリアスの元の行 1 つの行。`- id:` を字下げなしで始める。行の `alias_type` を `type` の値にする */
-export function aliasLines(options: {
+export const aliasLines = (options: {
   id: string
   /** 行の `alias_type` の値（引用の種類にない値も記載できる） */
   type: string
@@ -41,7 +41,7 @@ export function aliasLines(options: {
   bodyFile?: string
   /** `metadata` に追加するキーの行（字下げなし）。無ければ `metadata` を記載しない */
   metadata?: string[]
-}): string[] {
+}): string[] => {
   return [
     `- id: ${options.id}`,
     `  paths: [${options.paths}]`,
@@ -54,7 +54,7 @@ export function aliasLines(options: {
 }
 
 /** 用語の行（既定は `id: terms`・`paths: [terms/*.yaml]`）の行 */
-export function termAliasLines(options: { id?: string; paths?: string; enabled?: boolean } = {}): string[] {
+export const termAliasLines = (options: { id?: string; paths?: string; enabled?: boolean } = {}): string[] => {
   return aliasLines({ id: options.id ?? 'terms', type: 'term', paths: options.paths ?? 'terms/*.yaml', ...(options.enabled === undefined ? {} : { enabled: options.enabled }) })
 }
 
@@ -62,9 +62,9 @@ export function termAliasLines(options: { id?: string; paths?: string; enabled?:
  * 端末の設定ファイルの本文。参照するリポジトリを `global.repositories` に持つ。
  * `repositories`・`aliases` は字下げなしの要素の行で指定し、`global` の行と `projects` の行も指定できる
  */
-export function makeConfig(
+export const makeConfig = (
   options: { globalExtra?: string[]; repositories?: string[]; aliases?: string[]; projects?: string[] } = {},
-): string {
+): string => {
   return [
     'global:',
     ...indent(options.globalExtra ?? [], 2),
@@ -79,7 +79,7 @@ export function makeConfig(
 const PLAIN_DOCUMENT_LINES = ['- id: docs', '  paths: [docs/*.yaml]', '  metadata:', '    title: name']
 
 /** `project-index.yaml` の本文。`documents` に用語の行と `alias_type` を持たない行を持ち、字下げなしの行で他の行を追加できる */
-export function makeDevDocs(options: { documentsExtra?: string[]; rootExtra?: string[] } = {}): string {
+export const makeDevDocs = (options: { documentsExtra?: string[]; rootExtra?: string[] } = {}): string => {
   return [
     'documents:',
     ...indent([...termAliasLines(), ...PLAIN_DOCUMENT_LINES, ...(options.documentsExtra ?? [])], 2),
@@ -88,7 +88,7 @@ export function makeDevDocs(options: { documentsExtra?: string[]; rootExtra?: st
 }
 
 /** 用語の YAML の本文。`name` を省くと `name` の列を持たない */
-export function termYaml(options: { id: string; name?: string; aliases?: string[]; description?: string }): string {
+export const termYaml = (options: { id: string; name?: string; aliases?: string[]; description?: string }): string => {
   return [
     `id: ${options.id}`,
     ...(options.name === undefined ? [] : [`name: ${options.name}`]),
@@ -99,7 +99,7 @@ export function termYaml(options: { id: string; name?: string; aliases?: string[
 }
 
 /** 設定ファイルと、参照するリポジトリの project-index.yaml と用語の YAML（term-a・term-b。term-b は `name` を持たない）と文書の YAML（doc-z）を持つファイル表 */
-export function makeFs(config: string = makeConfig(), devDocs: string = makeDevDocs()): MemoryFs {
+export const makeFs = (config: string = makeConfig(), devDocs: string = makeDevDocs()): MemoryFs => {
   return new MemoryFs({
     [CONFIG_PATH]: config,
     [DEV_DOCS_PATH]: devDocs,
@@ -148,12 +148,12 @@ export const CWD_SCOPED_ALIASES = [
 ]
 
 /** 配列 `links` に `id` の要素を 1 つ持つ URL の YAML の本文 */
-export function linksYaml(id: string): string {
+export const linksYaml = (id: string): string => {
   return `links:\n  - id: ${id}\n    url: https://example.com/${id}\n`
 }
 
 /** `CWD_SCOPED_ALIASES` の行を設定ファイルに持ち、それぞれの URL の YAML（link-a・link-b・link-c）を加えたファイル表 */
-export function makeCwdScopedFs(): MemoryFs {
+export const makeCwdScopedFs = (): MemoryFs => {
   const fs = makeFs(makeConfig({ aliases: CWD_SCOPED_ALIASES }))
   fs.write(SCOPED_LINKS.sample, linksYaml('link-a'))
   fs.write(SCOPED_LINKS.other, linksYaml('link-b'))
