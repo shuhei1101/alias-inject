@@ -1,0 +1,82 @@
+use_cases:
+  - kind: composite
+    scenario: docs/scenario/SC-1.yaml
+    impact: run_only
+    detail: 設定ファイルの読み込みと引用の文脈の組み立ての持ち方が変わるため、セッション全体で単語ごとに 1 回だけ文脈が追加されることを回帰確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-3.yaml
+    impact: run_only
+    detail: 引用の種類ごとの見出し・列・必須の項目を 1 つの表から導くため、入力に追加する文脈の文字列が今と同じかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-2.yaml
+    impact: run_only
+    detail: ツールの結果に追加する文脈も同じ表から組み立てるため、文字列が今と同じかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-8.yaml
+    impact: run_only
+    detail: 応答の文に追加する文脈も同じ表から組み立てるため、文字列が今と同じかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-6.yaml
+    impact: run_only
+    detail: 設定ファイルの検証と既定値の適用をスキーマに置き換えるため、書き換えた設定が次の入力から反映されることと、不正な値が今と同じ単位で無視され、警告が `要件.mark.md` の警告の文言の決定どおりに出るかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-5.yaml
+    impact: run_only
+    detail: サンプルの設定ファイルから作った端末の設定が、スキーマの検証でも今と同じに読み込まれるかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-4.yaml
+    impact: none
+    detail: 記録の消去は設定と文脈の組み立てに関わらない
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-7.yaml
+    impact: none
+    detail: 変数参照の値は引用の種類の表を使わない
+    depends_on: []
+docs:
+  - page: docs/config/CFG-1.yaml
+    new: false
+    change: 引用の種類ごとの見出し・必須のキー・並べるキー・インラインコードのキーを補足『引用の種類ごとの定義』の表 1 か所に記載し、alias_type と metadata.* の種類ごとの説明をその表への参照にする。設定ファイルのキー・既定値の一覧を schemas/settings.schema.yaml と一致させる
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-08T10:29:14.360735+00:00'
+  - page: docs/layout/LAY-1.yaml
+    new: false
+    change: schemas/settings.schema.yaml と、そこから生成する同梱のスキーマのオブジェクトの配置を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-08T10:29:14.360735+00:00'
+  - page: docs/dev-command/CMD-1.yaml
+    new: false
+    change: スキーマから同梱のオブジェクトを生成するコマンドに設定ファイルのスキーマを加える
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-08T10:29:14.360735+00:00'
+  - page: docs/guide/設定ファイル.md
+    new: false
+    change: 設定ファイルのスキーマの場所を記載し、キー・既定値の表をスキーマと一致させる
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-08T10:29:14.360735+00:00'
+  - page: docs/guide/エイリアスのスキーマ.md
+    new: false
+    change: '`## alias_type ごとの metadata のキー` の表を引用の種類の定義と一致させ（`gen-schemas.mjs --check` の対象）、種類ごとの必須のキーはスキーマでなく読み込み時の確認で検証することを記載する'
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-08T10:29:14.360735+00:00'
+  - page: docs/test-procedure/TP-1.yaml
+    new: false
+    change: lint（TL-6）の説明と `run_all` のコマンドを `scripts/gen-schemas.mjs --check` とその確認の範囲（2 つのスキーマの生成物の一致と、引用の種類の定義とスキーマ・設計書・ガイドの表の一致）に合わせる
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-08T10:29:14.360735+00:00'
+scope_out:
+  - item: 設定ファイルのキー・既定値と、引用の種類・文脈の文字列の変更
+    reason: 要望は定義の持ち方の整理で、受け付ける設定と出力する文脈は変えない
+    plan: none

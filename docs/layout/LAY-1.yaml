@@ -123,6 +123,15 @@ entries:
               path: schemas/aliases.schema.yaml
               command: CMD-1#categories[ビルド・生成]
               tracked: hooks モジュールが実行時に import する
+          - type: file
+            name: settings-schema.ts
+            contents: 設定ファイルのスキーマを同梱する定数
+            content_types:
+              - code
+            generated_from:
+              path: schemas/settings.schema.yaml
+              command: CMD-1#categories[ビルド・生成]
+              tracked: hooks モジュールが実行時に import する
       - type: folder
         name: vendor
         contents: 同梱する外部ライブラリ [js-yaml](id:LIB-2)
@@ -180,6 +189,11 @@ entries:
         contents: PR ドキュメントのタスク一覧（`docs/pr/{pr}/tasks.yaml`）のスキーマ
         content_types:
           - schema
+      - type: file
+        name: settings.schema.yaml
+        contents: 設定ファイルのスキーマ（エディタの検証と、同梱する設定ファイルのスキーマの元）
+        content_types:
+          - schema
   - type: folder
     name: scripts
     contents: 開発で使用するスクリプト
@@ -187,8 +201,8 @@ entries:
       - script
     children:
       - type: file
-        name: gen-aliases-schema.mjs
-        contents: '`schemas/aliases.schema.yaml` から `hooks/lib/aliases-schema.ts` を書き出し、`--check` で一致を確認するスクリプト'
+        name: gen-schemas.mjs
+        contents: '`schemas/` のスキーマから `hooks/lib/aliases-schema.ts`・`hooks/lib/settings-schema.ts` を書き出し、`--check` で一致と引用の種類の定義の一致を確認するスクリプト'
         content_types:
           - script
   - type: folder

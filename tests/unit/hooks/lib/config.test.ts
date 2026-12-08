@@ -1,14 +1,14 @@
 import { expect, test } from 'claude-code/testing'
-import { ALIAS_SCHEMA } from '../../../../hooks/lib/aliases-schema'
 import {
   ConfigError,
   isOriginAllowed,
   matchProject,
   parseConfig,
-  parseRepositoryConfig,
+  parseScope,
   readConfigPath,
   resolveSettings,
 } from '../../../../hooks/lib/config'
+import { SETTINGS_SCHEMA } from '../../../../hooks/lib/settings-schema'
 import { createFakeEngine, userSettingsWithConfig } from '../support/engine'
 import { MemoryFs } from '../support/memory-fs'
 import { thrown } from '../support/thrown'
@@ -24,8 +24,15 @@ function rawAlias(id: string, path: string) {
 
 // 設定ファイルの値を検証して Config にする
 function parse(value: unknown) {
-  return parseConfig(value, ALIAS_SCHEMA)
+  return parseConfig(value, SETTINGS_SCHEMA)
 }
+
+// warnings に、prefix で始まる理由があるか
+function hasWarning(warnings: string[], prefix: string, suffix = ''): boolean {
+  return warnings.some((warning) => warning.startsWith(prefix) && warning.endsWith(suffix))
+}
+
+const IGNORED = '記載しなかったものとして扱います'
 
 const WHERE = {
   configPath: '/home/u/.config/alias-inject/settings.yaml',
@@ -156,6 +163,7 @@ test('test_parse_config', () => {
       exclude: ['x'],
       exclude_tools: ['Bash'],
       heading: '見出し',
+      show_added: false,
     },
     projects: [
       {
@@ -174,11 +182,12 @@ test('test_parse_config', () => {
   expect(config.repositories).toEqual([{ config: '../knowledge/project-index.yaml', baseDir: 'config' }])
   expect(config.aliases).toEqual([termAlias])
   expect(config.origins).toEqual(['user', 'plugin'])
-  expect(config.maxItems).toBe(5)
-  expect(config.maxChars).toBe(100)
+  expect(config.max_items).toBe(5)
+  expect(config.max_chars).toBe(100)
   expect(config.exclude).toEqual(['x'])
-  expect(config.excludeTools).toEqual(['Bash'])
+  expect(config.exclude_tools).toEqual(['Bash'])
   expect(config.heading).toBe('見出し')
+  expect(config.show_added).toBe(false)
   expect(config.projects.length).toBe(1)
   expect(config.projects[0]?.match).toBe('sample')
   expect(config.projects[0]?.repositories).toEqual([{ config: 'project-index.yaml', baseDir: 'project' }])
@@ -186,20 +195,21 @@ test('test_parse_config', () => {
   expect(config.warnings).toEqual([])
 })
 
-// 記載しないキーは既定値になる（正常系）
+// 記載しないキーはスキーマの既定値になる（正常系）
 test('test_parse_config_when_keys_omitted', () => {
   // 実行
   const config = parse({ global: {} })
 
   // 検証
   expect(config.enabled).toBe(true)
+  expect(config.show_added).toBe(true)
   expect(config.repositories).toEqual([])
   expect(config.aliases).toEqual([])
   expect(config.origins).toBeNull()
-  expect(config.maxItems).toBe(20)
-  expect(config.maxChars).toBe(4000)
+  expect(config.max_items).toBe(20)
+  expect(config.max_chars).toBe(4000)
   expect(config.exclude).toEqual([])
-  expect(config.excludeTools).toEqual([])
+  expect(config.exclude_tools).toEqual([])
   expect(config.heading).toBe('この発言に出る用語')
   expect(config.projects).toEqual([])
   expect(config.warnings).toEqual([])
@@ -220,14 +230,12 @@ test('test_parse_config_when_alias_invalid', () => {
   expect(config.aliases.map((alias) => alias.id)).toEqual(['good'])
   expect(config.projects[0]?.repositories).toEqual([])
   expect(config.projects[0]?.aliases).toEqual([])
-  expect(config.warnings.some((warning) => warning.includes('global.aliases[0]'))).toBe(true)
-  expect(config.warnings.some((warning) => warning.includes('repositories'))).toBe(true)
-  expect(
-    config.warnings.some((warning) => !warning.includes('global.aliases[0]') && warning.includes('aliases')),
-  ).toBe(true)
+  expect(hasWarning(config.warnings, 'global.aliases[0]')).toBe(true)
+  expect(hasWarning(config.warnings, 'projects[0].repositories')).toBe(true)
+  expect(hasWarning(config.warnings, 'projects[0].aliases')).toBe(true)
 })
 
-// 空の並び・許す値の無い並びはすべての出所が対象になる（正常系）
+// 空の並び・許可する値の無い並びはすべての出所が対象になる（正常系）
 test('test_parse_config_when_origins_empty', () => {
   // 実行
   const empty = parse({ global: { origins: [] } })
@@ -237,9 +245,9 @@ test('test_parse_config_when_origins_empty', () => {
   // 検証
   expect(empty.origins).toBeNull()
   expect(unknownOnly.origins).toBeNull()
-  expect(unknownOnly.warnings.some((warning) => warning.includes('foo'))).toBe(true)
+  expect(hasWarning(unknownOnly.warnings, 'global.origins[0]')).toBe(true)
   expect(mixed.origins).toEqual(['user'])
-  expect(mixed.warnings.some((warning) => warning.includes('foo'))).toBe(true)
+  expect(hasWarning(mixed.warnings, 'global.origins[1]')).toBe(true)
 })
 
 // 誤った上限は既定値を使用し、理由を warnings に残す（正常系）
@@ -253,11 +261,11 @@ test('test_parse_config_when_limit_invalid', () => {
 
   // 検証
   for (const config of itemConfigs) {
-    expect(config.maxItems).toBe(20)
-    expect(config.warnings.length).toBeGreaterThan(0)
+    expect(config.max_items).toBe(20)
+    expect(hasWarning(config.warnings, 'global.max_items', IGNORED)).toBe(true)
   }
-  expect(charConfig.maxChars).toBe(4000)
-  expect(charConfig.warnings.length).toBeGreaterThan(0)
+  expect(charConfig.max_chars).toBe(4000)
+  expect(hasWarning(charConfig.warnings, 'global.max_chars', IGNORED)).toBe(true)
 })
 
 // `match` の無い projects の要素は除外し、残した要素は記載したキーだけを持つ（正常系）
@@ -272,17 +280,39 @@ test('test_parse_config_when_project_without_match', () => {
   expect(config.projects.length).toBe(1)
   const project = config.projects[0]
   expect(project?.match).toBe('sample')
-  expect(project?.maxItems).toBe(5)
-  expect(project?.maxChars).toBeUndefined()
+  expect(project?.max_items).toBe(5)
+  expect(project?.max_chars).toBeUndefined()
   expect(project?.heading).toBeUndefined()
   expect(project?.origins).toBeUndefined()
   expect(project?.enabled).toBeUndefined()
+  expect(project?.show_added).toBeUndefined()
   expect(project?.repositories).toEqual([])
   expect(project?.aliases).toEqual([])
   expect(project?.exclude).toEqual([])
-  expect(project?.excludeTools).toEqual([])
-  expect(config.warnings.some((warning) => warning.includes('match'))).toBe(true)
-  expect(config.warnings.some((warning) => warning.includes('max_chars'))).toBe(true)
+  expect(project?.exclude_tools).toEqual([])
+  expect(config.warnings.some((warning) => warning.startsWith('projects[0]') && warning.includes('match'))).toBe(true)
+  expect(hasWarning(config.warnings, 'projects[1].max_chars')).toBe(true)
+})
+
+// 並びでない projects は記載しなかったものとして扱う（正常系）
+test('test_parse_config_when_projects_not_array', () => {
+  // 実行
+  const config = parse({ global: {}, projects: 'a' })
+
+  // 検証
+  expect(config.projects).toEqual([])
+  expect(config.warnings.length).toBe(1)
+  expect(hasWarning(config.warnings, 'projects')).toBe(true)
+})
+
+// enabled: false の projects の要素は飛ばさず、enabled を置き換える値として持つ（正常系）
+test('test_parse_config_when_project_disabled', () => {
+  // 実行
+  const config = parse({ global: {}, projects: [{ match: 'sample', enabled: false }] })
+
+  // 検証
+  expect(config.projects.map((project) => [project.match, project.enabled])).toEqual([['sample', false]])
+  expect(config.warnings).toEqual([])
 })
 
 // 最上位がマッピングでなければ例外を投げる（異常系）
@@ -421,7 +451,7 @@ test('test_resolve_settings_when_cwd_scope', () => {
   ])
 })
 
-// 該当した要素の exclude・excludeTools は追加し、max_items は置き換え、記載しないキーは global のままにする（正常系）
+// 該当した要素の exclude・exclude_tools は追加し、max_items は置き換え、記載しないキーは global のままにする（正常系）
 test('test_resolve_settings_when_project_overrides', () => {
   // 準備
   const config = parse({
@@ -437,8 +467,8 @@ test('test_resolve_settings_when_project_overrides', () => {
 
   // 検証
   expect(settings.exclude).toEqual(['a', 'b'])
-  expect(settings.excludeTools).toEqual(['Bash', 'Grep'])
-  expect(settings.maxItems).toBe(3)
+  expect(settings.exclude_tools).toEqual(['Bash', 'Grep'])
+  expect(settings.max_items).toBe(3)
   expect(settings.origins).toBeNull()
   expect(settings.heading).toBe('この発言に出る用語')
 })
@@ -463,45 +493,7 @@ test('test_is_origin_allowed_when_origins_null', () => {
   expect(results).toEqual([true, true, true])
 })
 
-// `config` を読み込み、`enabled` を記載しない要素は有効になる（正常系）
-test('test_parse_repository_config', () => {
-  // 実行
-  const withoutEnabled = parseRepositoryConfig({ config: '../knowledge/project-index.yaml' }, 'config')
-  const withEnabled = parseRepositoryConfig({ config: '../knowledge/project-index.yaml', enabled: true }, 'config')
-
-  // 検証
-  expect(withoutEnabled).toEqual({ config: '../knowledge/project-index.yaml', baseDir: 'config' })
-  expect(withEnabled).toEqual({ config: '../knowledge/project-index.yaml', baseDir: 'config' })
-})
-
-// `enabled: false` は null を返却する（正常系）
-test('test_parse_repository_config_when_disabled', () => {
-  // 実行
-  const result = parseRepositoryConfig({ config: '../knowledge/project-index.yaml', enabled: false }, 'config')
-
-  // 検証
-  expect(result).toBeNull()
-})
-
-// 誤った要素は、無い・誤ったキーの名前を含む理由を返却する（正常系）
-test('test_parse_repository_config_when_invalid', () => {
-  // 準備
-  const cases: [unknown, string | null][] = [
-    ['a', null],
-    [{}, 'config'],
-    [{ config: '' }, 'config'],
-    [{ config: '../knowledge/project-index.yaml', enabled: 'no' }, 'enabled'],
-  ]
-
-  // 実行・検証
-  for (const [value, key] of cases) {
-    const result = parseRepositoryConfig(value, 'config')
-    expect(typeof result).toBe('string')
-    if (key !== null) expect(String(result)).toContain(key)
-  }
-})
-
-// show_added は真偽値だけを読み、それ以外は既定の true（正常系）
+// show_added は真偽値だけを参照し、それ以外は既定の true（正常系）
 test('test_parse_config_show_added', () => {
   // 実行
   const off = parse({ global: { show_added: false } })
@@ -509,9 +501,9 @@ test('test_parse_config_show_added', () => {
   const invalid = parse({ global: { show_added: 'no' } })
 
   // 検証
-  expect(off.showAdded).toBe(false)
-  expect(omitted.showAdded).toBe(true)
-  expect(invalid.showAdded).toBe(true)
+  expect(off.show_added).toBe(false)
+  expect(omitted.show_added).toBe(true)
+  expect(invalid.show_added).toBe(true)
 })
 
 // 該当した projects の show_added で置き換える（正常系）
@@ -523,5 +515,53 @@ test('test_resolve_settings_when_project_show_added', () => {
   const settings = resolveSettings(config, { where: WHERE })
 
   // 検証
-  expect(settings.showAdded).toBe(false)
+  expect(settings.show_added).toBe(false)
+})
+
+// 誤った値は記載しなかったものとし、理由を残す（正常系）
+test('test_parse_scope_when_invalid', () => {
+  // 準備
+  const value = {
+    max_items: 0,
+    heading: '',
+    enabled: 'no',
+    exclude: 'a',
+    origins: ['user', 'foo', 'user'],
+    repositories: [{ config: 'a' }, { config: '' }],
+  }
+
+  // 実行
+  const { values, warnings } = parseScope({ value, root: SETTINGS_SCHEMA, path: 'global', baseDir: 'config', useDefaults: true })
+
+  // 検証
+  expect(values.max_items).toBe(20)
+  expect(values.heading).toBe('この発言に出る用語')
+  expect(values.enabled).toBe(true)
+  expect(values.exclude).toEqual([])
+  expect(values.origins).toEqual(['user'])
+  expect(values.repositories).toEqual([{ config: 'a', baseDir: 'config' }])
+  expect(warnings.length).toBe(6)
+  for (const prefix of ['global.max_items', 'global.heading', 'global.enabled', 'global.exclude']) {
+    expect(hasWarning(warnings, prefix, IGNORED)).toBe(true)
+  }
+  expect(hasWarning(warnings, 'global.origins[1]')).toBe(true)
+  expect(hasWarning(warnings, 'global.repositories[1]')).toBe(true)
+})
+
+// useDefaults が false のときは記載しないキーを undefined か [] にする（正常系）
+test('test_parse_scope_without_defaults', () => {
+  // 実行
+  const { values, warnings } = parseScope({
+    value: { max_items: 5 },
+    root: SETTINGS_SCHEMA,
+    path: 'projects[0]',
+    baseDir: 'project',
+    useDefaults: false,
+  })
+
+  // 検証
+  expect(values.max_items).toBe(5)
+  for (const key of ['max_chars', 'heading', 'enabled', 'show_added', 'origins'] as const) expect(values[key]).toBeUndefined()
+  for (const key of ['repositories', 'aliases', 'exclude', 'exclude_tools'] as const) expect(values[key]).toEqual([])
+  expect(warnings).toEqual([])
 })

@@ -1,4 +1,5 @@
 import { ALIAS_SCHEMA } from './aliases-schema'
+import { SETTINGS_SCHEMA } from './settings-schema'
 
 /** 値の検証で解釈するキーワード */
 export const VALIDATION_KEYWORDS: readonly string[] = [
@@ -11,6 +12,7 @@ export const VALIDATION_KEYWORDS: readonly string[] = [
   'items',
   'minItems',
   'minLength',
+  'minimum',
   'allOf',
   'anyOf',
   'if',
@@ -85,15 +87,23 @@ function walkKeywords(root: Json, schema: unknown, pointer: string): void {
   }
 }
 
-/** スキーマが検証するキーワードとスキップするキーワードだけを使用し、`$ref` が `$defs` の要素を指すことを確認する */
-export function checkKeywords(root: Json): void {
-  walkKeywords(root, root, 'schemas/aliases.schema.yaml')
+/** スキーマが検証するキーワードとスキップするキーワードだけを使用し、`$ref` が `$defs` の要素を指すことを確認する。`source` はメッセージの先頭に付けるスキーマの元のファイルのパス */
+export function checkKeywords(root: Json, source: string): void {
+  walkKeywords(root, root, source)
 }
 
 /** 同梱のスキーマのキーワードを確認して返却する */
 export function loadAliasSchema(): Json {
-  checkKeywords(ALIAS_SCHEMA)
-  return ALIAS_SCHEMA
+  const root: Json = ALIAS_SCHEMA
+  checkKeywords(root, 'schemas/aliases.schema.yaml')
+  return root
+}
+
+/** 同梱の設定ファイルのスキーマのキーワードを確認して返却する */
+export function loadSettingsSchema(): Json {
+  const root: Json = SETTINGS_SCHEMA
+  checkKeywords(root, 'schemas/settings.schema.yaml')
+  return root
 }
 
 // 配列とマッピングを中まで比べる
@@ -201,6 +211,9 @@ export function validateSchema({
   if (typeof value === 'string' && typeof schema.minLength === 'number' && [...value].length < schema.minLength) {
     reasons.push(`${path}: ${schema.minLength} 文字以上必要です`)
   }
+  if (typeof value === 'number' && typeof schema.minimum === 'number' && value < schema.minimum) {
+    reasons.push(`${path}: ${schema.minimum} 以上が必要です`)
+  }
 
   if (Array.isArray(schema.allOf)) {
     for (const child of schema.allOf) reasons.push(...validate(child, value, path))
@@ -215,4 +228,44 @@ export function validateSchema({
     reasons.push(...validate(schema.then, value, path))
   }
   return reasons
+}
+
+/** 並びの各要素をスキーマで検証し、合う要素を元の位置つきで残す。合わない要素は除外して理由を残す */
+export function filterItems({
+  root,
+  schema,
+  items,
+  path,
+  precheck,
+  skipDisabled = true,
+}: {
+  root: Json
+  schema: unknown
+  items: readonly unknown[]
+  /** 並びのパス。理由に使用する */
+  path: string
+  /** 検証の前の判定。`skip` は検証せずに飛ばし、文字列はその理由で除外し、null は検証する */
+  precheck?: ((item: unknown) => 'skip' | string | null) | undefined
+  /** マッピングで `enabled` が false の要素を検証せずに飛ばすか */
+  skipDisabled?: boolean
+}): { items: { value: unknown; index: number }[]; warnings: string[] } {
+  const kept: { value: unknown; index: number }[] = []
+  const warnings: string[] = []
+
+  for (const [index, item] of items.entries()) {
+    const checked = precheck?.(item) ?? null
+    if (checked === 'skip') continue
+    let reasons: string[]
+    if (checked !== null) reasons = [checked]
+    else if (skipDisabled && isRecord(item) && item.enabled === false) continue
+    else reasons = validateSchema({ root, schema, value: item, path: `${path}[${index}]` })
+
+    if (reasons.length === 0) {
+      kept.push({ value: item, index })
+      continue
+    }
+    const id = isRecord(item) && typeof item.id === 'string' && item.id !== '' ? `（id: ${item.id}）` : ''
+    warnings.push(`${path}[${index}]${id}: ${reasons.join('、')}`)
+  }
+  return { items: kept, warnings }
 }

@@ -50,7 +50,7 @@ export function parseRepository({
   if (!Object.prototype.hasOwnProperty.call(value, 'documents')) return { aliases: [], warnings: [] }
   if (!Array.isArray(value.documents)) throw new RepositoryError(path, 'documents が並びではありません')
 
-  const parsedAliases = parseAliases({ items: value.documents, schema, path: 'documents', aliasTypeOnly: true })
+  const parsedAliases = parseAliases({ items: value.documents, root: schema, schema: schema.items, path: 'documents', aliasTypeOnly: true })
   const deduped = dedupeAliases(parsedAliases.aliases)
   const baseDir = parentDir(path)
   return {

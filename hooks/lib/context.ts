@@ -1,4 +1,4 @@
-import type { AliasType } from './alias'
+import { ALIAS_TYPE_DEFINITIONS } from './alias-types'
 import type { Entry } from './entry'
 import type { Hit } from './match'
 
@@ -7,19 +7,6 @@ export type Selection = {
   text: string
   keys: string[]
   entries: Entry[]
-}
-
-/** 引用の種類ごとのセクションの見出し。並びがセクションの順 */
-export const SECTION_HEADINGS: Record<AliasType, string> = {
-  term: '用語',
-  doc: '文書',
-  command: 'コマンド',
-  url: 'URL',
-  skill: 'スキル',
-  tool: 'ツール',
-  path: 'パス',
-  env: '環境',
-  avoid: '使用しない単語',
 }
 
 /** 出所・`aliases` の要素の `id`・項目の ID（用語のやめた言い方の単語は、やめた言い方も）の組を 1 つの文字列にする */
@@ -32,7 +19,7 @@ export function entryKey(entry: Entry): string {
 export function renderContext(heading: string, entries: Entry[]): string {
   const lines = [`# ${heading}`]
   // セクションの順に種類で分ける。セクションの中は選んだ順で、出所や aliases の要素が違っても同じセクションに並べる
-  for (const [type, sectionHeading] of Object.entries(SECTION_HEADINGS)) {
+  for (const [type, { heading: sectionHeading }] of Object.entries(ALIAS_TYPE_DEFINITIONS)) {
     const section = entries.filter((entry) => entry.type === type)
     if (section.length === 0) continue
     lines.push('', `## ${sectionHeading}`, '')

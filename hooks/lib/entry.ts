@@ -1,6 +1,8 @@
 import type { EngineInterface } from 'claude-code'
 import { getColumn, missingKeys, resolveMetadata } from './alias'
-import type { AliasKey, AliasType, ResolvedAlias } from './alias'
+import type { AliasKey, ResolvedAlias } from './alias'
+import { ALIAS_TYPE_DEFINITIONS } from './alias-types'
+import type { AliasType, AliasTypeDefinition } from './alias-types'
 import { type YamlResult, expandFiles, parseYaml, readIfChanged } from './loader'
 import { parseCondition } from './condition'
 import type { Condition } from './condition'
@@ -96,54 +98,14 @@ function relatedText(value: unknown, wordOfId: Map<string, string>): string | un
   return texts.length === 0 ? undefined : texts.join(', ')
 }
 
-// 種類ごとに、文脈に並べる列を決められた順で作る
+// 種類の定義の並べるキーの順に、値のある列を作る。インラインコードのキーは値をバッククォートで囲む
 function buildFields(type: AliasType, values: Record<AliasKey, unknown>, wordOfId: Map<string, string>) {
-  const column = (key: AliasKey) => textOf(values[key])
-  // 値をバッククォートで囲んだ列の値
-  const code = (key: AliasKey) => {
-    const value = column(key)
-    return value === undefined ? undefined : `\`${value}\``
-  }
-  const candidates: [string, string | undefined][] = []
-  switch (type) {
-    case 'term':
-      candidates.push(['description', column('description')])
-      candidates.push(['related', relatedText(values.related, wordOfId)])
-      break
-    case 'doc':
-      candidates.push(['description', column('description')])
-      break
-    case 'command':
-      candidates.push(['command', code('command')])
-      candidates.push(['cwd', column('cwd')])
-      candidates.push(['description', column('description')])
-      break
-    case 'url':
-      candidates.push(['url', column('url')])
-      candidates.push(['description', column('description')])
-      break
-    case 'skill':
-      candidates.push(['skill', code('skill')])
-      candidates.push(['description', column('description')])
-      break
-    case 'tool':
-      candidates.push(['tool', code('tool')])
-      candidates.push(['description', column('description')])
-      break
-    case 'path':
-      candidates.push(['path', code('path')])
-      candidates.push(['description', column('description')])
-      break
-    case 'env':
-      candidates.push(['url', column('url')])
-      candidates.push(['port', column('port')])
-      candidates.push(['description', column('description')])
-      break
-    case 'avoid':
-      candidates.push(['replacement', column('replacement')])
-      break
-  }
-  return candidates.flatMap(([name, value]) => (value === undefined ? [] : [{ name, value }]))
+  const definition: AliasTypeDefinition = ALIAS_TYPE_DEFINITIONS[type]
+  return definition.contextKeys.flatMap((key) => {
+    const value = key === 'related' ? relatedText(values.related, wordOfId) : textOf(values[key])
+    if (value === undefined) return []
+    return [{ name: key, value: definition.codeKeys.includes(key) ? `\`${value}\`` : value }]
+  })
 }
 
 // 拡張子を除いたファイル名

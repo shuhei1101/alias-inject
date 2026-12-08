@@ -21,31 +21,6 @@ data_models:
       - name: entries
         type: Entry[]
         description: 選んだ単語（選んだ順）。利用者の画面に表示する行の組み立てに使用する
-constants:
-  - name: SECTION_HEADINGS
-    title: セクションの見出し
-    container: hooks/lib/context.ts
-    usecase: 共通
-    summary: 引用の種類ごとのセクションの見出し。並びがセクションの順
-    entries:
-      - key: term
-        value: 用語
-      - key: doc
-        value: 文書
-      - key: command
-        value: コマンド
-      - key: url
-        value: URL
-      - key: skill
-        value: スキル
-      - key: tool
-        value: ツール
-      - key: path
-        value: パス
-      - key: env
-        value: 環境
-      - key: avoid
-        value: 使用しない単語
 functions:
   - name: entryKey
     title: 記録のキー
@@ -104,7 +79,7 @@ functions:
       description: 文脈の Markdown
     process: |-
       1. 先頭に `# {heading}` を配置する
-      2. 単語を type ごとのセクションに分け、SECTION_HEADINGS の順に並べる。各セクションは空行の後に `## {見出し}` と空行を配置する。セクションの中は選んだ順で、出所や `aliases` の要素が違っても同じセクションに並べる
+      2. 単語を type ごとのセクションに分け、引用の種類ごとの定義（ALIAS_TYPE_DEFINITIONS）の種類の順に並べる。各セクションは空行の後に `## {種類の heading}` と空行を配置する。セクションの中は選んだ順で、出所や `aliases` の要素が違っても同じセクションに並べる
       3. 単語ごとに `- {word}（id: {id}）` と、fields の各要素を `  - {name}: {value}` で並べる
       4. 行を改行でつないで返却する（末尾に改行を付けない）
     unit_tests:

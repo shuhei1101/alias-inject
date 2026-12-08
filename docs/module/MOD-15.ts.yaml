@@ -5,6 +5,44 @@ lead: 設定ファイルのパスの取得・検証・既定値の適用と、�
 test_files:
   - tests/unit/hooks/lib/config.test.ts
 data_models:
+  - name: ScopeValues
+    title: 共通のキーの値
+    container: hooks/lib/config.ts
+    usecase: 共通
+    role: DTO
+    summary: '`global` と `projects` の要素に共通するキーの、検証した値。キーは設定ファイルのスキーマの `$defs.scope.properties` のキーと同じ'
+    description: キーの集合が `keyof typeof SETTINGS_SCHEMA.$defs.scope.properties` と一致しないと型の確認が失敗するように記載する。既定値はスキーマのキーの `default` から取る。
+    properties:
+      - name: enabled
+        type: boolean
+        description: 全体のオンオフ
+      - name: repositories
+        type: RepositoryConfig[]
+        description: 参照するリポジトリのうち有効で検証を通ったもの
+      - name: aliases
+        type: AliasConfig[]
+        description: '`aliases` のうち有効でスキーマの検証を通ったもの'
+      - name: origins
+        type: OriginKey[] | null
+        description: 対象にする出所。null はすべての出所が対象
+      - name: max_items
+        type: number
+        description: 1 回に追加する単語の上限
+      - name: max_chars
+        type: number
+        description: 1 回に追加する文脈の文字数の上限
+      - name: exclude
+        type: string[]
+        description: 照合しない単語（正規化前のまま）
+      - name: exclude_tools
+        type: string[]
+        description: 結果を照合しないツールの名前
+      - name: heading
+        type: string
+        description: 文脈の先頭の見出し
+      - name: show_added
+        type: boolean
+        description: 追加した単語を利用者の画面に表示するか
   - name: RepositoryConfig
     title: 参照するリポジトリの設定
     container: hooks/lib/config.ts
@@ -23,130 +61,49 @@ data_models:
     container: hooks/lib/config.ts
     usecase: 共通
     role: DTO
-    summary: 検証して既定値を適用した設定ファイルの内容
+    summary: 検証して既定値を適用した設定ファイルの内容。ScopeValues に下のプロパティを加えたもの
+    inherits: ScopeValues
     properties:
-      - name: enabled
-        type: boolean
-        description: 全体のオンオフ。既定 true
-      - name: repositories
-        type: RepositoryConfig[]
-        description: '`global.repositories` のうち有効で検証を通ったもの（`baseDir` は `config`）'
-      - name: aliases
-        type: AliasConfig[]
-        description: '`global.aliases` のうち有効でスキーマの検証を通ったもの'
-      - name: origins
-        type: OriginKey[] | null
-        description: 対象にする出所。null はすべての出所が対象
-      - name: maxItems
-        type: number
-        description: 1 回に追加する単語の上限。既定 20
-      - name: maxChars
-        type: number
-        description: 1 回に追加する文脈の文字数の上限。既定 4000
-      - name: exclude
-        type: string[]
-        description: 照合しない単語（正規化前のまま）。既定 []
-      - name: heading
-        type: string
-        description: 文脈の先頭の見出し。既定 `この発言に出る用語`
       - name: projects
         type: ProjectConfig[]
         description: '`projects` のうち `match` を持つ要素（設定ファイルの順）'
       - name: warnings
         type: string[]
         description: 除外した要素と無視した値の理由。呼び出し元が debug log に出す
-      - name: excludeTools
-        type: string[]
-        description: 結果を照合しないツールの名前。既定 []
-      - name: showAdded
-        type: boolean
-        description: 追加した単語を利用者の画面に表示するか。既定 true
   - name: Settings
     title: 実効の設定
     container: hooks/lib/config.ts
     usecase: 共通
     role: DTO
     summary: 起動したプロジェクトに該当する `projects` の要素を重ね、パスを絶対パスにした設定
+    description: "`Omit<ScopeValues, 'repositories' | 'aliases'>` に下のプロパティを加えたもの。他のキーは、`exclude`・`exclude_tools` が Config の値の後ろに該当した projects の値を並べたもの、それ以外が Config の値を該当した projects の undefined でない値で置き換えたもの。"
     properties:
-      - name: enabled
-        type: boolean
-        description: Config の enabled
       - name: repositories
         type: string[]
         description: 参照する `project-index.yaml` の絶対パス。global の後ろに該当した projects を並べ、同じパスは先の 1 つだけを残す
       - name: aliases
         type: ResolvedAlias[]
         description: 設定ファイルの `aliases` の要素。global の後ろに該当した projects を並べ、先の要素と `id` が重なる要素を除外したもの。`origin` は設定ファイルの絶対パス
-      - name: origins
-        type: OriginKey[] | null
-        description: Config の origins
-      - name: maxItems
-        type: number
-        description: Config の maxItems
-      - name: maxChars
-        type: number
-        description: Config の maxChars
-      - name: exclude
-        type: string[]
-        description: Config の exclude
-      - name: heading
-        type: string
-        description: Config の heading
       - name: warnings
         type: string[]
         description: '`id` が重なって除外した `aliases` の要素の理由。呼び出し元が debug log に出す'
-      - name: excludeTools
-        type: string[]
-        description: Config の excludeTools の後ろに、該当した projects の excludeTools を並べたもの
-      - name: showAdded
-        type: boolean
-        description: Config の showAdded
   - name: ProjectConfig
     title: プロジェクトの設定
     container: hooks/lib/config.ts
     usecase: 共通
     role: DTO
-    summary: 検証を通った `projects` の 1 要素。記載したキーだけが値を持ち、記載しないキー・誤った値は undefined
+    summary: 検証を通った `projects` の 1 要素
+    description: '`Partial<ScopeValues>` に `match` を加えたもの。並びのキー（`repositories`・`aliases`・`exclude`・`exclude_tools`）は記載しないとき []、他のキーは記載しないとき・誤った値のとき undefined。`origins` は記載したときだけ null か並びにする。`repositories` の `baseDir` は `project`。'
     properties:
       - name: match
         type: string
         description: プロジェクトの一致の条件
-      - name: enabled
-        type: boolean | undefined
-        description: 置き換える全体のオンオフ
-      - name: repositories
-        type: RepositoryConfig[]
-        description: 後ろに追加する参照するリポジトリ（`baseDir` は `project`）。記載しないときは []
-      - name: aliases
-        type: AliasConfig[]
-        description: 後ろに追加する `aliases` の要素。記載しないときは []
-      - name: origins
-        type: OriginKey[] | null | undefined
-        description: 置き換える出所。null はすべての出所が対象（global と同じ規則）、undefined は記載していない
-      - name: maxItems
-        type: number | undefined
-        description: 置き換える単語の上限
-      - name: maxChars
-        type: number | undefined
-        description: 置き換える文字数の上限
-      - name: exclude
-        type: string[]
-        description: 後ろに追加する照合しない単語。記載しないときは []
-      - name: heading
-        type: string | undefined
-        description: 置き換える見出し
-      - name: excludeTools
-        type: string[]
-        description: 後ろに追加する結果を照合しないツールの名前。記載しないときは []
-      - name: showAdded
-        type: boolean | undefined
-        description: 置き換える表示のオンとオフ
 enums:
   - name: OriginKey
     title: 対象にする出所
     container: hooks/lib/config.ts
     usecase: 共通
-    summary: 設定の `origins` に記載できる値
+    summary: 設定の `origins` に記載できる値。設定ファイルのスキーマの `$defs.scope.properties.origins.items.enum` の要素の union
     values:
       - value: user
         title: 利用者の入力
@@ -238,7 +195,7 @@ functions:
         type: Record<string, unknown>
         required: true
         passing: positional
-        description: '`aliases` の要素を検証するスキーマのルート'
+        description: 設定ファイルのスキーマのルート
     returns:
       type: Config
       description: 検証した設定
@@ -248,55 +205,56 @@ functions:
     process: |-
       1. 最上位がマッピングでなければ ConfigError を投げる
       2. `global` がマッピングでなければ空のマッピングとして扱う
-      3. `enabled`・`show_added` は真偽値ならその値、それ以外は true
-      4. `repositories` の各要素を検証する（repositories の要素の検証）。無効の要素は飛ばし、除外した要素は理由を warnings に入れる
-      5. `aliases` に aliases の取り出し（path は `global.aliases`）を適用し、理由を warnings につなぐ
-      6. 4・5 で並びでない値を記載したときは、warnings に入れて [] にする。記載しないときは []
-      7. `origins` が並びのとき、`user`・`plugin` だけを重複を除いて残す。残りが 0 件、または並びでない・記載しないときは null（すべての出所が対象）。無視した値は warnings に入れる
-      8. `max_items`・`max_chars` は 1 以上の整数ならその値、それ以外は既定値（記載して誤っているときは warnings に入れる）
-      9. `exclude`・`exclude_tools` は文字列の要素だけを残す。`heading` は空でない文字列ならその値、それ以外は既定値
-      10. `projects` の各要素のうち `match` が空でない文字列のものを残し、`match` の無い要素は warnings に入れる
-      11. 残した要素の `global` と同じキーを 3〜9 と同じ規則で検証して ProjectConfig にする（`repositories` の `baseDir` は `project`、`aliases` の path は `projects[{位置}].aliases`）。既定値は当てず、記載しないキー・誤った値は undefined（`repositories`・`aliases`・`exclude`・`exclude_tools` は []）にする。`origins` は記載したときだけ 7 の規則で null か並びにする
+      3. `global` を共通のキーの検証（path は `global`、baseDir は `config`、useDefaults は true）にかける
+      4. `projects` を記載して並びでなければ、値の検証の理由に `。記載しなかったものとして扱います` を付けて warnings に入れ、[] にする
+      5. `projects` の要素を並びの要素の絞り込み（schema は `$defs.project_key`、path は `projects`、skipDisabled は false）にかけ、残った要素を共通のキーの検証（path は `projects[{位置}]`、baseDir は `project`、useDefaults は false）にかけて `match` を加え、ProjectConfig にする
+      6. 3〜5 の warnings を順につなぐ
     callees:
-      - MOD-15#functions[parseRepositoryConfig]
-      - MOD-2#functions[parseAliases]
+      - MOD-15#functions[parseScope]
+      - MOD-3#functions[filterItems]
     unit_tests:
       - name: test_parse_config
         case: 正常
         summary: 全キーを記載した設定を参照する
-        condition: settings.sample.yaml と同じ全キーを記載した値と、リポジトリのスキーマ
+        condition: settings.sample.yaml と同じ全キーを記載した値と、設定ファイルのスキーマ
         mock: なし
         expected: 各値が記載したとおりで、warnings が空
       - name: test_parse_config_when_keys_omitted
         case: 正常
-        summary: 記載しないキーは既定値になる
+        summary: 記載しないキーはスキーマの既定値になる
         condition: '`global: {}` だけ'
         mock: なし
-        expected: enabled が true、repositories・aliases が []、origins が null、maxItems が 20、maxChars が 4000、exclude が []、excludeTools が []、heading が `この発言に出る用語`、projects が []、warnings が空
+        expected: enabled・show_added が true、repositories・aliases・exclude・exclude_tools が []、origins が null、max_items が 20、max_chars が 4000、heading が `この発言に出る用語`、projects が []、warnings が空
       - name: test_parse_config_when_alias_invalid
         case: 正常
         summary: スキーマに合わない aliases の要素と、並びでない repositories・aliases は除外して理由を残す
         condition: '`global.aliases` に `alias_type: memo` の行と正しい要素、`projects` の要素に `repositories: a` と `aliases: b`'
         mock: なし
-        expected: aliases が正しい要素の 1 件、projects の repositories・aliases が []。warnings に `global.aliases[0]`・`repositories`・`aliases` の理由が入る
+        expected: aliases が正しい要素の 1 件、projects の repositories・aliases が []。warnings に `global.aliases[0]`・`projects[0].repositories`・`projects[0].aliases` で始まる理由が入る
       - name: test_parse_config_when_origins_empty
         case: 正常
-        summary: 空の並び・許す値の無い並びはすべての出所が対象
+        summary: 空の並び・許可する値の無い並びはすべての出所が対象
         condition: '`origins` が `[]`・`[foo]`・`[user, foo, user]`'
         mock: なし
-        expected: null・null（warnings に foo）・`['user']`（warnings に foo）
+        expected: null・null（warnings に `global.origins[0]` で始まる理由）・`['user']`（warnings に `global.origins[1]` で始まる理由）
       - name: test_parse_config_when_limit_invalid
         case: 正常
         summary: 誤った上限は既定値を使用する
         condition: '`max_items` が 0・`-1`・`1.5`・`"10"`、`max_chars` が 0'
         mock: なし
-        expected: maxItems が 20、maxChars が 4000 で、warnings に理由が入る
+        expected: max_items が 20、max_chars が 4000 で、warnings に `global.max_items`・`global.max_chars` で始まり `記載しなかったものとして扱います` で終わる理由が入る
       - name: test_parse_config_when_project_without_match
         case: 正常
         summary: '`match` の無い projects の要素は除外し、残した要素は記載したキーだけを持つ'
         condition: '`projects` に `match` の無い要素と、`match: sample`・`max_items: 5`・`max_chars: 0` の要素'
         mock: なし
-        expected: 'projects が `match: sample` の 1 件で、maxItems が 5、maxChars・heading・origins・enabled が undefined、repositories・aliases・exclude・excludeTools が []。warnings に `match` の無い要素と `max_chars` の理由が入る'
+        expected: 'projects が `match: sample` の 1 件で、max_items が 5、max_chars・heading・origins・enabled・show_added が undefined、repositories・aliases・exclude・exclude_tools が []。warnings に `projects[0]` で始まり `match` を含む理由と、`projects[1].max_chars` で始まる理由が入る'
+      - name: test_parse_config_when_projects_not_array
+        case: 正常
+        summary: 並びでない projects は記載しなかったものとして扱う
+        condition: '`projects: a`'
+        mock: なし
+        expected: projects が [] で、warnings に `projects` で始まる理由が 1 件入る
       - name: test_parse_config_when_not_mapping
         case: 異常
         summary: 最上位がマッピングでなければ例外
@@ -306,10 +264,16 @@ functions:
         exception: 最上位がマッピングでない
       - name: test_parse_config_show_added
         case: 正常
-        summary: show_added は真偽値だけを読み、それ以外は既定の true
+        summary: show_added は真偽値だけを参照し、それ以外は既定の true
         condition: '`global.show_added` が false、記載しない、文字列 `no` の 3 つ'
         mock: なし
-        expected: showAdded がそれぞれ false・true・true
+        expected: show_added がそれぞれ false・true・true
+      - name: test_parse_config_when_project_disabled
+        case: 正常
+        summary: '`enabled: false` の projects の要素は飛ばさず、enabled を置き換える値として持つ'
+        condition: '`projects` に `match: sample`・`enabled: false` の要素'
+        mock: なし
+        expected: 'projects が `match: sample` の 1 件で、enabled が false、warnings が空'
   - name: matchProject
     title: プロジェクトの一致の判定
     kind: 関数
@@ -380,7 +344,7 @@ functions:
       description: 実効の設定
     process: |-
       1. `config.projects` のうちプロジェクトの一致の判定で該当する要素を、設定ファイルの順に選ぶ
-      2. global の値から始め、選んだ要素を順に重ねる。`repositories`・`aliases`・`exclude`・`excludeTools` は後ろに追加し、それ以外は undefined でない値で置き換える（`origins` の null も置き換える）
+      2. global の値から始め、選んだ要素を順に重ねる。`repositories`・`aliases`・`exclude`・`exclude_tools` は後ろに追加し、それ以外は undefined でない値で置き換える（`origins` の null も置き換える）
       3. 各 `repositories` の `config` を、`baseDir` が `config` なら設定ファイルのフォルダ（親のフォルダ）、`project` なら `projectRoot` を基準にパスの解決を適用し、同じパスは先の 1 つだけを残す
       4. `aliases` に id の重なりの確認を適用し、理由を warnings にする
       5. 残した `aliases` の `paths` を、global の要素は設定ファイルのフォルダ、projects の要素は `projectRoot` を基準にパスの解決を適用して `patterns` にし、`scope` を持つ行は `scope.cwd` を同じ基準でパスの解決を適用して `cwdPatterns` にし（持たない行は undefined）、`origin` を `configPath` にする
@@ -411,10 +375,10 @@ functions:
         expected: repositories が 1 件、aliases が global の terms の 1 件で、warnings に `terms` を含む 1 件
       - name: test_resolve_settings_when_project_overrides
         case: 正常
-        summary: 該当した要素の exclude・excludeTools は追加し、max_items は置き換え、記載しないキーは global のまま
-        condition: global の exclude が `[a]`・excludeTools が `[Bash]`・maxItems が 20・heading が既定、該当する 2 要素が順に exclude `[b]`・excludeTools `[Grep]`・maxItems 5 と maxItems 3・origins null（global は `['user']`）
+        summary: 該当した要素の exclude・exclude_tools は追加し、max_items は置き換え、記載しないキーは global のまま
+        condition: global の exclude が `[a]`・exclude_tools が `[Bash]`・max_items が 20・heading が既定、該当する 2 要素が順に exclude `[b]`・exclude_tools `[Grep]`・max_items 5 と max_items 3・origins null（global は `['user']`）
         mock: なし
-        expected: exclude が `[a, b]`、excludeTools が `[Bash, Grep]`、maxItems が 3、origins が null、heading が既定
+        expected: exclude が `[a, b]`、exclude_tools が `[Bash, Grep]`、max_items が 3、origins が null、heading が既定
       - name: test_resolve_settings_when_cwd_scope
         case: 正常
         summary: '`scope.cwd` を `paths` と同じ基準で解決し、記載しない行は undefined'
@@ -426,7 +390,7 @@ functions:
         summary: 該当した projects の show_added で置き換える
         condition: '`global.show_added` が true、該当する projects の要素の `show_added` が false'
         mock: なし
-        expected: showAdded が false
+        expected: show_added が false
   - name: isOriginAllowed
     title: 出所の判定
     kind: 関数
@@ -466,52 +430,69 @@ functions:
         condition: '`origins` が null で、`kind` が `composer`・`plugin`・`task-notification`'
         mock: なし
         expected: どれも true
-  - name: parseRepositoryConfig
-    title: repositories の要素の検証
+  - name: parseScope
+    title: 共通のキーの検証
     kind: 関数
     container: hooks/lib/config.ts
     usecase: 共通
-    summary: '`repositories` の 1 要素を検証し、有効なら RepositoryConfig を返却する'
+    summary: '`global` か `projects` の 1 要素の共通のキーを、設定ファイルのスキーマのキーごとに検証する。誤った値は記載しなかったものとして理由を残す'
     scope: internal
     is_async: false
     args:
       - name: value
-        type: unknown
+        type: Record<string, unknown>
         required: true
-        passing: positional
-        description: '`repositories` の 1 要素'
+        passing: keyword
+        description: '`global` か `projects` の 1 要素'
+      - name: root
+        type: Record<string, unknown>
+        required: true
+        passing: keyword
+        description: 設定ファイルのスキーマのルート
+      - name: path
+        type: string
+        required: true
+        passing: keyword
+        description: '`global` か `projects[{位置}]`。理由に使用する'
       - name: baseDir
         type: "'config' | 'project'"
         required: true
-        passing: positional
-        description: 相対パスの基準
+        passing: keyword
+        description: '`repositories` の相対パスの基準'
+      - name: useDefaults
+        type: boolean
+        required: true
+        passing: keyword
+        description: 記載しないキーにスキーマの `default` を適用するか（`global` は true、`projects` の要素は false）
     returns:
-      type: RepositoryConfig | null | string
-      description: '検証を通った設定、`enabled: false` のとき null、除外したときは理由'
+      type: '{ values: Partial<ScopeValues>; warnings: string[] }'
+      description: '検証した値と、除外した要素・無視した値の理由'
     process: |-
-      1. マッピングでなければ理由を返却する
-      2. `enabled` を記載して真偽値でなければ理由を返却し、false なら null を返却する
-      3. `config` が空でない文字列でなければ、`config` を含む理由を返却する
-      4. `config` と baseDir を返却する
+      1. スキーマの `$defs.scope.properties` のキーごとに、value に記載した値を 2・3 で検証する。記載しないキーは 4 へ進む
+      2. キーのスキーマの `type` が `array` のキー
+         - 値が並びでなければ、`{path}.{キー}` をパスにした `type: array` の値の検証の理由に `。記載しなかったものとして扱います` を付けて warnings に入れ、記載しなかったものとする
+         - `aliases` は行の取り出し（schema は `$defs.alias`、path は `{path}.aliases`）、他のキーは並びの要素の絞り込み（schema はキーの `items`、path は `{path}.{キー}`）にかけ、理由を warnings に入れる
+         - `repositories` は残った要素を `config` と baseDir の RepositoryConfig にする
+         - `origins` は残った値の重複を除き、0 件なら null にする
+      3. 他のキーは、値を `{path}.{キー}` をパスにしてキーのスキーマで検証し（値の検証）、理由があれば `{理由を「、」でつなぐ}。記載しなかったものとして扱います` を warnings に入れ、記載しなかったものとする
+      4. 記載しなかったキーは、useDefaults が true ならキーのスキーマの `default`（`origins` は null）、false なら並びのキーは []（`origins` は undefined）、他のキーは undefined にする
     unit_tests:
-      - name: test_parse_repository_config
+      - name: test_parse_scope_when_invalid
         case: 正常
-        summary: '`config` を参照し、`enabled` を記載しない要素は有効'
-        condition: '`config: ../knowledge/project-index.yaml` と、それに `enabled: true` を追加した要素'
+        summary: 誤った値は記載しなかったものとし、理由を残す
+        condition: "path が `global`、useDefaults が true で、`max_items: 0`・`heading: ''`・`enabled: no`（文字列）・`exclude: a`・`origins: [user, foo, user]`・`repositories: [{config: a}, {config: ''}]`"
         mock: なし
-        expected: どちらも config が記載したままの RepositoryConfig
-      - name: test_parse_repository_config_when_disabled
+        expected: max_items が 20、heading が `この発言に出る用語`、enabled が true、exclude が []、origins が `['user']`、repositories が config `a` の 1 件。warnings が `global.max_items`・`global.heading`・`global.enabled`・`global.exclude`・`global.origins[1]`・`global.repositories[1]` で始まる 6 件で、初めの 4 件は `記載しなかったものとして扱います` で終わる
+      - name: test_parse_scope_without_defaults
         case: 正常
-        summary: '`enabled: false` は null'
-        condition: '`config` と `enabled: false` を持つ要素'
+        summary: useDefaults が false のときは記載しないキーを undefined か [] にする
+        condition: 'path が `projects[0]`、useDefaults が false で、`{max_items: 5}`'
         mock: なし
-        expected: 'null'
-      - name: test_parse_repository_config_when_invalid
-        case: 正常
-        summary: 誤った要素は理由を返却する
-        condition: "文字列 `a`、`config` が無い要素、`config: ''`、`enabled: 'no'`"
-        mock: なし
-        expected: どれも文字列の理由で、無い・誤ったキーの名前を含む
+        expected: max_items が 5、max_chars・heading・enabled・show_added・origins が undefined、repositories・aliases・exclude・exclude_tools が []、warnings が空
+    callees:
+      - MOD-3#functions[validateSchema]
+      - MOD-3#functions[filterItems]
+      - MOD-2#functions[parseAliases]
 tags:
   - name: topic:設定ファイル
     main: true
@@ -521,3 +502,8 @@ tags:
   - name: action:組み立て
   - name: topic:モジュール
   - name: tool:typescript
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | ScopeValues・parseScope | parseScope・既定値・DEFAULT_MAX_ITEMS・ORIGIN_KEYS・設定のキー | `config.ts` の手作業の `parseScope`・`parseRepositoryConfig`・既定値の定数・`ORIGIN_KEYS`、Config・ProjectConfig・Settings の同じキーの並び | 既存を広げる（手作業の検証と既定値・キーの並びを、設定ファイルのスキーマのキーごとの検証と `default` に置き換え、型は ScopeValues を共有する） |

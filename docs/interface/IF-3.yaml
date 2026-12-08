@@ -481,7 +481,7 @@ flows:
         notes: '-'
       - name: project-index.yaml
         description: '`documents` に、正常系の用語の行に加え、`id: bad`・`paths: [bad/*.yaml]`・`alias_type: term` で `metadata.name` を空の文字列で記載した行、`id: unknown`・`paths: [unknown/*.yaml]` で `alias_type` が `glossary` の行、正常系の行と同じ `id: terms` で `paths: [dup/*.yaml]` の行を持つ'
-        notes: '`metadata` の値は 1 文字以上の列名の文字列だけを許し、`alias_type` は 9 つの値だけを許す'
+        notes: '`metadata` の値は 1 文字以上の列名の文字列だけを許し、`alias_type` は引用の種類の値だけを許す'
       - name: 用語の YAML
         description: 正常系に加え、`/repo/knowledge/bad/` に文書 term-x、`/repo/knowledge/unknown/` に文書 term-v、`/repo/knowledge/dup/` に文書 term-z を持つ
         notes: '-'
@@ -1179,7 +1179,7 @@ response_example: |
     - cwd: /mnt/c/Users/shuhe/repo/ai-monitor
     - description: 依存を入れる
   ```
-response_notes: '文脈は `# {heading}` の下に、`alias_type` ごとの `## {見出し}`（term: 用語 / doc: 文書 / command: コマンド / url: URL / skill: スキル / tool: ツール / path: パス / env: 環境 / avoid: 使用しない単語 の順）と単語ごとの箇条書きで並べる。どのリポジトリ・どの行の単語も、同じ `alias_type` なら 1 つのセクションに並べる。単語は文書の `name` の値にする。箇条書きの子には `alias_type` ごとのキー（term: `description`・`related` / doc: `description` / command: `command`・`cwd`・`description` / url: `url`・`description` / skill: `skill`・`description` / tool: `tool`・`description` / path: `path`・`description` / env: `url`・`port`・`description` / avoid: `replacement`）のうち値のあるものだけを並べる。`alias_type` が term の文書の `avoid` のやめた言い方は、やめた言い方ごとに `## 使用しない単語` のセクションの項目にし、単語はやめた言い方の値、`id` は用語の `id`、子は `replacement` に用語の単語（`name` の値）を並べる。command の `command` と、skill の `skill`・tool の `tool`・path の `path` の値はインラインコード（バッククォート）で囲む。'
+response_notes: '文脈は `# {heading}` の下に、`alias_type` ごとの `## {見出し}` と単語ごとの箇条書きで並べる。見出しとセクションの順・箇条書きの子に並べるキー・値をインラインコード（バッククォート）で囲むキーは、[引用の種類ごとの定義](id:CFG-1#notes.引用の種類ごとの定義) の表に従う。どのリポジトリ・どの行の単語も、同じ `alias_type` なら 1 つのセクションに並べる。単語は文書の `name` の値にする。箇条書きの子には表のキーのうち値のあるものだけを並べる。`alias_type` が term の文書の `avoid` のやめた言い方は、やめた言い方ごとに `## 使用しない単語` のセクションの項目にし、単語はやめた言い方の値、`id` は用語の `id`、子は `replacement` に用語の単語（`name` の値）を並べる。'
 exceptions:
   - name: なし（正常終了）
     condition: 照合して文脈を追加したか、追加する単語が無く受け取ったまま返却した
@@ -1193,10 +1193,10 @@ exceptions:
     condition: '`repositories` の要素の `config` が指す `project-index.yaml` が無い・読み込めない・書式が誤っているか、`documents` が並びでない'
     notes: '例外を外へ出さず、`$.ui.log(text, { to: "debug" })` で `project-index.yaml` のパスと理由を debug log に出し、そのリポジトリの行だけを照合から除外する'
   - name: なし（スキーマに合わない行）
-    condition: '設定ファイルの `aliases` の行か、`project-index.yaml` の `documents` のうち `alias_type` を持つ行が `schemas/aliases.schema.yaml` に合わない（旧構造の要素・9 つに無い `alias_type`・列名の文字列でない `metadata` の値・1 つ以上の文字列の並びでない `scope.cwd` を含む）か、`project-index.yaml` の `documents` の行が行の `alias_type` を持たず `metadata.alias_type` を持つか、同じ出所の中で先の行と `id` が重なる'
+    condition: '設定ファイルの `aliases` の行か、`project-index.yaml` の `documents` のうち `alias_type` を持つ行が `schemas/aliases.schema.yaml` に合わない（旧構造の要素・引用の種類に無い `alias_type`・列名の文字列でない `metadata` の値・1 つ以上の文字列の並びでない `scope.cwd` を含む）か、`project-index.yaml` の `documents` の行が行の `alias_type` を持たず `metadata.alias_type` を持つか、同じ出所の中で先の行と `id` が重なる'
     notes: '例外を外へ出さず、`$.ui.log(text, { to: "debug" })` で出所（`project-index.yaml` か設定ファイルのパス）・行の `id`（無ければ並びの位置）・理由を debug log に出し、その行だけを照合から除外する'
   - name: なし（必須の値が空の文書）
-    condition: 文書ごとに解決した `metadata` の値で、`alias_type` の必須のキーの値が空（env は `url`・`port` の両方が空）
+    condition: 文書ごとに解決した `metadata` の値で、`alias_type` の必須のキー（[引用の種類ごとの定義](id:CFG-1#notes.引用の種類ごとの定義) の表）の値が空（1 つ以上を求めるキーの組は全てが空）
     notes: '例外を外へ出さず、`$.ui.log(text, { to: "debug" })` で YAML のパス・文書の `id`（空なら `records` の並びの位置）・空のキーを debug log に出し、その文書だけを照合から除外する'
   - name: なし（照合条件が誤っている文書）
     condition: '文書の `inject_when` の値が制約『照合条件』に合わない（例: 知らないキー・空の束・4 レイヤー以上の入れ子・`text` 以外の `field`・`contains`・`not_contains` 以外の `op`・空の `values`・文字列でない `values` の要素・`any`・`all` 以外の `match`・真偽値でない `case_sensitive`）'

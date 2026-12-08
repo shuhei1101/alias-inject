@@ -1,7 +1,7 @@
 id: MOD-3
 visibility: internal
 title: プラグイン / スキーマ / schema.ts
-lead: '外部のライブラリを使用せず同梱したスキーマのオブジェクトで行うエイリアスの元の行の検証を受け持ち、検証が解釈するキーワードを修正するときに参照する。'
+lead: '外部のライブラリを使用せず同梱したスキーマのオブジェクトで行う、エイリアスの元の行と設定ファイルの検証を受け持ち、検証が解釈するキーワードを修正するときに参照する。'
 test_files:
   - tests/unit/hooks/lib/schema.test.ts
 classes:
@@ -21,7 +21,7 @@ constants:
     container: hooks/lib/schema.ts
     usecase: 共通
     summary: 値の検証で解釈するキーワード
-    value: '`type`・`enum`・`const`・`required`・`properties`・`additionalProperties`・`items`・`minItems`・`minLength`・`allOf`・`anyOf`・`if`・`then`・`$ref`・`$defs`'
+    value: '`type`・`enum`・`const`・`required`・`properties`・`additionalProperties`・`items`・`minItems`・`minLength`・`minimum`・`allOf`・`anyOf`・`if`・`then`・`$ref`・`$defs`'
   - name: ANNOTATION_KEYWORDS
     title: スキップするキーワード
     container: hooks/lib/schema.ts
@@ -44,7 +44,7 @@ functions:
       - name: SchemaError
         condition: ALIAS_SCHEMA が解釈しないキーワードか解けない `$ref` を含む
     process: |-
-      1. ALIAS_SCHEMA をキーワードの確認にかける
+      1. ALIAS_SCHEMA をキーワードの確認（source は `schemas/aliases.schema.yaml`）にかける
       2. ALIAS_SCHEMA を返却する
     callees:
       - MOD-3#functions[checkKeywords]
@@ -69,6 +69,11 @@ functions:
         required: true
         passing: positional
         description: スキーマのルート
+      - name: source
+        type: string
+        required: true
+        passing: positional
+        description: スキーマの元のファイルのパス。SchemaError のメッセージの先頭に付ける
     returns:
       type: void
       description: 何も返却しない
@@ -78,21 +83,21 @@ functions:
     process: |-
       1. ルートからスキーマのマッピングをたどり、各キーが VALIDATION_KEYWORDS か ANNOTATION_KEYWORDS にあるかを確認する
       2. `properties`・`$defs` の値の各要素、`items`・`if`・`then`・マッピングの `additionalProperties`、`allOf`・`anyOf` の各要素をスキーマとしてたどる。`enum`・`const`・`required`・`default`・`examples` の中はたどらない
-      3. 無いキーは、そのキーまでのパスとキーの名前で SchemaError を投げる
+      3. 無いキーは、source とそのキーまでのパスとキーの名前で SchemaError を投げる
       4. `$ref` は `#/$defs/{名前}` の書式で、ルートの `$defs` にその名前があることを確認し、無ければ SchemaError を投げる
     unit_tests:
       - name: test_check_keywords
         case: 正常
         summary: リポジトリのスキーマは例外にならない
-        condition: ALIAS_SCHEMA
+        condition: ALIAS_SCHEMA と SETTINGS_SCHEMA
         mock: なし
-        expected: 例外にならない
+        expected: どちらも例外にならない
       - name: test_check_keywords_when_unsupported
         case: 異常
         summary: 解釈しないキーワードと解けない `$ref` は例外
-        condition: "`$defs.alias.properties.id` に `pattern` を追加した値、`anyOf` の要素に `pattern` を追加した値、`$ref: '#/$defs/none'` を持つ値"
+        condition: "`$defs.alias.properties.id` に `pattern` を追加した値、`anyOf` の要素に `pattern` を追加した値、`$ref: '#/$defs/none'` を持つ値。source は `schemas/x.schema.yaml`"
         mock: なし
-        expected: どれも SchemaError で、メッセージに `pattern` か `#/$defs/none` を含む。`anyOf` の値のメッセージは `anyOf` を含むパスを持つ
+        expected: どれも SchemaError で、メッセージが `schemas/x.schema.yaml` と、`pattern` か `#/$defs/none` を含む。`anyOf` の値のメッセージは `anyOf` を含むパスを持つ
         exception: 解釈しないキーワード・解けない `$ref`
   - name: validateSchema
     title: 値の検証
@@ -139,7 +144,7 @@ functions:
          - `properties` にあるキーは、`{パス}.{キー}` でそのスキーマを検証する
          - `additionalProperties` が false なら、`properties` に無いキーごとに理由を加える。マッピングなら、そのキーをそのスキーマで検証する
       5. 値が並びの場合、要素の数が `minItems` より少なければ理由を加え、`items` があれば各要素を `{パス}[{位置}]` で検証する
-      6. 値が文字列の場合、コードポイントの数が `minLength` より少なければ理由を加える
+      6. 値が文字列の場合、コードポイントの数が `minLength` より少なければ理由を加える。値が数値の場合、`minimum` より小さければ `{パス}: {minimum} 以上が必要です` を加える
       7. `allOf` の各要素で同じパスを検証した結果を加える。`if` で検証した結果が空なら、`then` で検証した結果を加える
       8. `anyOf` の各要素で同じパスを検証し、どれかの結果が空なら何も加えない。どれも空でなければ、全ての要素の結果を加える
       9. スキップするキーワードは見ない
@@ -186,6 +191,119 @@ functions:
         condition: 'ALIAS_SCHEMA で、`scope: {cwd: [/repo/a/**]}`・`scope: {cwd: []}`・`scope: {cwd: /repo/a/**}`・`scope: {cwd: [1]}`・`scope: {path: [/repo/a]}` の行'
         mock: なし
         expected: 1 件目は空。2〜4 件目は `aliases[0].scope.cwd` を含む理由、5 件目は `aliases[0].scope` を含む理由
+      - name: test_validate_schema_when_minimum
+        case: 正常
+        summary: '`minimum` より小さい数値を返却する'
+        condition: '`{type: integer, minimum: 1}` のスキーマで、0 と 1 の値'
+        mock: なし
+        expected: 0 は `1 以上が必要です` を含む理由、1 は空
+  - name: loadSettingsSchema
+    title: 設定ファイルのスキーマの読み込み
+    kind: 関数
+    container: hooks/lib/schema.ts
+    usecase: 共通
+    summary: 同梱の設定ファイルのスキーマのキーワードを確認して返却する
+    scope: public
+    is_async: false
+    returns:
+      type: Record<string, unknown>
+      description: 設定ファイルのスキーマのルート（SETTINGS_SCHEMA）
+    exceptions:
+      - name: SchemaError
+        condition: SETTINGS_SCHEMA が解釈しないキーワードか解けない `$ref` を含む
+    process: |-
+      1. SETTINGS_SCHEMA をキーワードの確認（source は `schemas/settings.schema.yaml`）にかける
+      2. SETTINGS_SCHEMA を返却する
+    callees:
+      - MOD-3#functions[checkKeywords]
+    unit_tests:
+      - name: test_load_settings_schema
+        case: 正常
+        summary: 同梱の設定ファイルのスキーマを返却する
+        condition: 引数なし
+        mock: なし
+        expected: '`properties` に `global`・`projects`、`$defs` に `scope`・`project_key`・`repository`・`alias` を持つマッピングを返却する'
+  - name: filterItems
+    title: 並びの要素の絞り込み
+    kind: 関数
+    container: hooks/lib/schema.ts
+    usecase: 共通
+    summary: 並びの各要素をスキーマで検証し、合う要素を元の位置つきで残す。合わない要素は除外して理由を残す
+    scope: public
+    is_async: false
+    args:
+      - name: root
+        type: Record<string, unknown>
+        required: true
+        passing: keyword
+        description: '`$ref` を解くスキーマのルート'
+      - name: schema
+        type: unknown
+        required: true
+        passing: keyword
+        description: 要素のスキーマ
+      - name: items
+        type: readonly unknown[]
+        required: true
+        passing: keyword
+        description: 絞り込む並び
+      - name: path
+        type: string
+        required: true
+        passing: keyword
+        description: 並びのパス（`global.repositories`・`projects`・`documents` など）。理由に使用する
+      - name: precheck
+        type: "(item: unknown) => 'skip' | string | null"
+        required: false
+        default: undefined
+        passing: keyword
+        description: 検証の前の判定。`skip` は検証せずに飛ばし、文字列はその理由で除外し、null は検証する
+      - name: skipDisabled
+        type: boolean
+        required: false
+        default: 'true'
+        passing: keyword
+        description: マッピングで `enabled` が false の要素を検証せずに飛ばすか。`enabled` を上書きする値として持つ並び（`projects`）は false
+    args_example: |-
+      ```ts
+      filterItems({ root, schema: root.$defs.repository, items: value.repositories, path: 'global.repositories' })
+      ```
+    returns:
+      type: '{ items: { value: unknown; index: number }[]; warnings: string[] }'
+      description: 残った要素と元の並びでの位置（元の並びの順）と、除外した要素の理由
+    process: |-
+      1. 要素ごとに、precheck があれば呼ぶ。`skip` なら飛ばし、文字列ならそれを理由にして 4 へ進む
+      2. skipDisabled が true で、マッピングで `enabled` が false の要素は、検証せずに飛ばす
+      3. 他の要素を `{path}[{位置}]` をパスにして schema で検証する（値の検証）。位置は飛ばした要素を含む元の並びでの位置
+      4. 理由があれば要素を除外し、`{path}[{位置}]（id: {id}）: {理由を「、」でつなぐ}` を warnings に入れる。`（id: {id}）` は要素がマッピングで `id` が空でない文字列のときだけ付ける
+      5. 理由の無い要素を、値と位置の組にして残す
+    callees:
+      - MOD-3#functions[validateSchema]
+    unit_tests:
+      - name: test_filter_items
+        case: 正常
+        summary: 'スキーマに合う要素を位置つきで残し、`enabled: false` の要素は飛ばす'
+        condition: "schema が `{type: object, required: [config], properties: {config: {type: string, minLength: 1}}}`、items が `[{config: a}, {config: b, enabled: false}, {config: ''}, x, {config: c}]`、path が `global.repositories`"
+        mock: なし
+        expected: 'items が `{config: a}`（位置 0）と `{config: c}`（位置 4）。warnings が `global.repositories[2]` と `global.repositories[3]` で始まる 2 件'
+      - name: test_filter_items_when_precheck
+        case: 正常
+        summary: precheck の `skip` は理由なしで飛ばし、文字列はその理由で除外する
+        condition: 'precheck が 1 件目に `skip`、`id: old` の 2 件目に `旧構造です`、3 件目に null を返却する。path が `documents`'
+        mock: なし
+        expected: 'items が 3 件目（位置 2）だけで、warnings が `documents[1]（id: old）: 旧構造です` の 1 件'
+      - name: test_filter_items_when_scalar
+        case: 正常
+        summary: マッピングでない要素の並びも同じ規則で絞る
+        condition: 'schema が `{enum: [user, plugin]}`、items が `[user, foo]`、path が `global.origins`'
+        mock: なし
+        expected: items が `user`（位置 0）だけで、warnings が `global.origins[1]` で始まる 1 件
+      - name: test_filter_items_without_skip_disabled
+        case: 正常
+        summary: 'skipDisabled が false のときは `enabled: false` の要素も検証して残す'
+        condition: 'schema が `{type: object}`、items が `[{match: a, enabled: false}]`、path が `projects`、skipDisabled が false'
+        mock: なし
+        expected: 'items が `{match: a, enabled: false}`（位置 0）で、warnings が空'
 tags:
   - name: topic:スキーマ
     main: true
@@ -193,3 +311,9 @@ tags:
   - name: action:検証
   - name: topic:モジュール
   - name: tool:typescript
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | filterItems | 除外・enabled・warnings・並び・要素の検証 | `alias.ts` の `parseAliases` の要素の検証と除外、`config.ts` の `parseRepositoryConfig` と `repositories`・`origins`・`exclude`・`projects` の要素の手作業の検証 | 既存を広げる（`parseAliases` の要素の検証と除外の手順を取り出し、設定ファイルの並びのキーと共通にする） |
+    | loadSettingsSchema | スキーマの読み込み・loadAliasSchema | `loadAliasSchema` | 既存を広げる（同じ手順で SETTINGS_SCHEMA を返却する関数を並べ、キーワードの確認に元のファイルのパスを指定する） |
