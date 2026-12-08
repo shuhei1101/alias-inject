@@ -104,22 +104,22 @@ settings:
     file: ~/.config/alias-inject/settings.yaml
     type: string
     required: true
-    description: 引用の種類。行の全文書に同じ種類を使用する。追加する列とセクションを決める。term は `description`・`related`、doc は `description`、command は `command`・`cwd`・`description`、url は `url`・`description`、skill は `skill`・`description`、tool は `tool`・`description`、path は `path`・`description`、env は `url`・`port`・`description`、avoid は `replacement` を追加する。セクションの見出しは term が `用語`、doc が `文書`、command が `コマンド`、url が `URL`、skill が `スキル`、tool が `ツール`、path が `パス`、env が `環境`、avoid が `使用しない単語`
+    description: 引用の種類。行の全文書に同じ種類を使用する。追加する列・必須のキー・セクションの見出しは、補足の『引用の種類ごとの定義』の表で決定する
     missing: その要素を照合から除外する
-    allowed: term / doc / command / url / skill / tool / path / env / avoid のどれか。それ以外の値の要素は、スキーマに合わない要素として照合から除外し、理由を debug log に出す
+    allowed: 補足の『引用の種類ごとの定義』の表の種類のどれか。それ以外の値の要素は、スキーマに合わない要素として照合から除外し、理由を debug log に出す
   - key: global.aliases[].metadata.id
     title: 文書の ID
     file: ~/.config/alias-inject/settings.yaml
     type: string
     required: false
-    description: '文書の ID を取る列の名前。どの `alias_type` でも必須。`id` の列を持たない要素の並び（`files.yaml`）を参照する行は、`id: path` のように ID にする列を記載する'
+    description: '文書の ID を取る列の名前。`id` の列を持たない要素の並び（`files.yaml`）を参照する行は、`id: path` のように ID にする列を記載する'
     missing: その文書を照合から除外する
   - key: global.aliases[].metadata.name
     title: 文脈に出す単語
     file: ~/.config/alias-inject/settings.yaml
     type: string
     required: false
-    description: 文脈に出す単語を取る列の名前。`aliases` と合わせて、照合する単語にもなる。どの `alias_type` でも必須。値が空の文書は、`records` を記載しない行ではファイル名（拡張子を除く）、`records` の要素では行の `body_file` が指す列の値のファイル名（拡張子を除く）、それも空なら `id` の値を使用する
+    description: 文脈に出す単語を取る列の名前。`aliases` と合わせて、照合する単語にもなる。値が空の文書は、`records` を記載しない行ではファイル名（拡張子を除く）、`records` の要素では行の `body_file` が指す列の値のファイル名（拡張子を除く）、それも空なら `id` の値を使用する
     missing: 補った後も空なら、その文書を照合から除外する
   - key: global.aliases[].metadata.aliases
     title: 別名
@@ -133,8 +133,8 @@ settings:
     file: ~/.config/alias-inject/settings.yaml
     type: string
     required: false
-    description: 文書の説明を取る列の名前。term・doc では必須、command・url・skill・tool・path・env では任意。avoid では使用しない
-    missing: term・doc ではその文書を照合から除外する。command・url・skill・tool・path・env では説明を追加しない
+    description: 文書の説明を取る列の名前
+    missing: 必須の種類ではその文書を照合から除外する。それ以外の種類では説明を追加しない
   - key: global.aliases[].metadata.related
     title: 関連する文書
     file: ~/.config/alias-inject/settings.yaml
@@ -147,8 +147,8 @@ settings:
     file: ~/.config/alias-inject/settings.yaml
     type: string
     required: false
-    description: '`alias_type` が command のとき、コマンドを取る列の名前。command では必須'
-    missing: command ではその文書を照合から除外する
+    description: '`alias_type` が command のとき、コマンドを取る列の名前'
+    missing: その文書を照合から除外する
   - key: global.aliases[].metadata.cwd
     title: 実行する場所
     file: ~/.config/alias-inject/settings.yaml
@@ -161,7 +161,7 @@ settings:
     file: ~/.config/alias-inject/settings.yaml
     type: string
     required: false
-    description: '`alias_type` が url か env のとき、URL を取る列の名前。url では必須。env では `port` と合わせて 1 つ以上が必須'
+    description: '`alias_type` が url か env のとき、URL を取る列の名前'
     missing: url ではその文書を照合から除外する。env では `port` も無ければその文書を照合から除外し、`port` があれば URL を追加しない
   - key: global.aliases[].metadata.avoid
     title: 使用しない単語
@@ -174,36 +174,36 @@ settings:
     file: ~/.config/alias-inject/settings.yaml
     type: string
     required: false
-    description: '`alias_type` が skill のとき、スキル名を取る列の名前。skill では必須'
-    missing: skill ではその文書を照合から除外する
+    description: '`alias_type` が skill のとき、スキル名を取る列の名前'
+    missing: その文書を照合から除外する
   - key: global.aliases[].metadata.tool
     title: ツール
     file: ~/.config/alias-inject/settings.yaml
     type: string
     required: false
-    description: '`alias_type` が tool のとき、MCP のツール名を取る列の名前。tool では必須'
-    missing: tool ではその文書を照合から除外する
+    description: '`alias_type` が tool のとき、MCP のツール名を取る列の名前'
+    missing: その文書を照合から除外する
   - key: global.aliases[].metadata.path
     title: パス
     file: ~/.config/alias-inject/settings.yaml
     type: string
     required: false
-    description: '`alias_type` が path のとき、ファイルかフォルダのパスを取る列の名前。path では必須。値のパスは展開も解決もせず、そのまま追加する'
-    missing: path ではその文書を照合から除外する
+    description: '`alias_type` が path のとき、ファイルかフォルダのパスを取る列の名前。値のパスは展開も解決もせず、そのまま追加する'
+    missing: その文書を照合から除外する
   - key: global.aliases[].metadata.port
     title: ポート
     file: ~/.config/alias-inject/settings.yaml
     type: string
     required: false
-    description: '`alias_type` が env のとき、ポートを取る列の名前。env では `url` と合わせて 1 つ以上が必須。値が数値なら文字列にして追加する'
+    description: '`alias_type` が env のとき、ポートを取る列の名前。値が数値なら文字列にして追加する'
     missing: '`url` も無ければその文書を照合から除外し、`url` があればポートを追加しない'
   - key: global.aliases[].metadata.replacement
     title: 正しい単語
     file: ~/.config/alias-inject/settings.yaml
     type: string
     required: false
-    description: '`alias_type` が avoid のとき、やめた言い方（`name` と `aliases` の単語）に代えて使用する正しい単語を取る列の名前。avoid では必須'
-    missing: avoid ではその文書を照合から除外する
+    description: '`alias_type` が avoid のとき、やめた言い方（`name` と `aliases` の単語）に代えて使用する正しい単語を取る列の名前'
+    missing: その文書を照合から除外する
   - key: global.aliases[].metadata.inject_when
     title: 照合条件
     file: ~/.config/alias-inject/settings.yaml
@@ -335,3 +335,24 @@ tags:
   - name: topic:設定
   - name: topic:環境変数
   - name: topic:キー
+notes:
+  引用の種類ごとの定義: |-
+    `global.aliases[].alias_type`（と `project-index.yaml` の `documents[].alias_type`）の種類ごとに、文脈のセクションの見出し・文書で値が空であってはならない必須のキー・文脈の箇条書きの子に並べるキーを決める。
+    セクションは表の行の順に並べる。
+    並べるキーは値のあるものだけを並べ、インラインコードの列のキーは値をバッククォートで囲む。
+
+    <!-- table: {"kind": "data"} -->
+
+    | 種類 | 見出し | 必須のキー | 並べるキー | インラインコード |
+    | --- | --- | --- | --- | --- |
+    | term | 用語 | `id`・`name`・`description` | `description`・`related` | - |
+    | doc | 文書 | `id`・`name`・`description` | `description` | - |
+    | command | コマンド | `id`・`name`・`command` | `command`・`cwd`・`description` | `command` |
+    | url | URL | `id`・`name`・`url` | `url`・`description` | - |
+    | skill | スキル | `id`・`name`・`skill` | `skill`・`description` | `skill` |
+    | tool | ツール | `id`・`name`・`tool` | `tool`・`description` | `tool` |
+    | path | パス | `id`・`name`・`path` | `path`・`description` | `path` |
+    | env | 環境 | `id`・`name` と、`url`・`port` の 1 つ以上 | `url`・`port`・`description` | - |
+    | avoid | 使用しない単語 | `id`・`name`・`replacement` | `replacement` | - |
+
+    <!-- /table -->
