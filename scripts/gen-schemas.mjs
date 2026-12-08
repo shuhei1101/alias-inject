@@ -119,7 +119,36 @@ async function checkAliasTypes(aliasSchema) {
   return problems
 }
 
-/** `schemas/` のスキーマから同梱のスキーマを書き出す。check が true のときは書き出さずに一致と引用の種類の一致を確認する */
+/** 設定ファイルのスキーマの共通のキーと既定値を、設定の設計書のキーの一覧・サンプルの設定ファイルと比べ、食い違いの文言を返却する */
+function checkSettingsKeys(settingsSchema) {
+  const properties = settingsSchema.$defs.scope.properties
+  const keys = Object.keys(properties)
+  const problems = []
+  const compareKeys = (file, fileKeys) => {
+    for (const key of keys) if (!fileKeys.includes(key)) problems.push(`${file}: global.${key} がありません`)
+    for (const key of fileKeys) if (!keys.includes(key)) problems.push(`${file}: global.${key} が ${SETTINGS_SCHEMA} にありません`)
+  }
+
+  const configFile = 'docs/config/CFG-1.yaml'
+  const rows = (readYaml(configFile).settings ?? []).filter((row) => /^global\.[^.[\]]+$/.test(row.key ?? ''))
+  compareKeys(configFile, rows.map((row) => row.key.slice('global.'.length)))
+  for (const row of rows) {
+    const key = row.key.slice('global.'.length)
+    if (!(key in properties)) continue
+    const expected = properties[key].default
+    const matches =
+      expected === undefined
+        ? row.default === undefined || String(row.default).startsWith('なし')
+        : String(row.default) === (typeof expected === 'string' ? expected : JSON.stringify(expected))
+    if (!matches) problems.push(`${configFile}: global.${key} の既定値が ${SETTINGS_SCHEMA} と一致しません`)
+  }
+
+  const sampleFile = 'settings.sample.yaml'
+  compareKeys(sampleFile, Object.keys(readYaml(sampleFile).global ?? {}))
+  return problems
+}
+
+/** `schemas/` のスキーマから同梱のスキーマを書き出す。check が true のときは書き出さずに一致と、引用の種類・設定ファイルのキーの一致を確認する */
 async function generateSchemas(check) {
   const aliases = readYaml(ALIASES_SCHEMA)
   const settings = rewriteRefs(readYaml(SETTINGS_SCHEMA))
@@ -148,7 +177,7 @@ async function generateSchemas(check) {
       exitCode = 1
     }
   }
-  for (const problem of await checkAliasTypes(aliases)) {
+  for (const problem of [...(await checkAliasTypes(aliases)), ...checkSettingsKeys(settings)]) {
     console.error(problem)
     exitCode = 1
   }
