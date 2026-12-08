@@ -8,7 +8,7 @@ constants:
     container: hooks/lib/aliases-schema.ts
     usecase: 共通
     summary: '`schemas/aliases.schema.yaml` をパースした値。`scripts/gen-schemas.mjs` が `as const` で生成する'
-    value: '`schemas/aliases.schema.yaml` の中身のオブジェクト（型は `Record<string, unknown>`）'
+    value: '`schemas/aliases.schema.yaml` の中身のオブジェクト'
 tags:
   - name: topic:スキーマ
     main: true

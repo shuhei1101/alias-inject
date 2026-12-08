@@ -70,9 +70,9 @@ categories:
       node scripts/gen-schemas.mjs
       ```
     verification:
-      state: 未確認
-      date: '2026-10-26'
-      detail: '`scripts/gen-schemas.mjs` は作業 PR #154 の実装で作るため、実装の後に確認する'
+      state: 済
+      date: '2026-12-08'
+      detail: '作業 PR #154 の worktree で実行し、書き出した 2 つのファイルが `node scripts/gen-schemas.mjs --check` と一致することを確認した'
   - name: 取り込み前の検査
     commands: 未確定
   - name: 管理作業
