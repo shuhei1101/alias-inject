@@ -149,12 +149,12 @@ functions:
       - name: RepositoryError
         condition: '`project-index.yaml` が無い・読み込めない'
     process: |-
-      1. path を `$.fs.stat` で確認し、モジュールの最上位で作った `project-index.yaml` の読み込み（キャッシュを持つ読み込みの作成。変換は path・schema・home を指定した project-index.yaml の検証）で参照する
+      1. path を `$.fs.stat` で確認し、モジュールの最上位で作った `project-index.yaml` のキャッシュ（ファイルのキャッシュの作成）を指定したキャッシュを持つ読み込み（変換は path・schema・home を指定した project-index.yaml の検証）で参照する
       2. `$.fs.stat`・`$.fs.read` の例外は、path と例外のメッセージで RepositoryError にして投げる。検証の RepositoryError はそのまま伝える
       3. 参照した値を返却する
     callees:
-      - MOD-16#functions[createCachedReader]
       - MOD-6#functions[parseRepository]
+      - MOD-16#functions[readCached]
     unit_tests:
       - name: test_load_repository_aliases
         case: 正常

@@ -43,7 +43,7 @@ catalogs:
             required: false
             default: "'expression'"
             description: 許可する記載方法。`expression` は `function` 宣言を報告し、`declaration` は関数式の代入を報告する
-            notes: このリポジトリは `expression` を明示する
+            notes: このリポジトリは `tests/` に `expression` を明示し、`hooks/` では無効にして `no-restricted-syntax` で止める
             verification_state: verified
             verified_at: '2026-12-08T00:00:00+09:00'
           - name: 1.allowArrowFunctions
@@ -70,8 +70,9 @@ catalogs:
             type: 'string | { selector: string; message?: string }'
             required: true
             description: 禁止する構文の AST のセレクタ。`message` は違反の文言
-            notes: このリポジトリは `ExportDefaultDeclaration`（`export default`）と `TSEnumDeclaration`（`enum`）を指定する
-            verification_state: docs_only
+            notes: このリポジトリは `ExportDefaultDeclaration`（`export default`）と `TSEnumDeclaration`（`enum`）を指定する。`hooks/` には、`$` を最初の引数に受けない `function` 宣言（`FunctionDeclaration:not([params.0.name='$'])`）と、`$` を最初の引数に受ける関数式の代入（`VariableDeclarator > :matches(ArrowFunctionExpression, FunctionExpression)[params.0.name='$']`）も指定する。Claude Code の hooks モジュールの読み込みは、ファイルをまたいで `$` を指定する先を `function` 宣言に限る
+            verification_state: verified
+            verified_at: '2026-12-08T00:00:00+09:00'
       - name: defineConfig
         kind: 関数
         purpose: '`eslint/config` から import し、flat config の配列を組み立てる'

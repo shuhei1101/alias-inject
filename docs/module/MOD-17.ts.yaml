@@ -260,16 +260,16 @@ functions:
       description: 単語の一覧と、読み込めなかった YAML・除外した文書。該当するファイルが無ければどちらも空
     process: |-
       1. `patterns` ごとに glob の展開をし、重複を除いてパスの順に並べる
-      2. 各ファイルをモジュールの最上位で作った YAML の読み込み（キャッシュを持つ読み込みの作成。変換は YAML のパース）で参照する
+      2. 各ファイルをモジュールの最上位で作った YAML のキャッシュ（ファイルのキャッシュの作成）を指定したキャッシュを持つ読み込み（変換は YAML のパース）で参照する
       3. `$.fs.read` の例外か、パースの結果の `ok` が false なら、そのパスと理由を failures に入れ、そのファイルだけを除外して続ける
       4. 読み込めたファイルに `alias.records` で文書の取り出しを適用し、`ok` が false ならそのパスと理由を failures に入れて除外する
       5. 取り出した文書を path と位置（`records` を記載しない行は null）つきでつなげ、単語の組み立てを適用して、その failures を後ろにつなげて返却する
     callees:
       - MOD-16#functions[expandFiles]
-      - MOD-16#functions[createCachedReader]
       - MOD-16#functions[parseYaml]
       - MOD-17#functions[parseDocuments]
       - MOD-17#functions[buildEntries]
+      - MOD-16#functions[readCached]
     unit_tests:
       - name: test_load_alias_entries
         case: 正常

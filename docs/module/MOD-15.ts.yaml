@@ -467,7 +467,7 @@ functions:
         passing: keyword
         description: 記載しないキーにスキーマの `default` を適用するか（`global` は true、`projects` の要素は false）
     returns:
-      type: '{ values: Partial<ScopeValues>; warnings: string[] }'
+      type: '{ values: Partial<ScopeValues> & Pick<ScopeValues, ListKey>; warnings: string[] }'
       description: '検証した値と、除外した要素・無視した値の理由'
     process: |-
       1. スキーマの `$defs.scope.properties` のキーごとに、value に記載した値を 2・3 で検証する。記載しないキーは 4 へ進む
