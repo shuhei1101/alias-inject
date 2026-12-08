@@ -22,7 +22,7 @@ use_cases:
   - kind: single
     scenario: docs/scenario/SC-6.yaml
     impact: run_only
-    detail: 設定ファイルの検証と既定値の適用をスキーマに置き換えるため、書き換えた設定が次の入力から反映されることと、不正な値の警告が今と同じかを確認する
+    detail: 設定ファイルの検証と既定値の適用をスキーマに置き換えるため、書き換えた設定が次の入力から反映されることと、不正な値が今と同じ単位で無視され、警告が `要件.mark.md` の警告の文言の決定どおりに出るかを確認する
     depends_on: []
   - kind: single
     scenario: docs/scenario/SC-5.yaml
@@ -58,7 +58,11 @@ docs:
     status: todo
   - page: docs/guide/エイリアスのスキーマ.md
     new: false
-    change: 種類ごとの必須のキーをスキーマで表すと決めた場合、その検証を記載する
+    change: '`## alias_type ごとの metadata のキー` の表を引用の種類の定義と一致させ（`gen-schemas.mjs --check` の対象）、種類ごとの必須のキーはスキーマでなく読み込み時の確認で検証することを記載する'
+    status: todo
+  - page: docs/test-procedure/TP-1.yaml
+    new: false
+    change: lint（TL-6）の説明と `run_all` のコマンドを `scripts/gen-schemas.mjs --check` とその確認の範囲（2 つのスキーマの生成物の一致と、引用の種類の定義とスキーマ・設計書・ガイドの表の一致）に合わせる
     status: todo
 scope_out:
   - item: 設定ファイルのキー・既定値と、引用の種類・文脈の文字列の変更

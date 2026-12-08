@@ -86,7 +86,7 @@ tasks:
     updated_at: '2026-12-08T10:10:12.340323+00:00'
   - process: ドキュメント修正
     status: todo
-    note: CFG-1・LAY-1・CMD-1・公開ドキュメントの設定ファイルとエイリアスのスキーマのページ
+    note: CFG-1・LAY-1・CMD-1・TP-1・公開ドキュメントの設定ファイルとエイリアスのスキーマのページ
   - process: 単体テスト作成
     status: todo
   - process: 実装
