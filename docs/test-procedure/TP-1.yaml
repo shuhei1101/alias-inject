@@ -72,3 +72,5 @@ tags:
   - name: topic:e2e
   - name: topic:lint
   - name: action:実行
+  - name: tool:eslint
+  - name: tool:typescript
