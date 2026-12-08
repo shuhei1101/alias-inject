@@ -61,40 +61,6 @@ data_models:
       - name: '{ALIAS_KEYS のキー}'
         type: string | undefined
         description: 値を取る文書の列の名前。入れ子の列は `.` でつなぐ。記載しないキーは同じ名前の列から取る
-enums:
-  - name: AliasType
-    title: 引用の種類
-    container: hooks/lib/alias.ts
-    usecase: 共通
-    summary: '行の `alias_type` の値。文脈に並べるキーとセクションが種類ごとに決まる'
-    values:
-      - value: term
-        title: 用語
-        description: '`description`・`related` を追加する'
-      - value: doc
-        title: 文書
-        description: '`description` を追加する'
-      - value: command
-        title: コマンド
-        description: '`command`・`cwd`・`description` を追加する'
-      - value: url
-        title: URL
-        description: '`url`・`description` を追加する'
-      - value: skill
-        title: スキル
-        description: '`skill`・`description` を追加する'
-      - value: tool
-        title: ツール
-        description: '`tool`・`description` を追加する'
-      - value: path
-        title: パス
-        description: '`path`・`description` を追加する'
-      - value: env
-        title: 環境
-        description: '`url`・`port`・`description` を追加する'
-      - value: avoid
-        title: 使用しない単語
-        description: '`replacement` を追加する'
 constants:
   - name: ALIAS_KEYS
     title: エイリアスのキー
@@ -102,12 +68,6 @@ constants:
     usecase: 共通
     summary: '`metadata` に記載できるエイリアスのキー。型 `AliasKey` はこの要素の union'
     value: '`id`・`name`・`aliases`・`description`・`related`・`command`・`cwd`・`url`・`avoid`・`skill`・`tool`・`path`・`port`・`replacement`・`inject_when`'
-  - name: REQUIRED_KEYS
-    title: 種類ごとの必須のキー
-    container: hooks/lib/alias.ts
-    usecase: 共通
-    summary: '`AliasType` ごとに、文書で値が空であってはならないキー（`Record<AliasType, readonly AliasKey[]>`）。env の `url`・`port` の 1 つ以上は含めず、必須のキーの確認が別に確認する'
-    value: 'term: `id`・`name`・`description` / doc: `id`・`name`・`description` / command: `id`・`name`・`command` / url: `id`・`name`・`url` / skill: `id`・`name`・`skill` / tool: `id`・`name`・`tool` / path: `id`・`name`・`path` / env: `id`・`name` / avoid: `id`・`name`・`replacement`'
 functions:
   - name: parseAliases
     title: 行の取り出し
@@ -123,11 +83,16 @@ functions:
         required: true
         passing: keyword
         description: 設定ファイルの `aliases` か `project-index.yaml` の `documents` の並び
-      - name: schema
+      - name: root
         type: Record<string, unknown>
         required: true
         passing: keyword
-        description: スキーマのルート
+        description: '`$ref` を解くスキーマのルート'
+      - name: schema
+        type: unknown
+        required: true
+        passing: keyword
+        description: 行のスキーマ（`documents` は同梱のエイリアスのスキーマの `items`、設定ファイルは設定ファイルのスキーマの `$defs.alias`）
       - name: path
         type: string
         required: true
@@ -143,13 +108,14 @@ functions:
       type: '{ aliases: AliasConfig[]; warnings: string[] }'
       description: 取り出した行（並びの順）と、除外した行の理由
     process: |-
-      1. `aliasTypeOnly` が true で、行が `alias_type` のキーを持つマッピングでない場合、`metadata` に `alias_type` のキーを持つマッピングなら除外して `{path}[{位置}]（id: {id}）: 旧構造の行です。metadata.alias_type を行の alias_type へ移してください` を warnings に入れ、それ以外は検証せずに飛ばす
-      2. マッピングで `enabled` が false の行は、検証せずに飛ばす
-      3. 他の行を、スキーマのルートの `items` で `{path}[{位置}]` をパスにして検証する（値の検証）。位置は飛ばした行を含む元の並びでの位置
-      4. 理由があれば行を除外し、`{path}[{位置}]（id: {id}）: {理由を「、」でつなぐ}` を warnings に入れる。`（id: {id}）` は `id` が空でない文字列のときだけ付ける
-      5. 理由の無い行は `id`・`paths`・`alias_type`・`records`・`body_file`・`scope` と、`metadata` のうち ALIAS_KEYS のキーだけを AliasConfig にする
+      1. 行を並びの要素の絞り込み（`root`・`schema`・`path` は引数のまま）にかけ、理由を warnings に入れる
+      2. `aliasTypeOnly` が true のときは、絞り込みの事前の判定に次を指定する
+         - 行が `alias_type` のキーを持つマッピングなら検証する
+         - それ以外で `metadata` が `alias_type` のキーを持つマッピングなら、`旧構造の行です。metadata.alias_type を行の alias_type へ移してください` を理由に除外する
+         - それ以外は検証せずに飛ばす
+      3. 残った行は `id`・`paths`・`alias_type`・`records`・`body_file`・`scope` と、`metadata` のうち ALIAS_KEYS のキーだけを AliasConfig にする
     callees:
-      - MOD-3#functions[validateSchema]
+      - MOD-3#functions[filterItems]
     unit_tests:
       - name: test_parse_aliases
         case: 正常
@@ -269,8 +235,8 @@ functions:
       type: string[]
       description: 値が空のキー。env で `url`・`port` がどちらも空のときは `url`・`port` を含む。全てに値があれば空
     process: |-
-      1. REQUIRED_KEYS の type のキーごとに、値が空でない文字列・数値・真偽値のどれでもなければ返却する並びに入れる
-      2. type が env で `url`・`port` の値がどちらも 1 と同じ規則で空なら、`url` と `port` を入れる
+      1. 引用の種類ごとの定義（ALIAS_TYPE_DEFINITIONS）の type の `requiredKeys` のキーごとに、値が空でない文字列・数値・真偽値のどれでもなければ返却する並びに入れる
+      2. type の `oneOrMoreKeys` が空でなく、そのキーの値が全て 1 と同じ規則で空なら、`oneOrMoreKeys` のキーを全て入れる
     unit_tests:
       - name: test_missing_keys
         case: 正常

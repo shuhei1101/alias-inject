@@ -1,17 +1,17 @@
 id: MOD-4
 visibility: internal
-title: プラグイン / スキーマの生成 / gen-aliases-schema.mjs
-lead: '`schemas/aliases.schema.yaml` から同梱するスキーマのオブジェクトを生成して一致を確認するスクリプトを受け持ち、スキーマを書き換えた後に生成し直すときに参照する。'
+title: プラグイン / スキーマの生成 / gen-schemas.mjs
+lead: '`schemas/` のスキーマから同梱するスキーマのオブジェクトを生成し、引用の種類の定義とスキーマ・設計書・ガイドの表の一致を確認するスクリプトを受け持ち、スキーマや引用の種類を書き換えた後に再生成するときに参照する。'
 functions:
-  - name: generateAliasSchema
+  - name: generateSchemas
     title: 同梱のスキーマの生成
     kind: 関数
-    container: scripts/gen-aliases-schema.mjs
+    container: scripts/gen-schemas.mjs
     usecase: 共通
-    summary: '`schemas/aliases.schema.yaml` から `hooks/lib/aliases-schema.ts` を書き出す。`--check` では書き出さずに一致を確認する'
+    summary: '`schemas/aliases.schema.yaml`・`schemas/settings.schema.yaml` から `hooks/lib/aliases-schema.ts`・`hooks/lib/settings-schema.ts` を書き出す。`--check` では書き出さずに一致と引用の種類の一致を確認する'
     scope: public
-    is_async: false
-    side_effects: '`--check` が無いとき `hooks/lib/aliases-schema.ts` を書き換える'
+    is_async: true
+    side_effects: '`--check` が無いとき `hooks/lib/aliases-schema.ts`・`hooks/lib/settings-schema.ts` を書き換える'
     args:
       - name: check
         type: boolean
@@ -20,23 +20,56 @@ functions:
         description: コマンドラインに `--check` があるか
     args_example: |-
       ```bash
-      node scripts/gen-aliases-schema.mjs          # 書き出す
-      node scripts/gen-aliases-schema.mjs --check  # 一致を確認する
+      node scripts/gen-schemas.mjs          # 書き出す
+      node scripts/gen-schemas.mjs --check  # 一致を確認する
       ```
     returns:
-      type: void
-      description: 終了コードで結果を返却する（一致・書き出し済みは 0、`--check` で一致しなければ 1）
+      type: Promise<void>
+      description: 終了コードで結果を返却する（一致・書き出し済みは 0、食い違いがあれば 1）
     process: |-
-      1. `node:fs` でリポジトリの直下からの `schemas/aliases.schema.yaml` を参照し、`hooks/vendor/js-yaml.mjs` の `load` でパースする
-      2. 先頭の行 `// schemas/aliases.schema.yaml から scripts/gen-aliases-schema.mjs が生成する。直接編集しない` と、`export const ALIAS_SCHEMA: Record<string, unknown> = {値の JSON.stringify（字下げ 2）}` を並べた本文を組む
-      3. `check` が false なら本文を `hooks/lib/aliases-schema.ts` に書き出す
-      4. `check` が true なら `hooks/lib/aliases-schema.ts` と本文を比べ、違うか無ければ `hooks/lib/aliases-schema.ts が schemas/aliases.schema.yaml と一致しません。node scripts/gen-aliases-schema.mjs を実行してください` を標準エラーに出して終了コード 1 で終える
-    notes:
-      テスト: '`claude plugin test` の環境は `node:fs` を import できないため単体テストを持たない。lint の `--check` が一致を確認する'
+      1. `node:fs` でリポジトリの直下からの `schemas/aliases.schema.yaml`・`schemas/settings.schema.yaml` を参照し、`hooks/vendor/js-yaml.mjs` の `load` でパースする
+      2. settings の `$ref` のうち `aliases.schema.yaml#/$defs/{名前}` を `#/$defs/{名前}` に書き換え、aliases の `$defs` の要素を settings の `$defs` へ加える。名前が重なったら `$defs.{名前} が aliases.schema.yaml と settings.schema.yaml で重なっています` を標準エラーに出して終了コード 1 で終える
+      3. 生成先ごとに、先頭の行 `// {スキーマのパス} から scripts/gen-schemas.mjs が生成する。直接編集しない` と、`export const {定数名} = {値の JSON.stringify（字下げ 2）} as const` を並べた本文を組む。定数名は `aliases-schema.ts` が ALIAS_SCHEMA、`settings-schema.ts` が SETTINGS_SCHEMA
+      4. `check` が false なら本文をそれぞれの生成先に書き出す
+      5. `check` が true なら生成先ごとに本文と比べ、違うか無ければ `{生成先} が {スキーマのパス} と一致しません。node scripts/gen-schemas.mjs を実行してください` を標準エラーに出す。続けて引用の種類の一致の確認をし、1 つでも食い違えば終了コード 1 で終える
+    callees:
+      - MOD-4#functions[checkAliasTypes]
+  - name: checkAliasTypes
+    title: 引用の種類の一致の確認
+    kind: 関数
+    container: scripts/gen-schemas.mjs
+    usecase: 共通
+    summary: 引用の種類ごとの定義を、スキーマの `alias_type` の列挙・設定の設計書の表・ガイドの表と比べる
+    scope: internal
+    is_async: true
+    args:
+      - name: aliasSchema
+        type: Record<string, unknown>
+        required: true
+        passing: positional
+        description: パースした `schemas/aliases.schema.yaml`
+    returns:
+      type: Promise<string[]>
+      description: 食い違いの文言。一致すれば空
+    process: |-
+      1. `hooks/lib/alias-types.ts` を Node の型の除去で import し、ALIAS_TYPE_DEFINITIONS を取る
+      2. aliasSchema の `$defs.alias.properties.alias_type.enum` を定義の種類の並びと比べる
+      3. `docs/config/CFG-1.yaml` の `notes.引用の種類ごとの定義` の表の行を、種類・見出し・必須のキー・並べるキー・インラインコードの列で定義と比べる
+      4. `docs/guide/設定ファイル.md` の `## alias_type ごとに追加する列` の表を alias_type・セクションの見出し・追加する列の列で、`docs/guide/エイリアスのスキーマ.md` の `## alias_type ごとの metadata のキー` の表を alias_type・必須のキーの列で定義と比べる
+      5. 表のセルは、バッククォートで囲んだキーを並びの順に取り出して比べる。必須のキーの列は `と、` の前を requiredKeys、後を oneOrMoreKeys と比べ、`-` は空の並びにする。表の行の並びも定義の種類の並びと比べる
+      6. 食い違った箇所ごとに `{ファイル}: {種類} の {列} が hooks/lib/alias-types.ts と一致しません`（並びの食い違いは `{ファイル}: 種類の並びが hooks/lib/alias-types.ts と一致しません`）を返却する並びに入れる
+notes:
+  テスト: '`claude plugin test` の環境は `node:fs` を import できないため単体テストを持たない。lint の `--check` が一致を確認する'
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | settings-schema.ts の生成 | スキーマの生成・gen-aliases-schema | `scripts/gen-aliases-schema.mjs` | 既存を広げる（同じスクリプトで 2 つのスキーマを生成し、名前を `gen-schemas.mjs` に変える） |
+    | checkAliasTypes | 一致の確認・--check・lint・alias_type | `gen-aliases-schema.mjs` の `--check`（同梱のスキーマの一致だけ） | 既存を広げる（lint が実行する `--check` で、引用の種類の定義と文書の表も比べる） |
 tags:
   - name: topic:スキーマ
     main: true
   - name: topic:スクリプト
   - name: action:生成
+  - name: topic:引用の種類
   - name: topic:モジュール
   - name: tool:javascript

@@ -7,7 +7,7 @@ items:
   - page: MOD-3.ts.yaml
     summary: '`schemas/aliases.schema.yaml` から生成して同梱するスキーマのオブジェクトで、エイリアスの元の行（設定ファイルの `aliases` と `project-index.yaml` の `documents` の行）を検証する。検証はスキーマが使用するキーワードだけを解釈し、外部のライブラリを使用しない'
   - page: MOD-4.mjs.yaml
-    summary: '`schemas/aliases.schema.yaml` から `hooks/lib/aliases-schema.ts` を生成し、一致を確認するスクリプト'
+    summary: '`schemas/` のスキーマから `hooks/lib/aliases-schema.ts`・`hooks/lib/settings-schema.ts` を生成し、生成物の一致と、引用の種類の定義とスキーマ・設計書・ガイドの表の一致を確認するスクリプト'
   - page: MOD-5.ts.yaml
     summary: ツールの呼び出しの引数から、参照している文書そのものの単語を照合の結果から除外する
   - page: MOD-6.ts.yaml
@@ -34,3 +34,7 @@ items:
     summary: パスの展開・glob の展開・更新時刻で変わったファイルだけの読み込みと、YAML のパース。設定ファイル・スキーマ・`project-index.yaml`・`aliases` の要素が指す YAML が使用する
   - page: MOD-17.ts.yaml
     summary: エイリアスの元の行の `paths` に該当する YAML を参照し、文書ごとに `metadata` の値を解決して、照合する単語と文脈に並べる列を持つ単語の一覧を作る
+  - page: MOD-18.ts.yaml
+    summary: 引用の種類ごとの見出し・必須のキー・文脈とコードに並べるキーを 1 つの表で持つ定義
+  - page: MOD-19.ts.yaml
+    summary: '`schemas/settings.schema.yaml` から生成して同梱する設定ファイルのスキーマのオブジェクト。手で書き換えない'

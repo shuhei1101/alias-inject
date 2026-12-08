@@ -1,0 +1,18 @@
+id: MOD-19
+visibility: internal
+title: プラグイン / 生成した設定ファイルのスキーマ / settings-schema.ts
+lead: '`schemas/settings.schema.yaml` から生成して同梱する、手で書き換えない設定ファイルのスキーマのオブジェクトを受け持ち、再生成した結果を確認するときに参照する。'
+constants:
+  - name: SETTINGS_SCHEMA
+    title: 同梱の設定ファイルのスキーマ
+    container: hooks/lib/settings-schema.ts
+    usecase: 共通
+    summary: '`schemas/settings.schema.yaml` をパースし、`aliases.schema.yaml` の `$defs` を同じオブジェクトの `$defs` へ取り込んだ値。`scripts/gen-schemas.mjs` が `as const` で生成し、`config.ts` がキーの型と既定値を導く'
+    value: '`schemas/settings.schema.yaml` の中身のオブジェクト（`$defs` に `aliases.schema.yaml` の `$defs` を加えたもの）'
+tags:
+  - name: topic:スキーマ
+    main: true
+  - name: topic:設定ファイル
+  - name: action:生成
+  - name: topic:モジュール
+  - name: tool:typescript

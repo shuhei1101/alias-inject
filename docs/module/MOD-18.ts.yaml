@@ -1,0 +1,88 @@
+id: MOD-18
+visibility: internal
+title: プラグイン / 引用の種類 / alias-types.ts
+lead: 引用の種類ごとのセクションの見出し・必須のキー・文脈に並べるキー・値をバッククォートで囲むキーの表を受け持ち、引用の種類を追加・修正するときに参照する。
+data_models:
+  - name: AliasTypeDefinition
+    title: 引用の種類の定義
+    container: hooks/lib/alias-types.ts
+    usecase: 共通
+    role: DTO
+    summary: 1 つの引用の種類の、文脈のセクションと文書のキーの扱い
+    properties:
+      - name: heading
+        type: string
+        description: 文脈のセクションの見出し
+      - name: requiredKeys
+        type: readonly AliasKey[]
+        description: 文書で値が空であってはならないキー
+      - name: oneOrMoreKeys
+        type: readonly AliasKey[]
+        description: 1 つ以上に値を求めるキーの組。求めない種類は空
+      - name: contextKeys
+        type: readonly AliasKey[]
+        description: 文脈の箇条書きの子に並べるキー（並べる順）
+      - name: codeKeys
+        type: readonly AliasKey[]
+        description: contextKeys のうち、値をバッククォートで囲むキー
+enums:
+  - name: AliasType
+    title: 引用の種類
+    container: hooks/lib/alias-types.ts
+    usecase: 共通
+    summary: 行の `alias_type` の値。ALIAS_TYPE_DEFINITIONS のキーの union（`keyof typeof ALIAS_TYPE_DEFINITIONS`）
+    values:
+      - value: term
+        title: 用語
+        description: 用語
+      - value: doc
+        title: 文書
+        description: 文書
+      - value: command
+        title: コマンド
+        description: コマンド
+      - value: url
+        title: URL
+        description: URL
+      - value: skill
+        title: スキル
+        description: 使用するスキル
+      - value: tool
+        title: ツール
+        description: 使用する MCP のツール
+      - value: path
+        title: パス
+        description: ファイルやフォルダのパス
+      - value: env
+        title: 環境
+        description: 環境の URL・ポート
+      - value: avoid
+        title: 使用しない単語
+        description: やめた言い方
+constants:
+  - name: ALIAS_TYPE_DEFINITIONS
+    title: 引用の種類ごとの定義
+    container: hooks/lib/alias-types.ts
+    usecase: 共通
+    summary: 種類をキーにした AliasTypeDefinition。キーの並びが文脈のセクションの順。`as const satisfies Record<string, AliasTypeDefinition>` で記載する
+    value: '[引用の種類ごとの定義](id:CFG-1#notes.引用の種類ごとの定義) の表の行を、表の順に並べたもの。表の必須のキーの列の「と、{キー}・{キー} の 1 つ以上」は oneOrMoreKeys、インラインコードの列は codeKeys にする'
+  - name: ALIAS_TYPES
+    title: 引用の種類の並び
+    container: hooks/lib/alias-types.ts
+    usecase: 共通
+    summary: ALIAS_TYPE_DEFINITIONS のキーの並び（`readonly AliasType[]`）
+    value: '`term`・`doc`・`command`・`url`・`skill`・`tool`・`path`・`env`・`avoid`'
+notes:
+  import の制約: '`scripts/gen-schemas.mjs` が Node の型の除去で直接 import するため、値の import を持たない（`AliasKey` は `import type` で取る）'
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | AliasTypeDefinition・ALIAS_TYPE_DEFINITIONS | 引用の種類・alias_type・見出し・必須のキー・REQUIRED_KEYS・SECTION_HEADINGS | `alias.ts` の `REQUIRED_KEYS`・`ALIAS_TYPES`、`context.ts` の `SECTION_HEADINGS`、`entry.ts` の `buildFields` の種類ごとの分岐 | 既存を広げる（同じ知識の 3 か所を 1 つの表へまとめて置き換え、`alias.ts`・`context.ts`・`entry.ts` と生成のスクリプトが import できる `alias-types.ts` へ移す） |
+tags:
+  - name: topic:引用の種類
+    main: true
+  - name: topic:エイリアス
+  - name: topic:見出し
+  - name: topic:定数
+  - name: topic:モジュール
+  - name: tool:typescript

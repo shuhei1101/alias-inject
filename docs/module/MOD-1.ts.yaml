@@ -38,8 +38,8 @@ functions:
     process: |-
       1. `e.command` があれば `next(e)` を返却する
       2. 設定ファイルのパスの取得が null なら `next(e)` を返却する（ログを出さない）
-      3. スキーマの読み込みをする
-      4. 設定ファイルを `$.fs.stat` で確認し、変わったファイルの読み込み（種類は `config`）で参照する。変換は YAML のパース（`ok` が false なら理由で ConfigError）と設定ファイルの検証（スキーマは 3 のもの）
+      3. 設定ファイルのスキーマの読み込みと、スキーマの読み込みをする
+      4. 設定ファイルを `$.fs.stat` で確認し、変わったファイルの読み込み（種類は `config`）で参照する。変換は YAML のパース（`ok` が false なら理由で ConfigError）と設定ファイルの検証（スキーマは 3 の設定ファイルのスキーマ）
       5. 4 が例外になったら、設定ファイルのパスと理由を `$.ui.log(text, { to: "debug" })` に出して `next(e)` を返却する
       6. 実効の設定の組み立てをする（configPath は設定ファイルのパス、projectRoot は `$.session.root()`、repoRoot は `$.session.repo()?.root ?? $.session.root()`）。設定ファイルの検証と組み立ての warnings を、設定ファイルのパスを添えて debug log に出す
       7. enabled が false、または出所の判定が false なら `next(e)` を返却する
@@ -70,6 +70,7 @@ functions:
       - MOD-9#functions[selectEntries]
       - MOD-2#functions[filterByScope]
       - MOD-1#functions[showAdded]
+      - MOD-3#functions[loadSettingsSchema]
     unit_tests:
       - name: test_handle_prompt_submit_when_disabled
         case: 正常
@@ -248,7 +249,7 @@ functions:
       1. `r = await next(e)`
       2. `r.deny` があるか、`r.isError` が true なら `r` を返却する。照合する本文は、`r.text`（文字列のとき）と引数の文字列の連結のうち空でないものをこの順に改行でつないだものにする。照合する本文が空なら引用の文脈を追加しない（7 へ進む）
       3. 設定の読み込みをする（handlePromptSubmit の 2〜6 と同じ）。設定ファイルのパスが null・読み込めない設定のときは引用の文脈を追加しない（7 へ進む）
-      4. enabled が false か、`e.tool` が実効の設定の excludeTools のどれかと完全に一致するときは引用の文脈を追加しない（7 へ進む）。origins では絞らない
+      4. enabled が false か、`e.tool` が実効の設定の exclude_tools のどれかと完全に一致するときは引用の文脈を追加しない（7 へ進む）。origins では絞らない
       5. 単語の読み込みをし（handlePromptSubmit の 8・9 と同じ）、照合する本文と照合して、照合する本文での照合条件での絞り込み・出た回数の順の並べ替え・参照している文書の除外（home は `$.env.get('HOME')`）を適用する
       6. 記録への追加を、recordId を記録の ID（sessionId は `$.session.id()`、agentId は `e.agentId`）、select を記録済みのキーでの単語の選択にして呼び、結果の text を引用の文脈にする。結果が null でなければ、追加した単語の表示を実行する
       7. 3〜6 で想定しない例外（RecordConflictError を含む）が起きたら、理由を debug log に出し、引用の文脈を追加せずに続ける
@@ -365,7 +366,7 @@ functions:
       1. `r = yield* next(e)` でチャンクをそのまま送信し、結果を受け取る
       2. `r.answer` が空か文字列でなければ `r` を返却する
       3. 設定の読み込みをする（handlePromptSubmit の 2〜6 と同じ）。設定ファイルのパスが null・読み込めない設定のときは `r` を返却する
-      4. enabled が false なら `r` を返却する。origins と excludeTools では絞らない
+      4. enabled が false なら `r` を返却する。origins と exclude_tools では絞らない
       5. 単語の読み込みをし（handlePromptSubmit の 8・9 と同じ）、`r.answer` と照合して、`r.answer` での照合条件での絞り込み・出た回数の順の並べ替えを適用する
       6. 記録への追加を、recordId を記録の ID（sessionId は `$.session.id()`、agentId は `e.agentId`）、select を記録済みのキーでの単語の選択にして呼ぶ。結果が null なら `r` を返却する
       7. `$.session.append({ message: { type: 'user', content: [{ type: 'text', text: selection.text }] } })` を呼ぶ。`e.agentId` があれば `agentId` を付ける。結果に `deny` があれば理由を debug log に出し、表示せずに 9 へ進む。`deny` が無ければ、追加した単語の表示を selection と実効の設定で呼ぶ
@@ -446,7 +447,7 @@ functions:
       type: void
       description: なし
     process: |-
-      1. settings.showAdded が false なら何もしない
+      1. settings.show_added が false なら何もしない
       2. 表示する行の書式化を selection.entries で呼び、`$.ui.log(text, { to: "transcript" })` で出す
       3. 2 が例外になったら、`追加した単語を表示できません: {理由}` を debug log に出す（記録は戻さない）
 
