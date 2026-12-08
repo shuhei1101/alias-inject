@@ -54,5 +54,5 @@ docs:
     updated_at: '2026-12-08T11:49:47.233381+00:00'
 scope_out:
   - item: scripts/gen-schemas.mjs の lint
-    reason: TypeScript でない JavaScript のスクリプトで、規約『TypeScript のスタイル』の対象外。CLI のスクリプトのため console.* で結果を出すのも正しい。対象に含めるかはモジュール構成設計のレビューで確定する
+    reason: TypeScript でない JavaScript のスクリプトで、規約『TypeScript のスタイル』の対象外。CLI のスクリプトのため console.* で結果を出すのも正しい
     plan: none
