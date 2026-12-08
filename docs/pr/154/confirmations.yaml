@@ -1,0 +1,7 @@
+confirmations:
+  - topic: 設定ファイルの警告の文言をスキーマの検証の理由に統一するか
+    decision: '`{パス}: {理由}。記載しなかったものとして扱います` に統一する（推奨案 B）'
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit: 5d6859afd7138f468d30673df8561666f69cad2a
+    thread: https://github.com/shuhei1101/alias-inject/pull/154#discussion_r4839204338
