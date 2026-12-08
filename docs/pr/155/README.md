@@ -1,0 +1,1 @@
+# lint の層に ESLint（typescript-eslint）を追加し、TypeScript の規約への違反を修正する

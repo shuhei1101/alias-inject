@@ -850,3 +850,9 @@ files:
   tags:
   - topic:pr
   - pr:154
+- path: 155/README.md
+  name: 'PR #155 目次と概要'
+  description: 'PR #155「lint の層に ESLint（typescript-eslint）を追加し、TypeScript の規約への違反を修正する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:155
