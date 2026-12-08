@@ -1,6 +1,14 @@
 import { expect, test } from 'claude-code/testing'
 import { ALIAS_SCHEMA } from '../../../../hooks/lib/aliases-schema'
-import { SchemaError, checkKeywords, loadAliasSchema, validateSchema } from '../../../../hooks/lib/schema'
+import {
+  SchemaError,
+  checkKeywords,
+  filterItems,
+  loadAliasSchema,
+  loadSettingsSchema,
+  validateSchema,
+} from '../../../../hooks/lib/schema'
+import { SETTINGS_SCHEMA } from '../../../../hooks/lib/settings-schema'
 import { thrown } from '../support/thrown'
 
 type Json = Record<string, unknown>
@@ -44,7 +52,8 @@ test('test_load_alias_schema', () => {
 // リポジトリのスキーマは例外にならない（正常系）
 test('test_check_keywords', () => {
   // 実行・検証
-  expect(thrown(() => checkKeywords(ALIAS_SCHEMA))).toBeNull()
+  expect(thrown(() => checkKeywords(ALIAS_SCHEMA, 'schemas/aliases.schema.yaml'))).toBeNull()
+  expect(thrown(() => checkKeywords(SETTINGS_SCHEMA, 'schemas/settings.schema.yaml'))).toBeNull()
 })
 
 // 解釈しないキーワードと解けない `$ref` は例外を投げる（異常系）
@@ -53,13 +62,17 @@ test('test_check_keywords_when_unsupported', () => {
   const unsupported = withIdSchema({ type: 'string', pattern: '^a' })
   const unsupportedInAnyOf = withIdSchema({ anyOf: [{ type: 'string', pattern: '^a' }, { type: 'number' }] })
   const unresolved = withIdSchema({ $ref: '#/$defs/none' })
+  const source = 'schemas/x.schema.yaml'
 
   // 実行
-  const unsupportedError = thrown(() => checkKeywords(unsupported))
-  const unsupportedInAnyOfError = thrown(() => checkKeywords(unsupportedInAnyOf))
-  const unresolvedError = thrown(() => checkKeywords(unresolved))
+  const unsupportedError = thrown(() => checkKeywords(unsupported, source))
+  const unsupportedInAnyOfError = thrown(() => checkKeywords(unsupportedInAnyOf, source))
+  const unresolvedError = thrown(() => checkKeywords(unresolved, source))
 
   // 検証
+  for (const error of [unsupportedError, unsupportedInAnyOfError, unresolvedError]) {
+    expect((error as SchemaError).message).toContain(source)
+  }
   expect(unsupportedError).toBeInstanceOf(SchemaError)
   expect((unsupportedError as SchemaError).message).toContain('pattern')
   expect(unsupportedInAnyOfError).toBeInstanceOf(SchemaError)
@@ -182,4 +195,83 @@ test('test_validate_schema_when_any_of_not_matched', () => {
   expect(notMatchedReasons.some((reason) => reason.includes('string'))).toBe(true)
   expect(notMatchedReasons.some((reason) => reason.includes('integer'))).toBe(true)
   expect(matchedReasons).toEqual([])
+})
+
+// `minimum` より小さい数値を返却する（正常系）
+test('test_validate_schema_when_minimum', () => {
+  // 準備
+  const schema: Json = { type: 'integer', minimum: 1 }
+
+  // 実行
+  const belowReasons = validateSchema({ root: schema, schema, value: 0, path: 'global.max_items' })
+  const equalReasons = validateSchema({ root: schema, schema, value: 1, path: 'global.max_items' })
+
+  // 検証
+  expect(belowReasons.some((reason) => reason.includes('1 以上が必要です'))).toBe(true)
+  expect(equalReasons).toEqual([])
+})
+
+// 同梱の設定ファイルのスキーマを返却する（正常系）
+test('test_load_settings_schema', () => {
+  // 実行
+  const schema = loadSettingsSchema() as { properties: Json; $defs: Json }
+
+  // 検証
+  expect(Object.keys(schema.properties)).toContain('global')
+  expect(Object.keys(schema.properties)).toContain('projects')
+  for (const name of ['scope', 'project_key', 'repository', 'alias']) expect(Object.keys(schema.$defs)).toContain(name)
+})
+
+// スキーマに合う要素を位置つきで残し、`enabled: false` の要素は飛ばす（正常系）
+test('test_filter_items', () => {
+  // 準備
+  const schema: Json = { type: 'object', required: ['config'], properties: { config: { type: 'string', minLength: 1 } } }
+  const items = [{ config: 'a' }, { config: 'b', enabled: false }, { config: '' }, 'x', { config: 'c' }]
+
+  // 実行
+  const result = filterItems({ root: schema, schema, items, path: 'global.repositories' })
+
+  // 検証
+  expect(result.items).toEqual([
+    { value: { config: 'a' }, index: 0 },
+    { value: { config: 'c' }, index: 4 },
+  ])
+  expect(result.warnings.length).toBe(2)
+  expect(result.warnings[0]?.startsWith('global.repositories[2]')).toBe(true)
+  expect(result.warnings[1]?.startsWith('global.repositories[3]')).toBe(true)
+})
+
+// precheck の `skip` は理由なしで飛ばし、文字列はその理由で除外する（正常系）
+test('test_filter_items_when_precheck', () => {
+  // 準備
+  const schema: Json = { type: 'object' }
+  const items = [{ id: 'skipped' }, { id: 'old' }, { id: 'kept' }]
+  const answers: ('skip' | string | null)[] = ['skip', '旧構造です', null]
+
+  // 実行
+  const result = filterItems({
+    root: schema,
+    schema,
+    items,
+    path: 'documents',
+    precheck: (item) => answers[items.indexOf(item as { id: string })] ?? null,
+  })
+
+  // 検証
+  expect(result.items).toEqual([{ value: { id: 'kept' }, index: 2 }])
+  expect(result.warnings).toEqual(['documents[1]（id: old）: 旧構造です'])
+})
+
+// マッピングでない要素の並びも同じ規則で絞る（正常系）
+test('test_filter_items_when_scalar', () => {
+  // 準備
+  const schema: Json = { enum: ['user', 'plugin'] }
+
+  // 実行
+  const result = filterItems({ root: schema, schema, items: ['user', 'foo'], path: 'global.origins' })
+
+  // 検証
+  expect(result.items).toEqual([{ value: 'user', index: 0 }])
+  expect(result.warnings.length).toBe(1)
+  expect(result.warnings[0]?.startsWith('global.origins[1]')).toBe(true)
 })

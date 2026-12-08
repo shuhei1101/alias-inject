@@ -32,7 +32,7 @@ function resolved(values: Record<string, unknown>): Record<AliasKey, unknown> {
 // スキーマに合う行を並びの順に取り出し、metadata はエイリアスのキーだけを持つ（正常系）
 test('test_parse_aliases', () => {
   // 実行
-  const result = parseAliases({ items: [TERM_ROW, DOC_ROW], schema: ALIAS_SCHEMA, path: 'aliases' })
+  const result = parseAliases({ items: [TERM_ROW, DOC_ROW], root: ALIAS_SCHEMA, schema: ALIAS_SCHEMA.items, path: 'aliases' })
 
   // 検証
   expect(result.aliases).toEqual([
@@ -55,7 +55,7 @@ test('test_parse_aliases_when_disabled', () => {
   const disabled = { id: 'off', enabled: false, paths: ['terms/*.yaml'] }
 
   // 実行
-  const result = parseAliases({ items: [disabled], schema: ALIAS_SCHEMA, path: 'aliases' })
+  const result = parseAliases({ items: [disabled], root: ALIAS_SCHEMA, schema: ALIAS_SCHEMA.items, path: 'aliases' })
 
   // 検証
   expect(result).toEqual({ aliases: [], warnings: [] })
@@ -76,7 +76,8 @@ test('test_parse_aliases_when_alias_type_only', () => {
   // 実行
   const result = parseAliases({
     items: [withoutMetadata, withoutAliasType, old, invalid],
-    schema: ALIAS_SCHEMA,
+    root: ALIAS_SCHEMA,
+    schema: ALIAS_SCHEMA.items,
     path: 'documents',
     aliasTypeOnly: true,
   })
@@ -114,7 +115,8 @@ test('test_parse_aliases_when_invalid', () => {
   // 実行
   const result = parseAliases({
     items: [legacy, metadataAliasType, unknownType, refName, 'x'],
-    schema: ALIAS_SCHEMA,
+    root: ALIAS_SCHEMA,
+    schema: ALIAS_SCHEMA.items,
     path: 'global.aliases',
   })
 
@@ -218,7 +220,7 @@ test('test_parse_aliases_when_scope', () => {
   const unscoped = { id: 'others', paths: ['others.yaml'], alias_type: 'url' }
 
   // 実行
-  const result = parseAliases({ items: [scoped, unscoped], schema: ALIAS_SCHEMA, path: 'aliases' })
+  const result = parseAliases({ items: [scoped, unscoped], root: ALIAS_SCHEMA, schema: ALIAS_SCHEMA.items, path: 'aliases' })
 
   // 検証
   expect(result.aliases[0]?.scope).toEqual({ cwd: ['/repo/a/**'] })
