@@ -94,7 +94,9 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-08T10:37:33.412758+00:00'
   - process: 実装
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-08T10:49:31.526515+00:00'
   - process: 結合テスト作成
     status: skipped
     reason: 挙動を変えないため新しい結合テストは作らず、既存の結合テストを実装で回帰確認として実行する
