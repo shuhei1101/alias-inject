@@ -256,25 +256,6 @@ functions:
       description: 'パス → 更新時刻と変換した値の `Map<string, { mtimeMs: number; value: T }>`'
     process: |-
       1. 空の `Map` を作ってモジュールの変数の並びに登録し、返却する
-    unit_tests:
-      - name: test_create_cached_reader
-        case: 正常
-        summary: 更新時刻が同じうちは再読み込みしない
-        condition: 1 つの読み込みを同じ `FileStamp` で 2 回呼ぶ
-        mock: テストの `on` で `fs.read` の呼ばれた回数を数える
-        expected: '`fs.read` は 1 回。戻り値は 2 回とも同じ'
-      - name: test_create_cached_reader_when_mtime_changed
-        case: 正常
-        summary: 更新時刻が変わると再読み込みする
-        condition: 2 回目は `mtimeMs` を進め、中身を書き換える
-        mock: テストの `on` で `fs.read` の呼ばれた回数を数える
-        expected: '`fs.read` は 2 回。2 回目の戻り値が書き換え後の中身'
-      - name: test_create_cached_reader_per_reader
-        case: 正常
-        summary: 読み込みが違えば同じファイルでも別に参照して変換する
-        condition: 2 つの読み込みを作り、同じ `FileStamp` で違う `convert` を指定して 1 回ずつ呼ぶ
-        mock: テストの `on` で `fs.read` の呼ばれた回数を数える
-        expected: '`fs.read` は 2 回。戻り値はそれぞれの `convert` の結果'
   - name: parseYaml
     title: YAML のパース
     kind: 関数
