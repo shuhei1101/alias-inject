@@ -50,8 +50,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-08T09:33:40.347182+00:00'
   - process: インターフェース定義設計
-    status: todo
+    status: done
     note: IF-3 の種類ごとの制約を、種類ごとの定義の表を持つモジュール構成の設計書への参照にする
+    updated_by: planner
+    updated_at: '2026-12-08T09:38:48.902071+00:00'
   - process: エージェント・MCP サーバー設計
     status: skipped
     reason: エージェント・MCP サーバーを持たない
