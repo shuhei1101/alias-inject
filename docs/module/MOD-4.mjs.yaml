@@ -8,7 +8,7 @@ functions:
     kind: 関数
     container: scripts/gen-schemas.mjs
     usecase: 共通
-    summary: '`schemas/aliases.schema.yaml`・`schemas/settings.schema.yaml` から `hooks/lib/aliases-schema.ts`・`hooks/lib/settings-schema.ts` を書き出す。`--check` では書き出さずに一致と引用の種類の一致を確認する'
+    summary: '`schemas/aliases.schema.yaml`・`schemas/settings.schema.yaml` から `hooks/lib/aliases-schema.ts`・`hooks/lib/settings-schema.ts` を書き出す。`--check` では書き出さずに一致と、引用の種類・設定ファイルのキーの一致を確認する'
     scope: public
     is_async: true
     side_effects: '`--check` が無いとき `hooks/lib/aliases-schema.ts`・`hooks/lib/settings-schema.ts` を書き換える'
@@ -31,9 +31,10 @@ functions:
       2. settings の `$ref` のうち `aliases.schema.yaml#/$defs/{名前}` を `#/$defs/{名前}` に書き換え、aliases の `$defs` の要素を settings の `$defs` へ加える。名前が重なったら `$defs.{名前} が aliases.schema.yaml と settings.schema.yaml で重なっています` を標準エラーに出して終了コード 1 で終える
       3. 生成先ごとに、先頭の行 `// {スキーマのパス} から scripts/gen-schemas.mjs が生成する。直接編集しない` と、`export const {定数名} = {値の JSON.stringify（字下げ 2）} as const` を並べた本文を組む。定数名は `aliases-schema.ts` が ALIAS_SCHEMA、`settings-schema.ts` が SETTINGS_SCHEMA
       4. `check` が false なら本文をそれぞれの生成先に書き出す
-      5. `check` が true なら生成先ごとに本文と比べ、違うか無ければ `{生成先} が {スキーマのパス} と一致しません。node scripts/gen-schemas.mjs を実行してください` を標準エラーに出す。続けて引用の種類の一致の確認をし、1 つでも食い違えば終了コード 1 で終える
+      5. `check` が true なら生成先ごとに本文と比べ、違うか無ければ `{生成先} が {スキーマのパス} と一致しません。node scripts/gen-schemas.mjs を実行してください` を標準エラーに出す。続けて引用の種類の一致と設定ファイルのキーの一致の確認をし、1 つでも食い違えば終了コード 1 で終える
     callees:
       - MOD-4#functions[checkAliasTypes]
+      - MOD-4#functions[checkSettingsKeys]
   - name: checkAliasTypes
     title: 引用の種類の一致の確認
     kind: 関数
@@ -58,6 +59,29 @@ functions:
       4. `docs/guide/設定ファイル.md` の `## alias_type ごとに追加する列` の表を alias_type・セクションの見出し・追加する列の列で、`docs/guide/エイリアスのスキーマ.md` の `## alias_type ごとの metadata のキー` の表を alias_type・必須のキーの列で定義と比べる
       5. 表のセルは、バッククォートで囲んだキーを並びの順に取り出して比べる。必須のキーの列は `と、` の前を requiredKeys、後を oneOrMoreKeys と比べ、`-` は空の並びにする。表の行の並びも定義の種類の並びと比べる
       6. 食い違った箇所ごとに `{ファイル}: {種類} の {列} が hooks/lib/alias-types.ts と一致しません`（並びの食い違いは `{ファイル}: 種類の並びが hooks/lib/alias-types.ts と一致しません`）を返却する並びに入れる
+  - name: checkSettingsKeys
+    title: 設定ファイルのキーの一致の確認
+    kind: 関数
+    container: scripts/gen-schemas.mjs
+    usecase: 共通
+    summary: 設定ファイルのスキーマの共通のキーと既定値を、設定の設計書のキーの一覧・サンプルの設定ファイルと比べる
+    scope: internal
+    is_async: false
+    args:
+      - name: settingsSchema
+        type: Record<string, unknown>
+        required: true
+        passing: positional
+        description: パースした `schemas/settings.schema.yaml`
+    returns:
+      type: string[]
+      description: 食い違いの文言。一致すれば空
+    process: |-
+      1. settingsSchema の `$defs.scope.properties` のキーと、キーごとの `default` を取る
+      2. `docs/config/CFG-1.yaml` の `settings` のうち `key` が `global.{キー}`（`.`・`[]` をそれ以上持たない）の行を取り、キーの集合をスキーマのキーと比べる
+      3. 両方にあるキーは、スキーマが `default` を持つとき CFG-1 の `default` をその値の文字列（文字列はそのまま、それ以外は JSON.stringify）と比べる。持たないときは CFG-1 の `default` が無いか `なし` で始まるかを確認する
+      4. `settings.sample.yaml` の `global` のキーの集合をスキーマのキーと比べる
+      5. 食い違った箇所ごとに、ファイルに無いキーは `{ファイル}: global.{キー} がありません`、スキーマに無いキーは `{ファイル}: global.{キー} が schemas/settings.schema.yaml にありません`、既定値の食い違いは `{ファイル}: global.{キー} の既定値が schemas/settings.schema.yaml と一致しません` を返却する並びに入れる
 notes:
   テスト: '`claude plugin test` の環境は `node:fs` を import できないため単体テストを持たない。lint の `--check` が一致を確認する'
   再利用と新規作成の判定: |-
