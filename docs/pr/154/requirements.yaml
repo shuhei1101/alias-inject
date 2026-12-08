@@ -42,7 +42,7 @@ use_cases:
 docs:
   - page: docs/config/CFG-1.yaml
     new: false
-    change: alias_type と metadata.* の種類ごとの説明を種類ごとの定義の表を持つモジュール構成の設計書への参照にし、設定ファイルのキー・既定値の一覧を schemas/settings.schema.yaml と一致させる
+    change: 引用の種類ごとの見出し・必須のキー・並べるキー・インラインコードのキーを補足『引用の種類ごとの定義』の表 1 か所に記載し、alias_type と metadata.* の種類ごとの説明をその表への参照にする。設定ファイルのキー・既定値の一覧を schemas/settings.schema.yaml と一致させる
     status: todo
   - page: docs/layout/LAY-1.yaml
     new: false

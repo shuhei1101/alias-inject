@@ -51,7 +51,7 @@ tasks:
     updated_at: '2026-12-08T09:33:40.347182+00:00'
   - process: インターフェース定義設計
     status: done
-    note: IF-3 の種類ごとの制約を、種類ごとの定義の表を持つモジュール構成の設計書への参照にする
+    note: IF-3 の種類ごとの制約を、CFG-1 の補足『引用の種類ごとの定義』の表への参照にする
     updated_by: planner
     updated_at: '2026-12-08T09:38:48.902071+00:00'
   - process: エージェント・MCP サーバー設計
@@ -81,7 +81,7 @@ tasks:
     updated_at: '2026-12-08T09:33:40.347182+00:00'
   - process: モジュール構成設計
     status: todo
-    note: 種類ごとの定義の表を持つ設計書の新設か MOD-2 への記載、MOD-3・MOD-4・MOD-9・MOD-13・MOD-15・MOD-17
+    note: MOD-2・MOD-9・MOD-17 の種類ごとの記述を CFG-1 の補足『引用の種類ごとの定義』への参照にし、コードの表を CFG-1 の一覧の実装として MOD-2 に記載する。MOD-3・MOD-4・MOD-13・MOD-15
   - process: ドキュメント修正
     status: todo
     note: CFG-1・LAY-1・CMD-1・公開ドキュメントの設定ファイルとエイリアスのスキーマのページ
