@@ -242,22 +242,16 @@ functions:
     kind: 関数
     container: hooks/lib/loader.ts
     usecase: 共通
-    summary: 変換 1 つにつき、更新時刻が前回と同じファイルは参照せずに前回の値を返却し、変わったときだけ参照して変換する読み込みを作る
+    summary: 更新時刻が前回と同じファイルは参照せずに前回の値を返却し、変わったときだけ参照して変換する読み込みを、値の型ごとに作る
     scope: public
     is_async: false
     side_effects: 作った読み込みのキャッシュ（パス → 更新時刻と変換した値）を、`clearCache` が空に戻すモジュールの変数の並びに登録する
-    args:
-      - name: convert
-        type: '(text: string) => T'
-        required: true
-        passing: positional
-        description: 参照した文字列を値に変える関数。結果をキャッシュする
     returns:
-      type: '($: EngineInterface, file: FileStamp) => Promise<T>'
-      description: 読み込み。`$.fs.read` で `file` を参照し、変換した値を返却する
+      type: '($: EngineInterface, { file, convert }: { file: FileStamp; convert: (text: string) => T }) => Promise<T>'
+      description: 読み込み。`$.fs.read` で `file` を参照し、`convert` で変換した値を返却する。`convert` は呼び出しごとの値を閉じ込めてよい
     process: |-
-      1. パスをキーにした空のキャッシュを作ってモジュールの変数の並びに登録し、2〜4 をする読み込みを返却する
-      2. キャッシュに同じパス・同じ更新時刻の値があれば、それを返却する
+      1. パスをキーにした空のキャッシュ（`Map<string, { mtimeMs: number; value: T }>`）を作ってモジュールの変数の並びに登録し、2〜4 をする読み込みを返却する
+      2. キャッシュに同じパス・同じ更新時刻の値があれば、`convert` を呼ばずにそれを返却する
       3. 無ければ `$.fs.read` で参照し、`convert` を適用してキャッシュへ入れて返却する
       4. `$.fs.read` の例外はそのまま伝える（キャッシュは変えない）
     unit_tests:
@@ -271,12 +265,12 @@ functions:
         case: 正常
         summary: 更新時刻が変わると再読み込みする
         condition: 2 回目は `mtimeMs` を進め、中身を書き換える
-        mock: 同上
+        mock: テストの `on` で `fs.read` の呼ばれた回数を数える
         expected: '`fs.read` は 2 回。2 回目の戻り値が書き換え後の中身'
       - name: test_create_cached_reader_per_reader
         case: 正常
         summary: 読み込みが違えば同じファイルでも別に参照して変換する
-        condition: 違う `convert` で作った 2 つの読み込みを、同じ `FileStamp` で 1 回ずつ呼ぶ
+        condition: 2 つの読み込みを作り、同じ `FileStamp` で違う `convert` を指定して 1 回ずつ呼ぶ
         mock: テストの `on` で `fs.read` の呼ばれた回数を数える
         expected: '`fs.read` は 2 回。戻り値はそれぞれの `convert` の結果'
   - name: parseYaml
@@ -403,7 +397,7 @@ functions:
         mock: なし
         expected: true・false、true・true・false
 notes:
-  キャッシュ: 変わったファイルの読み込みのキャッシュは作った読み込みごとに持ち、モジュールの変数の並びに登録する。mod のホットリロードで空に戻り、次の入力で再読み込みする。単体テストではテストごとに登録した全てのキャッシュを空に戻す関数 `clearCache` を使用する
+  キャッシュ: 変わったファイルの読み込みのキャッシュは作った読み込みごとに持ち、モジュールの変数の並びに登録する。読み込みは呼び出し元のモジュールの最上位で、値の型ごとに 1 度だけ作る（関数の中で作ると、キャッシュが毎回空になり、並びが増え続ける）。mod のホットリロードで空に戻り、次の入力で再読み込みする。単体テストではテストごとに登録した全てのキャッシュを空に戻す関数 `clearCache` を使用する
 tags:
   - name: topic:ファイル
     main: true
