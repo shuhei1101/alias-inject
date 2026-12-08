@@ -2,15 +2,13 @@ import type { EngineInterface, PromptOrigin } from 'claude-code'
 import { dedupeAliases, parseAliases } from './alias'
 import type { AliasConfig, ResolvedAlias } from './alias'
 import { expandHome, parentDir, resolvePath } from './loader'
+import { filterItems, validateSchema } from './schema'
+import type { SETTINGS_SCHEMA } from './settings-schema'
 
-const DEFAULT_MAX_ITEMS = 20
-const DEFAULT_MAX_CHARS = 4000
-const DEFAULT_HEADING = 'この発言に出る用語'
-
-const ORIGIN_KEYS = ['user', 'plugin'] as const
+type ScopeSchema = (typeof SETTINGS_SCHEMA)['$defs']['scope']['properties']
 
 /** 設定の `origins` に記載できる値 */
-export type OriginKey = (typeof ORIGIN_KEYS)[number]
+export type OriginKey = ScopeSchema['origins']['items']['enum'][number]
 
 /** 検証を通った有効な `repositories` の 1 要素 */
 export type RepositoryConfig = {
@@ -20,58 +18,53 @@ export type RepositoryConfig = {
   baseDir: 'config' | 'project'
 }
 
-/** 検証したプロジェクトの設定。記載したキーだけが値を持つ */
-export type ProjectConfig = {
-  match: string
-  enabled: boolean | undefined
-  repositories: RepositoryConfig[]
-  aliases: AliasConfig[]
-  origins: OriginKey[] | null | undefined
-  maxItems: number | undefined
-  maxChars: number | undefined
-  exclude: string[]
-  heading: string | undefined
-  /** 置き換える追加した単語の表示のオンとオフ */
-  showAdded: boolean | undefined
-  /** 後ろに追加する結果を照合しないツールの名前 */
-  excludeTools: string[]
-}
-
-/** 検証して既定値を適用した設定ファイルの内容 */
-export type Config = {
+/** `global` と `projects` の要素に共通するキーの、検証した値。キーは設定ファイルのスキーマの `$defs.scope.properties` のキーと同じ */
+export type ScopeValues = {
+  /** 全体のオンオフ */
   enabled: boolean
+  /** 参照するリポジトリのうち有効で検証を通ったもの */
   repositories: RepositoryConfig[]
+  /** `aliases` のうち有効でスキーマの検証を通ったもの */
   aliases: AliasConfig[]
+  /** 対象にする出所。null はすべての出所が対象 */
   origins: OriginKey[] | null
-  maxItems: number
-  maxChars: number
+  /** 1 回に追加する単語の上限 */
+  max_items: number
+  /** 1 回に追加する文脈の文字数の上限 */
+  max_chars: number
+  /** 照合しない単語（正規化前のまま） */
   exclude: string[]
+  /** 結果を照合しないツールの名前 */
+  exclude_tools: string[]
+  /** 文脈の先頭の見出し */
   heading: string
   /** 追加した単語を利用者の画面に表示するか */
-  showAdded: boolean
-  /** 結果を照合しないツールの名前 */
-  excludeTools: string[]
+  show_added: boolean
+}
+
+// ScopeValues のキーの集合がスキーマの `$defs.scope.properties` のキーと一致しないと、型の確認が失敗する
+type SameKeys<A, B> = [Exclude<A, B>, Exclude<B, A>] extends [never, never] ? true : false
+export const SCOPE_KEYS_MATCH: SameKeys<keyof ScopeValues, keyof ScopeSchema> = true
+
+type ListKey = 'repositories' | 'aliases' | 'exclude' | 'exclude_tools'
+
+/** 検証を通った `projects` の 1 要素。並びのキーは記載しないとき []、他のキーは記載しないとき・誤った値のとき undefined */
+export type ProjectConfig = Partial<ScopeValues> & Pick<ScopeValues, ListKey> & { match: string }
+
+/** 検証して既定値を適用した設定ファイルの内容 */
+export type Config = ScopeValues & {
+  /** `projects` のうち `match` を持つ要素（設定ファイルの順） */
   projects: ProjectConfig[]
   /** 除外した要素と無視した値の理由。呼び出し元が debug log に出す */
   warnings: string[]
 }
 
 /** 起動したプロジェクトに該当する projects を重ね、パスを絶対パスにした設定 */
-export type Settings = {
-  enabled: boolean
+export type Settings = Omit<ScopeValues, 'repositories' | 'aliases'> & {
   /** 参照する `project-index.yaml` の絶対パス。global の後ろに該当した projects を並べ、同じパスは先の 1 つだけを残す */
   repositories: string[]
   /** 設定ファイルの `aliases` の要素。global の後ろに該当した projects を並べ、先の要素と `id` が重なる要素を除外したもの */
   aliases: ResolvedAlias[]
-  origins: OriginKey[] | null
-  maxItems: number
-  maxChars: number
-  exclude: string[]
-  heading: string
-  /** 追加した単語を利用者の画面に表示するか */
-  showAdded: boolean
-  /** 結果を照合しないツールの名前。global の後ろに該当した projects を並べたもの */
-  excludeTools: string[]
   /** `id` が重なって除外した `aliases` の要素の理由。呼び出し元が debug log に出す */
   warnings: string[]
 }
@@ -118,126 +111,132 @@ export async function readConfigPath($: EngineInterface): Promise<string | null>
   return defaultPath
 }
 
-/** `repositories` の 1 要素を検証し、有効なら RepositoryConfig を返却する。`enabled: false` のときは null、除外するときは理由を返却する */
-export function parseRepositoryConfig(value: unknown, baseDir: 'config' | 'project'): RepositoryConfig | null | string {
-  if (!isRecord(value)) return 'repositories の要素がマッピングではありません'
-  if (value.enabled !== undefined && typeof value.enabled !== 'boolean') return 'enabled が真偽値ではありません'
-  if (value.enabled === false) return null
-  if (!isNonEmptyString(value.config)) return 'config が空でない文字列ではありません'
-  return { config: value.config, baseDir }
+const IGNORED = '記載しなかったものとして扱います'
+
+type Json = Record<string, unknown>
+
+function asJson(value: unknown): Json {
+  return isRecord(value) ? value : {}
 }
 
-// `repositories` の並びを検証する。除外した要素と並びでない値の理由は warnings に入れる
-function parseRepositories(
-  value: unknown,
-  baseDir: 'config' | 'project',
-  prefix: string,
-  warnings: string[],
-): RepositoryConfig[] {
-  if (value === undefined) return []
+// 記載しなかったキーの値。useDefaults が true ならスキーマの `default`（`origins` は null）、false なら並びのキーは []（`origins` は undefined）
+function omittedValue(key: string, schema: Json, useDefaults: boolean): unknown {
+  if (key === 'origins') return useDefaults ? null : undefined
+  if (useDefaults) return Array.isArray(schema.default) ? [...schema.default] : schema.default
+  return schema.type === 'array' ? [] : undefined
+}
+
+// 並びのキーの値を検証する。並びでなければ undefined（記載しなかったもの）にする
+function parseListKey({
+  key,
+  value,
+  schema,
+  root,
+  path,
+  baseDir,
+  warnings,
+}: {
+  key: string
+  value: unknown
+  schema: Json
+  root: Json
+  path: string
+  baseDir: 'config' | 'project'
+  warnings: string[]
+}): unknown {
   if (!Array.isArray(value)) {
-    warnings.push(`${prefix}repositories が並びではないため、参照するリポジトリを使用しません`)
-    return []
-  }
-  const repositories: RepositoryConfig[] = []
-  for (const [index, raw] of value.entries()) {
-    const parsed = parseRepositoryConfig(raw, baseDir)
-    if (typeof parsed === 'string') warnings.push(`${prefix}repositories[${index}] を除外しました: ${parsed}`)
-    else if (parsed !== null) repositories.push(parsed)
-  }
-  return repositories
-}
-
-// `aliases` の並びをスキーマで検証する。除外した要素と並びでない値の理由は warnings に入れる
-function parseAliasList(value: unknown, schema: Record<string, unknown>, prefix: string, warnings: string[]): AliasConfig[] {
-  if (value === undefined) return []
-  if (!Array.isArray(value)) {
-    warnings.push(`${prefix}aliases が並びではないため、端末のエイリアスを使用しません`)
-    return []
-  }
-  const parsed = parseAliases({ items: value, schema, path: `${prefix}aliases` })
-  warnings.push(...parsed.warnings)
-  return parsed.aliases
-}
-
-// `global` と `projects` の 1 要素に共通のキーを検証する。記載しないキー・誤った値は undefined
-function parseScope(
-  scope: Record<string, unknown>,
-  { baseDir, prefix, schema, warnings }: { baseDir: 'config' | 'project'; prefix: string; schema: Record<string, unknown>; warnings: string[] },
-) {
-  let origins: OriginKey[] | null | undefined
-  if ('origins' in scope && scope.origins !== undefined) {
-    const kept: OriginKey[] = []
-    if (Array.isArray(scope.origins)) {
-      for (const origin of scope.origins) {
-        if (ORIGIN_KEYS.includes(origin as OriginKey)) {
-          if (!kept.includes(origin as OriginKey)) kept.push(origin as OriginKey)
-        } else {
-          warnings.push(`${prefix}origins の値 ${JSON.stringify(origin)} は無視しました`)
-        }
-      }
-    } else {
-      warnings.push(`${prefix}origins が並びではないため、すべての出所を対象にします`)
-    }
-    origins = kept.length > 0 ? kept : null
-  }
-
-  const limit = (key: 'max_items' | 'max_chars'): number | undefined => {
-    const value = scope[key]
-    if (typeof value === 'number' && Number.isInteger(value) && value >= 1) return value
-    if (value !== undefined) warnings.push(`${prefix}${key} が 1 以上の整数ではないため、既定値を使用します`)
+    warnings.push(`${validateSchema({ root, schema: { type: 'array' }, value, path }).join('、')}。${IGNORED}`)
     return undefined
   }
-
-  const strings = (value: unknown): string[] =>
-    Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : []
-
-  return {
-    enabled: typeof scope.enabled === 'boolean' ? scope.enabled : undefined,
-    repositories: parseRepositories(scope.repositories, baseDir, prefix, warnings),
-    aliases: parseAliasList(scope.aliases, schema, prefix, warnings),
-    origins,
-    maxItems: limit('max_items'),
-    maxChars: limit('max_chars'),
-    exclude: strings(scope.exclude),
-    excludeTools: strings(scope.exclude_tools),
-    heading: isNonEmptyString(scope.heading) ? scope.heading : undefined,
-    showAdded: typeof scope.show_added === 'boolean' ? scope.show_added : undefined,
+  if (key === 'aliases') {
+    const parsed = parseAliases({ items: value, root, schema: asJson(root.$defs).alias, path })
+    warnings.push(...parsed.warnings)
+    return parsed.aliases
   }
+  const filtered = filterItems({ root, schema: schema.items, items: value, path })
+  warnings.push(...filtered.warnings)
+  const values = filtered.items.map((item) => item.value)
+  if (key === 'repositories') return values.map((item) => ({ config: asJson(item).config as string, baseDir }))
+  if (key === 'origins') {
+    const unique = [...new Set(values)]
+    return unique.length > 0 ? unique : null
+  }
+  return values
+}
+
+/** `global` か `projects` の 1 要素の共通のキーを、設定ファイルのスキーマのキーごとに検証する。誤った値は記載しなかったものとして理由を残す */
+export function parseScope({
+  value,
+  root,
+  path,
+  baseDir,
+  useDefaults,
+}: {
+  value: Json
+  root: Json
+  path: string
+  baseDir: 'config' | 'project'
+  useDefaults: boolean
+}): { values: Partial<ScopeValues>; warnings: string[] } {
+  const properties = asJson(asJson(asJson(root.$defs).scope).properties)
+  const values: Json = {}
+  const warnings: string[] = []
+
+  for (const [key, child] of Object.entries(properties)) {
+    const schema = asJson(child)
+    const keyPath = `${path}.${key}`
+    let parsed: unknown
+    if (value[key] !== undefined) {
+      if (schema.type === 'array') {
+        parsed = parseListKey({ key, value: value[key], schema, root, path: keyPath, baseDir, warnings })
+      } else {
+        const reasons = validateSchema({ root, schema, value: value[key], path: keyPath })
+        if (reasons.length > 0) warnings.push(`${reasons.join('、')}。${IGNORED}`)
+        else parsed = value[key]
+      }
+    }
+    values[key] = parsed === undefined ? omittedValue(key, schema, useDefaults) : parsed
+  }
+  return { values: values as Partial<ScopeValues>, warnings }
 }
 
 /** パースした設定ファイルの値を検証し、既定値を適用する。誤った要素は除外して理由を残す */
-export function parseConfig(value: unknown, schema: Record<string, unknown>): Config {
+export function parseConfig(value: unknown, schema: Json): Config {
   if (!isRecord(value)) throw new ConfigError('設定ファイルの最上位がマッピングではありません')
-  const warnings: string[] = []
-  const global = parseScope(isRecord(value.global) ? value.global : {}, { baseDir: 'config', prefix: 'global.', schema, warnings })
+  const global = parseScope({
+    value: isRecord(value.global) ? value.global : {},
+    root: schema,
+    path: 'global',
+    baseDir: 'config',
+    useDefaults: true,
+  })
+  const warnings = [...global.warnings]
 
-  const projects: ProjectConfig[] = []
-  if (Array.isArray(value.projects)) {
-    for (const [index, raw] of value.projects.entries()) {
-      if (!isRecord(raw) || !isNonEmptyString(raw.match)) {
-        warnings.push(`projects[${index}] を除外しました: match が空でない文字列ではありません`)
-        continue
-      }
-      const prefix = `projects[${index}].`
-      projects.push({ match: raw.match, ...parseScope(raw, { baseDir: 'project', prefix, schema, warnings }) })
+  let items: unknown[] = []
+  if (value.projects !== undefined) {
+    if (Array.isArray(value.projects)) items = value.projects
+    else {
+      const reasons = validateSchema({ root: schema, schema: { type: 'array' }, value: value.projects, path: 'projects' })
+      warnings.push(`${reasons.join('、')}。${IGNORED}`)
     }
   }
+  const filtered = filterItems({
+    root: schema,
+    schema: asJson(schema.$defs).project_key,
+    items,
+    path: 'projects',
+    skipDisabled: false,
+  })
+  warnings.push(...filtered.warnings)
 
-  return {
-    enabled: global.enabled ?? true,
-    repositories: global.repositories,
-    aliases: global.aliases,
-    origins: global.origins ?? null,
-    maxItems: global.maxItems ?? DEFAULT_MAX_ITEMS,
-    maxChars: global.maxChars ?? DEFAULT_MAX_CHARS,
-    exclude: global.exclude,
-    heading: global.heading ?? DEFAULT_HEADING,
-    showAdded: global.showAdded ?? true,
-    excludeTools: global.excludeTools,
-    projects,
-    warnings,
-  }
+  const projects: ProjectConfig[] = filtered.items.map(({ value: item, index }) => {
+    const raw = asJson(item)
+    const scope = parseScope({ value: raw, root: schema, path: `projects[${index}]`, baseDir: 'project', useDefaults: false })
+    warnings.push(...scope.warnings)
+    return { ...(scope.values as Partial<ScopeValues> & Pick<ScopeValues, ListKey>), match: raw.match as string }
+  })
+
+  return { ...(global.values as ScopeValues), projects, warnings }
 }
 
 /** `projects[].match` が起動したプロジェクトに該当するかを判定する */
@@ -255,27 +254,27 @@ export function resolveSettings(
 ): Settings {
   const matched = config.projects.filter((project) => matchProject(project.match, where.repoRoot, where.home))
 
-  let { enabled, origins, maxItems, maxChars, heading, showAdded } = config
+  let { enabled, origins, max_items, max_chars, heading, show_added } = config
   const exclude = [...config.exclude]
-  const excludeTools = [...config.excludeTools]
+  const exclude_tools = [...config.exclude_tools]
   const repositories = [...config.repositories]
   // 相対パスの基準を決めるため、aliases は記載した場所（global か projects）とあわせて持つ
   const scopedAliases: { alias: AliasConfig; baseDir: 'config' | 'project' }[] = config.aliases.map((alias) => ({
     alias,
     baseDir: 'config',
   }))
-  // repositories・aliases・exclude・excludeTools は後ろに追加し、それ以外は記載した値で置き換える
+  // repositories・aliases・exclude・exclude_tools は後ろに追加し、それ以外は記載した値で置き換える
   for (const project of matched) {
     repositories.push(...project.repositories)
     scopedAliases.push(...project.aliases.map((alias) => ({ alias, baseDir: 'project' as const })))
     exclude.push(...project.exclude)
-    excludeTools.push(...project.excludeTools)
+    exclude_tools.push(...project.exclude_tools)
     if (project.enabled !== undefined) enabled = project.enabled
     if (project.origins !== undefined) origins = project.origins
-    if (project.maxItems !== undefined) maxItems = project.maxItems
-    if (project.maxChars !== undefined) maxChars = project.maxChars
+    if (project.max_items !== undefined) max_items = project.max_items
+    if (project.max_chars !== undefined) max_chars = project.max_chars
     if (project.heading !== undefined) heading = project.heading
-    if (project.showAdded !== undefined) showAdded = project.showAdded
+    if (project.show_added !== undefined) show_added = project.show_added
   }
 
   const baseDirOf = (baseDir: 'config' | 'project') => (baseDir === 'config' ? parentDir(where.configPath) : where.projectRoot)
@@ -298,12 +297,12 @@ export function resolveSettings(
     ],
     aliases: deduped.aliases,
     origins,
-    maxItems,
-    maxChars,
+    max_items,
+    max_chars,
     exclude,
+    exclude_tools,
     heading,
-    showAdded,
-    excludeTools,
+    show_added,
     warnings: deduped.warnings,
   }
 }

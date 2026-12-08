@@ -27,7 +27,7 @@ import { findHits, sortByCount } from './lib/match'
 import type { Hit } from './lib/match'
 import { addRecorded, clearRecorded, recordIdOf } from './lib/record'
 import { RepositoryError, loadRepositoryAliases } from './lib/repository'
-import { loadAliasSchema } from './lib/schema'
+import { loadAliasSchema, loadSettingsSchema } from './lib/schema'
 import { excludeReadingDocuments, joinArgumentText } from './lib/tool'
 import { VARIABLE_REFERENCE_TIMEOUT_MS, findReferenceNames, formatReferenceLines, parseEnvOutput } from './lib/variable'
 
@@ -99,10 +99,11 @@ async function loadSettings(
   const configPath = await readConfigPath($)
   if (configPath === null) return null
 
+  const settingsSchema = loadSettingsSchema()
   const schema = loadAliasSchema()
   let config: Config
   try {
-    config = await loadConfig($, configPath, schema)
+    config = await loadConfig($, configPath, settingsSchema)
   } catch (error) {
     logDebug($, `設定ファイルを読み込めません（${configPath}）: ${describe(error)}`)
     return null
@@ -143,13 +144,13 @@ async function loadEntries(
 
 // 該当した単語から、その会話で初めて出た単語を選んで記録に追加する。追加する単語が無ければ null
 function addSelected($: EngineInterface, hits: Hit[], settings: Settings, recordId: string): Promise<Selection | null> {
-  const limits = { heading: settings.heading, maxItems: settings.maxItems, maxChars: settings.maxChars }
+  const limits = { heading: settings.heading, maxItems: settings.max_items, maxChars: settings.max_chars }
   return addRecorded($, { recordId, select: (recorded) => selectEntries(hits, recorded, { limits }) })
 }
 
 // 記録に追加できた単語を、利用者の画面に 1 行表示する。表示に失敗しても入力・ツールの結果・応答は止めない
 function showAdded($: EngineInterface, selection: Selection, settings: Settings): void {
-  if (!settings.showAdded) return
+  if (!settings.show_added) return
   try {
     $.ui.log(renderAddedLine(selection.entries), { to: 'transcript' })
   } catch (error) {
@@ -216,7 +217,7 @@ async function quoteToolResult($: EngineInterface, e: ToolCallInput, text: strin
     const loaded = await loadSettings($)
     if (loaded === null) return null
     const { settings, home } = loaded
-    if (!settings.enabled || settings.excludeTools.includes(e.tool)) return null
+    if (!settings.enabled || settings.exclude_tools.includes(e.tool)) return null
 
     const hits = filterByCondition(findHits(text, await loadEntries($, loaded), settings.exclude), text)
     const remaining = excludeReadingDocuments(sortByCount(hits), { e, home })

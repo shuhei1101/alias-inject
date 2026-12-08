@@ -1,0 +1,122 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+title: 設定ファイル
+description: alias-inject の設定ファイルの構造。最上位は global と projects で、global と projects の要素は共通のキー（scope）を持つ。スキーマに合わないキーの値は記載しなかったものとして扱い、並びの要素は合わない要素だけを除外する。
+type: object
+properties:
+  global:
+    title: 全体の設定
+    description: どのプロジェクトでも使用する設定。記載しないキーは default を使用する。
+    $ref: "#/$defs/scope"
+  projects:
+    title: プロジェクトごとの設定
+    description: match に該当したプロジェクトで global に重ねる設定の並び。repositories・aliases・exclude・exclude_tools は global の後ろに追加し、他のキーは記載した値で置き換える。
+    type: array
+    items:
+      allOf:
+        - $ref: "#/$defs/project_key"
+        - $ref: "#/$defs/scope"
+$defs:
+  scope:
+    title: 共通のキー
+    description: global と projects の要素に共通するキー。
+    type: object
+    properties:
+      enabled:
+        title: 全体のオンオフ
+        description: false のとき何も追加しない。
+        type: boolean
+        default: true
+      repositories:
+        title: 参照するリポジトリ
+        description: 参照するリポジトリの project-index.yaml の並び。各リポジトリの documents のうち alias_type を持つ行が照合の定義になる。
+        type: array
+        items:
+          $ref: "#/$defs/repository"
+        default: []
+      aliases:
+        title: 端末のエイリアス
+        description: 端末だけのエイリアスの行の並び。要素は aliases.schema.yaml のエイリアスの元の行と同じ構造。
+        type: array
+        items:
+          $ref: aliases.schema.yaml#/$defs/alias
+        default: []
+      origins:
+        title: 対象にする入力の出所
+        description: 文脈を追加する入力の出所。記載しないとき・空の並びのときは、すべての出所の入力が対象。
+        type: array
+        items:
+          enum:
+            - user
+            - plugin
+        examples:
+          - - user
+      max_items:
+        title: 1 回に追加する単語の上限
+        description: 1 回の入力に文脈を追加する単語の数の上限。
+        type: integer
+        minimum: 1
+        default: 20
+      max_chars:
+        title: 1 回に追加する文脈の文字数の上限
+        description: 1 回の入力に追加する文脈（見出しを含む文字列全体）の文字数の上限。
+        type: integer
+        minimum: 1
+        default: 4000
+      exclude:
+        title: 照合から除外する単語
+        description: 照合から除外する単語。入力・単語と同じ正規化をしてから比べる。
+        type: array
+        items:
+          type: string
+        default: []
+      exclude_tools:
+        title: 結果を照合しないツール
+        description: 結果の本文と引数を照合から除外するツールの名前。
+        type: array
+        items:
+          type: string
+        default: []
+      heading:
+        title: 見出し
+        description: 追加する文脈の先頭に配置する見出し。
+        type: string
+        minLength: 1
+        default: この発言に出る用語
+      show_added:
+        title: 追加した単語の表示
+        description: 引用の文脈を追加したとき、追加した単語と id を利用者の画面に 1 行表示するか。
+        type: boolean
+        default: true
+  project_key:
+    title: プロジェクトの一致の条件
+    description: projects の要素が持つ、共通のキー以外のキー。
+    type: object
+    required:
+      - match
+    properties:
+      match:
+        title: プロジェクトの一致の条件
+        description: 絶対パスかプロジェクト名。絶対パスは起動したプロジェクトの直下がそのパスかその配下のとき、プロジェクト名はリポジトリのフォルダ名が一致したときに該当する。
+        type: string
+        minLength: 1
+        examples:
+          - sample
+  repository:
+    title: 参照するリポジトリ
+    description: 参照するリポジトリの project-index.yaml。
+    type: object
+    required:
+      - config
+    properties:
+      config:
+        title: 参照する project-index.yaml
+        description: project-index.yaml のパス。global の中の相対パスは設定ファイルのフォルダから、projects の中の相対パスは起動したプロジェクトの直下から解決する。
+        type: string
+        minLength: 1
+        examples:
+          - ~/repo/knowledge/project-index.yaml
+      enabled:
+        title: リポジトリの有効
+        description: false のとき、このリポジトリを参照しない。
+        type: boolean
+        default: true

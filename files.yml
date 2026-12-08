@@ -166,17 +166,27 @@ files:
   tags:
   - topic:エイリアス
   - topic:設定ファイル
+- path: schemas/settings.schema.yaml
+  name: 設定ファイルのスキーマ
+  description: 設定ファイルの global と projects の要素のキー・型・既定値を受け持ち、設定のキーや既定値を追加・修正するときに参照する。
+  tags:
+  - topic:設定ファイル
+  - topic:スキーマ
+  related:
+  - to: CFG-1
+    type: implements
 - path: schemas/pr-tasks.schema.yaml
   name: PR ドキュメントのタスク一覧のスキーマ
   description: 作業 PR の工程ごとの状態（docs/pr/{PR 番号}/tasks.yaml）の構造を受け持ち、配信元の設定の pr_tasks の行で検査・表示するタスク一覧のキーを修正するときに参照する。
   tags:
   - topic:pr
   - topic:スキーマ
-- path: scripts/gen-aliases-schema.mjs
+- path: scripts/gen-schemas.mjs
   name: スキーマのオブジェクトの生成のスクリプト
-  description: エイリアスの元の行のスキーマから同梱するスキーマのオブジェクトを生成して一致を確認する処理を受け持ち、スキーマを書き換えた後に生成し直すときに参照する。
+  description: エイリアスの元の行と設定ファイルのスキーマから同梱するスキーマのオブジェクトを生成し、引用の種類の定義とスキーマ・設計書・ガイドの表の一致を確認する処理を受け持ち、スキーマや引用の種類を書き換えた後に生成し直すときに参照する。
   tags:
   - topic:エイリアス
+  - topic:設定ファイル
   related:
   - to: MOD-4
     type: implements

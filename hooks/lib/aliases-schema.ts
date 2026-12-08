@@ -1,5 +1,5 @@
-// schemas/aliases.schema.yaml から scripts/gen-aliases-schema.mjs が生成する。直接編集しない
-export const ALIAS_SCHEMA: Record<string, unknown> = {
+// schemas/aliases.schema.yaml から scripts/gen-schemas.mjs が生成する。直接編集しない
+export const ALIAS_SCHEMA = {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "エイリアスの元の行",
   "description": "用語・文書のエイリアス・コマンド・URL・スキル・ツール・パス・環境・使用しない単語を、どの YAML のどの列から取るかを定義する行の並び。行は project-index.yaml の documents の行と同じ構造で、行の alias_type に引用の種類、metadata にエイリアスのキーごとの列の名前を配置する。取り込む側は、エイリアスの元の行を並べるキーからこのルートを $ref で指す。",
@@ -270,4 +270,4 @@ export const ALIAS_SCHEMA: Record<string, unknown> = {
       }
     }
   }
-}
+} as const

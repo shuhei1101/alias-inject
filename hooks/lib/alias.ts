@@ -1,10 +1,7 @@
 import { matchPathGlob } from './loader'
-import { validateSchema } from './schema'
-
-const ALIAS_TYPES = ['term', 'doc', 'command', 'url', 'skill', 'tool', 'path', 'env', 'avoid'] as const
-
-/** 行の `alias_type` の値。文脈に並べる列とセクションが種類ごとに決まる */
-export type AliasType = (typeof ALIAS_TYPES)[number]
+import { ALIAS_TYPE_DEFINITIONS } from './alias-types'
+import type { AliasType } from './alias-types'
+import { filterItems } from './schema'
 
 /** `metadata` に記載できるエイリアスのキー */
 export const ALIAS_KEYS = [
@@ -26,19 +23,6 @@ export const ALIAS_KEYS = [
 ] as const
 
 export type AliasKey = (typeof ALIAS_KEYS)[number]
-
-/** 種類ごとに、文書で値が空であってはならないキー。env の `url`・`port` の 1 つ以上は含めず、`missingKeys` が別に確認する */
-export const REQUIRED_KEYS: Record<AliasType, readonly AliasKey[]> = {
-  term: ['id', 'name', 'description'],
-  doc: ['id', 'name', 'description'],
-  command: ['id', 'name', 'command'],
-  url: ['id', 'name', 'url'],
-  skill: ['id', 'name', 'skill'],
-  tool: ['id', 'name', 'tool'],
-  path: ['id', 'name', 'path'],
-  env: ['id', 'name'],
-  avoid: ['id', 'name', 'replacement'],
-}
 
 /** 行の `metadata` のうち、エイリアスのキーだけを持つもの。各キーの値は値を取る文書の列の名前（入れ子の列は `.` でつなぐ）。記載しないキーは同じ名前の列から取る */
 export type AliasMetadata = Partial<Record<AliasKey, string>>
@@ -82,46 +66,41 @@ function hasValue(value: unknown): boolean {
 /** 行の並びの各行をスキーマで検証し、有効な行を取り出す。合わない行は除外して理由を残す */
 export function parseAliases({
   items,
+  root,
   schema,
   path,
   aliasTypeOnly = false,
 }: {
   items: readonly unknown[]
-  schema: Record<string, unknown>
+  /** `$ref` を解くスキーマのルート */
+  root: Record<string, unknown>
+  /** 行のスキーマ */
+  schema: unknown
   path: string
   /** true のとき、`alias_type` を持たない行を検証せずに飛ばし、`alias_type` を持たず `metadata.alias_type` を持つ行を旧構造として除外する */
   aliasTypeOnly?: boolean
 }): { aliases: AliasConfig[]; warnings: string[] } {
-  const aliases: AliasConfig[] = []
-  const warnings: string[] = []
-
-  for (const [index, item] of items.entries()) {
-    const itemPath = `${path}[${index}]`
-    const id = isRecord(item) && typeof item.id === 'string' && item.id !== '' ? `（id: ${item.id}）` : ''
-    if (aliasTypeOnly && !(isRecord(item) && 'alias_type' in item)) {
-      // `metadata.alias_type` を持つ行は旧構造のため、移し替えが要ることが分かる理由を残す。それ以外はエイリアスの行ではない
-      if (isRecord(item) && isRecord(item.metadata) && 'alias_type' in item.metadata) {
-        warnings.push(`${itemPath}${id}: 旧構造の行です。metadata.alias_type を行の alias_type へ移してください`)
+  // `metadata.alias_type` を持つ行は旧構造のため、移し替えが要ることが分かる理由を残す。それ以外はエイリアスの行ではない
+  const precheck = aliasTypeOnly
+    ? (item: unknown) => {
+        if (isRecord(item) && 'alias_type' in item) return null
+        if (isRecord(item) && isRecord(item.metadata) && 'alias_type' in item.metadata) {
+          return '旧構造の行です。metadata.alias_type を行の alias_type へ移してください'
+        }
+        return 'skip'
       }
-      continue
-    }
-    // `enabled: false` の行は検証せずに飛ばす
-    if (isRecord(item) && item.enabled === false) continue
+    : undefined
+  const filtered = filterItems({ root, schema, items, path, precheck })
 
-    const reasons = validateSchema({ root: schema, schema: schema.items, value: item, path: itemPath })
-    if (reasons.length > 0) {
-      warnings.push(`${itemPath}${id}: ${reasons.join('、')}`)
-      continue
-    }
-
+  const aliases = filtered.items.map(({ value }) => {
     // スキーマの検証を通っているため、必須のキーは型どおりの値を持つ
-    const valid = item as Record<string, unknown>
+    const valid = value as Record<string, unknown>
     const written = (valid.metadata ?? {}) as Record<string, unknown>
     const metadata: Record<string, unknown> = {}
     for (const key of ALIAS_KEYS) {
       if (key in written) metadata[key] = written[key]
     }
-    aliases.push({
+    return {
       id: valid.id as string,
       paths: valid.paths as string[],
       alias_type: valid.alias_type as AliasType,
@@ -129,9 +108,9 @@ export function parseAliases({
       body_file: valid.body_file as string | undefined,
       metadata: metadata as AliasMetadata,
       scope: valid.scope as { cwd: string[] } | undefined,
-    })
-  }
-  return { aliases, warnings }
+    }
+  })
+  return { aliases, warnings: filtered.warnings }
 }
 
 /** 同じ出所の行のうち、先の行と `id` が重なる行を除外する */
@@ -174,8 +153,9 @@ export function resolveMetadata(metadata: AliasMetadata, document: Record<string
 
 /** 解決した値のうち、種類の必須のキーで値が空のものを返却する */
 export function missingKeys(type: AliasType, values: Record<AliasKey, unknown>): string[] {
-  const missing: string[] = REQUIRED_KEYS[type].filter((key) => !hasValue(values[key]))
-  // env は url・port の 1 つ以上を求める
-  if (type === 'env' && !hasValue(values.url) && !hasValue(values.port)) missing.push('url', 'port')
+  const { requiredKeys, oneOrMoreKeys }: { requiredKeys: readonly AliasKey[]; oneOrMoreKeys: readonly AliasKey[] } =
+    ALIAS_TYPE_DEFINITIONS[type]
+  const missing: string[] = requiredKeys.filter((key) => !hasValue(values[key]))
+  if (oneOrMoreKeys.length > 0 && !oneOrMoreKeys.some((key) => hasValue(values[key]))) missing.push(...oneOrMoreKeys)
   return missing
 }
