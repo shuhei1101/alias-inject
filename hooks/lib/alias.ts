@@ -1,7 +1,8 @@
 import { matchPathGlob } from './loader'
-import { ALIAS_TYPE_DEFINITIONS } from './alias-types'
+import { ALIAS_TYPE_DEFINITIONS, isAliasType } from './alias-types'
 import type { AliasType } from './alias-types'
 import { filterItems } from './schema'
+import { isRecord, isStringArray } from './guard'
 
 /** `metadata` に記載できるエイリアスのキー */
 export const ALIAS_KEYS = [
@@ -53,18 +54,47 @@ export type ResolvedAlias = AliasConfig & {
   cwdPatterns?: string[] | undefined
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
 // 値が空でない文字列・数値・真偽値のいずれかか
-function hasValue(value: unknown): boolean {
+const hasValue = (value: unknown): boolean => {
   if (typeof value === 'string') return value.trim() !== ''
   return typeof value === 'number' || typeof value === 'boolean'
 }
 
+// 記載していれば文字列、記載していなければ undefined
+const optionalString = (value: unknown): string | undefined => {
+  return typeof value === 'string' ? value : undefined
+}
+
+// スキーマの検証を通った行を AliasConfig にする。metadata はエイリアスのキーだけを残す。型の合わない行（検証を通った行には無い）は undefined
+const toAliasConfig = (value: unknown): AliasConfig | undefined => {
+  if (
+    !isRecord(value) ||
+    typeof value.id !== 'string' ||
+    !isStringArray(value.paths) ||
+    !isAliasType(value.alias_type)
+  ) {
+    return undefined
+  }
+  const written = isRecord(value.metadata) ? value.metadata : {}
+  const metadata: AliasMetadata = {}
+  for (const key of ALIAS_KEYS) {
+    const column = written[key]
+    if (typeof column === 'string') metadata[key] = column
+  }
+  const scope = isRecord(value.scope) && isStringArray(value.scope.cwd) ? { cwd: value.scope.cwd } : undefined
+  return {
+    id: value.id,
+    paths: value.paths,
+    alias_type: value.alias_type,
+    records: optionalString(value.records),
+    body_file: optionalString(value.body_file),
+    metadata,
+    scope,
+  }
+}
+
 /** 行の並びの各行をスキーマで検証し、有効な行を取り出す。合わない行は除外して理由を残す */
-export function parseAliases({
+export const parseAliases = ({
   items,
   root,
   schema,
@@ -79,7 +109,7 @@ export function parseAliases({
   path: string
   /** true のとき、`alias_type` を持たない行を検証せずに飛ばし、`alias_type` を持たず `metadata.alias_type` を持つ行を旧構造として除外する */
   aliasTypeOnly?: boolean
-}): { aliases: AliasConfig[]; warnings: string[] } {
+}): { aliases: AliasConfig[]; warnings: string[] } => {
   // `metadata.alias_type` を持つ行は旧構造のため、移し替えが要ることが分かる理由を残す。それ以外はエイリアスの行ではない
   const precheck = aliasTypeOnly
     ? (item: unknown) => {
@@ -92,29 +122,17 @@ export function parseAliases({
     : undefined
   const filtered = filterItems({ root, schema, items, path, precheck })
 
-  const aliases = filtered.items.map(({ value }) => {
-    // スキーマの検証を通っているため、必須のキーは型どおりの値を持つ
-    const valid = value as Record<string, unknown>
-    const written = (valid.metadata ?? {}) as Record<string, unknown>
-    const metadata: Record<string, unknown> = {}
-    for (const key of ALIAS_KEYS) {
-      if (key in written) metadata[key] = written[key]
-    }
-    return {
-      id: valid.id as string,
-      paths: valid.paths as string[],
-      alias_type: valid.alias_type as AliasType,
-      records: valid.records as string | undefined,
-      body_file: valid.body_file as string | undefined,
-      metadata: metadata as AliasMetadata,
-      scope: valid.scope as { cwd: string[] } | undefined,
-    }
+  const aliases = filtered.items.flatMap(({ value }) => {
+    const alias = toAliasConfig(value)
+    return alias === undefined ? [] : [alias]
   })
   return { aliases, warnings: filtered.warnings }
 }
 
 /** 同じ出所の行のうち、先の行と `id` が重なる行を除外する */
-export function dedupeAliases<T extends { id: string }>(aliases: readonly T[]): { aliases: T[]; warnings: string[] } {
+export const dedupeAliases = <T extends { id: string }>(
+  aliases: readonly T[],
+): { aliases: T[]; warnings: string[] } => {
   const kept: T[] = []
   const warnings: string[] = []
   const ids = new Set<string>()
@@ -131,28 +149,37 @@ export function dedupeAliases<T extends { id: string }>(aliases: readonly T[]): 
 }
 
 /** 参照する行のうち、作業場所が `scope.cwd` のどの glob にも該当しない行を除外する */
-export function filterByScope({ aliases, cwd }: { aliases: readonly ResolvedAlias[]; cwd: string }): ResolvedAlias[] {
+export const filterByScope = ({
+  aliases,
+  cwd,
+}: {
+  aliases: readonly ResolvedAlias[]
+  cwd: string
+}): ResolvedAlias[] => {
   return aliases.filter(
     (alias) => alias.cwdPatterns === undefined || alias.cwdPatterns.some((pattern) => matchPathGlob({ pattern, path: cwd })),
   )
 }
 
 /** 文書から列の名前が指す値を取る。`.` を含む列の名前は入れ子の列をたどり、途中でマッピングでない値に到達すれば undefined */
-export function getColumn(document: Record<string, unknown>, column: string): unknown {
+export const getColumn = (document: Record<string, unknown>, column: string): unknown => {
   let value: unknown = document
   for (const part of column.split('.')) value = isRecord(value) ? value[part] : undefined
   return value
 }
 
 /** 1 件の文書について、エイリアスのキーごとの値を行の `metadata` が指す列から取る。記載しないキーは同じ名前の列から取る */
-export function resolveMetadata(metadata: AliasMetadata, document: Record<string, unknown>): Record<AliasKey, unknown> {
-  const values = {} as Record<AliasKey, unknown>
+export const resolveMetadata = (
+  metadata: AliasMetadata,
+  document: Record<string, unknown>,
+): Partial<Record<AliasKey, unknown>> => {
+  const values: Partial<Record<AliasKey, unknown>> = {}
   for (const key of ALIAS_KEYS) values[key] = getColumn(document, metadata[key] ?? key)
   return values
 }
 
 /** 解決した値のうち、種類の必須のキーで値が空のものを返却する */
-export function missingKeys(type: AliasType, values: Record<AliasKey, unknown>): string[] {
+export const missingKeys = (type: AliasType, values: Partial<Record<AliasKey, unknown>>): string[] => {
   const { requiredKeys, oneOrMoreKeys }: { requiredKeys: readonly AliasKey[]; oneOrMoreKeys: readonly AliasKey[] } =
     ALIAS_TYPE_DEFINITIONS[type]
   const missing: string[] = requiredKeys.filter((key) => !hasValue(values[key]))

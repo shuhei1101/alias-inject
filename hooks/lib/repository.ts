@@ -1,7 +1,8 @@
 import type { EngineInterface } from 'claude-code'
 import { dedupeAliases, parseAliases } from './alias'
 import type { ResolvedAlias } from './alias'
-import { parentDir, parseYaml, readIfChanged, resolvePath } from './loader'
+import { createFileCache, readCached, parentDir, parseYaml, resolvePath } from './loader'
+import { isRecord } from './guard'
 
 /** 1 つの `project-index.yaml` の `documents` から取り出したエイリアスの元の行と、除外した行の理由 */
 export type RepositoryAliases = {
@@ -24,12 +25,8 @@ export class RepositoryError extends Error {
   }
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
 /** `project-index.yaml` の文字列から `documents` のうち `alias_type` を持つ行だけを取り出し、`paths` をそのフォルダから解決する */
-export function parseRepository({
+export const parseRepository = ({
   text,
   path,
   schema,
@@ -39,7 +36,7 @@ export function parseRepository({
   path: string
   schema: Record<string, unknown>
   home: string
-}): RepositoryAliases {
+}): RepositoryAliases => {
   const parsed = parseYaml(text)
   if (!parsed.ok) throw new RepositoryError(path, parsed.reason)
 
@@ -64,6 +61,9 @@ export function parseRepository({
   }
 }
 
+// `project-index.yaml` の読み込み
+const repositoryCache = createFileCache<RepositoryAliases>()
+
 /** `project-index.yaml` を更新時刻が変わったときだけ再読み込みし、取り出した行を返却する */
 export async function loadRepositoryAliases(
   $: EngineInterface,
@@ -71,9 +71,9 @@ export async function loadRepositoryAliases(
 ): Promise<RepositoryAliases> {
   try {
     const stat = await $.fs.stat(path)
-    return await readIfChanged($, {
+    return await readCached($, {
+      cache: repositoryCache,
       file: { path, mtimeMs: stat.mtimeMs },
-      kind: 'repository',
       convert: (text) => parseRepository({ text, path, schema, home }),
     })
   } catch (error) {

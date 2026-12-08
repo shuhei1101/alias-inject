@@ -10,13 +10,13 @@ export type Selection = {
 }
 
 /** 出所・`aliases` の要素の `id`・項目の ID（用語のやめた言い方の単語は、やめた言い方も）の組を 1 つの文字列にする */
-export function entryKey(entry: Entry): string {
+export const entryKey = (entry: Entry): string => {
   const key = `${entry.origin}\u0000${entry.aliasId}\u0000${entry.id}`
   return entry.avoid === undefined ? key : `${key}\u0000${entry.avoid}`
 }
 
 /** 選んだ単語を、見出し・引用の種類ごとのセクション・単語ごとの箇条書きの Markdown にする */
-export function renderContext(heading: string, entries: Entry[]): string {
+export const renderContext = (heading: string, entries: Entry[]): string => {
   const lines = [`# ${heading}`]
   // セクションの順に種類で分ける。セクションの中は選んだ順で、出所や aliases の要素が違っても同じセクションに並べる
   for (const [type, { heading: sectionHeading }] of Object.entries(ALIAS_TYPE_DEFINITIONS)) {
@@ -32,11 +32,11 @@ export function renderContext(heading: string, entries: Entry[]): string {
 }
 
 /** 該当した単語から記録済みの単語を除き、単語の数と文字数の上限に収まる単語を選んで文脈にする */
-export function selectEntries(
+export const selectEntries = (
   hits: Hit[],
   recorded: ReadonlySet<string>,
   { limits }: { limits: { heading: string; maxItems: number; maxChars: number } },
-): Selection | null {
+): Selection | null => {
   const selected: Entry[] = []
   const keys = new Set<string>()
   let text = ''
@@ -59,6 +59,6 @@ export function selectEntries(
 }
 
 /** 追加した単語を、利用者の画面に表示する 1 行にする */
-export function renderAddedLine(entries: Entry[]): string {
+export const renderAddedLine = (entries: Entry[]): string => {
   return entries.map((entry) => `${entry.word}（${entry.id}）`).join('、')
 }

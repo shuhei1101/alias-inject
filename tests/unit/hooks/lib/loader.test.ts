@@ -1,13 +1,14 @@
 import { expect, test } from 'claude-code/testing'
 import {
   clearCache,
-  createCachedReader,
+  createFileCache,
   expandFiles,
   expandHome,
   matchPathGlob,
   matchSegment,
   parentDir,
   parseYaml,
+  readCached,
   resolvePath,
 } from '../../../../hooks/lib/loader'
 import { createFakeEngine } from '../support/engine'
@@ -187,18 +188,18 @@ test('test_expand_files_when_symlink', async () => {
 })
 
 // 更新時刻が同じうちは再読み込みしない（正常系）
-test('test_create_cached_reader', async () => {
+test('test_read_cached', async () => {
   // 準備
   clearCache()
   const fs = new MemoryFs({ '/d/a.yaml': 'one' })
   const { $ } = createFakeEngine({ fs })
-  const read = createCachedReader<{ text: string }>()
+  const cache = createFileCache<{ text: string }>()
   const file = { path: '/d/a.yaml', mtimeMs: fs.mtime('/d/a.yaml') }
   const convert = (text: string) => ({ text })
 
   // 実行
-  const first = await read($, { file, convert })
-  const second = await read($, { file, convert })
+  const first = await readCached($, { cache, file, convert })
+  const second = await readCached($, { cache, file, convert })
 
   // 検証
   expect(fs.reads).toEqual(['/d/a.yaml'])
@@ -206,18 +207,18 @@ test('test_create_cached_reader', async () => {
 })
 
 // 更新時刻が変わると再読み込みする（正常系）
-test('test_create_cached_reader_when_mtime_changed', async () => {
+test('test_read_cached_when_mtime_changed', async () => {
   // 準備
   clearCache()
   const fs = new MemoryFs({ '/d/a.yaml': 'one' })
   const { $ } = createFakeEngine({ fs })
-  const read = createCachedReader<{ text: string }>()
+  const cache = createFileCache<{ text: string }>()
   const convert = (text: string) => ({ text })
-  const first = await read($, { file: { path: '/d/a.yaml', mtimeMs: fs.mtime('/d/a.yaml') }, convert })
+  const first = await readCached($, { cache, file: { path: '/d/a.yaml', mtimeMs: fs.mtime('/d/a.yaml') }, convert })
 
   // 実行
   fs.write('/d/a.yaml', 'two')
-  const second = await read($, { file: { path: '/d/a.yaml', mtimeMs: fs.mtime('/d/a.yaml') }, convert })
+  const second = await readCached($, { cache, file: { path: '/d/a.yaml', mtimeMs: fs.mtime('/d/a.yaml') }, convert })
 
   // 検証
   expect(first.text).toBe('one')
@@ -225,19 +226,19 @@ test('test_create_cached_reader_when_mtime_changed', async () => {
   expect(fs.reads).toEqual(['/d/a.yaml', '/d/a.yaml'])
 })
 
-// 読み込みが違えば同じファイルでも別に参照して変換する（正常系）
-test('test_create_cached_reader_per_reader', async () => {
+// キャッシュが違えば同じファイルでも別に参照して変換する（正常系）
+test('test_read_cached_per_cache', async () => {
   // 準備
   clearCache()
   const fs = new MemoryFs({ '/d/a.yaml': 'one' })
   const { $ } = createFakeEngine({ fs })
-  const readConfig = createCachedReader<{ config: string }>()
-  const readAlias = createCachedReader<{ ok: boolean; value: string }>()
+  const configCache = createFileCache<{ config: string }>()
+  const aliasCache = createFileCache<{ ok: boolean; value: string }>()
   const file = { path: '/d/a.yaml', mtimeMs: fs.mtime('/d/a.yaml') }
 
   // 実行
-  const asConfig = await readConfig($, { file, convert: (text) => ({ config: text }) })
-  const asAlias = await readAlias($, { file, convert: (text) => ({ ok: true, value: text }) })
+  const asConfig = await readCached($, { cache: configCache, file, convert: (text) => ({ config: text }) })
+  const asAlias = await readCached($, { cache: aliasCache, file, convert: (text) => ({ ok: true, value: text }) })
 
   // 検証
   expect(fs.reads).toEqual(['/d/a.yaml', '/d/a.yaml'])

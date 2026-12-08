@@ -16,7 +16,7 @@ export class RecordConflictError extends Error {
 }
 
 /** 会話の記録の ID を返却する。メインの会話はセッション ID、サブエージェントはセッション ID と agentId の組 */
-export function recordIdOf({ sessionId, agentId }: { sessionId: string; agentId: string | undefined }): string {
+export const recordIdOf = ({ sessionId, agentId }: { sessionId: string; agentId: string | undefined }): string => {
   return agentId === undefined ? sessionId : `${sessionId}/${agentId}`
 }
 
@@ -30,7 +30,13 @@ export async function readRecorded($: EngineInterface, recordId: string): Promis
 /** 記録済みのキーから select で単語を選び、選んだ単語のキーを会話の記録に追加する。選ぶ単語が無ければ書き込まずに null を返却する */
 export async function addRecorded(
   $: EngineInterface,
-  { recordId, select }: { recordId: string; select: (recorded: ReadonlySet<string>) => Selection | null },
+  {
+    recordId,
+    select,
+  }: {
+    recordId: string
+    select: (recorded: ReadonlySet<string>) => Selection | null
+  },
 ): Promise<Selection | null> {
   for (let attempt = 0; attempt < RECORD_WRITE_ATTEMPTS; attempt++) {
     const { keys, version } = await readRecorded($, recordId)
