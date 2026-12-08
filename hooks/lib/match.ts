@@ -12,29 +12,38 @@ export type Hit = {
 }
 
 /** NFKC・英字の小文字・前後の空白の除去でそろえる */
-export function normalize(text: string): string {
+export const normalize = (text: string): string => {
   return text.normalize('NFKC').toLowerCase().trim()
 }
 
+// 1 つの単語の keys が正規化した入力に出た位置。最初の位置と、その位置で最も長い key の長さを添える
+const hitOf = (
+  normalizedText: string,
+  keys: string[],
+  excluded: Set<string>,
+): { position: number; length: number; count: number } | undefined => {
+  let best: { position: number; length: number } | undefined
+  const positions = new Set<number>()
+  for (const key of keys) {
+    if (excluded.has(key) || key === '') continue
+    for (let position = normalizedText.indexOf(key); position >= 0; position = normalizedText.indexOf(key, position + 1)) {
+      positions.add(position)
+      const isBetter = best === undefined || position < best.position || (position === best.position && key.length > best.length)
+      if (isBetter) best = { position, length: key.length }
+    }
+  }
+  return best === undefined ? undefined : { ...best, count: positions.size }
+}
+
 /** 入力に含まれる単語を、最初に出た位置の順に返却する */
-export function findHits(text: string, entries: Entry[], exclude: string[]): Hit[] {
+export const findHits = (text: string, entries: Entry[], exclude: string[]): Hit[] => {
   const normalizedText = normalize(text)
   const excluded = new Set(exclude.map(normalize))
 
   const hits: Hit[] = []
   for (const entry of entries) {
-    let best: { position: number; length: number } | undefined
-    const positions = new Set<number>()
-    for (const key of entry.keys) {
-      if (excluded.has(key) || key === '') continue
-      for (let position = normalizedText.indexOf(key); position >= 0; position = normalizedText.indexOf(key, position + 1)) {
-        positions.add(position)
-        if (best === undefined || position < best.position || (position === best.position && key.length > best.length)) {
-          best = { position, length: key.length }
-        }
-      }
-    }
-    if (best !== undefined) hits.push({ entry, ...best, count: positions.size })
+    const hit = hitOf(normalizedText, entry.keys, excluded)
+    if (hit !== undefined) hits.push({ entry, ...hit })
   }
 
   // 位置の昇順、同じ位置なら長い単語が先、それも同じなら aliasIndex・itemIndex の順
@@ -48,7 +57,7 @@ export function findHits(text: string, entries: Entry[], exclude: string[]): Hit
 }
 
 /** 該当した単語を、出た位置の数の降順に並べた複製を返却する */
-export function sortByCount(hits: Hit[]): Hit[] {
+export const sortByCount = (hits: Hit[]): Hit[] => {
   // 数が同じなら、位置の昇順・長い単語が先・aliasIndex・itemIndex の順
   return [...hits].sort(
     (a, b) =>

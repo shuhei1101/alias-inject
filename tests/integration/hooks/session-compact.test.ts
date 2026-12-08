@@ -1,3 +1,4 @@
+import type { ToolCallInput } from 'claude-code'
 import { expect, test } from 'claude-code/testing'
 import { COMPACTED_MESSAGE, callTool, installToolWorld, installWorld, submit } from '../../unit/hooks/support/engine'
 import { SETTINGS, makeFs } from './support/fixtures'
@@ -43,7 +44,7 @@ test('test_normal_when_subagent_compacted', async ($, on) => {
   // 準備
   const world = installToolWorld(on, { fs: makeFs(), settings: SETTINGS })
   world.answer = { result: 'r', text: 'term-b' }
-  const agentRead = { tool: 'Read', file_path: '/work/note.md', agentId: 'agent-1' }
+  const agentRead: ToolCallInput = { tool: 'Read', tool_use_id: 't1', file_path: '/work/note.md', agentId: 'agent-1' }
   await submit($, 'term-a とは')
   await callTool($, agentRead)
 

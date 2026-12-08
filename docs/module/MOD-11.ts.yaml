@@ -76,6 +76,8 @@ functions:
          - `case_sensitive` が false なら `values` の各要素に照合の正規化を適用し、空になる要素があれば誤り
     callees:
       - MOD-10#functions[normalize]
+      - MOD-20#functions[isRecord]
+      - MOD-20#functions[isStringArray]
     refs:
       - IF-3#constraints[照合条件]
     unit_tests:

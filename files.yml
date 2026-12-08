@@ -133,6 +133,18 @@ files:
   description: テストの起動コマンドと前提条件を定めるテスト実行方法の文書の一覧を受け持ち、docs/test-procedure/index.yaml から生成した目次を GitHub で開くときに参照する。
   tags:
   - topic:目次
+- path: eslint.config.js
+  name: ESLint の規則の設定
+  description: hooks と tests の TypeScript を検査する ESLint の規則と型情報の設定を受け持ち、lint の規則や対象のファイルを修正するときに参照する。
+  tags:
+  - tool:eslint
+  - tool:typescript-eslint
+  - topic:lint
+  related:
+  - to: LIB-5
+    type: see_also
+  - to: LIB-6
+    type: see_also
 - path: mdmark.config.yaml
   name: mdmark の図の部品の設定
   description: 文書の図で使用するノードの種類と線の見た目を受け持ち、mdmark の図の表し方を修正するときに参照する。
@@ -144,11 +156,12 @@ files:
   tags:
   - tool:npm
 - path: package.json
-  name: 開発の依存と型の確認のスクリプト
-  description: 開発の依存と、プラグインの型を確認するスクリプトを受け持ち、開発の依存や型の確認のコマンドを修正するときに参照する。
+  name: 開発の依存と型の確認・lint のスクリプト
+  description: 開発の依存と、プラグインの型を確認するスクリプト・lint のスクリプトを受け持ち、開発の依存や型の確認・lint のコマンドを修正するときに参照する。
   tags:
   - tool:npm
   - tool:typescript
+  - tool:eslint
 - path: project-index.yaml
   name: 配信元の設定
   description: 配信元 alias-inject の検索の対象・スキーマ・メタデータの列・開発ドキュメントのタブを受け持ち、配信する文書の範囲や画面の構成を修正するときに参照する。

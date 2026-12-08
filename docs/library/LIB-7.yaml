@@ -1,0 +1,52 @@
+id: LIB-7
+visibility: internal
+title: eslint-plugin-sonarjs
+lead: 関数の cognitive complexity を測る ESLint のプラグインの使用範囲を定め、複雑さの上限を修正するときに参照する。
+kind: ライブラリ
+purl: pkg:npm/eslint-plugin-sonarjs
+dependency_scope: 開発のみ
+adoption: 採用
+used_in:
+  - eslint.config.js
+upstream: SonarSource/SonarJS
+supplier: SonarSource
+license: npm の宣言は LGPL-3.0-only、同梱の本文は SONAR Source-Available License v1.0。開発時の lint だけに使用し、配布物に含めない
+official_url: https://github.com/SonarSource/SonarJS
+docs_url: https://github.com/SonarSource/SonarJS/blob/master/packages/jsts/src/rules/README.md
+version:
+  current: 4.2.3
+  latest: 4.2.3
+  checked_on: '2026-12-08'
+  source: package.json
+  pinning: devDependencies で完全一致で固定する
+selection:
+  candidates: '`eslint-plugin-complexity` 1.0.2（2023-01 から更新が無い）、eslint-plugin-sonarjs 2.0.4（ESLint 10 に非対応）、ESLint のコアの `complexity`（循環的複雑度で cognitive complexity でない）。'
+  decision: cognitive complexity を ESLint 10 で測れるプラグインがこれだけのため。
+  consequences: 約 270 の規則を同梱して依存が重い（+13 パッケージ・+20MB）。typescript を dependencies に `>=5 <6.1.0` で持つため、TypeScript を 6.1 以上へ上げるときはバージョンの衝突を確認する。
+catalogs:
+  - name: 規則
+    version: 4.2.3
+    entries:
+      - name: sonarjs/cognitive-complexity
+        kind: 規則
+        purpose: 関数の cognitive complexity が上限を超えたら報告する
+        params:
+          - name: threshold
+            type: number
+            description: 上限の値
+            default: '15'
+            required: false
+verification:
+  state: 済
+  date: '2026-12-08'
+  detail: eslint（LIB-5）の動作確認と同じ実行で、上限 15 の `sonarjs/cognitive-complexity` が `hooks/lib/` の 6 関数を報告した。プラグインを `plugins` に登録しただけでは他の規則が有効にならないことも確認した
+install: |-
+  ```bash
+  npm install --save-dev --save-exact eslint-plugin-sonarjs@4.2.3
+  ```
+tags:
+  - name: tool:eslint-plugin-sonarjs
+    main: true
+  - name: tool:eslint
+  - name: topic:lint
+  - name: topic:ライブラリ

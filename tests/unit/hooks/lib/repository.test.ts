@@ -10,7 +10,7 @@ const HOME = '/home/u'
 const DEV_DOCS = '/repo/knowledge/project-index.yaml'
 
 // documents の 1 行の YAML。`metadata` に追加したい行を指定できる
-function termRowYaml(id: string, paths: string, extraMetadata: string[] = []): string[] {
+const termRowYaml = (id: string, paths: string, extraMetadata: string[] = []): string[] => {
   return [
     `  - id: ${id}`,
     `    paths: [${paths}]`,
@@ -20,7 +20,7 @@ function termRowYaml(id: string, paths: string, extraMetadata: string[] = []): s
 }
 
 // project-index.yaml の文字列
-function devDocs(...rowBlocks: string[][]): string {
+const devDocs = (...rowBlocks: string[][]): string => {
   return ['documents:', ...rowBlocks.flat(), ''].join('\n')
 }
 
@@ -114,7 +114,7 @@ test('test_parse_repository_when_malformed', () => {
   // 検証
   for (const error of errors) {
     expect(error).toBeInstanceOf(RepositoryError)
-    expect((error as RepositoryError).path).toBe(DEV_DOCS)
+    expect(error).toMatchObject({ path: DEV_DOCS })
   }
 })
 
@@ -150,7 +150,7 @@ test('test_load_repository_aliases_when_missing', async () => {
 
   // 検証
   expect(error).toBeInstanceOf(RepositoryError)
-  expect((error as RepositoryError).path).toBe(path)
+  expect(error).toMatchObject({ path })
 })
 
 // `documents` の行の `scope.cwd` を project-index.yaml のフォルダから解決する（正常系）

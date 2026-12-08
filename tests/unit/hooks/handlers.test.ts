@@ -1,3 +1,4 @@
+import type { ToolCallInput, ToolCallResult } from 'claude-code'
 import { expect, test } from 'claude-code/testing'
 import {
   COMPACTED_MESSAGE,
@@ -6,6 +7,7 @@ import {
   installStepWorld,
   installToolWorld,
   installWorld,
+  processAnswer,
   step,
   stepResult,
   submit,
@@ -19,13 +21,13 @@ const CONFIG_PATH = `${CONFIG_DIR}/settings.yaml`
 const DEV_DOCS_PATH = '/home/u/knowledge/project-index.yaml'
 const SETTINGS = userSettingsWithConfig('~/.config/alias-inject/settings.yaml')
 const TERM_A_PATH = `${CONFIG_DIR}/terms/term-a.yaml`
-const VALUE_A_RUN = { value: { exitCode: 0, stdout: 'VALUE_A=value-a\0' } }
+const VALUE_A_RUN = processAnswer('VALUE_A=value-a\0')
 const VALUE_A_LINE = '変数参照の値: !{VALUE_A} = value-a'
 // サブエージェント agent-1 の中の Read の呼び出し
-const AGENT_READ = { tool: 'Read', file_path: '/repo/sample/note.md', agentId: 'agent-1' }
+const AGENT_READ: ToolCallInput = { tool: 'Read', tool_use_id: 't1', file_path: '/repo/sample/note.md', agentId: 'agent-1' }
 
 // 行の `alias_type` を指定する aliases の行の YAML の行。`- id:` を `indent` 個の空白で始める。`metadata` に追加したい行を指定できる
-function aliasLines(id: string, paths: string, aliasType: string, indent: number, extraMetadata: string[] = []): string[] {
+const aliasLines = (id: string, paths: string, aliasType: string, indent: number, extraMetadata: string[] = []): string[] => {
   const pad = ' '.repeat(indent)
   return [
     `${pad}- id: ${id}`,
@@ -36,7 +38,7 @@ function aliasLines(id: string, paths: string, aliasType: string, indent: number
 }
 
 // term の行の YAML の行
-function termAliasLines(id: string, paths: string, indent: number): string[] {
+const termAliasLines = (id: string, paths: string, indent: number): string[] => {
   return aliasLines(id, paths, 'term', indent)
 }
 
@@ -52,7 +54,7 @@ type FsOptions = {
 }
 
 // 設定ファイルと用語の YAML（term-a・term-b）を持つファイル表
-function makeFs(options: FsOptions = {}): MemoryFs {
+const makeFs = (options: FsOptions = {}): MemoryFs => {
   const config = [
     'global:',
     ...(options.globalExtra ?? []).map((line) => `  ${line}`),
@@ -71,7 +73,7 @@ function makeFs(options: FsOptions = {}): MemoryFs {
 }
 
 // 指定したパスとキーを両方含む debug log の行
-function debugLines(logs: LogLine[], path: string, key: string): LogLine[] {
+const debugLines = (logs: LogLine[], path: string, key: string): LogLine[] => {
   return logs.filter((line) => line.to === 'debug' && line.text.includes(path) && line.text.includes(key))
 }
 
@@ -276,8 +278,8 @@ test('test_handle_session_end_when_clear', async ($, on) => {
 test('test_handle_tool_call_when_context_given', async ($, on) => {
   // 準備
   const world = installToolWorld(on)
-  world.answer = { result: 'r', text: '本文 !{VALUE_A}', ref: 'ref1', context: ['other'] }
-  world.run = { value: { exitCode: 0, stdout: 'VALUE_A=value-a\0' } }
+  world.answer = { result: 'r', text: '本文 !{VALUE_A}', ref: 1, context: ['other'] }
+  world.run = VALUE_A_RUN
 
   // 実行
   const result = await callTool($)
@@ -285,7 +287,7 @@ test('test_handle_tool_call_when_context_given', async ($, on) => {
   // 検証
   expect(result.context).toEqual(['other', '変数参照の値: !{VALUE_A} = value-a'])
   expect(result.text).toBe('本文 !{VALUE_A}')
-  expect(result.ref).toBe('ref1')
+  expect(result.ref).toBe(1)
   expect(world.runs).toEqual([{ argv: ['env', '-0'], timeoutMs: 20 }])
 })
 
@@ -294,7 +296,7 @@ test('test_handle_tool_call_when_skipped', async ($, on) => {
   // 準備
   const world = installToolWorld(on, { fs: makeFs(), settings: SETTINGS })
   world.run = VALUE_A_RUN
-  const answers = [
+  const answers: ToolCallResult[] = [
     { deny: 'no' },
     { result: 'r', text: 'term-a と !{VALUE_A}', isError: true },
     { result: 'r' },
@@ -322,7 +324,7 @@ test('test_handle_tool_call_when_quote_added', async ($, on) => {
   world.run = VALUE_A_RUN
 
   // 実行
-  const result = await callTool($, { tool: 'Read', file_path: '/repo/sample/note.md' })
+  const result = await callTool($, { tool: 'Read', tool_use_id: 't1', file_path: '/repo/sample/note.md' })
 
   // 検証
   expect(result.context?.length).toBe(3)
@@ -342,7 +344,7 @@ test('test_handle_tool_call_when_tool_excluded', async ($, on) => {
   world.answer = answer
 
   // 実行
-  const result = await callTool($, { tool: 'Bash', command: 'cat note.md' })
+  const result = await callTool($, { tool: 'Bash', tool_use_id: 't1', command: 'cat note.md' })
 
   // 検証
   expect(result).toEqual(answer)
@@ -401,7 +403,7 @@ test('test_handle_tool_call_when_process_failed', async ($, on) => {
 
   // 実行
   // 終了コード 3 で終わる
-  world.run = { value: { exitCode: 3, stdout: '' } }
+  world.run = processAnswer('', 3)
   const exited = await callTool($)
   const exitLogs = debugLines().filter((line) => line.text.includes('3'))
   world.logs.length = 0
@@ -430,7 +432,7 @@ test('test_handle_tool_call_when_record_conflicts_exhausted', async ($, on) => {
   })
 
   // 実行
-  const result = await callTool($, { tool: 'Read', file_path: '/repo/sample/note.md' })
+  const result = await callTool($, { tool: 'Read', tool_use_id: 't1', file_path: '/repo/sample/note.md' })
 
   // 検証
   expect(result.context).toEqual(['other', VALUE_A_LINE])
@@ -444,11 +446,11 @@ test('test_handle_tool_call_when_written_content', async ($, on) => {
 
   // 実行
   world.answer = { result: 'r', text: 'File created' }
-  const written = await callTool($, { tool: 'Write', file_path: '/repo/sample/note.md', content: 'term-a の説明' })
+  const written = await callTool($, { tool: 'Write', tool_use_id: 't1', file_path: '/repo/sample/note.md', content: 'term-a の説明' })
   // 別のセッションで、本文の無い MCP の書き込みのツールを呼ぶ
   if (world.files !== undefined) world.files.sessionId = 's2'
   world.answer = { result: 'r' }
-  const mcpWritten = await callTool($, { tool: 'mcp__x__write', items: [{ body: 'term-b の説明' }] })
+  const mcpWritten = await callTool($, { tool: 'mcp__x__write', tool_use_id: 't1', items: [{ body: 'term-b の説明' }] })
 
   // 検証
   expect(written.text).toBe('File created')
@@ -474,7 +476,7 @@ test('test_handle_turn_step', async ($, on) => {
   expect(result).toEqual(stepResult('term-a の説明', { turnId: 't-1', index: 0 }))
   const rows = world.appended()
   expect(rows.length).toBe(1)
-  expect((rows[0]?.message as { type: string }).type).toBe('user')
+  expect(rows[0]?.message).toMatchObject({ type: 'user' })
   expect(JSON.stringify(rows[0]?.message)).toContain('Term-A')
   expect(rows[0]?.agentId).toBeUndefined()
   // $.session.id() の記録に入ったため、入力の送信では追加されない
@@ -554,7 +556,7 @@ test('test_handle_turn_step_when_append_denied', async ($, on) => {
 })
 
 // 利用者の画面に出した行（`to: transcript`）
-function transcriptLines(logs: LogLine[]): string[] {
+const transcriptLines = (logs: LogLine[]): string[] => {
   return logs.filter((line) => line.to === 'transcript').map((line) => line.text)
 }
 
@@ -594,10 +596,10 @@ test('test_handle_tool_call_shows_added', async ($, on) => {
 
   // 実行
   world.answer = { result: 'r', text: 'term-a と !{VALUE_A}' }
-  await callTool($, { tool: 'Read', file_path: '/repo/sample/note.md' })
+  await callTool($, { tool: 'Read', tool_use_id: 't1', file_path: '/repo/sample/note.md' })
   const quoted = transcriptLines(world.logs)
   world.answer = { result: 'r', text: '!{VALUE_A}' }
-  const referenceOnly = await callTool($, { tool: 'Read', file_path: '/repo/sample/other.md' })
+  const referenceOnly = await callTool($, { tool: 'Read', tool_use_id: 't1', file_path: '/repo/sample/other.md' })
 
   // 検証
   expect(quoted).toEqual(['Term-A（term-a）'])

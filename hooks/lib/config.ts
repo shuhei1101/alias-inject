@@ -3,7 +3,8 @@ import { dedupeAliases, parseAliases } from './alias'
 import type { AliasConfig, ResolvedAlias } from './alias'
 import { expandHome, parentDir, resolvePath } from './loader'
 import { filterItems, validateSchema } from './schema'
-import type { SETTINGS_SCHEMA } from './settings-schema'
+import { SETTINGS_SCHEMA } from './settings-schema'
+import { isRecord } from './guard'
 
 type ScopeSchema = (typeof SETTINGS_SCHEMA)['$defs']['scope']['properties']
 
@@ -81,11 +82,7 @@ export class ConfigError extends Error {
 const DEFAULT_CONFIG_HOME = '~/.config'
 const CONFIG_FILE = 'alias-inject/settings.yaml'
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-function isNonEmptyString(value: unknown): value is string {
+const isNonEmptyString = (value: unknown): value is string => {
   return typeof value === 'string' && value.trim() !== ''
 }
 
@@ -115,57 +112,120 @@ const IGNORED = '記載しなかったものとして扱います'
 
 type Json = Record<string, unknown>
 
-function asJson(value: unknown): Json {
+const asJson = (value: unknown): Json => {
   return isRecord(value) ? value : {}
 }
 
-// 記載しなかったキーの値。useDefaults が true ならスキーマの `default`（`origins` は null）、false なら並びのキーは []（`origins` は undefined）
-function omittedValue(key: string, schema: Json, useDefaults: boolean): unknown {
-  if (key === 'origins') return useDefaults ? null : undefined
-  if (useDefaults) return Array.isArray(schema.default) ? [...schema.default] : schema.default
-  return schema.type === 'array' ? [] : undefined
+// 設定の `origins` に記載できる値の並び
+const ORIGIN_KEYS = SETTINGS_SCHEMA.$defs.scope.properties.origins.items.enum
+
+const isOriginKey = (value: unknown): value is OriginKey => {
+  return ORIGIN_KEYS.some((origin) => origin === value)
 }
 
-// 並びのキーの値を検証する。並びでなければ undefined（記載しなかったもの）にする
-function parseListKey({
-  key,
-  value,
-  schema,
-  root,
-  path,
-  baseDir,
-  warnings,
-}: {
-  key: string
-  value: unknown
-  schema: Json
+const isBoolean = (value: unknown): value is boolean => {
+  return typeof value === 'boolean'
+}
+
+const isNumber = (value: unknown): value is number => {
+  return typeof value === 'number'
+}
+
+const isString = (value: unknown): value is string => {
+  return typeof value === 'string'
+}
+
+// 共通のキーの値を検証するときの、検証する要素と理由の記録先
+type ScopeContext = {
+  value: Json
   root: Json
   path: string
-  baseDir: 'config' | 'project'
+  properties: Json
+  useDefaults: boolean
   warnings: string[]
-}): unknown {
-  if (!Array.isArray(value)) {
-    warnings.push(`${validateSchema({ root, schema: { type: 'array' }, value, path }).join('、')}。${IGNORED}`)
-    return undefined
+}
+
+// 並びでないキーの値を検証する。誤った値は理由を残し、誤った値と記載しなかった値は、useDefaults が true ならスキーマの `default`、false なら undefined にする
+const scalarOf = <T>(
+  context: ScopeContext,
+  key: keyof ScopeValues,
+  guard: (value: unknown) => value is T,
+): T | undefined => {
+  const { value, root, path, properties, useDefaults, warnings } = context
+  const schema = asJson(properties[key])
+  const raw = value[key]
+  if (raw !== undefined) {
+    const reasons = validateSchema({
+      root,
+      schema,
+      value: raw,
+      path: `${path}.${key}`,
+    })
+    if (reasons.length > 0) warnings.push(`${reasons.join('、')}。${IGNORED}`)
+    else if (guard(raw)) return raw
   }
-  if (key === 'aliases') {
-    const parsed = parseAliases({ items: value, root, schema: asJson(root.$defs).alias, path })
-    warnings.push(...parsed.warnings)
-    return parsed.aliases
-  }
-  const filtered = filterItems({ root, schema: schema.items, items: value, path })
+  return useDefaults && guard(schema.default) ? schema.default : undefined
+}
+
+// 並びのキーの要素。並びでない値は理由を残し、誤った値と記載しなかった値は undefined にする
+const itemsOf = (context: ScopeContext, key: keyof ScopeValues): unknown[] | undefined => {
+  const { value, root, path, warnings } = context
+  const raw = value[key]
+  if (raw === undefined) return undefined
+  if (Array.isArray(raw)) return raw
+  warnings.push(
+    `${validateSchema({ root, schema: { type: 'array' }, value: raw, path: `${path}.${key}` }).join('、')}。${IGNORED}`,
+  )
+  return undefined
+}
+
+// 並びのキーの要素をスキーマの `items` で検証し、合う要素の値を残す。合わない要素は理由を残す
+const filteredOf = (context: ScopeContext, key: keyof ScopeValues): unknown[] | undefined => {
+  const items = itemsOf(context, key)
+  if (items === undefined) return undefined
+  const { root, path, properties, warnings } = context
+  const filtered = filterItems({
+    root,
+    schema: asJson(properties[key]).items,
+    items,
+    path: `${path}.${key}`,
+  })
   warnings.push(...filtered.warnings)
-  const values = filtered.items.map((item) => item.value)
-  if (key === 'repositories') return values.map((item) => ({ config: asJson(item).config as string, baseDir }))
-  if (key === 'origins') {
-    const unique = [...new Set(values)]
-    return unique.length > 0 ? unique : null
-  }
-  return values
+  return filtered.items.map((item) => item.value)
+}
+
+// `aliases` の要素を検証し、有効な要素を残す
+const aliasesOf = (context: ScopeContext): AliasConfig[] => {
+  const items = itemsOf(context, 'aliases')
+  if (items === undefined) return []
+  const { root, path, warnings } = context
+  const parsed = parseAliases({
+    items,
+    root,
+    schema: asJson(root.$defs).alias,
+    path: `${path}.aliases`,
+  })
+  warnings.push(...parsed.warnings)
+  return parsed.aliases
+}
+
+// `repositories` の要素を検証し、相対パスの基準を添えて残す
+const repositoriesOf = (context: ScopeContext, baseDir: RepositoryConfig['baseDir']): RepositoryConfig[] => {
+  return (filteredOf(context, 'repositories') ?? []).flatMap((item) =>
+    isRecord(item) && typeof item.config === 'string' ? [{ config: item.config, baseDir }] : [],
+  )
+}
+
+// `origins` の要素を検証し、重なりを除く。空なら null。記載しなかったときは、useDefaults が true なら null、false なら undefined
+const originsOf = (context: ScopeContext): OriginKey[] | null | undefined => {
+  const values = filteredOf(context, 'origins')
+  if (values === undefined) return context.useDefaults ? null : undefined
+  const unique = [...new Set(values.filter(isOriginKey))]
+  return unique.length > 0 ? unique : null
 }
 
 /** `global` か `projects` の 1 要素の共通のキーを、設定ファイルのスキーマのキーごとに検証する。誤った値は記載しなかったものとして理由を残す */
-export function parseScope({
+export const parseScope = ({
   value,
   root,
   path,
@@ -177,31 +237,62 @@ export function parseScope({
   path: string
   baseDir: 'config' | 'project'
   useDefaults: boolean
-}): { values: Partial<ScopeValues>; warnings: string[] } {
+}): {
+  values: Partial<ScopeValues> & Pick<ScopeValues, ListKey>
+  warnings: string[]
+} => {
   const properties = asJson(asJson(asJson(root.$defs).scope).properties)
-  const values: Json = {}
   const warnings: string[] = []
-
-  for (const [key, child] of Object.entries(properties)) {
-    const schema = asJson(child)
-    const keyPath = `${path}.${key}`
-    let parsed: unknown
-    if (value[key] !== undefined) {
-      if (schema.type === 'array') {
-        parsed = parseListKey({ key, value: value[key], schema, root, path: keyPath, baseDir, warnings })
-      } else {
-        const reasons = validateSchema({ root, schema, value: value[key], path: keyPath })
-        if (reasons.length > 0) warnings.push(`${reasons.join('、')}。${IGNORED}`)
-        else parsed = value[key]
-      }
-    }
-    values[key] = parsed === undefined ? omittedValue(key, schema, useDefaults) : parsed
+  const context: ScopeContext = {
+    value,
+    root,
+    path,
+    properties,
+    useDefaults,
+    warnings,
   }
-  return { values: values as Partial<ScopeValues>, warnings }
+  // 理由の並びがスキーマのキーの順になるよう、キーの順に検証する
+  const values = {
+    enabled: scalarOf(context, 'enabled', isBoolean),
+    repositories: repositoriesOf(context, baseDir),
+    aliases: aliasesOf(context),
+    origins: originsOf(context),
+    max_items: scalarOf(context, 'max_items', isNumber),
+    max_chars: scalarOf(context, 'max_chars', isNumber),
+    exclude: (filteredOf(context, 'exclude') ?? []).filter(isString),
+    exclude_tools: (filteredOf(context, 'exclude_tools') ?? []).filter(isString),
+    heading: scalarOf(context, 'heading', isString),
+    show_added: scalarOf(context, 'show_added', isBoolean),
+  }
+  return { values, warnings }
+}
+
+// `global` の値は記載しなかったキーもスキーマの `default` を持つ。`default` の欠けたスキーマは例外にする
+const completeScope = (values: Partial<ScopeValues> & Pick<ScopeValues, ListKey>): ScopeValues => {
+  const { enabled, origins, max_items, max_chars, heading, show_added } = values
+  if (
+    enabled === undefined ||
+    origins === undefined ||
+    max_items === undefined ||
+    max_chars === undefined ||
+    heading === undefined ||
+    show_added === undefined
+  ) {
+    throw new ConfigError('設定ファイルのスキーマの global の default が欠けています')
+  }
+  return {
+    ...values,
+    enabled,
+    origins,
+    max_items,
+    max_chars,
+    heading,
+    show_added,
+  }
 }
 
 /** パースした設定ファイルの値を検証し、既定値を適用する。誤った要素は除外して理由を残す */
-export function parseConfig(value: unknown, schema: Json): Config {
+export const parseConfig = (value: unknown, schema: Json): Config => {
   if (!isRecord(value)) throw new ConfigError('設定ファイルの最上位がマッピングではありません')
   const global = parseScope({
     value: isRecord(value.global) ? value.global : {},
@@ -229,18 +320,19 @@ export function parseConfig(value: unknown, schema: Json): Config {
   })
   warnings.push(...filtered.warnings)
 
-  const projects: ProjectConfig[] = filtered.items.map(({ value: item, index }) => {
+  const projects: ProjectConfig[] = filtered.items.flatMap(({ value: item, index }) => {
     const raw = asJson(item)
     const scope = parseScope({ value: raw, root: schema, path: `projects[${index}]`, baseDir: 'project', useDefaults: false })
     warnings.push(...scope.warnings)
-    return { ...(scope.values as Partial<ScopeValues> & Pick<ScopeValues, ListKey>), match: raw.match as string }
+    // `match` はスキーマの検証で必須の文字列
+    return typeof raw.match === 'string' ? [{ ...scope.values, match: raw.match }] : []
   })
 
-  return { ...(global.values as ScopeValues), projects, warnings }
+  return { ...completeScope(global.values), projects, warnings }
 }
 
 /** `projects[].match` が起動したプロジェクトに該当するかを判定する */
-export function matchProject(match: string, repoRoot: string, home: string): boolean {
+export const matchProject = (match: string, repoRoot: string, home: string): boolean => {
   const expanded = expandHome({ path: match, home }).replace(/\/+$/, '')
   const root = repoRoot.replace(/\/+$/, '')
   if (expanded.startsWith('/')) return root === expanded || root.startsWith(`${expanded}/`)
@@ -248,10 +340,19 @@ export function matchProject(match: string, repoRoot: string, home: string): boo
 }
 
 /** 該当した projects の要素を global に重ね、`repositories` と `aliases` のパスを絶対パスに解決する */
-export function resolveSettings(
+export const resolveSettings = (
   config: Config,
-  { where }: { where: { configPath: string; projectRoot: string; repoRoot: string; home: string } },
-): Settings {
+  {
+    where,
+  }: {
+    where: {
+      configPath: string
+      projectRoot: string
+      repoRoot: string
+      home: string
+    }
+  },
+): Settings => {
   const matched = config.projects.filter((project) => matchProject(project.match, where.repoRoot, where.home))
 
   let { enabled, origins, max_items, max_chars, heading, show_added } = config
@@ -266,7 +367,12 @@ export function resolveSettings(
   // repositories・aliases・exclude・exclude_tools は後ろに追加し、それ以外は記載した値で置き換える
   for (const project of matched) {
     repositories.push(...project.repositories)
-    scopedAliases.push(...project.aliases.map((alias) => ({ alias, baseDir: 'project' as const })))
+    scopedAliases.push(
+      ...project.aliases.map((alias) => ({
+        alias,
+        baseDir: 'project' as const,
+      })),
+    )
     exclude.push(...project.exclude)
     exclude_tools.push(...project.exclude_tools)
     if (project.enabled !== undefined) enabled = project.enabled
@@ -291,7 +397,11 @@ export function resolveSettings(
     repositories: [
       ...new Set(
         repositories.map((repository) =>
-          resolvePath({ path: repository.config, home: where.home, baseDir: baseDirOf(repository.baseDir) }),
+          resolvePath({
+            path: repository.config,
+            home: where.home,
+            baseDir: baseDirOf(repository.baseDir),
+          }),
         ),
       ),
     ],
@@ -308,7 +418,7 @@ export function resolveSettings(
 }
 
 /** 入力の出所が `origins` の対象かを判定する */
-export function isOriginAllowed(origins: OriginKey[] | null, kind: PromptOrigin['kind']): boolean {
+export const isOriginAllowed = (origins: OriginKey[] | null, kind: PromptOrigin['kind']): boolean => {
   if (origins === null) return true
   if (kind === 'composer' || kind === 'bridge' || kind === 'sdk') return origins.includes('user')
   if (kind === 'plugin') return origins.includes('plugin')

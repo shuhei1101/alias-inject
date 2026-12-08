@@ -137,6 +137,7 @@ functions:
       5. `$.fs.stat` が既定のパスで例外になったら null を返却する。例外にならなければ既定のパスを返却する
     callees:
       - MOD-16#functions[expandHome]
+      - MOD-20#functions[isRecord]
     unit_tests:
       - name: test_read_config_path
         case: 正常
@@ -212,6 +213,7 @@ functions:
     callees:
       - MOD-15#functions[parseScope]
       - MOD-3#functions[filterItems]
+      - MOD-20#functions[isRecord]
     unit_tests:
       - name: test_parse_config
         case: 正常
@@ -465,7 +467,7 @@ functions:
         passing: keyword
         description: 記載しないキーにスキーマの `default` を適用するか（`global` は true、`projects` の要素は false）
     returns:
-      type: '{ values: Partial<ScopeValues>; warnings: string[] }'
+      type: '{ values: Partial<ScopeValues> & Pick<ScopeValues, ListKey>; warnings: string[] }'
       description: '検証した値と、除外した要素・無視した値の理由'
     process: |-
       1. スキーマの `$defs.scope.properties` のキーごとに、value に記載した値を 2・3 で検証する。記載しないキーは 4 へ進む
@@ -493,6 +495,7 @@ functions:
       - MOD-3#functions[validateSchema]
       - MOD-3#functions[filterItems]
       - MOD-2#functions[parseAliases]
+      - MOD-20#functions[isRecord]
 tags:
   - name: topic:設定ファイル
     main: true

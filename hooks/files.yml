@@ -59,6 +59,12 @@ files:
   related:
   - to: MOD-17
     type: implements
+- path: lib/guard.ts
+  name: 共通の型ガード
+  description: 外部から来る unknown の値の構造を判定して型を絞る共通の型ガードを受け持ち、値の構造の判定を修正するときに参照する。
+  related:
+  - to: MOD-20
+    type: implements
 - path: lib/loader.ts
   name: ファイルの読み込みと YAML のパース
   description: パスと glob の展開、更新時刻で変わったファイルだけの読み込みと YAML のパースを受け持ち、ファイルの読み込み方やキャッシュを修正するときに参照する。

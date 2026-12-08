@@ -1,7 +1,7 @@
 import { expect, test } from 'claude-code/testing'
 import { ALIAS_SCHEMA } from '../../../../hooks/lib/aliases-schema'
 import { dedupeAliases, filterByScope, missingKeys, parseAliases, resolveMetadata } from '../../../../hooks/lib/alias'
-import type { AliasKey, AliasMetadata, ResolvedAlias } from '../../../../hooks/lib/alias'
+import type { AliasMetadata, ResolvedAlias } from '../../../../hooks/lib/alias'
 
 // スキーマに合う term の行（設定ファイルや project-index.yaml の documents に記載する構造）。
 // 行の `enabled` と `schema`、`metadata` の `tags` はエイリアスの元の行が持たないキーで、取り出すときに除外される
@@ -22,11 +22,6 @@ const DOC_ROW = {
   records: 'files',
   body_file: 'path',
   metadata: { name: 'title' },
-}
-
-// 解決した値の表。記載したキー以外は持たない
-function resolved(values: Record<string, unknown>): Record<AliasKey, unknown> {
-  return values as Record<AliasKey, unknown>
 }
 
 // スキーマに合う行を並びの順に取り出し、metadata はエイリアスのキーだけを持つ（正常系）
@@ -186,8 +181,8 @@ test('test_resolve_metadata_when_nested', () => {
 // 種類の必須のキーで値が空のものを返却する（正常系）
 test('test_missing_keys', () => {
   // 準備
-  const termValues = resolved({ id: 'term-a', name: 'Term-A', description: '' })
-  const commandValues = resolved({ id: 1, name: 'セットアップ', command: 'uv sync' })
+  const termValues = { id: 'term-a', name: 'Term-A', description: '' }
+  const commandValues = { id: 1, name: 'セットアップ', command: 'uv sync' }
 
   // 実行
   const termMissing = missingKeys('term', termValues)
@@ -201,8 +196,8 @@ test('test_missing_keys', () => {
 // env は url・port の 1 つ以上を求める（正常系）
 test('test_missing_keys_when_env', () => {
   // 準備
-  const portOnly = resolved({ id: 'env-a', name: 'Env-A', port: 5432 })
-  const neither = resolved({ id: 'env-b', name: 'Env-B' })
+  const portOnly = { id: 'env-a', name: 'Env-A', port: 5432 }
+  const neither = { id: 'env-b', name: 'Env-B' }
 
   // 実行
   const portOnlyMissing = missingKeys('env', portOnly)
@@ -229,7 +224,7 @@ test('test_parse_aliases_when_scope', () => {
 })
 
 // 読み込む行。`cwdPatterns` だけを変える
-function scopedRow(id: string, cwdPatterns: string[] | undefined): ResolvedAlias {
+const scopedRow = (id: string, cwdPatterns: string[] | undefined): ResolvedAlias => {
   return {
     id,
     paths: [`${id}.yaml`],

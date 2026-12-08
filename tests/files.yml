@@ -57,6 +57,14 @@ files:
   related:
   - to: hooks/handlers.ts
     type: tests
+- path: unit/hooks/lib/alias-types.test.ts
+  name: 引用の種類の判定の単体テスト
+  description: 値が引用の種類の名前かの判定の単体テストを受け持ち、引用の種類の判定を修正したときのテストを修正するときに参照する。
+  tags:
+  - topic:testing
+  related:
+  - to: hooks/lib/alias-types.ts
+    type: tests
 - path: unit/hooks/lib/alias.test.ts
   name: エイリアスの元の行の取り出しの単体テスト
   description: エイリアスの元の行の取り出しの単体テストを受け持ち、エイリアスの行の読み方を修正したときのテストを修正するときに参照する。
@@ -96,6 +104,14 @@ files:
   - topic:testing
   related:
   - to: hooks/lib/entry.ts
+    type: tests
+- path: unit/hooks/lib/guard.test.ts
+  name: 値の型の判定の単体テスト
+  description: 外から来る値をオブジェクト・文字列の配列に絞る判定の単体テストを受け持ち、値の型の判定を修正したときのテストを修正するときに参照する。
+  tags:
+  - topic:testing
+  related:
+  - to: hooks/lib/guard.ts
     type: tests
 - path: unit/hooks/lib/loader.test.ts
   name: ファイルの読み込みの単体テスト

@@ -30,7 +30,7 @@ const DISABLED_CONFIG = 'global: { enabled: false }\n'
 const SHELL_CONFIG_PATH = '/shell/settings.yaml'
 
 // 利用者の画面に出した行（`to: transcript`）
-function transcriptLines(logs: { text: string; to: string }[]): string[] {
+const transcriptLines = (logs: { text: string; to: string }[]): string[] => {
   return logs.filter((line) => line.to === 'transcript').map((line) => line.text)
 }
 

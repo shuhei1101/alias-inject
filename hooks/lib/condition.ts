@@ -1,5 +1,6 @@
 import { normalize } from './match'
 import type { Hit } from './match'
+import { isRecord, isStringArray } from './guard'
 
 /** 照合した本文と値を 1 つの比べ方で比べる条件 */
 export type ConditionTerm = {
@@ -24,16 +25,12 @@ type ParseResult = { ok: true; condition: Condition } | { ok: false; path: strin
 const BUNDLE_KEYS = ['and', 'or', 'not'] as const
 const TERM_KEYS = ['field', 'op', 'values', 'match', 'case_sensitive']
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-function failure(path: string, reason: string): ParseResult {
+const failure = (path: string, reason: string): ParseResult => {
   return { ok: false, path, reason }
 }
 
 // 束を検査する。depth は親の束の数
-function parseBundle(value: Record<string, unknown>, path: string, depth: number): ParseResult {
+const parseBundle = (value: Record<string, unknown>, path: string, depth: number): ParseResult => {
   const keys = Object.keys(value)
   if (keys.length !== 1) return failure(path, '束は and・or・not のどれか 1 つだけを持ちます')
   if (depth + 1 > MAX_CONDITION_DEPTH) return failure(path, `入れ子が ${MAX_CONDITION_DEPTH} レイヤーを超えています`)
@@ -53,11 +50,14 @@ function parseBundle(value: Record<string, unknown>, path: string, depth: number
     if (!inner.ok) return inner
     conditions.push(inner.condition)
   }
-  return { ok: true, condition: key === 'and' ? { and: conditions } : { or: conditions } }
+  return {
+    ok: true,
+    condition: key === 'and' ? { and: conditions } : { or: conditions },
+  }
 }
 
 // 条件を検査する
-function parseTerm(value: Record<string, unknown>, path: string): ParseResult {
+const parseTerm = (value: Record<string, unknown>, path: string): ParseResult => {
   const unknownKey = Object.keys(value).find((key) => !TERM_KEYS.includes(key))
   if (unknownKey !== undefined) return failure(`${path}.${unknownKey}`, `${unknownKey} は記載できません`)
   if (value.field !== 'text') return failure(`${path}.field`, 'field は text だけを記載できます')
@@ -65,33 +65,37 @@ function parseTerm(value: Record<string, unknown>, path: string): ParseResult {
     return failure(`${path}.op`, 'op は contains・not_contains だけを記載できます')
   }
   const values = value.values
-  if (!Array.isArray(values) || values.length === 0 || !values.every((element) => typeof element === 'string' && element !== '')) {
+  if (!isStringArray(values) || values.length === 0 || values.includes('')) {
     return failure(`${path}.values`, 'values は 1 つ以上の空でない文字列の並びで記載します')
   }
   const match = value.match ?? 'any'
   if (match !== 'any' && match !== 'all') return failure(`${path}.match`, 'match は any・all だけを記載できます')
   const caseSensitive = value.case_sensitive ?? false
-  if (typeof caseSensitive !== 'boolean') return failure(`${path}.case_sensitive`, 'case_sensitive は真偽値で記載します')
+  if (typeof caseSensitive !== 'boolean')
+    return failure(`${path}.case_sensitive`, 'case_sensitive は真偽値で記載します')
 
-  const strings = caseSensitive ? (values as string[]) : (values as string[]).map(normalize)
+  const strings = caseSensitive ? values : values.map(normalize)
   // 正規化で空になる値（空白だけの値）は、どの本文にも含まれるため空の値と同じく誤りにする
   if (strings.includes('')) return failure(`${path}.values`, 'values は 1 つ以上の空でない文字列の並びで記載します')
-  return { ok: true, condition: { op: value.op, values: strings, match, caseSensitive } }
+  return {
+    ok: true,
+    condition: { op: value.op, values: strings, match, caseSensitive },
+  }
 }
 
-function parseNode(value: unknown, path: string, depth: number): ParseResult {
+const parseNode = (value: unknown, path: string, depth: number): ParseResult => {
   if (!isRecord(value)) return failure(path, 'マッピングではありません')
   if (BUNDLE_KEYS.some((key) => key in value)) return parseBundle(value, path, depth)
   return parseTerm(value, path)
 }
 
 /** `inject_when` の値を検査し、照合条件にするか、誤りの箇所と理由を返却する */
-export function parseCondition(value: unknown): ParseResult {
+export const parseCondition = (value: unknown): ParseResult => {
   return parseNode(value, 'inject_when', 0)
 }
 
 /** 照合条件を照合した本文で評価する */
-export function evaluateCondition(condition: Condition, text: string): boolean {
+export const evaluateCondition = (condition: Condition, text: string): boolean => {
   if ('and' in condition) return condition.and.every((inner) => evaluateCondition(inner, text))
   if ('or' in condition) return condition.or.some((inner) => evaluateCondition(inner, text))
   if ('not' in condition) return !evaluateCondition(condition.not, text)
@@ -103,6 +107,6 @@ export function evaluateCondition(condition: Condition, text: string): boolean {
 }
 
 /** 該当した単語のうち、照合条件に該当しない単語を除外する */
-export function filterByCondition(hits: Hit[], text: string): Hit[] {
+export const filterByCondition = (hits: Hit[], text: string): Hit[] => {
   return hits.filter(({ entry }) => entry.condition === undefined || evaluateCondition(entry.condition, text))
 }

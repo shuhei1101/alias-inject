@@ -1,0 +1,91 @@
+id: LIB-5
+visibility: internal
+title: eslint
+lead: コードを規則で静的に検査する ESLint の CLI と、コアの規則の使用範囲を定め、lint のコマンドや規則を修正するときに参照する。
+kind: CLI
+purl: pkg:npm/eslint
+dependency_scope: 開発のみ
+adoption: 採用
+used_in:
+  - eslint.config.js
+  - package.json
+upstream: eslint/eslint
+supplier: OpenJS Foundation
+license: MIT
+official_url: https://eslint.org/
+docs_url: https://eslint.org/docs/latest/use/configure/
+version:
+  current: 10.16.0
+  latest: 10.16.0
+  checked_on: '2026-12-08'
+  source: package.json
+  pinning: devDependencies で完全一致で固定する
+selection:
+  candidates: 9 系（9.39.5）と 10 系（10.16.0）。
+  decision: 9 系は 2026-08-06 にサポートが切れており、修正は 10 系にだけ入る。typescript-eslint・eslint-plugin-sonarjs の peerDependencies はどちらも 10 系を含む。
+  consequences: lint を回す Node.js は `^20.19.0 || ^22.13.0 || >=24` に限る。
+catalogs:
+  - name: コマンド
+    version: 10.16.0
+    entries:
+      - name: eslint .
+        kind: コマンド
+        purpose: '`eslint.config.js` の対象のファイルを検査し、違反があれば終了コード 1 で終える'
+  - name: 規則
+    version: 10.16.0
+    entries:
+      - name: func-style
+        kind: 規則
+        purpose: '`function` 宣言を禁止し、関数を `const` とアロー関数で記載させる'
+        params:
+          - name: '0'
+            type: "'expression' | 'declaration'"
+            required: false
+            default: "'expression'"
+            description: 許可する記載方法。`expression` は `function` 宣言を報告し、`declaration` は関数式の代入を報告する
+            notes: このリポジトリは `tests/` に `expression` を明示し、`hooks/` では無効にして `no-restricted-syntax` で止める
+            verification_state: verified
+            verified_at: '2026-12-08T00:00:00+09:00'
+          - name: 1.allowArrowFunctions
+            type: boolean
+            required: false
+            default: 'false'
+            description: '`declaration` のときに、アロー関数の代入を許可するか'
+            notes: '`expression` では効果が無いため指定しない'
+            verification_state: docs_only
+          - name: 1.overrides.namedExports
+            type: "'expression' | 'declaration' | 'ignore'"
+            required: false
+            description: 名前つきの export の関数だけに適用する記載方法。省くと `0` に従う
+            notes: このリポジトリは指定しない
+            verification_state: docs_only
+      - name: no-console
+        kind: 規則
+        purpose: '`console.*` の直接の呼び出しを禁止する'
+      - name: no-restricted-syntax
+        kind: 規則
+        purpose: '指定した AST のセレクタに該当する構文を禁止する'
+        params:
+          - name: '[]'
+            type: 'string | { selector: string; message?: string }'
+            required: true
+            description: 禁止する構文の AST のセレクタ。`message` は違反の文言
+            notes: このリポジトリは `ExportDefaultDeclaration`（`export default`）と `TSEnumDeclaration`（`enum`）を指定する。`hooks/` には、`$` を最初の引数に受けない `function` 宣言（`FunctionDeclaration:not([params.0.name='$'])`）と、`$` を最初の引数に受ける関数式の代入（`VariableDeclarator > :matches(ArrowFunctionExpression, FunctionExpression)[params.0.name='$']`）も指定する。Claude Code の hooks モジュールの読み込みは、ファイルをまたいで `$` を指定する先を `function` 宣言に限る
+            verification_state: verified
+            verified_at: '2026-12-08T00:00:00+09:00'
+      - name: defineConfig
+        kind: 関数
+        purpose: '`eslint/config` から import し、flat config の配列を組み立てる'
+verification:
+  state: 済
+  date: '2026-12-08'
+  detail: '作業 PR #155 の worktree の `hooks/`・`tests/`・`tsconfig.json` と書き出した `.claude-plugin/types/` を一時のフォルダへコピーし、eslint 10.16.0・typescript-eslint 8.75.0・eslint-plugin-sonarjs 4.2.3 を入れて `npx eslint .` を実行した。`hooks/`・`tests/` の `.ts`・`.tsx` の 40 ファイルを解析エラー 0 件で検査し、`func-style` 159 件・`consistent-type-assertions` 52 件・`cognitive-complexity` 6 件・`no-non-null-assertion` 2 件を報告した。`eslint.config.js` は `export default` で設定を返却するため、`no-restricted-syntax` の対象から除外する'
+install: |-
+  ```bash
+  npm install --save-dev --save-exact eslint@10.16.0
+  ```
+tags:
+  - name: tool:eslint
+    main: true
+  - name: topic:lint
+  - name: topic:ライブラリ

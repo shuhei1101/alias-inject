@@ -3,7 +3,7 @@ import { findHits, normalize, sortByCount } from '../../../../hooks/lib/match'
 import type { Entry } from '../../../../hooks/lib/entry'
 
 // テスト用の単語。照合に使用する `keys` は正規化済みで指定する
-function makeEntry(id: string, word: string, keys: string[], itemIndex = 0): Entry {
+const makeEntry = (id: string, word: string, keys: string[], itemIndex = 0): Entry => {
   return {
     aliasIndex: 0,
     itemIndex,

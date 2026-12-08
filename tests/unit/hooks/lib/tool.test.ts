@@ -8,7 +8,7 @@ const HOME = '/home/u'
 const SEARCH_DOCS = 'mcp__plugin_project-index_project-index__search_docs'
 
 // テスト用の単語。上書きしたいキーだけ指定する
-function makeEntry(id: string, overrides: Partial<Entry> = {}): Entry {
+const makeEntry = (id: string, overrides: Partial<Entry> = {}): Entry => {
   return {
     aliasIndex: 0,
     itemIndex: 0,
@@ -28,26 +28,21 @@ function makeEntry(id: string, overrides: Partial<Entry> = {}): Entry {
 }
 
 // 照合の結果の構造にする
-function makeHit(entry: Entry): Hit {
+const makeHit = (entry: Entry): Hit => {
   return { entry, position: 0, length: entry.word.length, count: 1 }
-}
-
-// tool.call の入力の構造にする
-function toolInput(value: Record<string, unknown>): ToolCallInput {
-  return value as unknown as ToolCallInput
 }
 
 // 入れ子のオブジェクトと並びの文字列を集め、予約したキーは集めない（正常系）
 test('test_collect_argument_strings', () => {
   // 準備
-  const e = toolInput({
+  const e: ToolCallInput = {
     tool: SEARCH_DOCS,
     tool_use_id: 't1',
     agentId: 'agent-1',
     source: 'knowledge',
     filter: { and: [{ field: 'id', op: 'eq', values: ['term-a'] }] },
     limit: 5,
-  })
+  }
 
   // 実行
   const strings = collectArgumentStrings(e)
@@ -75,7 +70,7 @@ test('test_document_path_of', () => {
 test('test_exclude_reading_documents_when_read', () => {
   // 準備
   const hits = [makeHit(makeEntry('term-a')), makeHit(makeEntry('term-b'))]
-  const e = toolInput({ tool: 'Read', tool_use_id: 't1', file_path: '/repo/knowledge/terms/term-a.yaml' })
+  const e: ToolCallInput = { tool: 'Read', tool_use_id: 't1', file_path: '/repo/knowledge/terms/term-a.yaml' }
 
   // 実行
   const remaining = excludeReadingDocuments(hits, { e, home: HOME })
@@ -88,7 +83,7 @@ test('test_exclude_reading_documents_when_read', () => {
 test('test_exclude_reading_documents_when_mcp', () => {
   // 準備
   const hits = [makeHit(makeEntry('term-a')), makeHit(makeEntry('term-b'))]
-  const e = toolInput({ tool: SEARCH_DOCS, tool_use_id: 't1', filter: { field: 'id', op: 'eq', values: ['term-a'] } })
+  const e: ToolCallInput = { tool: SEARCH_DOCS, tool_use_id: 't1', filter: { field: 'id', op: 'eq', values: ['term-a'] } }
 
   // 実行
   const remaining = excludeReadingDocuments(hits, { e, home: HOME })
@@ -101,7 +96,7 @@ test('test_exclude_reading_documents_when_mcp', () => {
 test('test_exclude_reading_documents_when_other_tool', () => {
   // 準備
   const hits = [makeHit(makeEntry('term-a')), makeHit(makeEntry('term-b'))]
-  const e = toolInput({ tool: 'Bash', tool_use_id: 't1', command: 'cat /repo/knowledge/terms/term-a.yaml' })
+  const e: ToolCallInput = { tool: 'Bash', tool_use_id: 't1', command: 'cat /repo/knowledge/terms/term-a.yaml' }
 
   // 実行
   const remaining = excludeReadingDocuments(hits, { e, home: HOME })
@@ -115,8 +110,13 @@ test('test_exclude_reading_documents_when_write', () => {
   // 準備
   const hits = [makeHit(makeEntry('term-a')), makeHit(makeEntry('term-b'))]
 
-  for (const tool of ['Write', 'Edit']) {
-    const e = toolInput({ tool, tool_use_id: 't1', file_path: '/repo/knowledge/terms/term-a.yaml' })
+  const filePath = '/repo/knowledge/terms/term-a.yaml'
+  const inputs: ToolCallInput[] = [
+    { tool: 'Write', tool_use_id: 't1', file_path: filePath, content: '' },
+    { tool: 'Edit', tool_use_id: 't1', file_path: filePath, old_string: 'a', new_string: 'b' },
+  ]
+
+  for (const e of inputs) {
 
     // 実行
     const remaining = excludeReadingDocuments(hits, { e, home: HOME })
@@ -129,14 +129,14 @@ test('test_exclude_reading_documents_when_write', () => {
 // 入れ子の文字列を引数の順に改行でつなぎ、予約したキーは含めない（正常系）
 test('test_join_argument_text', () => {
   // 準備
-  const e = toolInput({
-    tool: 'Write',
+  const e: ToolCallInput = {
+    tool: 'mcp__x__write',
     tool_use_id: 't1',
     file_path: '/work/note.md',
     content: 'term-a の説明',
     meta: { tags: ['x', 'x'] },
     count: 2,
-  })
+  }
 
   // 実行
   const text = joinArgumentText(e)
@@ -148,7 +148,7 @@ test('test_join_argument_text', () => {
 // 文字列の引数が無ければ空の文字列（正常系）
 test('test_join_argument_text_when_no_strings', () => {
   // 準備
-  const e = toolInput({ tool: 'Bash', tool_use_id: 't1', timeout: 1000 })
+  const e: ToolCallInput = { tool: 'mcp__x__count', tool_use_id: 't1', timeout: 1000 }
 
   // 実行
   const text = joinArgumentText(e)

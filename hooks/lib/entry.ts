@@ -3,7 +3,7 @@ import { getColumn, missingKeys, resolveMetadata } from './alias'
 import type { AliasKey, ResolvedAlias } from './alias'
 import { ALIAS_TYPE_DEFINITIONS } from './alias-types'
 import type { AliasType, AliasTypeDefinition } from './alias-types'
-import { type YamlResult, expandFiles, parseYaml, readIfChanged } from './loader'
+import { type YamlResult, createFileCache, readCached, expandFiles, parseYaml } from './loader'
 import { parseCondition } from './condition'
 import type { Condition } from './condition'
 import { normalize } from './match'
@@ -54,29 +54,35 @@ export type SourceDocument = {
 
 type Item = Record<string, unknown>
 
-function isItem(value: unknown): value is Item {
+const isItem = (value: unknown): value is Item => {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 // 列の値から空でない文字列を取り出す。並びなら要素ごと
-function stringsOf(value: unknown): string[] {
+const stringsOf = (value: unknown): string[] => {
   if (typeof value === 'string') return value.trim() === '' ? [] : [value]
-  if (Array.isArray(value)) return value.filter((element): element is string => typeof element === 'string' && element.trim() !== '')
+  if (Array.isArray(value))
+    return value.filter((element): element is string => typeof element === 'string' && element.trim() !== '')
   return []
 }
 
 // 文脈の値にする文字列。数値・真偽値は文字列にし、改行は空白 1 つにする
-function textOf(value: unknown): string | undefined {
-  const text = typeof value === 'string' ? value : typeof value === 'number' || typeof value === 'boolean' ? String(value) : undefined
+const textOf = (value: unknown): string | undefined => {
+  const text =
+    typeof value === 'string'
+      ? value
+      : typeof value === 'number' || typeof value === 'boolean'
+        ? String(value)
+        : undefined
   const flattened = text?.replace(/\s*\r?\n\s*/g, ' ').trim()
   return flattened === undefined || flattened === '' ? undefined : flattened
 }
 
 /** 1 つの YAML のパースの結果から、行の `records` に沿って文書を取り出す */
-export function parseDocuments(
+export const parseDocuments = (
   value: unknown,
   records: string | undefined,
-): { ok: true; documents: Item[] } | { ok: false; reason: string } {
+): { ok: true; documents: Item[] } | { ok: false; reason: string } => {
   if (records === undefined) {
     return isItem(value) ? { ok: true, documents: [value] } : { ok: false, reason: '最上位がマッピングではありません' }
   }
@@ -86,7 +92,7 @@ export function parseDocuments(
 }
 
 // related の各要素の `to` を `{ID}（{名前}）` にして `, ` でつなぐ
-function relatedText(value: unknown, wordOfId: Map<string, string>): string | undefined {
+const relatedText = (value: unknown, wordOfId: Map<string, string>): string | undefined => {
   if (!Array.isArray(value)) return undefined
   const texts = value
     .map((element) => (isItem(element) ? textOf(element.to) : undefined))
@@ -99,24 +105,29 @@ function relatedText(value: unknown, wordOfId: Map<string, string>): string | un
 }
 
 // 種類の定義の並べるキーの順に、値のある列を作る。インラインコードのキーは値をバッククォートで囲む
-function buildFields(type: AliasType, values: Record<AliasKey, unknown>, wordOfId: Map<string, string>) {
+const buildFields = (type: AliasType, values: Partial<Record<AliasKey, unknown>>, wordOfId: Map<string, string>) => {
   const definition: AliasTypeDefinition = ALIAS_TYPE_DEFINITIONS[type]
   return definition.contextKeys.flatMap((key) => {
     const value = key === 'related' ? relatedText(values.related, wordOfId) : textOf(values[key])
     if (value === undefined) return []
-    return [{ name: key, value: definition.codeKeys.includes(key) ? `\`${value}\`` : value }]
+    return [
+      {
+        name: key,
+        value: definition.codeKeys.includes(key) ? `\`${value}\`` : value,
+      },
+    ]
   })
 }
 
 // 拡張子を除いたファイル名
-function baseName(path: string): string {
+const baseName = (path: string): string => {
   const file = path.split('/').pop() ?? ''
   const dot = file.lastIndexOf('.')
   return dot <= 0 ? file : file.slice(0, dot)
 }
 
 // 用語のやめた言い方ごとに、使用しない単語のセクションの項目を作る。空・重なり・用語の照合する単語と同じものは作らない
-function avoidEntries(term: Entry, value: unknown): Entry[] {
+const avoidEntries = (term: Entry, value: unknown): Entry[] => {
   const seen = new Set(term.keys)
   const entries: Entry[] = []
   for (const avoid of stringsOf(value)) {
@@ -128,44 +139,60 @@ function avoidEntries(term: Entry, value: unknown): Entry[] {
   return entries
 }
 
+type KeptDocument = {
+  itemIndex: number
+  values: Partial<Record<AliasKey, unknown>>
+  path: string
+  bodyFile: string | undefined
+  condition: Condition | undefined
+}
+
+// name が空なら、ファイルの文書はファイル名、records の要素は body_file の列のファイル名、それも空なら id を使用する
+const fallbackName = (document: SourceDocument, bodyFile: string | undefined, id: unknown): string | undefined => {
+  if (document.index === null) return baseName(document.path)
+  return bodyFile === undefined ? textOf(id) : baseName(bodyFile)
+}
+
+// 1 つの文書の値を解決する。必須の値が空か照合条件が誤っていれば、除外する理由を返却する
+const resolveDocument = (
+  document: SourceDocument,
+  alias: ResolvedAlias,
+  itemIndex: number,
+): { ok: true; kept: KeptDocument } | { ok: false; failure: LoadedEntries['failures'][number] } => {
+  const values = resolveMetadata(alias.metadata, document.value)
+  const bodyFile =
+    document.index === null || alias.body_file === undefined
+      ? undefined
+      : textOf(getColumn(document.value, alias.body_file))
+  if (textOf(values.name) === undefined) values.name = fallbackName(document, bodyFile, values.id)
+
+  const id = textOf(values.id)
+  // id が空のファイルの文書は、文書の名前と `: ` を付けない
+  const name =
+    id ?? (alias.records !== undefined && document.index !== null ? `${alias.records}[${document.index}]` : undefined)
+  const label = name === undefined ? '' : `${name}: `
+  const missing = missingKeys(alias.alias_type, values)
+  if (missing.length > 0) {
+    return { ok: false, failure: { path: document.path, reason: `${label}${missing.join('、')} が空です` } }
+  }
+  if (values.inject_when === undefined || values.inject_when === null) {
+    return { ok: true, kept: { itemIndex, values, path: document.path, bodyFile, condition: undefined } }
+  }
+  const parsed = parseCondition(values.inject_when)
+  if (!parsed.ok) {
+    return { ok: false, failure: { path: document.path, reason: `${label}${parsed.path}: ${parsed.reason}` } }
+  }
+  return { ok: true, kept: { itemIndex, values, path: document.path, bodyFile, condition: parsed.condition } }
+}
+
 /** 1 つの行の全ての文書から `metadata` の値を解決し、照合する単語と文脈に並べる列を持つ単語を作る。必須の値が空の文書と照合条件が誤っている文書は除外する */
-export function buildEntries(documents: SourceDocument[], alias: ResolvedAlias, aliasIndex: number): LoadedEntries {
+export const buildEntries = (documents: SourceDocument[], alias: ResolvedAlias, aliasIndex: number): LoadedEntries => {
   const failures: LoadedEntries['failures'] = []
-  const kept: {
-    itemIndex: number
-    values: Record<AliasKey, unknown>
-    path: string
-    bodyFile: string | undefined
-    condition: Condition | undefined
-  }[] = []
-
+  const kept: KeptDocument[] = []
   for (const [itemIndex, document] of documents.entries()) {
-    const values = resolveMetadata(alias.metadata, document.value)
-    const bodyFile = document.index === null || alias.body_file === undefined ? undefined : textOf(getColumn(document.value, alias.body_file))
-    // name が空なら、ファイルの文書はファイル名、records の要素は body_file の列のファイル名、それも空なら id を使用する
-    if (textOf(values.name) === undefined) {
-      values.name = document.index === null ? baseName(document.path) : bodyFile === undefined ? textOf(values.id) : baseName(bodyFile)
-    }
-
-    const id = textOf(values.id)
-    // id が空のファイルの文書は、文書の名前と `: ` を付けない
-    const name = id ?? (alias.records !== undefined && document.index !== null ? `${alias.records}[${document.index}]` : undefined)
-    const label = name === undefined ? '' : `${name}: `
-    const missing = missingKeys(alias.alias_type, values)
-    if (missing.length > 0) {
-      failures.push({ path: document.path, reason: `${label}${missing.join('、')} が空です` })
-      continue
-    }
-    let condition: Condition | undefined
-    if (values.inject_when !== undefined && values.inject_when !== null) {
-      const parsed = parseCondition(values.inject_when)
-      if (!parsed.ok) {
-        failures.push({ path: document.path, reason: `${label}${parsed.path}: ${parsed.reason}` })
-        continue
-      }
-      condition = parsed.condition
-    }
-    kept.push({ itemIndex, values, path: document.path, bodyFile, condition })
+    const resolved = resolveDocument(document, alias, itemIndex)
+    if (resolved.ok) kept.push(resolved.kept)
+    else failures.push(resolved.failure)
   }
 
   // 関連する文書の名前を取得するため、この行の残った文書の ID から単語を取得する表を作る
@@ -193,6 +220,24 @@ export function buildEntries(documents: SourceDocument[], alias: ResolvedAlias, 
   return { entries, failures }
 }
 
+// 読み込んだ YAML を文書に分ける。書式の誤りと records の配列が無い YAML は、その YAML だけを除外する理由を返却する
+const documentsOf = (
+  result: YamlResult,
+  path: string,
+  records: string | undefined,
+): { ok: true; documents: SourceDocument[] } | { ok: false; reason: string } => {
+  if (!result.ok) return { ok: false, reason: result.reason }
+  const parsed = parseDocuments(result.value, records)
+  if (!parsed.ok) return { ok: false, reason: parsed.reason }
+  return {
+    ok: true,
+    documents: parsed.documents.map((value, index) => ({ path, index: records === undefined ? null : index, value })),
+  }
+}
+
+// 行が指す YAML の読み込み
+const yamlCache = createFileCache<YamlResult>()
+
 /** 行の `patterns` に該当する YAML を更新時刻が変わったものだけ再読み込みし、単語の一覧を返却する */
 export async function loadAliasEntries($: EngineInterface, alias: ResolvedAlias, aliasIndex: number): Promise<LoadedEntries> {
   const stamps = new Map<string, { path: string; mtimeMs: number }>()
@@ -207,24 +252,14 @@ export async function loadAliasEntries($: EngineInterface, alias: ResolvedAlias,
     // 読み込めない・書式の誤った YAML だけを除外して続ける
     let result: YamlResult
     try {
-      result = await readIfChanged($, { file, convert: parseYaml, kind: 'alias' })
+      result = await readCached($, { cache: yamlCache, file, convert: parseYaml })
     } catch (error) {
       failures.push({ path: file.path, reason: error instanceof Error ? error.message : String(error) })
       continue
     }
-    if (!result.ok) {
-      failures.push({ path: file.path, reason: result.reason })
-      continue
-    }
-    // records の配列が無い YAML も、その YAML だけを除外する
-    const parsed = parseDocuments(result.value, alias.records)
-    if (!parsed.ok) {
-      failures.push({ path: file.path, reason: parsed.reason })
-      continue
-    }
-    for (const [index, value] of parsed.documents.entries()) {
-      documents.push({ path: file.path, index: alias.records === undefined ? null : index, value })
-    }
+    const read = documentsOf(result, file.path, alias.records)
+    if (read.ok) documents.push(...read.documents)
+    else failures.push({ path: file.path, reason: read.reason })
   }
 
   const built = buildEntries(documents, alias, aliasIndex)

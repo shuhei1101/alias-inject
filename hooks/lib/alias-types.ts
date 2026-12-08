@@ -84,5 +84,10 @@ export const ALIAS_TYPE_DEFINITIONS = {
 /** 行の `alias_type` の値。文脈に並べる列とセクションが種類ごとに決まる */
 export type AliasType = keyof typeof ALIAS_TYPE_DEFINITIONS
 
+/** 値が ALIAS_TYPE_DEFINITIONS のキーのどれかかを判定し、AliasType に絞る */
+export const isAliasType = (value: unknown): value is AliasType => {
+  return typeof value === 'string' && Object.hasOwn(ALIAS_TYPE_DEFINITIONS, value)
+}
+
 /** 引用の種類の並び（文脈のセクションの順） */
-export const ALIAS_TYPES = Object.keys(ALIAS_TYPE_DEFINITIONS) as readonly AliasType[]
+export const ALIAS_TYPES: readonly AliasType[] = Object.keys(ALIAS_TYPE_DEFINITIONS).filter(isAliasType)

@@ -35,6 +35,11 @@ data_models:
       - name: reason
         type: string
         description: '`ok` が false のときの理由（行と列を含む）'
+  - name: FileCache
+    title: ファイルのキャッシュ
+    container: hooks/lib/loader.ts
+    usecase: 共通
+    summary: 'パス → 更新時刻と変換した値の `Map<string, { mtimeMs: number; value: T }>`。値の型 `T` ごとに作る'
 functions:
   - name: expandHome
     title: ホームの展開
@@ -237,62 +242,20 @@ functions:
         condition: '`pattern` が `/d/**/*.yaml`。`/d/a.yaml` がファイルへのリンク、`/d/x` が `b.yaml` を持つフォルダへのリンク、`/d/c.yaml` が指す先の無いリンク、`/d/loop` が `/d` へのリンク'
         mock: 'テストの `on` で `fs.list` はリンクを `kind: other`・`isLink: true` で、`fs.stat` は指す先と `realPath` を応答する'
         expected: '`/d/a.yaml` と `/d/x/b.yaml` が返り、`/d/c.yaml` は返らず、終わる（無限にたどらない）'
-  - name: readIfChanged
-    title: 変わったファイルの読み込み
+  - name: createFileCache
+    title: ファイルのキャッシュの作成
     kind: 関数
     container: hooks/lib/loader.ts
     usecase: 共通
-    summary: 更新時刻が前回と同じファイルは参照せずに前回の値を返却し、変わったときだけ参照して変換する
+    summary: キャッシュを持つ読み込みが使用する、パスをキーにした空のキャッシュを値の型ごとに作る
     scope: public
-    is_async: true
-    side_effects: モジュールの中のキャッシュ（種類とパス → 更新時刻と変換した値）を書き換える
-    args:
-      - name: $
-        type: EngineInterface
-        required: true
-        passing: injected
-        description: '`$.fs.read` を使用する'
-      - name: file
-        type: FileStamp
-        required: true
-        passing: keyword
-        description: 参照するファイルと今の更新時刻
-      - name: convert
-        type: '(text: string) => T'
-        required: true
-        passing: keyword
-        description: 参照した文字列を値に変える関数。結果をキャッシュする
-      - name: kind
-        type: "'config' | 'repository' | 'alias'"
-        required: true
-        passing: keyword
-        description: 読み込みの種類（設定ファイル・`project-index.yaml`・`aliases` の要素が指す YAML）。キャッシュのキーに含め、変換の違う読み込みが同じファイルの値を共有しないようにする
+    is_async: false
+    side_effects: 作ったキャッシュを、`clearCache` が空に戻すモジュールの変数の並びに登録する
     returns:
-      type: Promise<T>
-      description: 変換した値
+      type: 'FileCache<T>'
+      description: 'パス → 更新時刻と変換した値の `Map<string, { mtimeMs: number; value: T }>`'
     process: |-
-      1. キャッシュに同じ種類・同じパス・同じ更新時刻の値があれば、それを返却する
-      2. 無ければ `$.fs.read` で参照し、`convert` を適用してキャッシュへ入れて返却する
-      3. `$.fs.read` の例外はそのまま伝える（キャッシュは変えない）
-    unit_tests:
-      - name: test_read_if_changed
-        case: 正常
-        summary: 更新時刻が同じうちは再読み込みしない
-        condition: 同じ `FileStamp` で 2 回呼ぶ
-        mock: テストの `on` で `fs.read` の呼ばれた回数を数える
-        expected: '`fs.read` は 1 回。戻り値は 2 回とも同じ'
-      - name: test_read_if_changed_when_mtime_changed
-        case: 正常
-        summary: 更新時刻が変わると再読み込みする
-        condition: 2 回目は `mtimeMs` を進め、中身を書き換える
-        mock: 同上
-        expected: '`fs.read` は 2 回。2 回目の戻り値が書き換え後の中身'
-      - name: test_read_if_changed_when_kind_differs
-        case: 正常
-        summary: 種類が違えば同じファイルでも別に参照して変換する
-        condition: 同じ `FileStamp` で、`kind` が `config` と `alias` の 2 回を違う `convert` で呼ぶ
-        mock: テストの `on` で `fs.read` の呼ばれた回数を数える
-        expected: '`fs.read` は 2 回。戻り値はそれぞれの `convert` の結果'
+      1. 空の `Map` を作ってモジュールの変数の並びに登録し、返却する
   - name: parseYaml
     title: YAML のパース
     kind: 関数
@@ -416,8 +379,64 @@ functions:
         condition: '`pattern` が `/repo/*/docs` で `path` が `/repo/a/docs`・`/repo/a/b/docs`。`pattern` が `/repo/**/wt` で `path` が `/repo/wt`・`/repo/a/b/wt`・`/repo/a/wt2`'
         mock: なし
         expected: true・false、true・true・false
+  - name: readCached
+    title: キャッシュを持つ読み込み
+    kind: 関数
+    container: hooks/lib/loader.ts
+    usecase: 共通
+    summary: 更新時刻が前回と同じファイルは参照せずにキャッシュの値を返却し、変わったときだけ参照して変換する
+    scope: public
+    is_async: true
+    side_effects: '`cache` を書き換える'
+    args:
+      - name: $
+        type: EngineInterface
+        required: true
+        passing: injected
+        description: '`$.fs.read` を使用する'
+      - name: cache
+        type: FileCache<T>
+        required: true
+        passing: keyword
+        description: ファイルのキャッシュの作成で作ったキャッシュ。変換の違う読み込みは別のキャッシュを使用する
+      - name: file
+        type: FileStamp
+        required: true
+        passing: keyword
+        description: 参照するファイルと今の更新時刻
+      - name: convert
+        type: '(text: string) => T'
+        required: true
+        passing: keyword
+        description: 参照した文字列を値に変える関数。呼び出しごとの値を閉じ込めてよい
+    returns:
+      type: Promise<T>
+      description: 変換した値
+    process: |-
+      1. `cache` に同じパス・同じ更新時刻の値があれば、`convert` を呼ばずにそれを返却する
+      2. 無ければ `$.fs.read` で参照し、`convert` を適用して `cache` へ入れて返却する
+      3. `$.fs.read` の例外はそのまま伝える（`cache` は変えない）
+    unit_tests:
+      - name: test_read_cached
+        case: 正常
+        summary: 更新時刻が同じうちは再読み込みしない
+        condition: 1 つのキャッシュを指定して、同じ `FileStamp` で 2 回呼ぶ
+        mock: テストの `on` で `fs.read` の呼ばれた回数を数える
+        expected: '`fs.read` は 1 回。戻り値は 2 回とも同じ'
+      - name: test_read_cached_when_mtime_changed
+        case: 正常
+        summary: 更新時刻が変わると再読み込みする
+        condition: 2 回目は `mtimeMs` を進め、中身を書き換える
+        mock: テストの `on` で `fs.read` の呼ばれた回数を数える
+        expected: '`fs.read` は 2 回。2 回目の戻り値が書き換え後の中身'
+      - name: test_read_cached_per_cache
+        case: 正常
+        summary: キャッシュが違えば同じファイルでも別に参照して変換する
+        condition: 2 つのキャッシュを作り、同じ `FileStamp` で違う `convert` を指定して 1 回ずつ呼ぶ
+        mock: テストの `on` で `fs.read` の呼ばれた回数を数える
+        expected: '`fs.read` は 2 回。戻り値はそれぞれの `convert` の結果'
 notes:
-  キャッシュ: 変わったファイルの読み込みのキャッシュはモジュールの変数に持つ。mod のホットリロードで空に戻り、次の入力で再読み込みする。単体テストではテストごとに空に戻す関数 `clearCache` を使用する
+  キャッシュ: 変わったファイルの読み込みのキャッシュは読み込みの値の型ごとに持ち、モジュールの変数の並びに登録する。キャッシュは呼び出し元のモジュールの最上位で、値の型ごとに 1 度だけ作る。mod のホットリロードで空に戻り、次の入力で再読み込みする。単体テストではテストごとに登録した全てのキャッシュを空に戻す関数 `clearCache` を使用する
 tags:
   - name: topic:ファイル
     main: true
@@ -428,3 +447,4 @@ tags:
   - name: topic:モジュール
   - name: tool:typescript
   - name: tool:js-yaml
+  - name: action:作成

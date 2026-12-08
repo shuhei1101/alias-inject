@@ -1,5 +1,14 @@
+import type { ToolCallInput, ToolCallResult } from 'claude-code'
 import { describe, expect, test } from 'claude-code/testing'
-import { callTool, installToolWorld, numberedNames, submit, userSettingsWithConfig } from '../../unit/hooks/support/engine'
+import {
+  callTool,
+  installToolWorld,
+  numberedNames,
+  processAnswer,
+  submit,
+  userSettingsWithConfig,
+} from '../../unit/hooks/support/engine'
+import type { ProcessRunAnswer } from '../../unit/hooks/support/engine'
 import {
   SCOPED_PROJECT_ROOT,
   SETTINGS,
@@ -11,19 +20,19 @@ import {
 } from './support/fixtures'
 
 // `env -0` の出力。名前と値の組を NUL で区切る
-function envOutput(entries: Record<string, string>): string {
+const envOutput = (entries: Record<string, string>): string => {
   return Object.entries(entries)
     .map(([name, value]) => `${name}=${value}\0`)
     .join('')
 }
 
 // `env -0` が終了コード 0 で返却する応答
-function envRun(entries: Record<string, string>): unknown {
-  return { value: { exitCode: 0, stdout: envOutput(entries) } }
+const envRun = (entries: Record<string, string>): ProcessRunAnswer => {
+  return processAnswer(envOutput(entries))
 }
 
 // 利用者の画面に出した行（`to: transcript`）
-function transcriptLines(logs: { text: string; to: string }[]): string[] {
+const transcriptLines = (logs: { text: string; to: string }[]): string[] => {
   return logs.filter((line) => line.to === 'transcript').map((line) => line.text)
 }
 
@@ -32,7 +41,7 @@ describe('参照した本文への変数参照の値の追加', () => {
   test('test_normal', async ($, on) => {
     // 準備
     const world = installToolWorld(on)
-    world.answer = { result: 'r', text: '本文 !{VALUE_A} と !{VALUE_A}', ref: 'ref1', context: ['other'] }
+    world.answer = { result: 'r', text: '本文 !{VALUE_A} と !{VALUE_A}', ref: 1, context: ['other'] }
     world.run = envRun({ VALUE_A: 'value-a' })
 
     // 実行
@@ -83,7 +92,7 @@ describe('参照した本文への変数参照の値の追加', () => {
   test('test_normal_when_error_result', async ($, on) => {
     // 準備
     const world = installToolWorld(on)
-    const answers = [{ result: 'r', text: '!{VALUE_A}', isError: true }, { deny: 'no' }]
+    const answers: ToolCallResult[] = [{ result: 'r', text: '!{VALUE_A}', isError: true }, { deny: 'no' }]
 
     for (const answer of answers) {
       // 実行
@@ -139,7 +148,7 @@ describe('参照した本文への変数参照の値の追加', () => {
     const world = installToolWorld(on)
     const answer = { result: 'r', text: '本文 !{VALUE_A}' }
     world.answer = answer
-    world.run = { value: { exitCode: 3, stdout: '' } }
+    world.run = processAnswer('', 3)
 
     // 実行
     const result = await callTool($)
@@ -174,8 +183,8 @@ describe('参照した本文への変数参照の値の追加', () => {
 const VALUE_A_LINE = '変数参照の値: !{VALUE_A} = value-a'
 
 // Read の呼び出し。agentId を指定するとサブエージェントの中の呼び出しにする
-function readInput(agentId?: string): Record<string, unknown> {
-  return { tool: 'Read', file_path: '/work/note.md', ...(agentId === undefined ? {} : { agentId }) }
+const readInput = (agentId?: string): ToolCallInput => {
+  return { tool: 'Read', tool_use_id: 't1', file_path: '/work/note.md', ...(agentId === undefined ? {} : { agentId }) }
 }
 
 describe('ツールの結果への引用の文脈の追加', () => {
@@ -210,7 +219,7 @@ describe('ツールの結果への引用の文脈の追加', () => {
     world.answer = answer
 
     // 実行
-    const bash = await callTool($, { tool: 'Bash', command: 'cat term-a.yaml' })
+    const bash = await callTool($, { tool: 'Bash', tool_use_id: 't1', command: 'cat term-a.yaml' })
     const read = await callTool($, readInput())
 
     // 検証
@@ -227,11 +236,12 @@ describe('ツールの結果への引用の文脈の追加', () => {
     world.answer = { result: 'r', text: 'Term-A と term-b' }
 
     // 実行
-    const read = await callTool($, { tool: 'Read', file_path: `${TERMS_DIR}/term-a.yaml` })
+    const read = await callTool($, { tool: 'Read', tool_use_id: 't1', file_path: `${TERMS_DIR}/term-a.yaml` })
     // 記録を分けるため、別のセッションで呼ぶ
     if (world.files !== undefined) world.files.sessionId = 's2'
     const mcp = await callTool($, {
       tool: 'mcp__plugin_project-index_project-index__search_docs',
+      tool_use_id: 't1',
       filter: { field: 'id', op: 'eq', values: ['term-a'] },
     })
 
@@ -294,13 +304,13 @@ describe('ツールの結果への引用の文脈の追加', () => {
   test('test_normal_when_not_matched_result', async ($, on) => {
     // 準備
     const world = installToolWorld(on, { fs: makeFs(), settings: SETTINGS })
-    const answers = [{ result: 'r', text: 'term-a', isError: true }, { deny: 'no' }]
+    const answers: ToolCallResult[] = [{ result: 'r', text: 'term-a', isError: true }, { deny: 'no' }]
 
     for (const answer of answers) {
       // 実行
       // 書き込む内容に term-a があっても照合しない
       world.answer = answer
-      const result = await callTool($, { tool: 'Write', file_path: '/work/note.md', content: 'term-a の説明' })
+      const result = await callTool($, { tool: 'Write', tool_use_id: 't1', file_path: '/work/note.md', content: 'term-a の説明' })
 
       // 検証
       expect(result).toEqual(answer)
@@ -318,13 +328,14 @@ describe('ツールの結果への引用の文脈の追加', () => {
 
     // 実行
     world.answer = { result: 'r', text: createdText }
-    const written = await callTool($, { tool: 'Write', file_path: '/work/note.md', content: '用語エーの説明' })
+    const written = await callTool($, { tool: 'Write', tool_use_id: 't1', file_path: '/work/note.md', content: '用語エーの説明' })
     const shownByWritten = transcriptLines(world.logs)
     // 別のセッションで、入れ子の並びとオブジェクトの中に単語を持つ MCP の書き込みのツールを呼ぶ
     if (world.files !== undefined) world.files.sessionId = 's2'
     world.answer = { result: 'r' }
     const mcpWritten = await callTool($, {
       tool: 'mcp__plugin_project-index_project-index__write_docs',
+      tool_use_id: 't1',
       operations: [{ op: 'update', set: { description: 'term-b の説明' } }],
     })
 

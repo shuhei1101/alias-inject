@@ -15,7 +15,7 @@ import { thrown } from '../support/thrown'
 type Json = Record<string, unknown>
 
 // スキーマに合う行。上書きしたいキーだけ指定する
-function makeItem(overrides: Json = {}): Json {
+const makeItem = (overrides: Json = {}): Json => {
   return {
     id: 'terms',
     paths: ['terms/*.yaml'],
@@ -25,20 +25,19 @@ function makeItem(overrides: Json = {}): Json {
 }
 
 // 行の `alias_type` だけを指定した行
-function makeTypedItem(aliasType: string): Json {
+const makeTypedItem = (aliasType: string): Json => {
   return makeItem({ alias_type: aliasType })
 }
 
 // aliases の 1 行を、同梱のスキーマで検証する
-function validateItem(value: unknown): string[] {
+const validateItem = (value: unknown): string[] => {
   return validateSchema({ root: ALIAS_SCHEMA, schema: ALIAS_SCHEMA.items, value, path: 'aliases[0]' })
 }
 
 // 同梱のスキーマの `$defs.alias.properties.id` を書き換えた複製を返却する
-function withIdSchema(idSchema: Json): Json {
-  const copy = JSON.parse(JSON.stringify(ALIAS_SCHEMA)) as { $defs: { alias: { properties: { id: Json } } } }
-  copy.$defs.alias.properties.id = idSchema
-  return copy as unknown as Json
+const withIdSchema = (idSchema: Json): Json => {
+  const { alias } = ALIAS_SCHEMA.$defs
+  return { ...ALIAS_SCHEMA, $defs: { ...ALIAS_SCHEMA.$defs, alias: { ...alias, properties: { ...alias.properties, id: idSchema } } } }
 }
 
 // 同梱のスキーマを返却する（正常系）
@@ -72,15 +71,15 @@ test('test_check_keywords_when_unsupported', () => {
 
   // 検証
   for (const error of [unsupportedError, unsupportedInAnyOfError, unresolvedError]) {
-    expect((error as SchemaError).message).toContain(source)
+    expect(error).toMatchObject({ message: expect.stringContaining(source) })
   }
   expect(unsupportedError).toBeInstanceOf(SchemaError)
-  expect((unsupportedError as SchemaError).message).toContain('pattern')
+  expect(unsupportedError).toMatchObject({ message: expect.stringContaining('pattern') })
   expect(unsupportedInAnyOfError).toBeInstanceOf(SchemaError)
-  expect((unsupportedInAnyOfError as SchemaError).message).toContain('pattern')
-  expect((unsupportedInAnyOfError as SchemaError).message).toContain('anyOf')
+  expect(unsupportedInAnyOfError).toMatchObject({ message: expect.stringContaining('pattern') })
+  expect(unsupportedInAnyOfError).toMatchObject({ message: expect.stringContaining('anyOf') })
   expect(unresolvedError).toBeInstanceOf(SchemaError)
-  expect((unresolvedError as SchemaError).message).toContain('#/$defs/none')
+  expect(unresolvedError).toMatchObject({ message: expect.stringContaining('#/$defs/none') })
 })
 
 // スキーマに合う行は空を返却する（正常系）
@@ -213,12 +212,12 @@ test('test_validate_schema_when_minimum', () => {
 // 同梱の設定ファイルのスキーマを返却する（正常系）
 test('test_load_settings_schema', () => {
   // 実行
-  const schema = loadSettingsSchema() as { properties: Json; $defs: Json }
+  const schema = loadSettingsSchema()
 
   // 検証
-  expect(Object.keys(schema.properties)).toContain('global')
-  expect(Object.keys(schema.properties)).toContain('projects')
-  for (const name of ['scope', 'project_key', 'repository', 'alias']) expect(Object.keys(schema.$defs)).toContain(name)
+  expect(schema.properties).toHaveProperty('global')
+  expect(schema.properties).toHaveProperty('projects')
+  for (const name of ['scope', 'project_key', 'repository', 'alias']) expect(schema.$defs).toHaveProperty(name)
 })
 
 // スキーマに合う要素を位置つきで残し、`enabled: false` の要素は飛ばす（正常系）
@@ -253,7 +252,7 @@ test('test_filter_items_when_precheck', () => {
     schema,
     items,
     path: 'documents',
-    precheck: (item) => answers[items.indexOf(item as { id: string })] ?? null,
+    precheck: (item) => answers[items.findIndex((candidate) => candidate === item)] ?? null,
   })
 
   // 検証

@@ -7,33 +7,28 @@ export type FileStamp = {
   mtimeMs: number
 }
 
-/** 変わったファイルの読み込みの種類。キャッシュのキーに含める */
-export type ReadKind = 'config' | 'repository' | 'alias'
-
 /** パースした値か、読み込めなかった理由 */
 export type YamlResult = { ok: true; value: unknown } | { ok: false; reason: string }
 
-type CacheEntry = { mtimeMs: number; value: unknown }
-
-// 変わったファイルの読み込みのキャッシュ（種類とパス → 更新時刻と変換した値）
-const cache = new Map<string, CacheEntry>()
+// 作った読み込みのキャッシュの並び。clearCache が全てを空に戻す
+const caches: { clear: () => void }[] = []
 
 const BOM = '﻿'
 
-/** 変わったファイルの読み込みのキャッシュを空にする */
-export function clearCache(): void {
-  cache.clear()
+/** 作った全ての読み込みのキャッシュを空にする */
+export const clearCache = (): void => {
+  for (const cache of caches) cache.clear()
 }
 
 /** 先頭の `~` をホームのパスへ置き換える */
-export function expandHome({ path, home }: { path: string; home: string }): string {
+export const expandHome = ({ path, home }: { path: string; home: string }): string => {
   if (path === '~') return home
   if (path.startsWith('~/')) return `${home}${path.slice(1)}`
   return path
 }
 
 /** `~` を展開し、相対パスを基準のフォルダからの絶対パスにする */
-export function resolvePath({ path, home, baseDir }: { path: string; home: string; baseDir: string }): string {
+export const resolvePath = ({ path, home, baseDir }: { path: string; home: string; baseDir: string }): string => {
   const expanded = expandHome({ path, home })
   const joined = expanded.startsWith('/') ? expanded : `${baseDir.replace(/\/+$/, '')}/${expanded}`
 
@@ -48,13 +43,13 @@ export function resolvePath({ path, home, baseDir }: { path: string; home: strin
 }
 
 /** 絶対パスのファイルを配置したフォルダを返却する */
-export function parentDir(path: string): string {
+export const parentDir = (path: string): string => {
   const index = path.lastIndexOf('/')
   return index <= 0 ? '/' : path.slice(0, index)
 }
 
 /** ファイル名が `*` を含む glob の 1 区切りに該当するかを判定する */
-export function matchSegment(name: string, segment: string): boolean {
+export const matchSegment = (name: string, segment: string): boolean => {
   const pieces = segment.split('*')
   if (pieces.length === 1) return name === segment
   const first = pieces[0] ?? ''
@@ -73,9 +68,9 @@ export function matchSegment(name: string, segment: string): boolean {
 }
 
 // 区切りの並びの `index` 以降が、パスの区切りの並びの `position` 以降に該当するか
-function matchSegments(patternParts: string[], index: number, pathParts: string[], position: number): boolean {
-  if (index === patternParts.length) return position === pathParts.length
-  const part = patternParts[index] as string
+const matchSegments = (patternParts: string[], index: number, pathParts: string[], position: number): boolean => {
+  const part = patternParts[index]
+  if (part === undefined) return position === pathParts.length
   if (part === '**') {
     // `**` は 0 個以上の区切りに該当する
     for (let next = position; next <= pathParts.length; next++) {
@@ -90,7 +85,7 @@ function matchSegments(patternParts: string[], index: number, pathParts: string[
 }
 
 /** 絶対パスのフォルダが、`*`・`**` を含む絶対パスの glob に該当するかを判定する */
-export function matchPathGlob({ pattern, path }: { pattern: string; path: string }): boolean {
+export const matchPathGlob = ({ pattern, path }: { pattern: string; path: string }): boolean => {
   const split = (value: string) => value.split('/').filter((part) => part !== '')
   return matchSegments(split(pattern), 0, split(path), 0)
 }
@@ -104,7 +99,11 @@ async function inspect(
   if (!entry.isLink) return { kind: entry.kind, mtimeMs: entry.mtimeMs, realPath: path }
   try {
     const target = await $.fs.stat(path, { resolve: true })
-    return { kind: target.kind, mtimeMs: target.mtimeMs, realPath: target.realPath ?? path }
+    return {
+      kind: target.kind,
+      mtimeMs: target.mtimeMs,
+      realPath: target.realPath ?? path,
+    }
   } catch {
     return undefined
   }
@@ -139,16 +138,37 @@ async function withDescendants($: EngineInterface, root: string, visited: Set<st
   return folders
 }
 
+// glob を含まないパス。ファイルならその 1 件、無いかファイルでなければ空
+async function statFile($: EngineInterface, path: string): Promise<FileStamp[]> {
+  try {
+    const stat = await $.fs.stat(path, { resolve: true })
+    return stat.kind === 'file' ? [{ path, mtimeMs: stat.mtimeMs }] : []
+  } catch {
+    return []
+  }
+}
+
+// 1 つのフォルダの子のうち区切りに該当するもの。最後の区切りならファイルを files へ入れ、それ以外はフォルダを返却する
+async function matchChildren(
+  $: EngineInterface,
+  { folder, segment, isLast, files }: { folder: string; segment: string; isLast: boolean; files: Map<string, FileStamp> },
+): Promise<string[]> {
+  const next: string[] = []
+  for (const entry of await listOrEmpty($, folder)) {
+    const matched = segment.includes('*') ? matchSegment(entry.name, segment) : entry.name === segment
+    if (!matched) continue
+    const path = `${folder === '/' ? '' : folder}/${entry.name}`
+    const info = await inspect($, path, entry)
+    if (info === undefined) continue
+    if (isLast && info.kind === 'file') files.set(path, { path, mtimeMs: info.mtimeMs })
+    if (!isLast && info.kind === 'dir') next.push(path)
+  }
+  return next
+}
+
 /** 絶対パスの glob に該当するファイルを、更新時刻つきでパスの順に返却する */
 export async function expandFiles($: EngineInterface, { pattern }: { pattern: string }): Promise<FileStamp[]> {
-  if (!pattern.includes('*')) {
-    try {
-      const stat = await $.fs.stat(pattern, { resolve: true })
-      return stat.kind === 'file' ? [{ path: pattern, mtimeMs: stat.mtimeMs }] : []
-    } catch {
-      return []
-    }
-  }
+  if (!pattern.includes('*')) return await statFile($, pattern)
 
   // `*` を含む最初の区切りより前を起点のフォルダ、それ以降を区切りの並びとする
   const parts = pattern.split('/')
@@ -163,42 +183,38 @@ export async function expandFiles($: EngineInterface, { pattern }: { pattern: st
     const next: string[] = []
     const visited = new Set<string>()
     for (const folder of folders) {
-      if (segment === '**') {
-        next.push(...(await withDescendants($, folder, visited)))
-        continue
-      }
-      for (const entry of await listOrEmpty($, folder)) {
-        const matched = segment.includes('*') ? matchSegment(entry.name, segment) : entry.name === segment
-        if (!matched) continue
-        const path = `${folder === '/' ? '' : folder}/${entry.name}`
-        const info = await inspect($, path, entry)
-        if (info === undefined) continue
-        if (isLast && info.kind === 'file') files.set(path, { path, mtimeMs: info.mtimeMs })
-        if (!isLast && info.kind === 'dir') next.push(path)
-      }
+      if (segment === '**') next.push(...(await withDescendants($, folder, visited)))
+      else next.push(...(await matchChildren($, { folder, segment, isLast, files })))
     }
     folders = [...new Set(next)]
   }
   return [...files.values()].sort((a, b) => (a.path < b.path ? -1 : 1))
 }
 
-/** 更新時刻が前回と同じファイルは読み込まずに前回の値を返却し、変わったときだけ読み込んで変換する */
-export async function readIfChanged<T>(
+/** パス → 更新時刻と変換した値のキャッシュ */
+export type FileCache<T> = Map<string, { mtimeMs: number; value: T }>
+
+/** キャッシュを持つ読み込みが使用する空のキャッシュを、値の型ごとに作る。呼び出し元のモジュールの最上位で 1 度だけ作る */
+export const createFileCache = <T>(): FileCache<T> => {
+  const cache: FileCache<T> = new Map()
+  caches.push(cache)
+  return cache
+}
+
+/** 更新時刻が前回と同じファイルは参照せずにキャッシュの値を返却し、変わったときだけ参照して変換する */
+export async function readCached<T>(
   $: EngineInterface,
-  { file, convert, kind }: { file: FileStamp; convert: (text: string) => T; kind: ReadKind },
+  { cache, file, convert }: { cache: FileCache<T>; file: FileStamp; convert: (text: string) => T },
 ): Promise<T> {
-  // 変換の違う読み込みが同じファイルの値を共有しないよう、種類をキーに含める
-  const key = `${kind}\u0000${file.path}`
-  const cached = cache.get(key)
-  if (cached !== undefined && cached.mtimeMs === file.mtimeMs) return cached.value as T
-  const text = await $.fs.read(file.path)
-  const value = convert(text)
-  cache.set(key, { mtimeMs: file.mtimeMs, value })
+  const cached = cache.get(file.path)
+  if (cached !== undefined && cached.mtimeMs === file.mtimeMs) return cached.value
+  const value = convert(await $.fs.read(file.path))
+  cache.set(file.path, { mtimeMs: file.mtimeMs, value })
   return value
 }
 
 // 空・コメントだけの入力は js-yaml の load が例外を投げるため、呼ぶ前に見分ける
-function isBlankYaml(text: string): boolean {
+const isBlankYaml = (text: string): boolean => {
   return text.split('\n').every((line) => {
     const trimmed = line.trim()
     return trimmed === '' || trimmed.startsWith('#') || trimmed === '---' || trimmed === '...'
@@ -206,15 +222,21 @@ function isBlankYaml(text: string): boolean {
 }
 
 /** YAML の文字列を値にし、書式の誤りを例外ではなく理由で返却する */
-export function parseYaml(text: string): YamlResult {
+export const parseYaml = (text: string): YamlResult => {
   const body = text.startsWith(BOM) ? text.slice(1) : text
   if (isBlankYaml(body)) return { ok: true, value: null }
   try {
     return { ok: true, value: load(body) }
   } catch (error) {
     if (error instanceof YAMLException && error.mark !== undefined) {
-      return { ok: false, reason: `${error.reason}（${error.mark.line + 1}:${error.mark.column + 1}）` }
+      return {
+        ok: false,
+        reason: `${error.reason}（${error.mark.line + 1}:${error.mark.column + 1}）`,
+      }
     }
-    return { ok: false, reason: error instanceof Error ? error.message : String(error) }
+    return {
+      ok: false,
+      reason: error instanceof Error ? error.message : String(error),
+    }
   }
 }

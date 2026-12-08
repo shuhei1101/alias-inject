@@ -1,5 +1,5 @@
 /** 関数を呼び、投げられた例外を返却する。投げなければ null を返却する */
-export function thrown(run: () => unknown): unknown {
+export const thrown = (run: () => unknown): unknown => {
   try {
     run()
     return null
@@ -9,7 +9,7 @@ export function thrown(run: () => unknown): unknown {
 }
 
 /** 非同期の関数を呼び、投げられた例外を返却する。投げなければ null を返却する */
-export async function thrownAsync(run: () => Promise<unknown>): Promise<unknown> {
+export const thrownAsync = async (run: () => Promise<unknown>): Promise<unknown> => {
   try {
     await run()
     return null

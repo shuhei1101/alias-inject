@@ -22,7 +22,7 @@ import { renderAddedLine, selectEntries } from './lib/context'
 import type { Selection } from './lib/context'
 import { loadAliasEntries } from './lib/entry'
 import type { Entry } from './lib/entry'
-import { parseYaml, readIfChanged } from './lib/loader'
+import { createFileCache, parseYaml, readCached } from './lib/loader'
 import { findHits, sortByCount } from './lib/match'
 import type { Hit } from './lib/match'
 import { addRecorded, clearRecorded, recordIdOf } from './lib/record'
@@ -41,7 +41,7 @@ function logDebug($: EngineInterface, text: string): void {
   $.ui.log(`alias-inject: ${text}`, { to: 'debug' })
 }
 
-function describe(error: unknown): string {
+const describe = (error: unknown): string => {
   return error instanceof Error ? error.message : String(error)
 }
 
@@ -56,12 +56,14 @@ function logWarningsOnce($: EngineInterface, owner: object, path: string, warnin
   }
 }
 
-// 設定ファイルを更新時刻が変わったときだけ再読み込みする
+// 設定ファイルの読み込み。更新時刻が変わったときだけ再読み込みする
+const configCache = createFileCache<{ config: Config }>()
+
 async function loadConfig($: EngineInterface, configPath: string, schema: Record<string, unknown>): Promise<Config> {
   const stat = await $.fs.stat(configPath)
-  const loaded = await readIfChanged($, {
+  const loaded = await readCached($, {
+    cache: configCache,
     file: { path: configPath, mtimeMs: stat.mtimeMs },
-    kind: 'config',
     convert: (text) => {
       const parsed = parseYaml(text)
       if (!parsed.ok) throw new ConfigError(parsed.reason)
@@ -93,9 +95,12 @@ async function loadRepositories(
 }
 
 // 設定ファイルを読み込み、実効の設定を組み立てる。設定ファイルのパスが無いとき、読み込めない設定のときは null
-async function loadSettings(
-  $: EngineInterface,
-): Promise<{ settings: Settings; schema: Record<string, unknown>; home: string; projectRoot: string } | null> {
+async function loadSettings($: EngineInterface): Promise<{
+  settings: Settings
+  schema: Record<string, unknown>
+  home: string
+  projectRoot: string
+} | null> {
   const configPath = await readConfigPath($)
   if (configPath === null) return null
 
@@ -113,7 +118,12 @@ async function loadSettings(
   if (home === undefined) throw new Error('環境変数 HOME がありません')
   const projectRoot = await $.session.root()
   const settings = resolveSettings(config, {
-    where: { configPath, projectRoot, repoRoot: (await $.session.repo())?.root ?? projectRoot, home },
+    where: {
+      configPath,
+      projectRoot,
+      repoRoot: (await $.session.repo())?.root ?? projectRoot,
+      home,
+    },
   })
   logWarningsOnce($, config, configPath, [...config.warnings, ...settings.warnings])
   return { settings, schema, home, projectRoot }
@@ -127,7 +137,12 @@ async function loadEntries(
     schema,
     home,
     projectRoot,
-  }: { settings: Settings; schema: Record<string, unknown>; home: string; projectRoot: string },
+  }: {
+    settings: Settings
+    schema: Record<string, unknown>
+    home: string
+    projectRoot: string
+  },
 ): Promise<Entry[]> {
   const aliases = filterByScope({
     aliases: [...(await loadRepositories($, settings.repositories, schema, home)), ...settings.aliases],
@@ -144,8 +159,15 @@ async function loadEntries(
 
 // 該当した単語から、その会話で初めて出た単語を選んで記録に追加する。追加する単語が無ければ null
 function addSelected($: EngineInterface, hits: Hit[], settings: Settings, recordId: string): Promise<Selection | null> {
-  const limits = { heading: settings.heading, maxItems: settings.max_items, maxChars: settings.max_chars }
-  return addRecorded($, { recordId, select: (recorded) => selectEntries(hits, recorded, { limits }) })
+  const limits = {
+    heading: settings.heading,
+    maxItems: settings.max_items,
+    maxChars: settings.max_chars,
+  }
+  return addRecorded($, {
+    recordId,
+    select: (recorded) => selectEntries(hits, recorded, { limits }),
+  })
 }
 
 // 記録に追加できた単語を、利用者の画面に 1 行表示する。表示に失敗しても入力・ツールの結果・応答は止めない
@@ -176,7 +198,10 @@ export async function handlePromptSubmit(
     if (!settings.enabled || !isOriginAllowed(settings.origins, e.origin.kind)) return next(e)
 
     const hits = filterByCondition(findHits(e.text, await loadEntries($, loaded), settings.exclude), e.text)
-    const recordId = recordIdOf({ sessionId: await $.session.id(), agentId: undefined })
+    const recordId = recordIdOf({
+      sessionId: await $.session.id(),
+      agentId: undefined,
+    })
     selection = await addSelected($, hits, settings, recordId)
   } catch (error) {
     // 想定しない例外でも入力の送信は止めない
@@ -221,7 +246,10 @@ async function quoteToolResult($: EngineInterface, e: ToolCallInput, text: strin
 
     const hits = filterByCondition(findHits(text, await loadEntries($, loaded), settings.exclude), text)
     const remaining = excludeReadingDocuments(sortByCount(hits), { e, home })
-    const recordId = recordIdOf({ sessionId: await $.session.id(), agentId: e.agentId })
+    const recordId = recordIdOf({
+      sessionId: await $.session.id(),
+      agentId: e.agentId,
+    })
     const selection = await addSelected($, remaining, settings, recordId)
     if (selection === null) return null
     showAdded($, selection, settings)
@@ -239,7 +267,9 @@ async function formatToolResultReferences($: EngineInterface, text: string): Pro
   if (names.length === 0) return null
 
   try {
-    const run = await $.process.run(['env', '-0'], { timeoutMs: VARIABLE_REFERENCE_TIMEOUT_MS })
+    const run = await $.process.run(['env', '-0'], {
+      timeoutMs: VARIABLE_REFERENCE_TIMEOUT_MS,
+    })
     if (run.exitCode !== 0) {
       logDebug($, `変数参照の値を取得できません: env の終了コード ${run.exitCode}`)
       return null
@@ -277,12 +307,18 @@ async function quoteAnswer($: EngineInterface, e: TurnStepInput, answer: string)
     if (loaded === null || !loaded.settings.enabled) return
 
     const hits = filterByCondition(findHits(answer, await loadEntries($, loaded), loaded.settings.exclude), answer)
-    const recordId = recordIdOf({ sessionId: await $.session.id(), agentId: e.agentId })
+    const recordId = recordIdOf({
+      sessionId: await $.session.id(),
+      agentId: e.agentId,
+    })
     const selection = await addSelected($, sortByCount(hits), loaded.settings, recordId)
     if (selection === null) return
 
     const appended = await $.session.append({
-      message: { type: 'user', content: [{ type: 'text', text: selection.text }] },
+      message: {
+        type: 'user',
+        content: [{ type: 'text', text: selection.text }],
+      },
       ...(e.agentId === undefined ? {} : { agentId: e.agentId }),
     })
     if (appended.deny !== undefined) {

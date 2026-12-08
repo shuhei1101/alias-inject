@@ -1,0 +1,103 @@
+id: LIB-6
+visibility: internal
+title: typescript-eslint
+lead: ESLint で TypeScript を型情報つきで検査する parser と規則の使用範囲を定め、TypeScript の lint の規則や型情報の設定を修正するときに参照する。
+kind: ライブラリ
+purl: pkg:npm/typescript-eslint
+dependency_scope: 開発のみ
+adoption: 採用
+used_in:
+  - eslint.config.js
+upstream: typescript-eslint/typescript-eslint
+license: MIT
+official_url: https://typescript-eslint.io/
+docs_url: https://typescript-eslint.io/getting-started
+version:
+  current: 8.75.0
+  latest: 8.75.0
+  checked_on: '2026-12-08'
+  source: package.json
+  pinning: devDependencies で完全一致で固定する
+selection:
+  candidates: typescript-eslint 8.75.0 のみ（ESLint で TypeScript を型情報つきで検査するのは事実上これだけ）。
+  decision: peerDependencies が eslint 10 系と TypeScript `>=4.8.4 <6.1.0` を含む。
+  consequences: TypeScript を 6.1 以上へ上げるときは、対応する typescript-eslint へ上げる。
+catalogs:
+  - name: 設定
+    version: 8.75.0
+    entries:
+      - name: configs.base
+        kind: 設定
+        purpose: parser と plugin だけを登録する（推奨の規則は有効にしない）
+      - name: parserOptions.projectService
+        kind: 設定
+        purpose: '`tsconfig.json` から型情報を取り、型情報を使用する規則を動かす'
+        description: '型情報は `tsconfig.json` と、それが extends する設定ファイルから取る。extends 先が無いと解析エラーで止まり、`include` に含まれないファイルは型情報を取れない。'
+  - name: 規則
+    version: 8.75.0
+    entries:
+      - name: '@typescript-eslint/consistent-type-assertions'
+        kind: 規則
+        purpose: '`as` の断定を禁止する（`as const` は報告しない）'
+        description: 外部から来る値の `as` だけを許可する設定を持たない。
+        params:
+          - name: 0.assertionStyle
+            type: "'as' | 'angle-bracket' | 'never'"
+            required: false
+            default: "'as'"
+            description: 許可する断定の記載方法。`never` は全ての断定を報告する
+            notes: このリポジトリは `never` を指定する。`never` のときは `objectLiteralTypeAssertions`・`arrayLiteralTypeAssertions` を指定できない
+            verification_state: verified
+            verified_at: '2026-12-08T00:00:00+09:00'
+          - name: 0.objectLiteralTypeAssertions
+            type: "'allow' | 'allow-as-parameter' | 'never'"
+            required: false
+            default: "'allow'"
+            description: オブジェクトのリテラルへの断定を許可するか
+            notes: '`assertionStyle` が `never` 以外のときだけ指定できる'
+            verification_state: docs_only
+          - name: 0.arrayLiteralTypeAssertions
+            type: "'allow' | 'allow-as-parameter' | 'never'"
+            required: false
+            default: "'allow'"
+            description: 配列のリテラルへの断定を許可するか
+            notes: '`assertionStyle` が `never` 以外のときだけ指定できる'
+            verification_state: docs_only
+      - name: '@typescript-eslint/no-non-null-assertion'
+        kind: 規則
+        purpose: 非 null の断定（`!`）を禁止する
+      - name: '@typescript-eslint/switch-exhaustiveness-check'
+        kind: 規則
+        purpose: union の `switch` で網羅していない値を報告する（型情報を使用する）
+      - name: '@typescript-eslint/no-explicit-any'
+        kind: 規則
+        purpose: '`any` の記載を禁止する'
+      - name: '@typescript-eslint/consistent-type-definitions'
+        kind: 規則
+        purpose: 'オブジェクトの型の定義を `type` か `interface` のどちらかにそろえる'
+        params:
+          - name: '0'
+            type: "'interface' | 'type'"
+            required: false
+            default: "'interface'"
+            description: そろえる記載方法。`type` は `interface` を報告する
+            notes: このリポジトリは `type` を明示する
+            verification_state: docs_only
+      - name: '@typescript-eslint/consistent-type-imports'
+        kind: 規則
+        purpose: 型だけの import を `import type` にそろえる
+verification:
+  state: 済
+  date: '2026-12-08'
+  detail: eslint（LIB-5）の動作確認と同じ実行で、`projectService` がこのリポジトリの tsconfig から型情報を取り、`consistent-type-assertions`・`no-non-null-assertion` の違反を報告した。対象のコードに `switch`・`any`・`interface`・型だけの通常の import が無いため、残る 4 規則は違反 0 件で、報告することは公式ドキュメントで確認した
+install: |-
+  ```bash
+  npm install --save-dev --save-exact typescript-eslint@8.75.0
+  ```
+tags:
+  - name: tool:typescript-eslint
+    main: true
+  - name: tool:eslint
+  - name: topic:lint
+  - name: topic:型
+  - name: topic:ライブラリ

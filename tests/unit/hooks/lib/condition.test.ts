@@ -5,12 +5,12 @@ import type { Entry } from '../../../../hooks/lib/entry'
 import type { Hit } from '../../../../hooks/lib/match'
 
 // テスト用の条件。上書きしたいキーだけ指定する
-function term(op: 'contains' | 'not_contains', values: string[], match: 'any' | 'all' = 'any', caseSensitive = false): Condition {
+const term = (op: 'contains' | 'not_contains', values: string[], match: 'any' | 'all' = 'any', caseSensitive = false): Condition => {
   return { op, values, match, caseSensitive }
 }
 
 // テスト用のヒットした単語
-function makeHit(id: string, condition: Condition | undefined, position: number): Hit {
+const makeHit = (id: string, condition: Condition | undefined, position: number): Hit => {
   const entry: Entry = {
     aliasIndex: 0,
     itemIndex: position,

@@ -1,0 +1,79 @@
+id: MOD-20
+visibility: internal
+title: プラグイン / 型ガード / guard.ts
+lead: 外部から来る `unknown` の値の構造を判定して型を絞る共通の型ガードを受け持ち、値の構造の判定を修正するときに参照する。
+test_files:
+  - tests/unit/hooks/lib/guard.test.ts
+functions:
+  - name: isRecord
+    title: マッピングの判定
+    kind: 関数
+    container: hooks/lib/guard.ts
+    usecase: 共通
+    summary: 値が並びでない object（YAML・JSON のマッピング）かを判定し、`Record<string, unknown>` に絞る
+    scope: public
+    is_async: false
+    args:
+      - name: value
+        type: unknown
+        required: true
+        passing: positional
+        description: 判定する値
+    returns:
+      type: value is Record<string, unknown>
+      description: '`null` でも並びでもない object なら true'
+    process: |-
+      1. `typeof value` が `object` で、`null` でなく、`Array.isArray(value)` が false なら true を返却する
+      2. それ以外は false を返却する
+    unit_tests:
+      - name: test_is_record
+        case: 正常
+        summary: マッピングだけを true にする
+        condition: "`value` が `{}`・`{a: 1}`・`[]`・`null`・`'a'`・`1`・`undefined`"
+        mock: なし
+        expected: true・true・false・false・false・false・false
+  - name: isStringArray
+    title: 文字列の並びの判定
+    kind: 関数
+    container: hooks/lib/guard.ts
+    usecase: 共通
+    summary: 値が全ての要素を文字列に持つ並びかを判定し、`string[]` に絞る
+    scope: public
+    is_async: false
+    args:
+      - name: value
+        type: unknown
+        required: true
+        passing: positional
+        description: 判定する値
+    returns:
+      type: value is string[]
+      description: 並びで、全ての要素が文字列なら true（空の並びも true）
+    process: |-
+      1. `Array.isArray(value)` が true で、全ての要素の `typeof` が `string` なら true を返却する
+      2. それ以外は false を返却する
+    unit_tests:
+      - name: test_is_string_array
+        case: 正常
+        summary: 文字列だけの並びを true にする
+        condition: "`value` が `[]`・`['a', 'b']`・`['a', 1]`・`'a'`・`{}`"
+        mock: なし
+        expected: true・true・false・false・false
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | isRecord（値がマッピングかを判定する） | isRecord・マッピング・Record<string, unknown>・typeof・Array.isArray | `schema.ts`・`alias.ts`・`condition.ts`・`repository.ts`・`config.ts` の内部の `isRecord`（5 か所とも同じ処理） | 既存を広げる（同じ見た目のコードが 3 か所以上あり、分岐用の引数が増えないため、`guard.ts` へ移して 5 か所の定義を削除する） |
+    | isStringArray（値が文字列の並びかを判定する） | isStringArray・string[]・every・typeof === 'string'・文字列の並び | `record.ts` の記録の参照の要素の絞り込み（並びから文字列の要素だけを残す処理で、判定ではない） | 別に新規作成する（似た既存は並びから文字列を取り出す処理で、入力・出力が異なる。`condition.ts` の `values` と `alias.ts` の `paths`・`scope.cwd` が使用するため `guard.ts` に配置する） |
+  import の制約: 値の import を持たない
+tags:
+  - name: topic:型ガード
+    main: true
+  - name: topic:型
+  - name: topic:ガード
+  - name: topic:マッピング
+  - name: topic:文字列
+  - name: topic:配列
+  - name: action:判定
+  - name: topic:モジュール
+  - name: tool:typescript
