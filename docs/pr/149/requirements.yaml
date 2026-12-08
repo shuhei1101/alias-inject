@@ -1,0 +1,26 @@
+use_cases:
+  - kind: composite
+    scenario: docs/scenario/SC-1.yaml
+    impact: none
+    detail: 点検と起票だけで振る舞いを変えない
+    depends_on: []
+scope_out:
+  - item: rule-inject の索引に型のルールが無く案内されない問題
+    reason: shuhei1101/knowledge#634 で対処するため、このリポジトリでは対応しない
+    plan: none
+  - item: 引用の種類ごとの定義を 1 つの表にまとめる修正
+    reason: 要望が起票までを範囲にし、この Issue ではコードを修正しないため
+    plan: '#150'
+  - item: 設定ファイルのスキーマを作る修正
+    reason: 要望が起票までを範囲にし、この Issue ではコードを修正しないため
+    plan: '#151'
+  - item: lint の層への ESLint の追加と TypeScript の規約への違反の修正
+    reason: 要望が起票までを範囲にし、この Issue ではコードを修正しないため
+    plan: '#152'
+docs:
+  - page: docs/pr/149/プラグイン.mark.md
+    new: false
+    change: '点検の結果（観点ごとの該当の有無・箇所・原因と起票した Issue）を ### 点検の結果 に記載する'
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-08T09:13:47.845554+00:00'
