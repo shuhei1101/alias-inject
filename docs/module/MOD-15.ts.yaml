@@ -207,7 +207,7 @@ functions:
       2. `global` がマッピングでなければ空のマッピングとして扱う
       3. `global` を共通のキーの検証（path は `global`、baseDir は `config`、useDefaults は true）にかける
       4. `projects` を記載して並びでなければ、値の検証の理由に `。記載しなかったものとして扱います` を付けて warnings に入れ、[] にする
-      5. `projects` の要素を並びの要素の絞り込み（schema は `$defs.project_key`、path は `projects`）にかけ、残った要素を共通のキーの検証（path は `projects[{位置}]`、baseDir は `project`、useDefaults は false）にかけて `match` を加え、ProjectConfig にする
+      5. `projects` の要素を並びの要素の絞り込み（schema は `$defs.project_key`、path は `projects`、skipDisabled は false）にかけ、残った要素を共通のキーの検証（path は `projects[{位置}]`、baseDir は `project`、useDefaults は false）にかけて `match` を加え、ProjectConfig にする
       6. 3〜5 の warnings を順につなぐ
     callees:
       - MOD-15#functions[parseScope]
@@ -268,6 +268,12 @@ functions:
         condition: '`global.show_added` が false、記載しない、文字列 `no` の 3 つ'
         mock: なし
         expected: show_added がそれぞれ false・true・true
+      - name: test_parse_config_when_project_disabled
+        case: 正常
+        summary: '`enabled: false` の projects の要素は飛ばさず、enabled を置き換える値として持つ'
+        condition: '`projects` に `match: sample`・`enabled: false` の要素'
+        mock: なし
+        expected: 'projects が `match: sample` の 1 件で、enabled が false、warnings が空'
   - name: matchProject
     title: プロジェクトの一致の判定
     kind: 関数

@@ -305,6 +305,16 @@ test('test_parse_config_when_projects_not_array', () => {
   expect(hasWarning(config.warnings, 'projects')).toBe(true)
 })
 
+// enabled: false の projects の要素は飛ばさず、enabled を置き換える値として持つ（正常系）
+test('test_parse_config_when_project_disabled', () => {
+  // 実行
+  const config = parse({ global: {}, projects: [{ match: 'sample', enabled: false }] })
+
+  // 検証
+  expect(config.projects.map((project) => [project.match, project.enabled])).toEqual([['sample', false]])
+  expect(config.warnings).toEqual([])
+})
+
 // 最上位がマッピングでなければ例外を投げる（異常系）
 test('test_parse_config_when_not_mapping', () => {
   // 実行

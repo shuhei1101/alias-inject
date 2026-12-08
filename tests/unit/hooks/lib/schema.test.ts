@@ -275,3 +275,16 @@ test('test_filter_items_when_scalar', () => {
   expect(result.warnings.length).toBe(1)
   expect(result.warnings[0]?.startsWith('global.origins[1]')).toBe(true)
 })
+
+// skipDisabled が false のときは enabled: false の要素も検証して残す（正常系）
+test('test_filter_items_without_skip_disabled', () => {
+  // 準備
+  const schema: Json = { type: 'object' }
+
+  // 実行
+  const result = filterItems({ root: schema, schema, items: [{ match: 'a', enabled: false }], path: 'projects', skipDisabled: false })
+
+  // 検証
+  expect(result.items).toEqual([{ value: { match: 'a', enabled: false }, index: 0 }])
+  expect(result.warnings).toEqual([])
+})

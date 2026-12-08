@@ -258,6 +258,12 @@ functions:
         default: undefined
         passing: keyword
         description: 検証の前の判定。`skip` は検証せずに飛ばし、文字列はその理由で除外し、null は検証する
+      - name: skipDisabled
+        type: boolean
+        required: false
+        default: 'true'
+        passing: keyword
+        description: マッピングで `enabled` が false の要素を検証せずに飛ばすか。`enabled` を上書きする値として持つ並び（`projects`）は false
     args_example: |-
       ```ts
       filterItems({ root, schema: root.$defs.repository, items: value.repositories, path: 'global.repositories' })
@@ -267,7 +273,7 @@ functions:
       description: 残った要素と元の並びでの位置（元の並びの順）と、除外した要素の理由
     process: |-
       1. 要素ごとに、precheck があれば呼ぶ。`skip` なら飛ばし、文字列ならそれを理由にして 4 へ進む
-      2. マッピングで `enabled` が false の要素は、検証せずに飛ばす
+      2. skipDisabled が true で、マッピングで `enabled` が false の要素は、検証せずに飛ばす
       3. 他の要素を `{path}[{位置}]` をパスにして schema で検証する（値の検証）。位置は飛ばした要素を含む元の並びでの位置
       4. 理由があれば要素を除外し、`{path}[{位置}]（id: {id}）: {理由を「、」でつなぐ}` を warnings に入れる。`（id: {id}）` は要素がマッピングで `id` が空でない文字列のときだけ付ける
       5. 理由の無い要素を、値と位置の組にして残す
@@ -292,6 +298,12 @@ functions:
         condition: 'schema が `{enum: [user, plugin]}`、items が `[user, foo]`、path が `global.origins`'
         mock: なし
         expected: items が `user`（位置 0）だけで、warnings が `global.origins[1]` で始まる 1 件
+      - name: test_filter_items_without_skip_disabled
+        case: 正常
+        summary: 'skipDisabled が false のときは `enabled: false` の要素も検証して残す'
+        condition: 'schema が `{type: object}`、items が `[{match: a, enabled: false}]`、path が `projects`、skipDisabled が false'
+        mock: なし
+        expected: 'items が `{match: a, enabled: false}`（位置 0）で、warnings が空'
 tags:
   - name: topic:スキーマ
     main: true
