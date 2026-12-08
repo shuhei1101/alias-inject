@@ -85,8 +85,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-08T11:25:09.888085+00:00'
   - process: ドキュメント修正
-    status: todo
+    status: done
     note: TP-1 の lint の層、CMD-1 の環境構築・静的検査
+    updated_by: planner
+    updated_at: '2026-12-08T11:49:49.307481+00:00'
   - process: 単体テスト作成
     status: todo
     note: tests/ の function 宣言・as の断定・非 null の断定の修正。MOD-20・MOD-18 の単体テストの新設、MOD-16 の createCachedReader のテストへの書き換え
