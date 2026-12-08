@@ -90,8 +90,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-08T11:49:49.307481+00:00'
   - process: 単体テスト作成
-    status: todo
+    status: done
     note: tests/ の function 宣言・as の断定・非 null の断定の修正。MOD-20・MOD-18 の単体テストの新設、MOD-16 の createCachedReader のテストへの書き換え
+    updated_by: planner
+    updated_at: '2026-12-08T12:05:39.828098+00:00'
   - process: 実装
     status: todo
   - process: 結合テスト作成
