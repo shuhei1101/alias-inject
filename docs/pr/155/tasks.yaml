@@ -95,7 +95,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-08T12:05:39.828098+00:00'
   - process: 実装
-    status: todo
+    status: done
+    note: hooks/ の ESLint の違反を 0 件にした。$ を最初の引数に受ける関数は hooks モジュールの読み込みの制約で function 宣言に残し、hooks/ の no-restricted-syntax で止める。createCachedReader は createFileCache・readCached に分け、MOD-16・MOD-1・MOD-6・MOD-17・LIB-5 を修正
+    updated_by: planner
+    updated_at: '2026-12-08T12:20:55.150210+00:00'
   - process: 結合テスト作成
     status: skipped
     reason: フックの入出力を変えず、既存の結合テストの全 pass で回帰を確認するため
