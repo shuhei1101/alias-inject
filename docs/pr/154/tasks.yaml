@@ -80,8 +80,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-08T09:33:40.347182+00:00'
   - process: モジュール構成設計
-    status: todo
-    note: MOD-2・MOD-9・MOD-17 の種類ごとの記述を CFG-1 の補足『引用の種類ごとの定義』への参照にし、コードの表を CFG-1 の一覧の実装として MOD-2 に記載する。MOD-3・MOD-4・MOD-13・MOD-15
+    status: done
+    note: 種類ごとの定義の表を alias-types.ts（MOD-18）に作って MOD-2・MOD-9・MOD-17 をその参照にし、設定ファイルのスキーマの生成物（MOD-19）とキーごとの検証（MOD-3・MOD-15）を設計する。MOD-1・MOD-4・MOD-6・MOD-13・LAY-1 を合わせる
+    updated_by: planner
+    updated_at: '2026-12-08T10:10:12.340323+00:00'
   - process: ドキュメント修正
     status: todo
     note: CFG-1・LAY-1・CMD-1・公開ドキュメントの設定ファイルとエイリアスのスキーマのページ
