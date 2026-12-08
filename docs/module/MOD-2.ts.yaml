@@ -116,6 +116,9 @@ functions:
       3. 残った行は `id`・`paths`・`alias_type`・`records`・`body_file`・`scope` と、`metadata` のうち ALIAS_KEYS のキーだけを AliasConfig にする
     callees:
       - MOD-3#functions[filterItems]
+      - MOD-20#functions[isRecord]
+      - MOD-20#functions[isStringArray]
+      - MOD-18#functions[isAliasType]
     unit_tests:
       - name: test_parse_aliases
         case: 正常
@@ -194,7 +197,7 @@ functions:
         passing: positional
         description: 文書（ファイルの最上位か `records` の要素）
     returns:
-      type: Record<AliasKey, unknown>
+      type: Partial<Record<AliasKey, unknown>>
       description: ALIAS_KEYS の各キーの値。無い列は undefined
     process: |-
       1. ALIAS_KEYS の各キーについて、`metadata` に記載したキーはその列の名前、記載しないキーは同じ名前を列の名前にする
@@ -212,6 +215,8 @@ functions:
         condition: 'metadata が `description: meta.summary`・`url: meta.link.href`。文書が `meta: {summary: s, link: x}`'
         mock: なし
         expected: description が `s`、url が undefined
+    callees:
+      - MOD-20#functions[isRecord]
   - name: missingKeys
     title: 必須のキーの確認
     container: hooks/lib/alias.ts
@@ -227,7 +232,7 @@ functions:
         passing: positional
         description: 文書の引用の種類
       - name: values
-        type: Record<AliasKey, unknown>
+        type: Partial<Record<AliasKey, unknown>>
         required: true
         passing: positional
         description: 解決した値（`name` は補った後）

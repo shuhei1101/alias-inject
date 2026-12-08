@@ -56,7 +56,7 @@ functions:
     callees:
       - MOD-15#functions[readConfigPath]
       - MOD-3#functions[loadAliasSchema]
-      - MOD-16#functions[readIfChanged]
+      - MOD-16#functions[createCachedReader]
       - MOD-16#functions[parseYaml]
       - MOD-15#functions[parseConfig]
       - MOD-15#functions[resolveSettings]

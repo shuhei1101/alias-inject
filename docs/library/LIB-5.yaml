@@ -36,20 +36,49 @@ catalogs:
     entries:
       - name: func-style
         kind: 規則
-        purpose: '`expression` を指定し、`function` 宣言を禁止する'
+        purpose: '`function` 宣言を禁止し、関数を `const` とアロー関数で記載させる'
+        params:
+          - name: '0'
+            type: "'expression' | 'declaration'"
+            required: false
+            default: "'expression'"
+            description: 許可する記載方法。`expression` は `function` 宣言を報告し、`declaration` は関数式の代入を報告する
+            notes: このリポジトリは `expression` を明示する
+            verification_state: verified
+            verified_at: '2026-12-08T00:00:00+09:00'
+          - name: 1.allowArrowFunctions
+            type: boolean
+            required: false
+            default: 'false'
+            description: '`declaration` のときに、アロー関数の代入を許可するか'
+            notes: '`expression` では効果が無いため指定しない'
+            verification_state: docs_only
+          - name: 1.overrides.namedExports
+            type: "'expression' | 'declaration' | 'ignore'"
+            required: false
+            description: 名前つきの export の関数だけに適用する記載方法。省くと `0` に従う
+            notes: このリポジトリは指定しない
+            verification_state: docs_only
       - name: no-console
         kind: 規則
         purpose: '`console.*` の直接の呼び出しを禁止する'
       - name: no-restricted-syntax
         kind: 規則
-        purpose: '`ExportDefaultDeclaration`・`TSEnumDeclaration` のセレクタで `export default` と `enum` を禁止する'
+        purpose: '指定した AST のセレクタに該当する構文を禁止する'
+        params:
+          - name: '[]'
+            type: 'string | { selector: string; message?: string }'
+            required: true
+            description: 禁止する構文の AST のセレクタ。`message` は違反の文言
+            notes: このリポジトリは `ExportDefaultDeclaration`（`export default`）と `TSEnumDeclaration`（`enum`）を指定する
+            verification_state: docs_only
       - name: defineConfig
         kind: 関数
         purpose: '`eslint/config` から import し、flat config の配列を組み立てる'
 verification:
   state: 済
   date: '2026-12-08'
-  detail: '作業 PR #155 の worktree の `hooks/`・`tests/`・`tsconfig.json` と書き出した `.claude-plugin/types/` を一時のフォルダへコピーし、eslint 10.16.0・typescript-eslint 8.75.0・eslint-plugin-sonarjs 4.2.3 を入れて `npx eslint .` を実行した。42 ファイルを解析エラー 0 件で検査し、`func-style` 159 件・`consistent-type-assertions` 52 件・`cognitive-complexity` 6 件・`no-non-null-assertion` 2 件を報告した。`eslint.config.js` は `export default` で設定を返却するため、`no-restricted-syntax` の対象から除外する'
+  detail: '作業 PR #155 の worktree の `hooks/`・`tests/`・`tsconfig.json` と書き出した `.claude-plugin/types/` を一時のフォルダへコピーし、eslint 10.16.0・typescript-eslint 8.75.0・eslint-plugin-sonarjs 4.2.3 を入れて `npx eslint .` を実行した。`hooks/`・`tests/` の `.ts`・`.tsx` の 40 ファイルを解析エラー 0 件で検査し、`func-style` 159 件・`consistent-type-assertions` 52 件・`cognitive-complexity` 6 件・`no-non-null-assertion` 2 件を報告した。`eslint.config.js` は `export default` で設定を返却するため、`no-restricted-syntax` の対象から除外する'
 install: |-
   ```bash
   npm install --save-dev --save-exact eslint@10.16.0

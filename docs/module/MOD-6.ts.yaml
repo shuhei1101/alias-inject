@@ -80,6 +80,7 @@ functions:
       - MOD-2#functions[dedupeAliases]
       - MOD-16#functions[parentDir]
       - MOD-16#functions[resolvePath]
+      - MOD-20#functions[isRecord]
     unit_tests:
       - name: test_parse_repository
         case: 正常
@@ -152,7 +153,7 @@ functions:
       2. `$.fs.stat`・`$.fs.read` の例外は、path と例外のメッセージで RepositoryError にして投げる。検証の RepositoryError はそのまま伝える
       3. 参照した値を返却する
     callees:
-      - MOD-16#functions[readIfChanged]
+      - MOD-16#functions[createCachedReader]
       - MOD-6#functions[parseRepository]
     unit_tests:
       - name: test_load_repository_aliases

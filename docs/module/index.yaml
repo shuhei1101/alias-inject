@@ -38,3 +38,5 @@ items:
     summary: 引用の種類ごとの見出し・必須のキー・文脈とコードに並べるキーを 1 つの表で持つ定義
   - page: MOD-19.ts.yaml
     summary: '`schemas/settings.schema.yaml` から生成して同梱する設定ファイルのスキーマのオブジェクト。手で書き換えない'
+  - page: MOD-20.ts.yaml
+    summary: 値がマッピングか・文字列の並びかを判定して型を絞る、モジュールが共通で使用する型ガード

@@ -70,7 +70,7 @@ constants:
     title: 引用の種類の並び
     container: hooks/lib/alias-types.ts
     usecase: 共通
-    summary: ALIAS_TYPE_DEFINITIONS のキーの並び（`readonly AliasType[]`）
+    summary: ALIAS_TYPE_DEFINITIONS のキーを引用の種類の判定で絞った並び（`readonly AliasType[]`）
     value: '`term`・`doc`・`command`・`url`・`skill`・`tool`・`path`・`env`・`avoid`'
 notes:
   import の制約: '`scripts/gen-schemas.mjs` が Node の型の除去で直接 import するため、値の import を持たない（`AliasKey` は `import type` で取る）'
@@ -78,6 +78,7 @@ notes:
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |
     | AliasTypeDefinition・ALIAS_TYPE_DEFINITIONS | 引用の種類・alias_type・見出し・必須のキー・REQUIRED_KEYS・SECTION_HEADINGS | `alias.ts` の `REQUIRED_KEYS`・`ALIAS_TYPES`、`context.ts` の `SECTION_HEADINGS`、`entry.ts` の `buildFields` の種類ごとの分岐 | 既存を広げる（同じ知識の 3 か所を 1 つの表へまとめて置き換え、`alias.ts`・`context.ts`・`entry.ts` と生成のスクリプトが import できる `alias-types.ts` へ移す） |
+    | isAliasType（値が引用の種類かを判定する） | isAliasType・AliasType・alias_type・ALIAS_TYPES・ALIAS_TYPE_DEFINITIONS | `alias-types.ts` の `ALIAS_TYPES`（種類の並びで、判定ではない） | 既存を広げる（引用の種類の知識を持つ `alias-types.ts` に判定を追加し、`ALIAS_TYPES` もこの判定で絞って作る） |
 tags:
   - name: topic:引用の種類
     main: true
@@ -86,3 +87,34 @@ tags:
   - name: topic:定数
   - name: topic:モジュール
   - name: tool:typescript
+  - name: action:判定
+test_files:
+  - tests/unit/hooks/lib/alias-types.test.ts
+functions:
+  - name: isAliasType
+    title: 引用の種類の判定
+    kind: 関数
+    container: hooks/lib/alias-types.ts
+    usecase: 共通
+    summary: 値が ALIAS_TYPE_DEFINITIONS のキーのどれかかを判定し、AliasType に絞る
+    scope: public
+    is_async: false
+    args:
+      - name: value
+        type: unknown
+        required: true
+        passing: positional
+        description: 判定する値
+    returns:
+      type: value is AliasType
+      description: 文字列で、ALIAS_TYPE_DEFINITIONS が自身のキーとして持つなら true
+    process: |-
+      1. `typeof value` が `string` で、`Object.hasOwn(ALIAS_TYPE_DEFINITIONS, value)` が true なら true を返却する
+      2. それ以外は false を返却する
+    unit_tests:
+      - name: test_is_alias_type
+        case: 正常
+        summary: 引用の種類のキーだけを true にする
+        condition: "`value` が `'term'`・`'avoid'`・`'foo'`・`'toString'`・`1`"
+        mock: なし
+        expected: true・true・false・false・false

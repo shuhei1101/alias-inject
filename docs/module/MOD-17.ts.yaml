@@ -266,7 +266,7 @@ functions:
       5. 取り出した文書を path と位置（`records` を記載しない行は null）つきでつなげ、単語の組み立てを適用して、その failures を後ろにつなげて返却する
     callees:
       - MOD-16#functions[expandFiles]
-      - MOD-16#functions[readIfChanged]
+      - MOD-16#functions[createCachedReader]
       - MOD-16#functions[parseYaml]
       - MOD-17#functions[parseDocuments]
       - MOD-17#functions[buildEntries]

@@ -99,6 +99,8 @@ functions:
         mock: なし
         expected: どれも SchemaError で、メッセージが `schemas/x.schema.yaml` と、`pattern` か `#/$defs/none` を含む。`anyOf` の値のメッセージは `anyOf` を含むパスを持つ
         exception: 解釈しないキーワード・解けない `$ref`
+    callees:
+      - MOD-20#functions[isRecord]
   - name: validateSchema
     title: 値の検証
     kind: 関数
@@ -197,6 +199,8 @@ functions:
         condition: '`{type: integer, minimum: 1}` のスキーマで、0 と 1 の値'
         mock: なし
         expected: 0 は `1 以上が必要です` を含む理由、1 は空
+    callees:
+      - MOD-20#functions[isRecord]
   - name: loadSettingsSchema
     title: 設定ファイルのスキーマの読み込み
     kind: 関数
@@ -279,6 +283,7 @@ functions:
       5. 理由の無い要素を、値と位置の組にして残す
     callees:
       - MOD-3#functions[validateSchema]
+      - MOD-20#functions[isRecord]
     unit_tests:
       - name: test_filter_items
         case: 正常

@@ -107,6 +107,7 @@ functions:
     callees:
       - MOD-5#functions[documentPathOf]
       - MOD-5#functions[collectArgumentStrings]
+      - MOD-20#functions[isRecord]
     unit_tests:
       - name: test_exclude_reading_documents_when_read
         case: 正常

@@ -81,7 +81,7 @@ tasks:
     updated_at: '2026-12-08T11:09:51.633549+00:00'
   - process: モジュール構成設計
     status: done
-    note: 外部ライブラリの設計書 LIB-5・LIB-6・LIB-7 を追加。型ガード・関数の分割はファイルの内部に閉じ、公開する関数を変えないためモジュール構成の設計書は修正なし
+    note: 外部ライブラリの設計書 LIB-5・LIB-6・LIB-7 を追加。共通の型ガード MOD-20 を新設し、MOD-18 に引用の種類の判定、MOD-16 に createCachedReader を設計し、呼び出す設計書の callees を修正
     updated_by: planner
     updated_at: '2026-12-08T11:25:09.888085+00:00'
   - process: ドキュメント修正
@@ -89,7 +89,7 @@ tasks:
     note: TP-1 の lint の層、CMD-1 の環境構築・静的検査
   - process: 単体テスト作成
     status: todo
-    note: tests/ の function 宣言・as の断定・非 null の断定の修正
+    note: tests/ の function 宣言・as の断定・非 null の断定の修正。MOD-20・MOD-18 の単体テストの新設、MOD-16 の createCachedReader のテストへの書き換え
   - process: 実装
     status: todo
   - process: 結合テスト作成

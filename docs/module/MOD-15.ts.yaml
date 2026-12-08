@@ -137,6 +137,7 @@ functions:
       5. `$.fs.stat` が既定のパスで例外になったら null を返却する。例外にならなければ既定のパスを返却する
     callees:
       - MOD-16#functions[expandHome]
+      - MOD-20#functions[isRecord]
     unit_tests:
       - name: test_read_config_path
         case: 正常
@@ -212,6 +213,7 @@ functions:
     callees:
       - MOD-15#functions[parseScope]
       - MOD-3#functions[filterItems]
+      - MOD-20#functions[isRecord]
     unit_tests:
       - name: test_parse_config
         case: 正常
@@ -493,6 +495,7 @@ functions:
       - MOD-3#functions[validateSchema]
       - MOD-3#functions[filterItems]
       - MOD-2#functions[parseAliases]
+      - MOD-20#functions[isRecord]
 tags:
   - name: topic:設定ファイル
     main: true
