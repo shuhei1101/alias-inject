@@ -179,9 +179,16 @@ export const installWorld = (on: On, options: WorldOptions): World => {
 export const submit = async (
   $: Engine,
   text: string,
-  extra: { context?: readonly string[]; kind?: 'composer' | 'plugin'; command?: { name: string; args: string } } = {},
+  extra: {
+    context?: readonly string[]
+    kind?: 'composer' | 'plugin' | 'task-notification'
+    command?: { name: string; args: string }
+  } = {},
 ) => {
-  const origin = extra.kind === 'plugin' ? { kind: 'plugin' as const, name: 'test' } : { kind: 'composer' as const }
+  const origin =
+    extra.kind === 'plugin'
+      ? { kind: 'plugin' as const, name: 'test' }
+      : { kind: extra.kind ?? ('composer' as const) }
   return $.prompt.submit({
     text,
     wait: false,

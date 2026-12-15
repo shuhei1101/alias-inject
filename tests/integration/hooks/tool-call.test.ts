@@ -324,16 +324,25 @@ describe('ツールの結果への引用の文脈の追加', () => {
     expect(after.context?.[0]).toContain('Term-A')
   })
 
-  // ツールの引数の文字列の値を結果の本文と合わせて照合し、書き込む内容に初めて出た単語の文脈を追加する（正常系）
+  // Write・Edit は結果の本文も引数も照合せず、他のツールの引数の文字列の値は結果の本文と合わせて照合する（正常系）
   test('test_normal_when_written_content', async ($, on) => {
     // 準備
     const world = installToolWorld(on, { fs: makeFs(), settings: SETTINGS })
-    const createdText = 'File created successfully at: /work/note.md'
+    const writeAnswer = { result: 'r', text: 'File created successfully at: /work/note.md' }
+    const editAnswer = { result: 'r', text: 'term-b の説明に更新した' }
 
     // 実行
-    world.answer = { result: 'r', text: createdText }
+    world.answer = writeAnswer
     const written = await callTool($, { tool: 'Write', tool_use_id: 't1', file_path: '/work/note.md', content: '用語エーの説明' })
-    const shownByWritten = transcriptLines(world.logs)
+    world.answer = editAnswer
+    const edited = await callTool($, {
+      tool: 'Edit',
+      tool_use_id: 't2',
+      file_path: '/work/note.md',
+      old_string: '用語エーの説明',
+      new_string: 'term-b の説明',
+    })
+    const shownByWriting = transcriptLines(world.logs)
     // 別のセッションで、入れ子の並びとオブジェクトの中に単語を持つ MCP の書き込みのツールを呼ぶ
     if (world.files !== undefined) world.files.sessionId = 's2'
     world.answer = { result: 'r' }
@@ -342,17 +351,24 @@ describe('ツールの結果への引用の文脈の追加', () => {
       tool_use_id: 't1',
       operations: [{ op: 'update', set: { description: 'term-b の説明' } }],
     })
+    const shownByMcp = transcriptLines(world.logs)
+    // Write・Edit と同じセッションで入力を送信する
+    if (world.files !== undefined) world.files.sessionId = 's1'
+    const after = await submit($, 'term-a と term-b とは')
 
     // 検証
-    expect(written.context?.length).toBe(1)
-    expect(written.context?.[0]).toContain('Term-A')
-    expect(written.text).toBe(createdText)
+    expect(written).toEqual(writeAnswer)
+    expect(edited).toEqual(editAnswer)
+    expect(shownByWriting).toEqual([])
     expect(mcpWritten.context?.length).toBe(1)
     expect(mcpWritten.context?.[0]).toContain('term-b')
     expect(mcpWritten.text).toBeUndefined()
-    expect(shownByWritten).toEqual(['Term-A（term-a）'])
-    expect(transcriptLines(world.logs).length).toBe(2)
-    expect(transcriptLines(world.logs)[1]).toContain('（term-b）')
+    expect(shownByMcp.length).toBe(1)
+    expect(shownByMcp[0]).toContain('（term-b）')
+    // Write・Edit の内容は記録に入っていないため、入力の送信で term-a と term-b が追加される
+    expect(after.context?.length).toBe(1)
+    expect(after.context?.[0]).toContain('Term-A')
+    expect(after.context?.[0]).toContain('term-b')
   })
 
   // 引用の文脈を先に、変数参照の値の行を後に追加する（正常系）

@@ -128,6 +128,24 @@ test('test_normal_when_origin_excluded', async ($, on) => {
   expect(shownForComposer).toEqual([])
 })
 
+// 出所が task-notification の入力は origins によらず照合せずにそのまま返却する（正常系）
+test('test_normal_when_task_notification', async ($, on) => {
+  // 準備
+  const world = installWorld(on, { fs: makeFs(), settings: SETTINGS })
+
+  // 実行
+  const notified = await submit($, 'term-a の処理が完了した', { kind: 'task-notification' })
+  const shownForNotification = transcriptLines(world.logs)
+  // 同じセッションで出所が composer の入力を送信すると、通知で記録されていないため追加される
+  const fromComposer = await submit($, 'term-a とは', { kind: 'composer' })
+
+  // 検証
+  expect(notified.text).toBe('term-a の処理が完了した')
+  expect(notified.context ?? []).toEqual([])
+  expect(shownForNotification).toEqual([])
+  expect(fromComposer.context?.[0]).toContain('Term-A')
+})
+
 // スラッシュコマンドの行は照合せずにそのまま返却する（正常系）
 test('test_normal_when_slash_command', async ($, on) => {
   // 準備
