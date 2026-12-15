@@ -1,0 +1,28 @@
+Linux 6.6.87.2-microsoft-standard-WSL2
+2.1.347 (Claude Code)
+負荷平均（前） 3.57 7.06 8.24 3/1421 80235（CPU 8 個）
+負荷平均（後） 3.56 6.94 8.18 4/1435 83637
+done
+alias-inject-measure-kgqpWu/data/.claude/settings.json
+alias-inject-measure-kgqpWu/data/.claude/settings.local.json
+alias-inject-measure-kgqpWu is one plugin: .claude-plugin at its top marks it
+alias-inject-measure-kgqpWu/hooks/hooks.json
+alias-inject-measure-kgqpWu/data/.claude/settings.json
+alias-inject-measure-kgqpWu/data/.claude/settings.local.json
+alias-inject-measure-kgqpWu/data/.claude/settings.json
+alias-inject-measure-kgqpWu/data/.claude/settings.local.json
+alias-inject-measure-kgqpWu/data/.claude/settings.json
+alias-inject-measure-kgqpWu/data/.claude/settings.local.json
+alias-inject-measure-kgqpWu/data for /tmp/alias-inject-measure-kgqpWu/data/.claude to appear
+alias-inject-measure-kgqpWu-data that waited for this answer are flushed: the folder is not there yet
+alias-inject-measure prompt.submit first 748.18ms
+alias-inject-measure-detail expandFiles 219.91ms files=2500 serialStat100 85.37ms
+alias-inject-measure prompt.submit warm 212.57ms added=1
+alias-inject-measure-detail expandFiles 228.80ms files=2500 serialStat100 100.83ms
+alias-inject-measure prompt.submit warm 244.50ms added=1
+alias-inject-measure-detail expandFiles 235.76ms files=2500 serialStat100 87.94ms
+alias-inject-measure prompt.submit warm 253.35ms added=1
+alias-inject-measure-detail expandFiles 232.17ms files=2500 serialStat100 87.44ms
+alias-inject-measure prompt.submit warm 240.07ms added=1
+alias-inject-measure-detail expandFiles 185.50ms files=2500 serialStat100 88.72ms
+alias-inject-measure prompt.submit warm 246.10ms added=1

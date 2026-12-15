@@ -1,0 +1,23 @@
+Linux 6.6.87.2-microsoft-standard-WSL2
+2.1.347 (Claude Code)
+負荷平均（前） 3.24 7.31 8.35 3/1482 76267（CPU 8 個）
+負荷平均（後） 3.36 7.20 8.30 3/1446 77383
+done
+alias-inject-measure-MrQsIe/data/.claude/settings.json
+alias-inject-measure-MrQsIe/data/.claude/settings.local.json
+alias-inject-measure-MrQsIe is one plugin: .claude-plugin at its top marks it
+alias-inject-measure-MrQsIe/hooks/hooks.json
+alias-inject-measure-MrQsIe/data/.claude/settings.json
+alias-inject-measure-MrQsIe/data/.claude/settings.local.json
+alias-inject-measure-MrQsIe/data/.claude/settings.json
+alias-inject-measure-MrQsIe/data/.claude/settings.local.json
+alias-inject-measure-MrQsIe/data/.claude/settings.json
+alias-inject-measure-MrQsIe/data/.claude/settings.local.json
+alias-inject-measure-MrQsIe/data for /tmp/alias-inject-measure-MrQsIe/data/.claude to appear
+alias-inject-measure-MrQsIe-data that waited for this answer are flushed: the folder is not there yet
+alias-inject-measure prompt.submit first 590.85ms
+alias-inject-measure prompt.submit warm 227.64ms added=1
+alias-inject-measure prompt.submit warm 269.78ms added=1
+alias-inject-measure prompt.submit warm 257.42ms added=1
+alias-inject-measure prompt.submit warm 232.28ms added=1
+alias-inject-measure prompt.submit warm 260.03ms added=1
