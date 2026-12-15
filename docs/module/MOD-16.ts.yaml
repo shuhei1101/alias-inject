@@ -523,7 +523,7 @@ functions:
       2. `*` を含む pattern を、`*` を含む最初の区切りより前の起点のフォルダと残りの区切りに分け、`**` を含む pattern の起点（深い起点）と含まない pattern の起点（浅い起点）に分ける。それぞれ重複を除き、深い起点はほかの深い起点の配下にあるものを除く
       3. 浅い起点と深い起点のそれぞれで、起点があれば `$.process.run(["find", "-H", "--", ...起点, "-mindepth", "1", "-maxdepth", "{浅い pattern の残りの区切りの数の最大}", "-printf", "%y\t%T@\t%s\t%p\0"], { timeoutMs: FIND_TIMEOUT_MS })` を呼ぶ（深い起点は `-maxdepth` を付けない）。2 回は並列に呼ぶ
       4. 次を両方満たす回の出力を受け入れる
-         - 出力が空か `\0` で終わる（出力の上限で切れていない）
+         - `isStdoutTruncated` と `isStderrTruncated` が false（出力の上限で切れていない）
          - 終了コードが 0、または 1 で、エラー出力の空でない行の数が、出力に配下の項目が無く `$.fs.stat` が例外になる起点の数と等しい（無い起点のフォルダだけが失敗した）
       5. 受け入れた出力を `\0` で区切り、1 件ごとに種類・`mtimeMs`（`%T@` の 1000 倍）・パスを取る。その回の pattern ごとに次を適用する
          - 種類 `f` で、パスが pattern に該当すれば（パスの glob の判定）、その pattern のファイルにする
@@ -553,7 +553,7 @@ functions:
       - name: test_expand_patterns_when_find_failed
         case: 異常
         summary: '`find` で取れない回の pattern は `$.fs.list` でたどる'
-        condition: '`process.run` が例外・無い起点の数より多い行のエラーと終了コード 1・`\0` で終わらない出力の 3 通り'
+        condition: '`process.run` が例外・無い起点の数より多い行のエラーと終了コード 1・`isStdoutTruncated` が true の出力の 3 通り'
         mock: 同上
         expected: 3 通りとも test_expand_patterns と同じファイルを返却し、`fs.list` が起点のフォルダで呼ばれる
       - name: test_expand_patterns_when_symlink

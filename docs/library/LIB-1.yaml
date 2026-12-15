@@ -167,7 +167,7 @@ catalogs:
             notes: '`debug` はデバッグログに出す'
       - name: $.process.run
         kind: 関数
-        purpose: 子プロセスを起動して終了を待ち、終了コードと標準出力を返却する
+        purpose: 子プロセスを起動して終了を待ち、終了コードと標準出力・標準エラーを返却する
         params:
           - name: argv
             type: string[]
@@ -189,6 +189,17 @@ catalogs:
           - name: stdout
             type: string
             description: 標準出力
+            notes: 先頭の 4194304 バイトまで
+          - name: stderr
+            type: string
+            description: 標準エラー
+            notes: 先頭の 4194304 バイトまで（標準出力と別に数える）
+          - name: isStdoutTruncated
+            type: boolean
+            description: 標準出力が 4194304 バイトを超えて `stdout` が先頭だけのとき true
+          - name: isStderrTruncated
+            type: boolean
+            description: 標準エラーが 4194304 バイトを超えて `stderr` が先頭だけのとき true
         returns_example: 起動できないとき（`ENOENT`）と、`options.timeoutMs` を超えたときは例外になる。子プロセスは Claude Code の環境変数を継ぐ。
       - name: $.session.append
         kind: 関数
