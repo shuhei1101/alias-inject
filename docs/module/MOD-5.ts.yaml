@@ -99,7 +99,7 @@ functions:
       type: Hit[]
       description: 除外した残り。並びは受け取ったまま
     process: |-
-      1. `e.tool` が `Read`・`Write`・`Edit` のどれかで `e.file_path` が文字列なら、文書のパスが `e.file_path` と一致する単語を除外する
+      1. `e.tool` が `Read` で `e.file_path` が文字列なら、文書のパスが `e.file_path` と一致する単語を除外する
       2. `e.tool` が `mcp__` で始まるなら、引数の文字列の収集に entry.id がある単語を除外する
       3. それ以外のツール（Bash など）は hits をそのまま返却する
     refs:
@@ -129,10 +129,10 @@ functions:
         expected: term-a と term-b
       - name: test_exclude_reading_documents_when_write
         case: 正常
-        summary: Write・Edit も文書のパスが file_path と一致する単語を除外する
+        summary: Write・Edit は file_path で除外しない
         condition: hits が term-a（path が `/repo/knowledge/terms/term-a.yaml`）と term-b、`e` が `Write` と `Edit` で `file_path` が `/repo/knowledge/terms/term-a.yaml` の 2 通り
         mock: なし
-        expected: どちらも term-b だけ
+        expected: どちらも term-a と term-b
     status: planned
   - name: joinArgumentText
     title: 引数の文字列の連結

@@ -24,7 +24,7 @@ data_models:
         description: '`aliases` のうち有効でスキーマの検証を通ったもの'
       - name: origins
         type: OriginKey[] | null
-        description: 対象にする出所。null はすべての出所が対象
+        description: 対象にする出所。null は通知を除くすべての出所が対象
       - name: max_items
         type: number
         description: 1 回に追加する単語の上限
@@ -462,9 +462,10 @@ functions:
       type: boolean
       description: 対象のとき true
     process: |-
-      1. `origins` が null なら true
-      2. `kind` が `composer`・`bridge`・`sdk` なら `user`、`plugin` なら `plugin` を含むとき true
-      3. それ以外の `kind` は false
+      1. `kind` が `task-notification` なら false
+      2. `origins` が null なら true
+      3. `kind` が `composer`・`bridge`・`sdk` なら `user`、`plugin` なら `plugin` を含むとき true
+      4. それ以外の `kind` は false
     unit_tests:
       - name: test_is_origin_allowed
         case: 正常
@@ -474,10 +475,10 @@ functions:
         expected: false・true・false、true・false
       - name: test_is_origin_allowed_when_origins_null
         case: 正常
-        summary: origins を記載しないときはすべての出所が対象
+        summary: origins を記載しないときは通知を除くすべての出所が対象
         condition: '`origins` が null で、`kind` が `composer`・`plugin`・`task-notification`'
         mock: なし
-        expected: どれも true
+        expected: true・true・false
   - name: parseScope
     title: 共通のキーの検証
     kind: 関数
