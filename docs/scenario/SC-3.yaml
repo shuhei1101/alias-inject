@@ -849,6 +849,75 @@ scenarios:
       - term-a と term-n の文脈は追加されている
       - term-r の文脈は追加されていない
     test: test_normal_when_default_source_settings
+  - name: 正常シナリオ（一般の単語）
+    setup:
+      - name: Mock
+        description: 正常シナリオと同じ
+        notes: '-'
+      - name: 用語の YAML
+        description: 正常シナリオの用語に加え、既定の一覧にある単語 `スキーマ`（エイリアス `schema`）の用語を 1 つ持つ
+        notes: 既定の一覧はプラグインが同梱する一般の単語の並び（設定の設計書 `docs/config/CFG-1.yaml` の `global.exclude_common_words`）
+      - name: 設定ファイル
+        description: '`global.exclude` に `term-b` を記載する'
+        notes: '`exclude_common_words` は記載しない（既定で既定の一覧を使用する）'
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant CC as Claude Code
+        participant P as alias-inject
+        participant M as モデル
+        U->>CC: term-a・term-b・スキーマ・SCHEMA を含む入力を送信
+        CC->>P: prompt.submit
+        P->>P: 既定の一覧と exclude の単語を合わせて照合から除外する
+        P->>P: term-a だけがヒットする
+        P->>CC: term-a の文脈を context に追加
+        CC->>M: 入力と文脈を送信
+      ```
+
+      <!-- /map -->
+    expected:
+      - モデルに届いた文脈に term-a の文脈が並んでいる
+      - 既定の一覧の単語 スキーマ と、同じ正規化で一致する SCHEMA の文脈は追加されていない
+      - 設定の `exclude` に記載した term-b の文脈は追加されていない
+      - 利用者の画面の表示の行は term-a だけ
+      - 入力の文は送信したとおりのまま届いている
+    test: test_normal_when_common_words
+  - name: 正常シナリオ（既定の一覧を使用しない設定）
+    setup:
+      - name: Mock
+        description: 正常シナリオと同じ
+        notes: '-'
+      - name: 用語の YAML
+        description: 正常シナリオ（一般の単語）と同じ
+        notes: '-'
+      - name: 設定ファイル
+        description: '`global.exclude_common_words` を false にする'
+        notes: '`projects[]` の該当した要素で false にしても同じ結末になる'
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant CC as Claude Code
+        participant P as alias-inject
+        participant M as モデル
+        U->>CC: スキーマ を含む入力を送信
+        CC->>P: prompt.submit
+        P->>P: 既定の一覧を使用せず、設定の exclude の単語だけを照合から除外する
+        P->>P: スキーマ がヒットする
+        P->>CC: スキーマ の文脈を context に追加
+        CC->>M: 入力と文脈を送信
+      ```
+
+      <!-- /map -->
+    expected:
+      - モデルに届いた文脈に スキーマ の単語・`id`・`description` が並んでいる
+      - 入力の文は送信したとおりのまま届いている
+    test: test_normal_when_common_words_disabled
 lead: 入力に初めて出た単語の引用の文脈を、入力の文を変えずにモデルにだけ追加する流れを定め、入力への引用の文脈の追加を変えるときに参照する。
 primary_actor: 利用者
 trigger: 利用者が対話のセッションで入力を送信する
