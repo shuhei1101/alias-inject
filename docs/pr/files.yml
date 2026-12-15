@@ -940,3 +940,9 @@ files:
   tags:
   - topic:pr
   - pr:165
+- path: 167/README.md
+  name: 'PR #167 目次と概要'
+  description: 'PR #167「NFR-9・NFR-10 の待ち時間を測って確認の記録を残し、status: planned を除く」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:167
