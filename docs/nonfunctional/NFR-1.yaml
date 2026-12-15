@@ -145,15 +145,16 @@ requirements:
     english_name: added_latency_on_first_submit
     category: 性能
     external_constraint: 10000ms（`HookBudget.ms`。hooks モジュールの処理を待つ上限で、超えると hook が無かった扱いになる）
-    source_kind: 実行基盤の制限
-    value: 未確定
+    source_kind: ユーザー要望
+    value: '1000'
     unit: ms
-    rationale: 'hooks モジュールを読み込んでから最初の入力の送信は、照合する全ての YAML のフォルダの一覧・参照・単語の組み立てをするため、2 回目以降より長い。単語 2,500 個（1 単語 1 ファイル）では単語の読み込みだけで 3,583ms かかった（PR #167 の実セッションの計測）。利用者が待てる時間をユーザーが決めると決定する'
+    rationale: 'hooks モジュールを読み込んでから最初の入力の送信は、照合する全ての YAML のフォルダの一覧・参照・単語の組み立てをするため、2 回目以降より長い。単語 2,500 個（1 単語 1 ファイル）では単語の読み込みだけで 3,583ms かかった（PR #167 の実セッションの計測）。最初の 1 回だけの待ちとして、待ったと気付く程度の 1 秒までを許可する（ユーザーの回答）'
     measurement: 単語 2,500 を持つ用語の YAML（1 単語 1 ファイル）を照合する設定で、実セッション（`claude -p --plugin-dir`）を 5 回起動し、それぞれの最初の `prompt.submit` の処理が始まってから返るまでの時間の最大を測る
     overflow: 10000ms を超えると Claude Code が hook が無かった扱いにし、その入力に文脈を追加しない
     status: planned
     refs:
       - IF-3#constraints[最初の処理時間]
+    source: https://github.com/shuhei1101/alias-inject/pull/171#discussion_r4931756935
 lead: 外部の制約から逆算した alias-inject の決定値（決まっていない項目は `未確定`）を定め、上限や待ち時間などの値を決める・変えるときに参照する。
 tags:
   - name: topic:非機能要件

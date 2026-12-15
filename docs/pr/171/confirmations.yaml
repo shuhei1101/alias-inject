@@ -1,0 +1,7 @@
+confirmations:
+  - topic: NFR-11（最初の入力の送信で増える待ち時間）の決定値
+    decision: 'A: 1,000ms'
+    decided_by: 👍
+    approver: shuhei1101
+    commit: 8e0e2e7
+    thread: https://github.com/shuhei1101/alias-inject/pull/171#discussion_r4931756935
