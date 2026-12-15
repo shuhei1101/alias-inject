@@ -25,7 +25,9 @@ docs:
   - page: docs/config/CFG-1.yaml
     new: false
     change: global.exclude の説明に既定の一覧と合わせて照合から除外することを記載し、global.exclude_common_words を追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-15T11:02:42.088763+00:00'
   - page: docs/guide/設定ファイル.md
     new: false
     change: exclude の説明に既定の一覧を記載し、exclude_common_words を追加する
@@ -37,11 +39,15 @@ docs:
   - page: schemas/settings.schema.yaml
     new: false
     change: exclude の説明に既定の一覧を記載し、exclude_common_words を追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-15T11:02:42.088763+00:00'
   - page: settings.sample.yaml
     new: false
     change: global の exclude の後ろに exclude_common_words とコメントを追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-15T11:02:42.088763+00:00'
 scope_out:
   - item: ツールの結果への引用の文脈の追加を、ユーザーの発言と読んだファイルの本文だけにする
     reason: 注入する対象を絞る別の要望

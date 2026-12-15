@@ -44,9 +44,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-15T10:51:58.143671+00:00'
   - process: データ設計
-    status: todo
+    status: done
     updated_by: planner
-    updated_at: '2026-12-15T10:54:44.663052+00:00'
+    updated_at: '2026-12-15T11:02:44.088388+00:00'
+    note: CFG-1 に exclude_common_words を追加。gen-schemas の --check に合格させるため settings.schema.yaml・settings.sample.yaml・生成した settings-schema.ts も同じ commit で修正
   - process: インターフェース定義設計
     status: todo
   - process: エージェント・MCP サーバー設計
