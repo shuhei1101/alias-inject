@@ -1,8 +1,9 @@
 import { expect, test } from 'claude-code/testing'
+import type { EngineInterface } from 'claude-code'
 import type { ResolvedAlias } from '../../../../hooks/lib/alias'
 import { buildEntries, loadAliasEntries, parseDocuments } from '../../../../hooks/lib/entry'
 import type { SourceDocument } from '../../../../hooks/lib/entry'
-import { clearCache } from '../../../../hooks/lib/loader'
+import { clearCache, expandPatterns } from '../../../../hooks/lib/loader'
 import { createFakeEngine } from '../support/engine'
 import { MemoryFs } from '../support/memory-fs'
 
@@ -320,6 +321,12 @@ test('test_build_entries_when_term_avoid', () => {
   expect(failures).toEqual([])
 })
 
+// 行の patterns に glob の一括の展開を適用し、その結果で単語を読み込む
+const loadListed = async ($: EngineInterface, alias: ResolvedAlias) => {
+  const listed = await expandPatterns($, { patterns: alias.patterns })
+  return loadAliasEntries($, alias, 0, listed)
+}
+
 // glob にヒットする全ての YAML を 1 件ずつの文書にして単語にする（正常系）
 test('test_load_alias_entries', async () => {
   // 準備
@@ -331,7 +338,7 @@ test('test_load_alias_entries', async () => {
   const { $ } = createFakeEngine({ fs })
 
   // 実行
-  const result = await loadAliasEntries($, makeAlias(), 0)
+  const result = await loadListed($, makeAlias())
 
   // 検証
   expect(result.entries.map((entry) => entry.word)).toEqual(['Term-A', 'Term-B'])
@@ -350,10 +357,10 @@ test('test_load_alias_entries_when_unchanged', async () => {
     '/d/term/term-b.yaml': 'id: term-b\nname: Term-B\ndescription: 説明 B\n',
   })
   const { $ } = createFakeEngine({ fs })
-  const first = await loadAliasEntries($, makeAlias(), 0)
+  const first = await loadListed($, makeAlias())
 
   // 実行
-  const second = await loadAliasEntries($, makeAlias(), 0)
+  const second = await loadListed($, makeAlias())
 
   // 検証
   expect(fs.reads).toEqual(['/d/term/term-a.yaml', '/d/term/term-b.yaml'])
@@ -369,11 +376,11 @@ test('test_load_alias_entries_when_file_changed', async () => {
     '/d/term/term-b.yaml': 'id: term-b\nname: Term-B\ndescription: 説明 B\n',
   })
   const { $ } = createFakeEngine({ fs })
-  await loadAliasEntries($, makeAlias(), 0)
+  await loadListed($, makeAlias())
 
   // 実行
   fs.write('/d/term/term-a.yaml', 'id: term-a\nname: Term-A2\ndescription: 説明 A\n')
-  const second = await loadAliasEntries($, makeAlias(), 0)
+  const second = await loadListed($, makeAlias())
 
   // 検証
   expect(fs.reads).toEqual(['/d/term/term-a.yaml', '/d/term/term-b.yaml', '/d/term/term-a.yaml'])
@@ -405,7 +412,7 @@ test('test_load_alias_entries_when_records', async () => {
   })
 
   // 実行
-  const result = await loadAliasEntries($, alias, 0)
+  const result = await loadListed($, alias)
 
   // 検証
   expect(result.entries.map((entry) => entry.word)).toEqual(['Sync', 'Test'])
@@ -424,9 +431,9 @@ test('test_load_alias_entries_when_yaml_malformed', async () => {
   const noRecordsAlias = makeAlias({ records: 'terms', paths: ['/d/terms.yaml'], patterns: ['/d/terms.yaml'] })
 
   // 実行
-  const malformed = await loadAliasEntries(createFakeEngine({ fs: malformedFs }).$, makeAlias(), 0)
+  const malformed = await loadListed(createFakeEngine({ fs: malformedFs }).$, makeAlias())
   clearCache()
-  const noRecords = await loadAliasEntries(createFakeEngine({ fs: noRecordsFs }).$, noRecordsAlias, 0)
+  const noRecords = await loadListed(createFakeEngine({ fs: noRecordsFs }).$, noRecordsAlias)
 
   // 検証
   expect(malformed.entries.map((entry) => entry.word)).toEqual(['Term-A'])

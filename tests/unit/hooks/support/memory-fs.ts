@@ -19,6 +19,9 @@ export type StatResult = {
   realPath?: string
 }
 
+/** `find` の子プロセスの結果 */
+export type FindResult = { exitCode: number; stdout: string; stderr: string }
+
 type StoredFile = { text: string; mtimeMs: number }
 type StoredLink = { target: string; mtimeMs: number }
 
@@ -33,6 +36,13 @@ export class MemoryFs {
   readonly reads: string[] = []
   /** `list` に指定されたパス（呼ばれた順） */
   readonly lists: string[] = []
+  /** `find` に指定された argv（呼ばれた順） */
+  readonly finds: (readonly string[])[] = []
+
+  /** フォルダの一覧を取った回数（`list` と `find`） */
+  get listings(): number {
+    return this.lists.length + this.finds.length
+  }
 
   private readonly files = new Map<string, StoredFile>()
   private readonly links = new Map<string, StoredLink>()
@@ -125,6 +135,48 @@ export class MemoryFs {
     this.lists.push(path)
     const real = this.resolve(path)
     if (!this.dirs.has(real)) throw new Error(`ENOENT: no such file or directory, scandir '${path}'`)
+    return this.children(real)
+  }
+
+  /**
+   * `find -H -- {起点…} -mindepth 1 [-maxdepth N] -printf '%y\t%T@\t%s\t%p\0'` の結果を返却する。
+   * 起点のリンクはたどり、配下のリンクは種類 `l` で出力してたどらない。無い起点は 1 行のエラーと終了コード 1 にし、ほかの起点の項目は出力する
+   */
+  find(argv: readonly string[]): FindResult {
+    this.finds.push(argv)
+    const separator = argv.indexOf('--')
+    const expressionAt = argv.indexOf('-mindepth')
+    const bases = argv.slice(separator + 1, expressionAt)
+    const maxDepthAt = argv.indexOf('-maxdepth')
+    const maxDepth = maxDepthAt < 0 ? Number.POSITIVE_INFINITY : Number(argv[maxDepthAt + 1])
+    const records: string[] = []
+    const errors: string[] = []
+    for (const base of bases) {
+      const real = this.tryResolve(base)
+      if (real === undefined || this.describe(real) === undefined) {
+        errors.push(`find: '${base}': No such file or directory`)
+        continue
+      }
+      if (this.dirs.has(real)) this.walk({ real, shown: base, depth: 1, maxDepth, records })
+    }
+    return { exitCode: errors.length === 0 ? 0 : 1, stdout: records.join(''), stderr: errors.map((line) => `${line}\n`).join('') }
+  }
+
+  // フォルダの配下を深さ maxDepth まで `find` の書式で records へ入れる
+  private walk({ real, shown, depth, maxDepth, records }: { real: string; shown: string; depth: number; maxDepth: number; records: string[] }): void {
+    if (depth > maxDepth) return
+    for (const entry of this.children(real)) {
+      const childShown = `${shown === '/' ? '' : shown}/${entry.name}`
+      let type = 'f'
+      if (entry.isLink) type = 'l'
+      else if (entry.kind === 'dir') type = 'd'
+      records.push(`${type}\t${String(entry.mtimeMs / 1000)}\t${String(entry.size)}\t${childShown}\0`)
+      if (type === 'd') this.walk({ real: `${real === '/' ? '' : real}/${entry.name}`, shown: childShown, depth: depth + 1, maxDepth, records })
+    }
+  }
+
+  // フォルダ（リンクをたどった実体のパス）の直下の項目を名前の順に返却する
+  private children(real: string): ListedEntry[] {
     const prefix = real === '/' ? '/' : `${real}/`
     const entries = new Map<string, ListedEntry>()
     const collect = (childPath: string, make: (name: string) => ListedEntry): void => {
@@ -149,6 +201,15 @@ export class MemoryFs {
       collect(link, (name) => ({ name, kind: 'other', size: 0, mtimeMs: stored.mtimeMs, isLink: true }))
     }
     return [...entries.values()].sort((a, b) => (a.name < b.name ? -1 : 1))
+  }
+
+  // リンクの循環で解決できないパスは undefined
+  private tryResolve(path: string): string | undefined {
+    try {
+      return this.resolve(path)
+    } catch {
+      return undefined
+    }
   }
 
   // リンクをたどった先のパスを返却する。パスの途中のフォルダがリンクのときも置き換える

@@ -55,12 +55,22 @@ export type FakeEngineOptions = {
   projectRoot?: string
   /** 指定すると `$.state.set` の呼び出しごとに呼ぶ */
   onStateSet?: FakeStateSetHook
+  /** 指定すると `$.process.run` の結果をこの処理で返却する（例外を投げると `$.process.run` も例外）。指定しないと `find` をファイル表から応答する */
+  processRun?: (argv: readonly string[]) => ProcessRunResult
 }
 
 export type FakeEngine = {
   $: EngineInterface
   fs: MemoryFs
   logs: LogLine[]
+  /** `$.process.run` に届いた argv と待ちの上限 */
+  runs: ProcessRun[]
+}
+
+/** ファイル表の `find` の結果を、`$.process.run` の結果にする。`find` 以外のコマンドは例外 */
+export const runOnFiles = (fs: MemoryFs, argv: readonly string[]): ProcessRunResult => {
+  if (argv[0] !== 'find') throw new Error(`ENOENT: ${argv[0] ?? ''}`)
+  return { ...fs.find(argv), isStdoutTruncated: false, isStderrTruncated: false }
 }
 
 /** プラグインの `$` の代わりになる、メモリ上の `$`。ライブラリの関数を直接呼ぶ単体テストで使用する */
@@ -68,6 +78,7 @@ export const createFakeEngine = (options: FakeEngineOptions = {}): FakeEngine =>
   const fs = options.fs ?? new MemoryFs()
   const home = options.home ?? HOME
   const logs: LogLine[] = []
+  const runs: ProcessRun[] = []
   const versions = new Map<string, { value: unknown; version: number }>()
   const stateKey = (ref: StateRef): string => `${ref.plugin}\u0000${ref.key}\u0000${ref.id ?? ''}`
 
@@ -80,6 +91,12 @@ export const createFakeEngine = (options: FakeEngineOptions = {}): FakeEngine =>
       read: async (path: string) => fs.read(path),
       stat: async (path: string, opts?: { resolve: boolean }) => fs.stat(path, opts?.resolve ?? false),
       list: async (path: string) => fs.list(path),
+    },
+    process: {
+      run: async (argv: readonly string[], init?: { timeoutMs?: number }) => {
+        runs.push({ argv, timeoutMs: init?.timeoutMs })
+        return options.processRun === undefined ? runOnFiles(fs, argv) : options.processRun(argv)
+      },
     },
     state: {
       get: async (ref: StateRef) => versions.get(stateKey(ref)) ?? { value: undefined, version: 0 },
@@ -104,7 +121,7 @@ export const createFakeEngine = (options: FakeEngineOptions = {}): FakeEngine =>
   }
   // テストで呼ぶ $ の一部だけを実装したテストダブルのため、EngineInterface として扱う
   // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-  return { $: fake as unknown as EngineInterface, fs, logs }
+  return { $: fake as unknown as EngineInterface, fs, logs, runs }
 }
 
 export type WorldOptions = {
@@ -130,6 +147,8 @@ export type World = {
   sessionId: string
   /** 圧縮の結果（`session.compact` の一番下の処理が返却する値） */
   compactResult: { messages: (typeof COMPACTED_MESSAGE)[] } | { skip: string }
+  /** 指定すると、`find` 以外の `process.run` をこの処理で応答する（指定しなければ後ろの処理へ渡す） */
+  otherRun: ((e: ProcessRun) => ProcessRunAnswer) | undefined
 }
 
 /** エンジンの代わりに、プラグインが呼ぶ `$` の呼び出しを応答する処理をテストの `on` へ登録する */
@@ -137,7 +156,7 @@ export const installWorld = (on: On, options: WorldOptions): World => {
   const { fs } = options
   // 前のテストのセッションの読み込みを残さない
   clearSessionLoads()
-  const world: World = { logs: [], sessionId: options.sessionId ?? 's1', compactResult: { messages: [COMPACTED_MESSAGE] } }
+  const world: World = { logs: [], sessionId: options.sessionId ?? 's1', compactResult: { messages: [COMPACTED_MESSAGE] }, otherRun: undefined }
 
   mock.env(on, { HOME: options.home ?? HOME, ...options.env })
   on('settings.read', () => ({ value: options.settings }))
@@ -161,6 +180,11 @@ export const installWorld = (on: On, options: WorldOptions): World => {
     } catch (error) {
       return { deny: messageOf(error) }
     }
+  })
+  // `find` はファイル表から応答し、ほかのコマンドは otherRun か後ろの処理へ渡す
+  on('process.run', (_, e, next) => {
+    if (e.argv[0] === 'find') return { value: runOnFiles(fs, e.argv) }
+    return world.otherRun === undefined ? next(e) : world.otherRun({ argv: e.argv, timeoutMs: e.init?.timeoutMs })
   })
   on('session.id', () => ({ value: world.sessionId }))
   on('session.root', () => ({ value: options.projectRoot ?? '/repo/sample' }))
@@ -237,10 +261,13 @@ export const installToolWorld = (on: On, options?: WorldOptions): ToolWorld => {
     files: fileWorld,
   }
   on('tool.call', () => world.answer)
-  on('process.run', (_, e) => {
-    world.runs.push({ argv: e.argv, timeoutMs: e.init?.timeoutMs })
+  const answer = (run: ProcessRun): ProcessRunAnswer => {
+    world.runs.push(run)
     return world.run
-  })
+  }
+  // ファイル表を登録したときは、`find` 以外のコマンドをファイル表の応答から受け取る
+  if (fileWorld === undefined) on('process.run', (_, e) => answer({ argv: e.argv, timeoutMs: e.init?.timeoutMs }))
+  else fileWorld.otherRun = answer
   if (fileWorld === undefined) {
     on('settings.read', () => ({ value: {} }))
     on('ui.log', (_, e) => {
