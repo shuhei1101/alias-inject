@@ -261,7 +261,7 @@ functions:
     process: |-
       1. `patterns` ごとに glob の展開をし、重複を除いてパスの順に並べる
       2. モジュールの最上位で作った単語のキャッシュ（キーごとのキャッシュの作成。キーは行の `origin` と `id`）に、同じ行の値（`alias` を JSON にした文字列）・同じ `aliasIndex`・同じパスと更新時刻の並びの結果があれば、ファイルを参照せずにその結果を返却する
-      3. 無ければ各ファイルをモジュールの最上位で作った YAML のキャッシュ（ファイルのキャッシュの作成）を指定したキャッシュを持つ読み込み（変換は YAML のパース）で参照する。ファイルごとの読み込みは並列に呼び、結果はパスの順に扱う
+      3. 無ければ各ファイルをモジュールの最上位で作った YAML のキャッシュ（ファイルのキャッシュの作成）を指定したキャッシュを持つ読み込み（変換は YAML のパース）で参照する。ファイルごとの読み込みは、上限つきの並列実行で `FS_CONCURRENCY`（MOD-16）件まで同時に呼び、結果はパスの順に扱う
       4. `$.fs.read` の例外か、パースの結果の `ok` が false なら、そのパスと理由を failures に入れ、そのファイルだけを除外して続ける
       5. 読み込めたファイルに `alias.records` で文書の取り出しを適用し、`ok` が false ならそのパスと理由を failures に入れて除外する
       6. 取り出した文書を path と位置（`records` を記載しない行は null）つきでつなげ、単語の組み立てを適用して、その failures を後ろにつなげる。結果を単語のキャッシュへ入れて返却する
@@ -272,6 +272,7 @@ functions:
       - MOD-17#functions[buildEntries]
       - MOD-16#functions[readCached]
       - MOD-16#functions[createKeyedCache]
+      - MOD-16#functions[mapWithLimit]
     unit_tests:
       - name: test_load_alias_entries
         case: 正常
@@ -313,6 +314,8 @@ tags:
   - name: action:組み立て
   - name: topic:モジュール
   - name: tool:typescript
+  - name: topic:キャッシュ
+  - name: topic:並列
 notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |

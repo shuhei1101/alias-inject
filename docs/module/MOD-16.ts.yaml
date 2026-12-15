@@ -207,12 +207,13 @@ functions:
          - それ以外はその名前の項目を残す
          - 最後の区切りでは `kind` が `file` の項目だけを、それ以外では `dir` の項目だけを残す
          - `isLink` が true の項目は `$.fs.stat(path, { resolve: true })` で指す先の `kind` と `mtimeMs` を取って判定する（指す先が無いリンクは除外する）。`**` でたどる配下のフォルダも同じく判定し、同じ `realPath` のフォルダは 2 度たどらない
-         - 前の一覧を使用したフォルダの最後の区切りのファイルは、`$.fs.stat(path, { resolve: true })` で今の更新時刻を取る（例外ならそのファイルを除外する）。ファイルごとの `$.fs.stat` は並列に呼ぶ
+         - 前の一覧を使用したフォルダの最後の区切りのファイルは、`$.fs.stat(path, { resolve: true })` で今の更新時刻を取る（例外ならそのファイルを除外する）。ファイルごとの `$.fs.stat` は、上限つきの並列実行で `FS_CONCURRENCY` 件まで同時に呼ぶ
       4. 無いフォルダは、その枝を空として続ける
       5. 該当したファイルを重複を除いてパスの順に返却する。更新時刻は、一覧を再取得したフォルダのファイルは `$.fs.list` の `mtimeMs`、前の一覧を使用したフォルダのファイルは `$.fs.stat` の `mtimeMs`
     callees:
       - MOD-16#functions[matchSegment]
       - MOD-16#functions[listCached]
+      - MOD-16#functions[mapWithLimit]
     unit_tests:
       - name: test_expand_files
         case: 正常
@@ -517,6 +518,35 @@ functions:
         condition: 作ったキャッシュに 1 件入れて `clearCache` を呼ぶ
         mock: なし
         expected: キャッシュの件数が 0
+  - name: mapWithLimit
+    title: 上限つきの並列実行
+    kind: 関数
+    container: hooks/lib/loader.ts
+    usecase: 共通
+    summary: 要素ごとの非同期の処理を、同時に動かす数を上限までにして実行し、結果を要素の順に返却する
+    scope: public
+    is_async: true
+    args:
+      - name: params
+        type: '{ items: readonly T[]; limit: number; run: (item: T) => Promise<R> }'
+        required: true
+        passing: positional
+        description: 要素の並び・同時に動かす数の上限・要素ごとの処理
+    returns:
+      type: Promise<R[]>
+      description: 要素と同じ順の処理の結果
+    process: |-
+      1. `limit` 個までの処理を始め、1 つ終わるごとに次の要素の処理を始める
+      2. 結果を要素の位置に入れ、全て終わったら返却する。`run` が例外になったらその例外で終える（要素ごとの失敗は `run` の中で結果にする）
+    refs:
+      - IF-3#constraints[最初の処理時間]
+    unit_tests:
+      - name: test_map_with_limit
+        case: 正常
+        summary: 同時に動かす数が上限を超えず、結果が要素の順に並ぶ
+        condition: 要素 10 件・`limit` 3。要素ごとに終わるまでの時間を逆順にする
+        mock: なし（`run` が動いている数を数える）
+        expected: 動いている数の最大が 3。結果が要素の順
 notes:
   キャッシュ: 変わったファイルの読み込みのキャッシュは読み込みの値の型ごとに持ち、モジュールの変数の並びに登録する。キャッシュは呼び出し元のモジュールの最上位で、値の型ごとに 1 度だけ作る。mod のホットリロードで空に戻り、次の入力で再読み込みする。フォルダの一覧は、モジュールの最上位で作ったファイルのキャッシュ（値は `$.fs.list` の項目）にフォルダの更新時刻と一緒に持つ。単体テストではテストごとに登録した全てのキャッシュを空に戻す関数 `clearCache` を使用する
   再利用と新規作成の判定: |-
@@ -524,6 +554,8 @@ notes:
     | --- | --- | --- | --- |
     | `listCached`（フォルダの更新時刻が同じうちは前の一覧を返却する） | 一覧・キャッシュ・更新時刻・list・cache | `readCached`（MOD-16）、`listOrEmpty`（`loader.ts` の内部の関数） | キャッシュの入れ物は既存のファイルのキャッシュの作成を使用する。読み込みは `readCached` が `$.fs.read` で更新時刻を引数で受け取るのに対し、フォルダを `$.fs.stat` して `$.fs.list` するため入力・出力が違う。広げると分岐用の引数が増えるため、別に新規作成し、`listOrEmpty` を置き換える |
     | `createKeyedCache`（キーごとの値を持ち、`clearCache` で空に戻る入れ物） | キャッシュ・作成・clear・Map | `createFileCache`（MOD-16） | 値に更新時刻を持たない。`createFileCache` を広げると値の型に分岐が入るため、登録の並びだけを共用して別に新規作成する |
+    | `mapWithLimit`（同時に呼ぶ数に上限を付けた並列実行） | 並列・同時・上限・Promise.all・concurrency | なし（`hooks/` に `Promise.all` も同時に呼ぶ数を絞る処理も無い） | 同じ役割・似た役割の既存が無いため、新規作成する。`expandFiles` と `loadAliasEntries`（MOD-17）で使用する |
+  同時に開く数: '`FS_CONCURRENCY` は規約『資源の値の決め方』の同時実行数で導く。外部の上限は Linux の既定のファイル記述子の上限 1024（`ulimit -n`）から、Claude Code のプロセスが開いている数の実測の最大 69（2026-12-16 に動いていた 26 セッションの `/proc/{pid}/fd`）を引いた 955。同時に動く数は 1（単語の読み込みは入力の送信ごとに 1 つで、行は順に参照する）。安全率 20% を除いて 955 × 0.8 = 764'
 tags:
   - name: topic:ファイル
     main: true
@@ -535,3 +567,17 @@ tags:
   - name: tool:typescript
   - name: tool:js-yaml
   - name: action:作成
+  - name: topic:フォルダ
+  - name: topic:一覧
+  - name: topic:時刻
+  - name: topic:並列
+  - name: topic:上限
+constants:
+  - name: FS_CONCURRENCY
+    title: ファイルを同時に開く数の上限
+    container: hooks/lib/loader.ts
+    usecase: 共通
+    summary: '`$.fs.read`・`$.fs.stat` を同時に呼ぶ数の上限'
+    value: '764'
+    refs:
+      - IF-3#constraints[最初の処理時間]
