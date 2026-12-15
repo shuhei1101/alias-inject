@@ -80,10 +80,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-15T12:52:07.928679+00:00'
   - process: モジュール構成設計
-    status: todo
+    status: done
     updated_by: planner
-    updated_at: '2026-12-15T13:59:56.475285+00:00'
-    note: MOD-1 にセッションの読み込みを追加した（done 済み）。reviewer の合格の案 A で、MOD-10（match.ts）の照合を本文を 1 回走査する方式に変え、照合の構造をセッションの単語の一覧ごとに持つ設計を追加する
+    updated_at: '2026-12-15T14:03:20.036201+00:00'
+    note: MOD-1 にセッションの読み込みを追加した。MOD-10 の照合を、単語の一覧の配列ごとに持つ照合の構造（Matcher・matcherOf・buildMatcher。Aho-Corasick）で入力を 1 回走査する方式に変え、単体テスト 2 件を追加した
   - process: ドキュメント修正
     status: done
     note: 'NFR-9・NFR-10 の measurement に実セッションの条件（最初の prompt.submit の後・20 回以上・最大）を記載し、rationale を修正した。verification の追加と status: planned の削除は実装の工程で測ってから行う'

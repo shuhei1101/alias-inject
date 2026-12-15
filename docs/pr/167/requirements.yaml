@@ -27,6 +27,12 @@ docs:
     status: done
     updated_by: planner
     updated_at: '2026-12-15T13:37:11.380825+00:00'
+  - page: docs/module/MOD-10.ts.yaml
+    new: false
+    change: 照合を、単語の一覧の配列ごとに持つ照合の構造（Aho-Corasick）で入力を 1 回走査する方式に変える
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-15T14:03:16.397387+00:00'
 scope_out:
   - item: Claude Code v2.1.347 の型で既存のテストの mcp__ のツール名が型検査（npm run typecheck）を通らない
     reason: 今回の差分に含まれない既存のテストの行で起き、origin/develop でも同じ 7 件が出る。今回の要望に含まれない
