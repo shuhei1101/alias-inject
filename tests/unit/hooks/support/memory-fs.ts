@@ -36,27 +36,55 @@ export class MemoryFs {
 
   private readonly files = new Map<string, StoredFile>()
   private readonly links = new Map<string, StoredLink>()
-  private readonly dirs = new Set<string>(['/'])
+  // フォルダと更新時刻。直下の項目を追加・削除すると進む
+  private readonly dirs = new Map<string, number>([['/', 0]])
 
   constructor(files: Record<string, string> = {}) {
     for (const [path, text] of Object.entries(files)) this.write(path, text)
   }
 
-  /** ファイルを配置する。再配置すると更新時刻が進む */
+  /** ファイルを配置する。再配置すると更新時刻が進む。新規のファイルは親のフォルダの更新時刻も進める */
   write(path: string, text: string): void {
+    const created = !this.files.has(path)
     this.files.set(path, { text, mtimeMs: ++clock })
     this.addAncestors(path)
+    if (created) this.touchParent(path)
   }
 
-  /** ファイルを削除する */
+  /** ファイルを削除し、親のフォルダの更新時刻を進める */
   remove(path: string): void {
     this.files.delete(path)
+    this.touchParent(path)
   }
 
-  /** シンボリックリンクを配置する */
+  /** フォルダを配下ごと削除し、親のフォルダの更新時刻を進める */
+  removeDir(path: string): void {
+    const prefix = `${path}/`
+    for (const dir of [...this.dirs.keys()]) if (dir === path || dir.startsWith(prefix)) this.dirs.delete(dir)
+    for (const file of [...this.files.keys()]) if (file.startsWith(prefix)) this.files.delete(file)
+    for (const link of [...this.links.keys()]) if (link.startsWith(prefix)) this.links.delete(link)
+    this.touchParent(path)
+  }
+
+  /** フォルダの今の更新時刻 */
+  dirMtime(path: string): number {
+    const mtimeMs = this.dirs.get(path)
+    if (mtimeMs === undefined) throw new Error(`no such directory: ${path}`)
+    return mtimeMs
+  }
+
+  /** フォルダを作り、更新時刻を指定した値にする */
+  makeDir(path: string, mtimeMs: number): void {
+    this.addAncestors(`${path}/_`)
+    this.dirs.set(path, mtimeMs)
+  }
+
+  /** シンボリックリンクを配置する。新規のリンクは親のフォルダの更新時刻も進める */
   link(path: string, target: string): void {
+    const created = !this.links.has(path)
     this.links.set(path, { target, mtimeMs: ++clock })
     this.addAncestors(path)
+    if (created) this.touchParent(path)
   }
 
   /** ファイルの今の更新時刻 */
@@ -105,8 +133,8 @@ export class MemoryFs {
       if (name === '' || name.includes('/')) return
       entries.set(name, make(name))
     }
-    for (const dir of this.dirs) {
-      collect(dir, (name) => ({ name, kind: 'dir', size: 0, mtimeMs: 0, isLink: false }))
+    for (const [dir, mtimeMs] of this.dirs) {
+      collect(dir, (name) => ({ name, kind: 'dir', size: 0, mtimeMs, isLink: false }))
     }
     for (const [file, stored] of this.files) {
       collect(file, (name) => ({
@@ -149,7 +177,8 @@ export class MemoryFs {
   private describe(path: string): { kind: FsKind; size: number; mtimeMs: number } | undefined {
     const file = this.files.get(path)
     if (file !== undefined) return { kind: 'file', size: file.text.length, mtimeMs: file.mtimeMs }
-    if (this.dirs.has(path)) return { kind: 'dir', size: 0, mtimeMs: 0 }
+    const dirMtime = this.dirs.get(path)
+    if (dirMtime !== undefined) return { kind: 'dir', size: 0, mtimeMs: dirMtime }
     return undefined
   }
 
@@ -158,7 +187,16 @@ export class MemoryFs {
     let current = ''
     for (const part of parts) {
       current = `${current}/${part}`
-      this.dirs.add(current)
+      if (!this.dirs.has(current)) {
+        this.dirs.set(current, ++clock)
+        this.touchParent(current)
+      }
     }
+  }
+
+  // 親のフォルダの更新時刻を進める
+  private touchParent(path: string): void {
+    const parent = path.slice(0, path.lastIndexOf('/')) || '/'
+    if (this.dirs.has(parent)) this.dirs.set(parent, ++clock)
   }
 }

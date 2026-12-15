@@ -341,6 +341,45 @@ test('test_load_alias_entries', async () => {
   expect(result.failures).toEqual([])
 })
 
+// パスと更新時刻が前回と同じ行はファイルを参照せずに前の単語を返却する（正常系）
+test('test_load_alias_entries_when_unchanged', async () => {
+  // 準備
+  clearCache()
+  const fs = new MemoryFs({
+    '/d/term/term-a.yaml': 'id: term-a\nname: Term-A\ndescription: 説明 A\n',
+    '/d/term/term-b.yaml': 'id: term-b\nname: Term-B\ndescription: 説明 B\n',
+  })
+  const { $ } = createFakeEngine({ fs })
+  const first = await loadAliasEntries($, makeAlias(), 0)
+
+  // 実行
+  const second = await loadAliasEntries($, makeAlias(), 0)
+
+  // 検証
+  expect(fs.reads).toEqual(['/d/term/term-a.yaml', '/d/term/term-b.yaml'])
+  expect(second).toBe(first)
+})
+
+// 更新時刻が変わったファイルだけを再読み込みし、単語を組み立てる（正常系）
+test('test_load_alias_entries_when_file_changed', async () => {
+  // 準備
+  clearCache()
+  const fs = new MemoryFs({
+    '/d/term/term-a.yaml': 'id: term-a\nname: Term-A\ndescription: 説明 A\n',
+    '/d/term/term-b.yaml': 'id: term-b\nname: Term-B\ndescription: 説明 B\n',
+  })
+  const { $ } = createFakeEngine({ fs })
+  await loadAliasEntries($, makeAlias(), 0)
+
+  // 実行
+  fs.write('/d/term/term-a.yaml', 'id: term-a\nname: Term-A2\ndescription: 説明 A\n')
+  const second = await loadAliasEntries($, makeAlias(), 0)
+
+  // 検証
+  expect(fs.reads).toEqual(['/d/term/term-a.yaml', '/d/term/term-b.yaml', '/d/term/term-a.yaml'])
+  expect(second.entries.map((entry) => entry.word)).toEqual(['Term-A2', 'Term-B'])
+})
+
 // records を記載した行はその配列の要素を文書にする（正常系）
 test('test_load_alias_entries_when_records', async () => {
   // 準備

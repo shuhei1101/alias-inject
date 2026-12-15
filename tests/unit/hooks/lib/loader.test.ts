@@ -2,8 +2,11 @@ import { expect, test } from 'claude-code/testing'
 import {
   clearCache,
   createFileCache,
+  createKeyedCache,
   expandFiles,
   expandHome,
+  listCached,
+  mapWithLimit,
   matchPathGlob,
   matchSegment,
   parentDir,
@@ -185,6 +188,149 @@ test('test_expand_files_when_symlink', async () => {
   // 検証
   expect(result.map((file) => file.path)).toEqual(['/d/a.yaml', '/d/x/b.yaml'])
   expect(result[0]?.mtimeMs).toBe(fs.mtime('/t/target.yaml'))
+})
+
+// 更新時刻が変わっていないフォルダは一覧を再取得せず、ファイルの更新時刻を `fs.stat` で取る（正常系）
+test('test_expand_files_when_folder_unchanged', async () => {
+  // 準備
+  clearCache()
+  const fs = new MemoryFs({ '/d/term/a.yaml': 'a', '/d/term/b.yaml': 'b' })
+  const { $ } = createFakeEngine({ fs })
+  await expandFiles($, { pattern: '/d/term/*.yaml' })
+  const folderMtime = fs.dirMtime('/d/term')
+
+  // 実行
+  fs.write('/d/term/a.yaml', 'a2')
+  const second = await expandFiles($, { pattern: '/d/term/*.yaml' })
+
+  // 検証
+  expect(fs.dirMtime('/d/term')).toBe(folderMtime)
+  expect(fs.lists).toEqual(['/d/term'])
+  expect(second).toEqual([
+    { path: '/d/term/a.yaml', mtimeMs: fs.mtime('/d/term/a.yaml') },
+    { path: '/d/term/b.yaml', mtimeMs: fs.mtime('/d/term/b.yaml') },
+  ])
+})
+
+// 更新時刻が変わったフォルダは一覧を再取得する（正常系）
+test('test_expand_files_when_folder_changed', async () => {
+  // 準備
+  clearCache()
+  const fs = new MemoryFs({ '/d/term/a.yaml': 'a', '/d/term/b.yaml': 'b' })
+  const { $ } = createFakeEngine({ fs })
+  await expandFiles($, { pattern: '/d/term/*.yaml' })
+
+  // 実行
+  fs.write('/d/term/c.yaml', 'c')
+  const second = await expandFiles($, { pattern: '/d/term/*.yaml' })
+
+  // 検証
+  expect(fs.lists).toEqual(['/d/term', '/d/term'])
+  expect(second.map((file) => file.path)).toEqual(['/d/term/a.yaml', '/d/term/b.yaml', '/d/term/c.yaml'])
+})
+
+// 一覧を取ったフォルダが無くなったら前の一覧を破棄して空を返却する（正常系）
+test('test_expand_files_when_folder_removed', async () => {
+  // 準備
+  clearCache()
+  const fs = new MemoryFs({ '/d/term/a.yaml': 'a', '/d/term/b.yaml': 'b' })
+  const { $ } = createFakeEngine({ fs })
+  await expandFiles($, { pattern: '/d/term/*.yaml' })
+
+  // 実行
+  fs.removeDir('/d/term')
+  const second = await expandFiles($, { pattern: '/d/term/*.yaml' })
+
+  // 検証
+  expect(second).toEqual([])
+})
+
+// フォルダの更新時刻が同じうちは一覧を再取得しない（正常系）
+test('test_list_cached', async () => {
+  // 準備
+  clearCache()
+  const fs = new MemoryFs({ '/d/term/a.yaml': 'a' })
+  const { $ } = createFakeEngine({ fs })
+
+  // 実行
+  const first = await listCached($, '/d/term')
+  const second = await listCached($, '/d/term')
+
+  // 検証
+  expect(fs.lists).toEqual(['/d/term'])
+  expect(first.reused).toBe(false)
+  expect(second.reused).toBe(true)
+  expect(second.entries.map((entry) => entry.name)).toEqual(['a.yaml'])
+})
+
+// 無いフォルダは空を返却し、前の一覧を破棄する（正常系）
+test('test_list_cached_when_folder_missing', async () => {
+  // 準備
+  clearCache()
+  const fs = new MemoryFs({ '/d/term/a.yaml': 'a' })
+  const { $ } = createFakeEngine({ fs })
+  await listCached($, '/d/term')
+  const folderMtime = fs.dirMtime('/d/term')
+
+  // 実行
+  fs.removeDir('/d/term')
+  const missing = await listCached($, '/d/term')
+  fs.makeDir('/d/term', folderMtime)
+  const recreated = await listCached($, '/d/term')
+
+  // 検証
+  expect(missing).toEqual({ entries: [], reused: false })
+  expect(fs.lists).toEqual(['/d/term', '/d/term'])
+  expect(recreated.reused).toBe(false)
+  expect(recreated.entries).toEqual([])
+})
+
+// `clearCache` で空に戻る（正常系）
+test('test_create_keyed_cache', () => {
+  // 準備
+  const cache = createKeyedCache<number>()
+  cache.set('a', 1)
+
+  // 実行
+  clearCache()
+
+  // 検証
+  expect(cache.size).toBe(0)
+})
+
+// 同時に動かす数が上限を超えず、結果が要素の順に並ぶ（正常系）
+test('test_map_with_limit', async () => {
+  // 準備
+  const items = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+  const resolvers = new Map<number, () => void>()
+  let active = 0
+  let maxActive = 0
+  const run = async (item: number): Promise<number> => {
+    active += 1
+    maxActive = Math.max(maxActive, active)
+    await new Promise<void>((resolve) => resolvers.set(item, resolve))
+    active -= 1
+    return item * 10
+  }
+  const flush = async (): Promise<void> => {
+    for (let i = 0; i < 10; i += 1) await Promise.resolve()
+  }
+
+  // 実行
+  const pending = mapWithLimit({ items, limit: 3, run })
+  for (let done = 0; done < items.length; done += 1) {
+    await flush()
+    // 動いている処理のうち、要素の位置の大きい方から終わらせる
+    const last = Math.max(...resolvers.keys())
+    const resolve = resolvers.get(last)
+    resolvers.delete(last)
+    resolve?.()
+  }
+  const result = await pending
+
+  // 検証
+  expect(maxActive).toBe(3)
+  expect(result).toEqual([0, 10, 20, 30, 40, 50, 60, 70, 80, 90])
 })
 
 // 更新時刻が同じうちは再読み込みしない（正常系）
