@@ -1,5 +1,5 @@
 import { expect, test } from 'claude-code/testing'
-import { entryKey, renderAddedLine, renderContext, selectEntries } from '../../../../hooks/lib/context'
+import { entryKey, groupSameName, renderAddedLine, renderContext, selectEntries } from '../../../../hooks/lib/context'
 import type { Entry } from '../../../../hooks/lib/entry'
 import type { Hit } from '../../../../hooks/lib/match'
 
@@ -33,6 +33,7 @@ const makeHit = (entry: Entry, position: number): Hit => {
 }
 
 const LIMITS = { heading: HEADING, maxItems: 20, maxChars: 4000 }
+const NO_OWN: ReadonlySet<string> = new Set()
 
 // 出所・aliases の要素の id・項目の ID の組が違えばキーも違う（正常系）
 test('test_entry_key', () => {
@@ -153,7 +154,7 @@ test('test_select_entries', () => {
   const hits = [makeHit(termA, 0), makeHit(termB, 10)]
 
   // 実行
-  const selection = selectEntries(hits, new Set([entryKey(termA)]), { limits: LIMITS })
+  const selection = selectEntries(hits, new Set([entryKey(termA)]), { limits: LIMITS, ownOrigins: NO_OWN })
 
   // 検証
   expect(selection?.keys).toEqual([entryKey(termB)])
@@ -168,7 +169,7 @@ test('test_select_entries_when_over_item_limit', () => {
   const hits = entries.map((entry, index) => makeHit(entry, index * 10))
 
   // 実行
-  const selection = selectEntries(hits, new Set(), { limits: { ...LIMITS, maxItems: 2 } })
+  const selection = selectEntries(hits, new Set(), { limits: { ...LIMITS, maxItems: 2 }, ownOrigins: NO_OWN })
 
   // 検証
   expect(selection?.keys).toEqual(entries.slice(0, 2).map((entry) => entryKey(entry)))
@@ -183,7 +184,7 @@ test('test_select_entries_when_over_char_limit', () => {
   const hits = [makeHit(termA, 0), makeHit(termLong, 10), makeHit(termB, 20)]
 
   // 実行
-  const selection = selectEntries(hits, new Set(), { limits: { ...LIMITS, maxChars: 300 } })
+  const selection = selectEntries(hits, new Set(), { limits: { ...LIMITS, maxChars: 300 }, ownOrigins: NO_OWN })
 
   // 検証
   expect(selection?.keys).toEqual([entryKey(termA), entryKey(termB)])
@@ -196,9 +197,9 @@ test('test_select_entries_when_nothing_selected', () => {
   const termA = makeEntry('term-a')
 
   // 実行
-  const noHits = selectEntries([], new Set(), { limits: LIMITS })
-  const allRecorded = selectEntries([makeHit(termA, 0)], new Set([entryKey(termA)]), { limits: LIMITS })
-  const headingOnly = selectEntries([makeHit(termA, 0)], new Set(), { limits: { ...LIMITS, maxChars: 5 } })
+  const noHits = selectEntries([], new Set(), { limits: LIMITS, ownOrigins: NO_OWN })
+  const allRecorded = selectEntries([makeHit(termA, 0)], new Set([entryKey(termA)]), { limits: LIMITS, ownOrigins: NO_OWN })
+  const headingOnly = selectEntries([makeHit(termA, 0)], new Set(), { limits: { ...LIMITS, maxChars: 5 }, ownOrigins: NO_OWN })
 
   // 検証
   expect(noHits).toBeNull()
@@ -215,11 +216,114 @@ test('test_select_entries_returns_entries', () => {
   const hits = [makeHit(termA, 0), makeHit(termLong, 10), makeHit(termB, 20)]
 
   // 実行
-  const selection = selectEntries(hits, new Set(), { limits: { ...LIMITS, maxChars: 300 } })
+  const selection = selectEntries(hits, new Set(), { limits: { ...LIMITS, maxChars: 300 }, ownOrigins: NO_OWN })
 
   // 検証
   expect(selection?.entries.map((entry) => entry.id)).toEqual(['term-a', 'term-b'])
   expect(selection?.keys).toEqual([entryKey(termA), entryKey(termB)])
+})
+
+// 同じ名前の doc の単語。出所・aliasIndex・itemIndex・名前を指定する
+const makeDoc = (
+  id: string,
+  options: { origin: string; aliasIndex: number; itemIndex?: number; word?: string; description?: string },
+): Entry => {
+  return {
+    ...makeEntry(id, { origin: options.origin, aliasId: 'docs', type: 'doc', description: options.description }),
+    aliasIndex: options.aliasIndex,
+    itemIndex: options.itemIndex ?? 0,
+    word: options.word ?? 'doc-same',
+  }
+}
+
+const DOC_A = makeDoc('DOC-A', { origin: '/a/project-index.yaml', aliasIndex: 0 })
+const DOC_B = makeDoc('DOC-B', { origin: '/b/project-index.yaml', aliasIndex: 1, word: 'Doc-Same' })
+const DOC_C = makeDoc('DOC-C', { origin: '/c/project-index.yaml', aliasIndex: 2 })
+const OWN_B: ReadonlySet<string> = new Set(['/b/project-index.yaml'])
+
+// 名前をそろえた値が同じ doc を 1 つの組にし、最初に出た位置に並べる（正常系）
+test('test_group_same_name', () => {
+  // 準備
+  const docA = makeDoc('doc-a', { origin: '/a/project-index.yaml', aliasIndex: 0, word: 'Doc-Same' })
+  const termX = makeEntry('term-x')
+  const docB = makeDoc('doc-b', { origin: '/b/project-index.yaml', aliasIndex: 1, word: 'doc-same' })
+  const hits = [makeHit(docA, 0), makeHit(termX, 10), makeHit(docB, 20)]
+
+  // 実行
+  const groups = groupSameName(hits)
+
+  // 検証
+  expect(groups.map((group) => group.members.map((hit) => hit.entry.id))).toEqual([['doc-a', 'doc-b'], ['term-x']])
+})
+
+// doc 以外の種類は同じ名前でもまとめない（正常系）
+test('test_group_same_name_when_not_doc', () => {
+  // 準備
+  const first = makeEntry('term-a', { origin: '/a/project-index.yaml' })
+  const second = makeEntry('term-a', { origin: '/b/project-index.yaml' })
+
+  // 実行
+  const groups = groupSameName([makeHit(first, 0), makeHit(second, 10)])
+
+  // 検証
+  expect(groups.map((group) => group.members.length)).toEqual([1, 1])
+})
+
+// 同じ名前の文書は作業場所の配信元の文書を残し、組の全てのキーを返却する（正常系）
+test('test_select_entries_when_same_name_documents', () => {
+  // 準備
+  const hits = [makeHit(DOC_A, 0), makeHit(DOC_B, 10), makeHit(DOC_C, 20)]
+
+  // 実行
+  const selection = selectEntries(hits, new Set(), { limits: LIMITS, ownOrigins: OWN_B })
+
+  // 検証
+  expect(selection?.entries.map((entry) => entry.id)).toEqual(['DOC-B'])
+  expect(selection?.keys).toEqual([entryKey(DOC_A), entryKey(DOC_B), entryKey(DOC_C)])
+})
+
+// 作業場所の配信元の文書が無ければ行の並び、同じ行なら文書の並びで先の文書を残す（正常系）
+test('test_select_entries_when_same_name_without_own', () => {
+  // 準備
+  const reversed = [makeHit(DOC_C, 0), makeHit(DOC_B, 10), makeHit(DOC_A, 20)]
+  const later = makeDoc('doc-1', { origin: '/a/project-index.yaml', aliasIndex: 0, itemIndex: 1 })
+  const earlier = makeDoc('doc-0', { origin: '/a/project-index.yaml', aliasIndex: 0, itemIndex: 0 })
+  const sameAlias = [makeHit(later, 0), makeHit(earlier, 10)]
+
+  // 実行
+  const byAlias = selectEntries(reversed, new Set(), { limits: LIMITS, ownOrigins: NO_OWN })
+  const byItem = selectEntries(sameAlias, new Set(), { limits: LIMITS, ownOrigins: NO_OWN })
+
+  // 検証
+  expect(byAlias?.entries.map((entry) => entry.id)).toEqual(['DOC-A'])
+  expect(byItem?.entries.map((entry) => entry.id)).toEqual(['doc-0'])
+})
+
+// 組の文書が 1 件でも記録済みなら組全体を飛ばす（正常系）
+test('test_select_entries_when_same_name_recorded', () => {
+  // 準備
+  const hits = [makeHit(DOC_A, 0), makeHit(DOC_B, 10), makeHit(DOC_C, 20)]
+
+  // 実行
+  const selection = selectEntries(hits, new Set([entryKey(DOC_C)]), { limits: LIMITS, ownOrigins: OWN_B })
+
+  // 検証
+  expect(selection).toBeNull()
+})
+
+// 上限で除外した組はどの文書のキーも返却しない（正常系）
+test('test_select_entries_when_same_name_over_char_limit', () => {
+  // 準備
+  const termA = makeEntry('term-a', { description: '短い説明' })
+  const longA = makeDoc('doc-long-a', { origin: '/a/project-index.yaml', aliasIndex: 0, description: 'あ'.repeat(500) })
+  const longB = makeDoc('doc-long-b', { origin: '/b/project-index.yaml', aliasIndex: 1, description: 'い'.repeat(500) })
+  const hits = [makeHit(termA, 0), makeHit(longA, 10), makeHit(longB, 20)]
+
+  // 実行
+  const selection = selectEntries(hits, new Set(), { limits: { ...LIMITS, maxChars: 300 }, ownOrigins: NO_OWN })
+
+  // 検証
+  expect(selection?.keys).toEqual([entryKey(termA)])
 })
 
 // 追加した単語を選んだ順に 1 行に並べる（正常系）
