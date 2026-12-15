@@ -11,7 +11,7 @@ docs:
     updated_at: '2026-12-15T13:28:05.035296+00:00'
   - page: docs/interface/IF-7.yaml
     new: false
-    change: 制約『再読み込み』を追加し、IF-2 と同じく直前の prompt.submit が読み込んだ設定と単語の一覧で照合する
+    change: 制約『再読み込み』を追加し、IF-2 と同じく直前の prompt.submit が読み込んだ設定と単語の一覧で照合する。フロー『正常系（入力の送信の後に変わった YAML）』を追加する
     status: done
     updated_by: planner
     updated_at: '2026-12-15T13:28:05.035296+00:00'
@@ -21,5 +21,11 @@ docs:
     status: done
     updated_by: planner
     updated_at: '2026-12-15T13:28:05.035296+00:00'
+  - page: docs/module/MOD-1.ts.yaml
+    new: false
+    change: セッションの読み込みを追加し、handleToolCall・handleTurnStep が直前の handlePromptSubmit の読み込みを使用する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-15T13:37:11.380825+00:00'
 scope_out: []
 use_cases: []

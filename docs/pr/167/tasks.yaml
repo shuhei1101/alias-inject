@@ -80,10 +80,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-15T12:52:07.928679+00:00'
   - process: モジュール構成設計
-    status: todo
+    status: done
     updated_by: planner
-    updated_at: '2026-12-15T13:22:53.284178+00:00'
-    note: handlers.ts で、prompt.submit が読み込んだ設定と単語の一覧をセッションごとに持ち、tool.call・turn.step がそれを使用する構成にする
+    updated_at: '2026-12-15T13:37:03.800093+00:00'
+    note: MOD-1 にセッションの読み込み（SessionLoad・getSessionLoad・loadSessionEntries・clearSessionLoads）を追加し、handleToolCall・handleTurnStep・handleSessionEnd の処理と単体テストを追記した。IF-7 にフロー『正常系（入力の送信の後に変わった YAML）』を追加した
   - process: ドキュメント修正
     status: todo
     note: 'NFR-9・NFR-10 を measurement のとおりに測り、verification を追加して status: planned を除く'
@@ -101,4 +101,4 @@ tasks:
     status: todo
     updated_by: planner
     updated_at: '2026-12-15T13:27:22.874018+00:00'
-    note: IF-2 のフロー『正常系（入力の送信の後に変わった YAML）』の結合テスト
+    note: IF-2・IF-7 のフロー『正常系（入力の送信の後に変わった YAML）』の結合テスト
