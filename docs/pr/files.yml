@@ -994,3 +994,15 @@ files:
   tags:
   - topic:pr
   - pr:171
+- path: 171/要件.mark.md
+  name: 'PR #171 要件'
+  description: 'PR #171「テストの mcp__ のツール名を Claude Code v2.1.347 の型に合わせ、NFR-3 を単語の数の条件で測り直す」の要件（子 Issue ごとの終了の条件・変更箇所の由来）を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:171
+- path: 171/プラグイン.mark.md
+  name: 'PR #171 プラグインの計画書'
+  description: 'PR #171「テストの mcp__ のツール名を Claude Code v2.1.347 の型に合わせ、NFR-3 を単語の数の条件で測り直す」のプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:171

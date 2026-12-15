@@ -1,0 +1,22 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-3.yaml
+    impact: run_only
+    detail: 入力の送信で追加する引用の文脈は変わらないが、単語の読み込みを速くすると入力ごとの照合の元が変わりうる
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-6.yaml
+    impact: run_only
+    detail: 変更した・追加した設定ファイルと YAML が次の入力から反映されることを、読み込みを速くした後も保つ
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-2.yaml
+    impact: run_only
+    detail: MCP のツールの結果への引用の文脈の追加のテストで、ツール名の指定だけを型に合わせる
+    depends_on: []
+docs:
+  - page: docs/nonfunctional/NFR-1.yaml
+    new: false
+    change: NFR-3 の measurement に照合する単語の数とファイルの構成を記載し、測り直した verification と、結果に応じて決定値・rationale を更新する
+    status: todo
+scope_out: []
