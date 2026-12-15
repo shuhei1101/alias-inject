@@ -85,8 +85,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-15T12:38:02.660775+00:00'
   - process: ドキュメント修正
-    status: todo
+    status: done
     note: 'MOD-5・MOD-8・MOD-10・MOD-11・MOD-14・NFR-1 の実装済みの行から status: planned を除く'
+    updated_by: planner
+    updated_at: '2026-12-15T12:41:17.596312+00:00'
   - process: 単体テスト作成
     status: skipped
     reason: コードを変えない

@@ -2,27 +2,39 @@ docs:
   - page: docs/module/MOD-5.ts.yaml
     new: false
     change: '`collectArgumentStrings`・`documentPathOf`・`joinArgumentText` の行から `status: planned` を除く'
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-15T12:41:16.389824+00:00'
   - page: docs/module/MOD-8.ts.yaml
     new: false
     change: '`findReferenceNames`・`parseEnvOutput`・`formatReferenceLines` の行から `status: planned` を除く'
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-15T12:41:16.389824+00:00'
   - page: docs/module/MOD-10.ts.yaml
     new: false
     change: '`sortByCount` の行から `status: planned` を除く'
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-15T12:41:16.389824+00:00'
   - page: docs/module/MOD-11.ts.yaml
     new: false
     change: '`ConditionTerm`・`Condition`・`MAX_CONDITION_DEPTH`・`parseCondition`・`evaluateCondition`・`filterByCondition` の行から `status: planned` を除く'
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-15T12:41:16.389824+00:00'
   - page: docs/module/MOD-14.ts.yaml
     new: false
     change: '`RECORD_WRITE_ATTEMPTS`・`recordIdOf` の行から `status: planned` を除く'
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-15T12:41:16.389824+00:00'
   - page: docs/nonfunctional/NFR-1.yaml
     new: false
     change: 'NFR-6・NFR-7・NFR-8（MOD-8 の定数として実装済み）の行から `status: planned` を除く'
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-15T12:41:16.389824+00:00'
 scope_out:
   - item: 'NFR-1 の NFR-9・NFR-10（ツールの呼び出し・モデルへの要求ごとに増える待ち時間）の `status: planned`'
     reason: 測り方はあるが確認の記録（`verification`）が無く、実装済みと判定する根拠が無い。除くには測定が要り、設計書の状態の修正に収まらない
