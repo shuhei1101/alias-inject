@@ -133,7 +133,11 @@ requirements:
     measurement: 単語 2,500 を持つ用語の YAML を照合する設定で、実セッション（`claude -p --plugin-dir`）の最初の `prompt.submit` の後に、`answer` が 20,000 文字で単語を 20 種類含む `turn.step` を 20 回以上実行し、`next(e)` を読み切ってからフックが返るまでの時間の最大を測る
     refs:
       - IF-7#constraints[処理時間]
-    status: planned
+    verification:
+      device: Windows 11 の WSL2（Linux）の端末
+      version: Claude Code 2.1.347
+      date: '2026-12-15'
+      result: 合格
 lead: 外部の制約から逆算した alias-inject の決定値（決まっていない項目は `未確定`）を定め、上限や待ち時間などの値を決める・変えるときに参照する。
 tags:
   - name: topic:非機能要件
