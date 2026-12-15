@@ -21,6 +21,8 @@ const CONFIG_PATH = `${CONFIG_DIR}/settings.yaml`
 const DEV_DOCS_PATH = '/home/u/knowledge/project-index.yaml'
 const SETTINGS = userSettingsWithConfig('~/.config/alias-inject/settings.yaml')
 const TERM_A_PATH = `${CONFIG_DIR}/terms/term-a.yaml`
+const TERM_C_PATH = `${CONFIG_DIR}/terms/term-c.yaml`
+const TERM_C_YAML = 'id: term-c\nname: Term-C\ndescription: 説明 C\n'
 const VALUE_A_RUN = processAnswer('VALUE_A=value-a\0')
 const VALUE_A_LINE = '変数参照の値: !{VALUE_A} = value-a'
 // サブエージェント agent-1 の中の Read の呼び出し
@@ -353,6 +355,24 @@ test('test_handle_session_end_when_clear', async ($, on) => {
   expect(s2AfterClear.context?.length).toBe(1)
 })
 
+// 終わったセッションの読み込みを削除し、次のツールの呼び出しで再読み込みする（正常系）
+test('test_handle_session_end_clears_load', async ($, on) => {
+  // 準備
+  const fs = makeFs()
+  const world = installToolWorld(on, { fs, settings: SETTINGS })
+  await submit($, 'こんにちは')
+  fs.write(TERM_C_PATH, TERM_C_YAML)
+  await $.session.end({ reason: 'prompt_input_exit', sessionId: 's1', resume: { id: 's1' } })
+  world.answer = { result: 'r', text: 'term-c' }
+
+  // 実行
+  const result = await callTool($)
+
+  // 検証
+  expect(result.context?.length).toBe(1)
+  expect(result.context?.[0]).toContain('Term-C')
+})
+
 // 他のフックが追加した文脈を残し、本文と ref を変えずに末尾に追加する（正常系）
 test('test_handle_tool_call_when_context_given', async ($, on) => {
   // 準備
@@ -570,6 +590,73 @@ test('test_handle_tool_call_when_writing_tool_has_reference', async ($, on) => {
   expect((await submit($, 'term-a とは')).context?.length).toBe(1)
 })
 
+// 直前の入力の送信が読み込んだ単語の一覧で照合し、ファイルの一覧を確認しない（正常系）
+test('test_handle_tool_call_uses_submit_load', async ($, on) => {
+  // 準備
+  const fs = makeFs()
+  const world = installToolWorld(on, { fs, settings: SETTINGS })
+  await submit($, 'こんにちは')
+  fs.write(TERM_C_PATH, TERM_C_YAML)
+  world.answer = { result: 'r', text: 'term-a と term-c' }
+  const listsBefore = fs.lists.length
+
+  // 実行
+  const first = await callTool($)
+  const listsDuringFirst = fs.lists.length - listsBefore
+  await submit($, '次へ')
+  const second = await callTool($)
+
+  // 検証
+  expect(first.context?.length).toBe(1)
+  expect(first.context?.[0]).toContain('Term-A')
+  expect(first.context?.[0]).not.toContain('Term-C')
+  expect(listsDuringFirst).toBe(0)
+  expect(second.context?.length).toBe(1)
+  expect(second.context?.[0]).toContain('Term-C')
+})
+
+// そのセッションで入力の送信が無ければ読み込み、結果を次の呼び出しで使用する（正常系）
+test('test_handle_tool_call_when_not_submitted', async ($, on) => {
+  // 準備
+  const fs = makeFs()
+  const world = installToolWorld(on, { fs, settings: SETTINGS })
+  world.answer = { result: 'r', text: 'term-a' }
+
+  // 実行
+  const first = await callTool($)
+  const listsAfterFirst = fs.lists.length
+  world.answer = { result: 'r', text: '説明' }
+  await callTool($)
+
+  // 検証
+  expect(first.context?.length).toBe(1)
+  expect(first.context?.[0]).toContain('Term-A')
+  expect(listsAfterFirst).toBeGreaterThan(0)
+  expect(fs.lists.length).toBe(listsAfterFirst)
+})
+
+// 直前の入力の送信が設定を読み込めなかったときは、次の入力の送信まで引用の文脈を追加しない（異常系）
+test('test_handle_tool_call_when_submit_config_unreadable', async ($, on) => {
+  // 準備
+  const fs = makeFs()
+  const config = fs.read(CONFIG_PATH)
+  fs.write(CONFIG_PATH, 'global: [')
+  const world = installToolWorld(on, { fs, settings: SETTINGS })
+  await submit($, 'こんにちは')
+  fs.write(CONFIG_PATH, config)
+  world.answer = { result: 'r', text: 'term-a' }
+
+  // 実行
+  const first = await callTool($)
+  await submit($, '次へ')
+  const second = await callTool($)
+
+  // 検証
+  expect(first).toEqual({ result: 'r', text: 'term-a' })
+  expect(second.context?.length).toBe(1)
+  expect(second.context?.[0]).toContain('Term-A')
+})
+
 // 初めて出た単語の文脈を user の行で追加し、チャンクと結果を変えない（正常系）
 test('test_handle_turn_step', async ($, on) => {
   // 準備
@@ -609,6 +696,33 @@ test('test_handle_turn_step_when_in_subagent', async ($, on) => {
   expect(again.result.answer).toBe('term-a の説明')
   // s1 の記録は空のため、入力の送信で追加される
   expect((await submit($, 'term-a とは')).context?.length).toBe(1)
+})
+
+// 直前の入力の送信が読み込んだ単語の一覧で照合し、ファイルの一覧を確認しない（正常系）
+test('test_handle_turn_step_uses_submit_load', async ($, on) => {
+  // 準備
+  const fs = makeFs()
+  const world = installStepWorld(on, { fs, settings: SETTINGS })
+  await submit($, 'こんにちは')
+  fs.write(TERM_C_PATH, TERM_C_YAML)
+  world.answer = 'term-a と term-c'
+  const listsBefore = fs.lists.length
+
+  // 実行
+  await step($)
+  const listsDuringFirst = fs.lists.length - listsBefore
+  const firstRows = world.appended().map((row) => JSON.stringify(row.message))
+  await submit($, '次へ')
+  await step($)
+
+  // 検証
+  expect(firstRows.length).toBe(1)
+  expect(firstRows[0]).toContain('Term-A')
+  expect(firstRows[0]).not.toContain('Term-C')
+  expect(listsDuringFirst).toBe(0)
+  const rows = world.appended()
+  expect(rows.length).toBe(2)
+  expect(JSON.stringify(rows[1]?.message)).toContain('Term-C')
 })
 
 // 見える文の無い応答・enabled が false・記録済みの単語だけの応答では行を追加しない（正常系）
