@@ -50,7 +50,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-15T15:01:36.814250+00:00'
   - process: インターフェース定義設計
-    status: todo
+    status: done
+    note: IF-3 の制約『再読み込み』に、mtimeMs が変わっていないフォルダの一覧と YAML の単語を前の読み込みから使用することを追加し、フロー『正常系（変わっていないファイル）』と制約『最初の処理時間』を追加した。NFR-3 の measurement を単語 2,500 個の条件にし、NFR-11 を追加した
+    updated_by: planner
+    updated_at: '2026-12-15T15:07:36.896151+00:00'
   - process: エージェント・MCP サーバー設計
     status: skipped
     reason: エージェント・MCP サーバーを持たない
