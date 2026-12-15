@@ -918,6 +918,42 @@ scenarios:
       - モデルに届いた文脈に スキーマ の単語・`id`・`description` が並んでいる
       - 入力の文は送信したとおりのまま届いている
     test: test_normal_when_common_words_disabled
+  - name: 正常シナリオ（バックグラウンドの通知）
+    setup:
+      - name: Mock
+        description: 正常シナリオと同じ
+        notes: E2E では通知の本文に単語を決定的に入れられないため、出所が `task-notification` の入力を作る結合テストで確認する
+      - name: 設定ファイル
+        description: 正常シナリオと同じ。`origins` は記載しない
+      - name: 通知の入力
+        description: バックグラウンドの処理の完了の通知の入力。本文に term-a を含む
+        notes: '`e.origin.kind` が `task-notification`'
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant CC as Claude Code
+        participant P as alias-inject
+        participant M as モデル
+        CC->>P: prompt.submit（origin は task-notification、本文に term-a）
+        P->>P: 出所が通知の入力は照合しない
+        P->>CC: 入力をそのまま返却する
+        CC->>M: 通知だけを送信
+        U->>CC: term-a を含む入力を送信
+        CC->>P: prompt.submit（origin は composer）
+        P->>P: term-a は記録に無い
+        P->>CC: term-a の文脈を context に追加
+        CC->>M: 入力と文脈を送信
+      ```
+
+      <!-- /map -->
+    expected:
+      - 通知の入力には文脈が追加されていない
+      - 通知の入力では、利用者の画面に表示の行が出ていない
+      - その後の利用者の term-a を含む入力で term-a の文脈が追加されている（通知で記録に入っていない）
+    test: test_normal_when_task_notification
 lead: 入力に初めて出た単語の引用の文脈を、入力の文を変えずにモデルにだけ追加する流れを定め、入力への引用の文脈の追加を変えるときに参照する。
 primary_actor: 利用者
 trigger: 利用者が対話のセッションで入力を送信する
