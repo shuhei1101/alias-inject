@@ -744,13 +744,13 @@ scenarios:
   - name: 正常シナリオ（同じ名前の文書）
     setup:
       - name: Mock
-        description: 配信元の scope で絞った行のシナリオと同じ。`claude` はリポジトリ B のフォルダの中で起動する
+        description: 配信元の scope で絞った行のシナリオと同じ。`claude` はリポジトリ B の、`project-index.yaml` を参照する worktree と別の worktree で起動する
         notes: '-'
       - name: 設定ファイル
         description: '`global.repositories` に、リポジトリ A・リポジトリ B・リポジトリ C の `project-index.yaml` をこの順に指す要素を持つ'
         notes: '-'
       - name: project-index.yaml
-        description: 3 つのリポジトリとも `alias_type` が `doc` の行を持ち、それぞれ名前が `doc-same` で ID と `description` の違う文書に該当する。リポジトリ A・C の行は、名前が `doc-ac` の文書にも該当する
+        description: 3 つのリポジトリはそれぞれ Git リポジトリで、設定ファイルが指す `project-index.yaml` は各リポジトリの worktree の 1 つに配置する。3 つとも `alias_type` が `doc` の行を持ち、それぞれ名前が `doc-same` で ID と `description` の違う文書に該当する。リポジトリ A・C の行は、名前が `doc-ac` の文書にも該当する
         notes: '`doc-same` の ID は A が `DOC-A`、B が `DOC-B`、C が `DOC-C`。`doc-ac` の ID は A が `DOC-AC-A`、C が `DOC-AC-C`'
       - name: project-index の端末の設定
         description: 3 つのリポジトリの配信元とも `scope.read` が作業場所に該当する
@@ -767,7 +767,7 @@ scenarios:
         U->>CC: doc-same と doc-ac を含む入力を送信
         CC->>P: prompt.submit
         P->>P: 照合で 3 つの doc-same と 2 つの doc-ac がヒットする
-        P->>P: doc-same は作業場所を中に持つリポジトリ B の文書を残す
+        P->>P: doc-same は作業場所と同じ Git リポジトリ（共通の .git で判定）のリポジトリ B の文書を残す
         P->>P: doc-ac は repositories の並びで先のリポジトリ A の文書を残す
         P->>P: まとめた全ての文書を記録に入れる
         P->>CC: DOC-B と DOC-AC-A の 2 行の文脈を context に追加
@@ -794,7 +794,7 @@ scenarios:
         notes: '-'
       - name: project-index の端末の設定
         description: '`PROJECT_INDEX_CONFIG` が無いファイルを指す'
-        notes: 書式の誤った YAML・`sources` が配列でない内容でも同じ結末になる
+        notes: '`claude` の起動時に環境変数 `XDG_CONFIG_HOME` を一時のフォルダにし、その下の `project-index/settings.yaml` にリポジトリ R を除外する端末の設定を配置する（`PROJECT_INDEX_CONFIG` を読み込めないときに既定のパスを参照しない）。書式の誤った YAML・`sources` が配列でない内容でも同じ結末になる'
     flow: |-
       <!-- map -->
 
@@ -816,6 +816,39 @@ scenarios:
       - term-a・term-r・term-n の文脈が追加されている
       - 入力の送信は止まっていない
     test: test_error_when_source_settings_unreadable
+  - name: 正常シナリオ（既定の場所の project-index の端末の設定）
+    setup:
+      - name: Mock
+        description: 配信元の scope で絞った行のシナリオと同じ。ただし settings.json の `env` に `PROJECT_INDEX_CONFIG` を配置せず、`claude` の起動時に環境変数 `XDG_CONFIG_HOME` を一時のフォルダにする
+        notes: '`PROJECT_INDEX_CONFIG` が継承されないように、起動する環境から除く'
+      - name: 設定ファイル
+        description: 配信元の scope で絞った行のシナリオと同じ
+        notes: '-'
+      - name: project-index の端末の設定
+        description: '`{XDG_CONFIG_HOME}/project-index/settings.yaml` に、配信元の scope で絞った行のシナリオと同じ内容を配置する'
+        notes: '-'
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant CC as Claude Code
+        participant P as alias-inject
+        participant M as モデル
+        U->>CC: term-a・term-r・term-n を含む入力を送信
+        CC->>P: prompt.submit
+        P->>P: PROJECT_INDEX_CONFIG が無いので既定の場所の project-index の端末の設定を参照する
+        P->>P: 作業場所が scope.read に該当しない配信元のリポジトリ R の行を照合から除外する
+        P->>CC: term-a と term-n の文脈を context に追加
+        CC->>M: 入力と文脈を送信
+      ```
+
+      <!-- /map -->
+    expected:
+      - term-a と term-n の文脈は追加されている
+      - term-r の文脈は追加されていない
+    test: test_normal_when_default_source_settings
 lead: 入力に初めて出た単語の引用の文脈を、入力の文を変えずにモデルにだけ追加する流れを定め、入力への引用の文脈の追加を変えるときに参照する。
 primary_actor: 利用者
 trigger: 利用者が対話のセッションで入力を送信する
