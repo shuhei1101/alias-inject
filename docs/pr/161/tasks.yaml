@@ -79,7 +79,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-15T10:51:58.143671+00:00'
   - process: モジュール構成設計
-    status: todo
+    status: done
+    note: MOD-15 に COMMON_WORDS と exclude_common_words を追加。実効の設定の exclude に並べるため MOD-10・MOD-1 は変えない
+    updated_by: planner
+    updated_at: '2026-12-15T11:15:19.099807+00:00'
   - process: ドキュメント修正
     status: todo
   - process: 単体テスト作成
