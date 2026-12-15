@@ -1,0 +1,25 @@
+計測の条件 real
+作業場所 /home/shuhei2441/repo
+Linux 6.6.87.2-microsoft-standard-WSL2
+2.1.347 (Claude Code)
+負荷平均（前） 6.85 10.10 11.64 3/1753 26520（CPU 8 個）
+負荷平均（後） 6.32 9.88 11.55 4/1749 27796
+done
+2026-12-15T16:41:17.606Z [DEBUG] $.fs.stat (alias-inject): /home/shuhei2441/repo/aituber/.claude/worktrees/develop/dev-docs.yaml failed: ENOENT: no such file or directory, lstat '/home/shuhei2441/repo/aituber/.claude/worktrees/develop/dev-docs.yaml'
+2026-12-15T16:41:17.608Z [DEBUG] [alias-inject] $.ui.log (to debug): alias-inject: project-index.yaml を読み込めません（/home/shuhei2441/repo/aituber/.claude/worktrees/develop/dev-docs.yaml）: alias-inject: $.fs.stat(/home/shuhei2441/repo/aituber/.claude/worktrees/develop/dev-docs.yaml) failed: ENOENT
+2026-12-15T16:41:17.637Z [DEBUG] $.fs.stat (alias-inject): /mnt/c/Users/shuhe/repo/text-factory/.claude/worktrees/develop/dev-docs.yaml failed: ENOENT: no such file or directory, lstat '/mnt/c/Users/shuhe/repo/text-factory/.claude/worktrees/develop/dev-docs.yaml'
+2026-12-15T16:41:17.637Z [DEBUG] [alias-inject] $.ui.log (to debug): alias-inject: project-index.yaml を読み込めません（/mnt/c/Users/shuhe/repo/text-factory/.claude/worktrees/develop/dev-docs.yaml）: alias-inject: $.fs.stat(/mnt/c/Users/shuhe/repo/text-factory/.claude/worktrees/develop/dev-docs.yaml) failed: ENOENT
+2026-12-15T16:41:17.639Z [DEBUG] $.fs.stat (alias-inject): /mnt/c/Users/shuhe/repo/image-factory/.claude/worktrees/develop/dev-docs.yaml failed: ENOENT: no such file or directory, lstat '/mnt/c/Users/shuhe/repo/image-factory/.claude/worktrees/develop/dev-docs.yaml'
+2026-12-15T16:41:17.639Z [DEBUG] [alias-inject] $.ui.log (to debug): alias-inject: project-index.yaml を読み込めません（/mnt/c/Users/shuhe/repo/image-factory/.claude/worktrees/develop/dev-docs.yaml）: alias-inject: $.fs.stat(/mnt/c/Users/shuhe/repo/image-factory/.claude/worktrees/develop/dev-docs.yaml) failed: ENOENT
+2026-12-15T16:41:17.641Z [DEBUG] $.fs.stat (alias-inject): /mnt/c/Users/shuhe/repo/sound-factory/.claude/worktrees/develop/dev-docs.yaml failed: ENOENT: no such file or directory, lstat '/mnt/c/Users/shuhe/repo/sound-factory/.claude/worktrees/develop/dev-docs.yaml'
+2026-12-15T16:41:17.641Z [DEBUG] [alias-inject] $.ui.log (to debug): alias-inject: project-index.yaml を読み込めません（/mnt/c/Users/shuhe/repo/sound-factory/.claude/worktrees/develop/dev-docs.yaml）: alias-inject: $.fs.stat(/mnt/c/Users/shuhe/repo/sound-factory/.claude/worktrees/develop/dev-docs.yaml) failed: ENOENT
+2026-12-15T16:41:17.643Z [DEBUG] $.fs.stat (alias-inject): /mnt/c/Users/shuhe/repo/video-factory/.claude/worktrees/develop/dev-docs.yaml failed: ENOENT: no such file or directory, lstat '/mnt/c/Users/shuhe/repo/video-factory/.claude/worktrees/develop/dev-docs.yaml'
+2026-12-15T16:41:17.643Z [DEBUG] [alias-inject] $.ui.log (to debug): alias-inject: project-index.yaml を読み込めません（/mnt/c/Users/shuhe/repo/video-factory/.claude/worktrees/develop/dev-docs.yaml）: alias-inject: $.fs.stat(/mnt/c/Users/shuhe/repo/video-factory/.claude/worktrees/develop/dev-docs.yaml) failed: ENOENT
+alias-inject-measure-H68988 is one plugin: .claude-plugin at its top marks it
+alias-inject-measure-H68988/hooks/hooks.json
+alias-inject-measure prompt.submit first 2393.45ms
+alias-inject-measure prompt.submit warm 71.45ms added=0
+alias-inject-measure prompt.submit warm 71.18ms added=0
+alias-inject-measure prompt.submit warm 69.93ms added=0
+alias-inject-measure prompt.submit warm 92.07ms added=0
+exit=0

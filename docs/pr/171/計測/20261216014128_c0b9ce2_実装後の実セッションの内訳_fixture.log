@@ -1,0 +1,55 @@
+計測の条件 fixture
+作業場所 /home/shuhei2441/repo
+Linux 6.6.87.2-microsoft-standard-WSL2
+2.1.347 (Claude Code)
+負荷平均（前） 6.14 9.79 11.51 4/1749 27827（CPU 8 個）
+負荷平均（後） 5.76 9.46 11.37 4/1744 29488
+done
+alias-inject-measure-CfGVuc/data/.claude/settings.json
+alias-inject-measure-CfGVuc/data/.claude/settings.local.json
+alias-inject-measure-CfGVuc is one plugin: .claude-plugin at its top marks it
+alias-inject-measure-CfGVuc/hooks/hooks.json
+alias-inject-measure-CfGVuc/data/.claude/settings.json
+alias-inject-measure-CfGVuc/data/.claude/settings.local.json
+alias-inject-measure-CfGVuc/data/.claude/settings.json
+alias-inject-measure-CfGVuc/data/.claude/settings.local.json
+alias-inject-measure-CfGVuc/data/.claude/settings.json
+alias-inject-measure-CfGVuc/data/.claude/settings.local.json
+alias-inject-measure-CfGVuc/data for /tmp/alias-inject-measure-CfGVuc/data/.claude to appear
+alias-inject-measure-CfGVuc/data (pid 27949)
+alias-inject-measure-detail find bases=1 6.11ms exit=0 chars=227500 stderr=""
+alias-inject-measure-detail collectFound patterns=1 found=2500 files=2500 links=0 fallback=0 13.31ms
+alias-inject-measure-detail fallback patterns=0 0.01ms
+alias-inject-measure-detail loadEntries aliases=1 patterns=1 scope=11.67ms expandPatterns=23.29ms loadAliasEntries=405.54ms
+alias-inject-measure-detail prompt.submit entries=440.79ms findHits=9.52ms
+alias-inject-measure-CfGVuc-data that waited for this answer are flushed: the folder is not there yet
+alias-inject-measure prompt.submit first 462.85ms
+alias-inject-measure-CfGVuc/data (pid 28522)
+alias-inject-measure-detail find bases=1 6.39ms exit=0 chars=227500 stderr=""
+alias-inject-measure-detail collectFound patterns=1 found=2500 files=2500 links=0 fallback=0 13.38ms
+alias-inject-measure-detail fallback patterns=0 0.01ms
+alias-inject-measure-detail loadEntries aliases=1 patterns=1 scope=1.91ms expandPatterns=23.14ms loadAliasEntries=0.93ms
+alias-inject-measure-detail prompt.submit entries=26.05ms findHits=8.27ms
+alias-inject-measure prompt.submit warm 38.08ms added=1
+alias-inject-measure-CfGVuc/data (pid 28596)
+alias-inject-measure-detail find bases=1 6.07ms exit=0 chars=227500 stderr=""
+alias-inject-measure-detail collectFound patterns=1 found=2500 files=2500 links=0 fallback=0 12.25ms
+alias-inject-measure-detail fallback patterns=0 0.01ms
+alias-inject-measure-detail loadEntries aliases=1 patterns=1 scope=1.87ms expandPatterns=21.61ms loadAliasEntries=1.00ms
+alias-inject-measure-detail prompt.submit entries=24.55ms findHits=8.15ms
+alias-inject-measure prompt.submit warm 36.13ms added=1
+alias-inject-measure-CfGVuc/data (pid 29263)
+alias-inject-measure-detail find bases=1 7.25ms exit=0 chars=227500 stderr=""
+alias-inject-measure-detail collectFound patterns=1 found=2500 files=2500 links=0 fallback=0 12.60ms
+alias-inject-measure-detail fallback patterns=0 0.01ms
+alias-inject-measure-detail loadEntries aliases=1 patterns=1 scope=2.04ms expandPatterns=23.32ms loadAliasEntries=1.05ms
+alias-inject-measure-detail prompt.submit entries=26.47ms findHits=9.52ms
+alias-inject-measure prompt.submit warm 39.66ms added=1
+alias-inject-measure-CfGVuc/data (pid 29322)
+alias-inject-measure-detail find bases=1 5.94ms exit=0 chars=227500 stderr=""
+alias-inject-measure-detail collectFound patterns=1 found=2500 files=2500 links=0 fallback=0 12.15ms
+alias-inject-measure-detail fallback patterns=0 0.01ms
+alias-inject-measure-detail loadEntries aliases=1 patterns=1 scope=1.98ms expandPatterns=22.11ms loadAliasEntries=1.17ms
+alias-inject-measure-detail prompt.submit entries=25.33ms findHits=8.92ms
+alias-inject-measure prompt.submit warm 37.84ms added=1
+exit=0
