@@ -1125,6 +1125,211 @@ flows:
       - term-a が記録に入り、続けて「term-a とは」を送信すると返る `context` が空
       - 'フックが例外で終わらない'
     test: test_error_when_display_fails
+  - name: 正常系（配信元の scope で絞った行）
+    summary: 作業場所が scope.read に該当しない配信元のリポジトリの行を、YAML を読み込まずに照合から除外する
+    setup:
+      - name: Mock
+        description: 正常系に加え、`$.session.root()` を Git の作業ツリーに含まれない `/work/task` にし、`mock.env` で `PROJECT_INDEX_CONFIG` を `/pi/settings.yaml` にする。`fs.read` の呼ばれたパスを記録する
+      - name: 設定ファイル
+        description: '`global.repositories` に `/repo/knowledge/project-index.yaml`・`/repo/r/project-index.yaml`・`/repo/n/project-index.yaml` の要素を持つ。3 つとも正常系と同じ用語の行を持ち、用語の YAML はそれぞれ term-a・term-r・term-n'
+      - name: project-index の端末の設定
+        description: "`/pi/settings.yaml` の `sources` に、`config: [/repo/knowledge/project-index.yaml]`・`scope.read: [/work/**]` の行と、`config: /repo/r/project-index.yaml`・`scope.read: [/repo/r/**]`・`scope.write: ['/**']` の行を持つ。`/repo/n/` の行は持たない"
+      - name: 入力
+        description: 「term-a と term-r と term-n」
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant CC as Claude Code
+        participant IF as prompt.submit
+        participant FS as ファイル・settings
+
+        CC->>IF: term-a と term-r と term-n
+        IF->>FS: 設定ファイルと project-index の端末の設定を参照する
+        FS-->>IF: repositories と sources
+        IF->>IF: repositories の config を sources の config と照らして配信元に対応づける
+        IF->>IF: $.session.root() が scope.read に該当しない /repo/r の行を除外する
+        IF->>FS: 残った行の YAML だけを参照する
+        FS-->>IF: term-a と term-n の文書
+        IF-->>CC: context に term-a と term-n
+      ```
+
+      <!-- /map -->
+    expected:
+      - 返る `context` に term-a と term-n があり、term-r が無い
+      - '`/repo/r/terms/` の YAML に `fs.read` が呼ばれていない'
+      - テストの `on` の `ui.log` に `to` が `debug` の行が届いていない
+    test: test_normal_when_source_scoped
+  - name: 正常系（作業場所の配信元）
+    summary: scope.read に該当しなくても、作業場所と同じ Git リポジトリの配信元の行は照合に使用する
+    setup:
+      - name: Mock
+        description: 配信元の scope で絞った行の正常系に加え、`$.session.root()` を `/repo/r/.claude/worktrees/feat-x` にする
+      - name: Git のファイル
+        description: '`/repo/r/.git/` をフォルダにし、`/repo/r/.claude/worktrees/feat-x/.git` を `gitdir: /repo/r/.git/worktrees/feat-x` のファイル、`/repo/r/.git/worktrees/feat-x/commondir` を `../..` のファイルにする'
+      - name: project-index の端末の設定
+        description: 配信元の scope で絞った行の正常系の `/repo/r` の行の `scope.read` を `/other/**` に替える。`/repo/knowledge` の行の `scope.read` は `/work/**` のまま
+      - name: 入力
+        description: 「term-a と term-r」
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant CC as Claude Code
+        participant IF as prompt.submit
+        participant FS as ファイル・settings
+
+        CC->>IF: term-a と term-r
+        IF->>FS: 作業場所と project-index.yaml のフォルダの .git を参照する
+        FS-->>IF: どちらも共通のフォルダが /repo/r/.git
+        IF->>IF: /repo/r の配信元を作業場所の配信元にして行を残す
+        IF->>IF: scope.read に該当しない /repo/knowledge の行を除外する
+        IF-->>CC: context に term-r
+      ```
+
+      <!-- /map -->
+    expected:
+      - 返る `context` に term-r があり、term-a が無い
+    test: test_normal_when_own_source
+  - name: 正常系（同じ名前の文書）
+    summary: 同じ名前の doc の文書を、作業場所の配信元か行の並びで先の 1 件にまとめ、組の全ての文書を記録する
+    setup:
+      - name: Mock
+        description: 正常系に加え、`$.session.root()` を `/repo/b/.claude/worktrees/feat-x` にし、`mock.env` で `PROJECT_INDEX_CONFIG` を `/pi/settings.yaml` にする
+      - name: Git のファイル
+        description: '`/repo/a`・`/repo/b`・`/repo/c` の `.git/` をフォルダにし、各リポジトリの `.claude/worktrees/develop/.git` と `/repo/b/.claude/worktrees/feat-x/.git` を、それぞれの `.git/worktrees/{名前}` を指す `gitdir:` のファイルにする。各 `.git/worktrees/{名前}/commondir` は `../..`'
+      - name: 設定ファイル
+        description: '`global.repositories` に `/repo/a/.claude/worktrees/develop/project-index.yaml`・`/repo/b/…`・`/repo/c/…` の要素をこの順に持つ'
+      - name: project-index.yaml
+        description: '3 つとも `documents` に `alias_type: doc`・`paths: [docs/*.yaml]` の行を持つ'
+      - name: 文書の YAML
+        description: '`docs/` に、a は `DOC-A`（`name: doc-same`）と `DOC-AC-A`（`name: doc-ac`）、b は `DOC-B`（`name: Doc-Same`）、c は `DOC-C`（`name: doc-same`）と `DOC-AC-C`（`name: doc-ac`）を持つ'
+      - name: project-index の端末の設定
+        description: "3 つの `project-index.yaml` の配信元の行を持ち、どれも `scope.read: ['/**']`"
+      - name: 入力
+        description: 1 回目「doc-same と doc-ac」、2 回目「doc-same」、3 回目「doc-ac」
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant CC as Claude Code
+        participant IF as prompt.submit
+        participant ST as $.state
+
+        CC->>IF: doc-same と doc-ac
+        IF->>IF: DOC-A・DOC-B・DOC-C・DOC-AC-A・DOC-AC-C がヒットする
+        IF->>IF: doc-same の組は作業場所の配信元の DOC-B を残す
+        IF->>IF: doc-ac の組は行の並びで先の DOC-AC-A を残す
+        IF->>ST: 5 つの文書を記録に入れる
+        IF-->>CC: context に DOC-B と DOC-AC-A
+        CC->>IF: doc-same
+        IF->>ST: 記録を参照する
+        IF-->>CC: 受け取ったまま
+      ```
+
+      <!-- /map -->
+    expected:
+      - 1 回目の返る `context` の `## 文書` に DOC-B と DOC-AC-A が 1 行ずつ並び、DOC-A・DOC-C・DOC-AC-C が無い
+      - '1 回目の `to: "transcript"` の行が `Doc-Same（DOC-B）、doc-ac（DOC-AC-A）`'
+      - 2 回目と 3 回目の返る `context` が受け取ったまま
+    test: test_normal_when_same_name_documents
+  - name: 正常系（既定の場所の project-index の端末の設定）
+    summary: PROJECT_INDEX_CONFIG が無いとき、XDG_CONFIG_HOME の下の project-index の端末の設定で絞る
+    setup:
+      - name: Mock
+        description: 配信元の scope で絞った行の正常系と同じ。ただし `mock.env` に `PROJECT_INDEX_CONFIG` を指定せず、`XDG_CONFIG_HOME` を `/xdg` にする
+      - name: project-index の端末の設定
+        description: 配信元の scope で絞った行の正常系と同じ内容を `/xdg/project-index/settings.yaml` に配置する
+      - name: 入力
+        description: 「term-a と term-r と term-n」
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant CC as Claude Code
+        participant IF as prompt.submit
+        participant FS as ファイル・settings
+
+        CC->>IF: term-a と term-r と term-n
+        IF->>FS: ユーザースコープの settings と環境変数を参照する
+        FS-->>IF: PROJECT_INDEX_CONFIG が無く、XDG_CONFIG_HOME が /xdg
+        IF->>FS: /xdg/project-index/settings.yaml を参照する
+        IF->>IF: /repo/r の行を除外する
+        IF-->>CC: context に term-a と term-n
+      ```
+
+      <!-- /map -->
+    expected:
+      - 返る `context` に term-a と term-n があり、term-r が無い
+    test: test_normal_when_default_source_settings
+  - name: 正常系（project-index の端末の設定の書き換え）
+    summary: 更新時刻が変わった project-index の端末の設定を再読み込みし、次の入力から反映する
+    setup:
+      - name: Mock
+        description: 配信元の scope で絞った行の正常系と同じ
+      - name: project-index の端末の設定
+        description: 1 回目の入力の後に、`/pi/settings.yaml` の `mtimeMs` を進め、`/repo/r` の行の `scope.read` に `/work/**` を追加する
+      - name: 入力
+        description: 1 回目も 2 回目も「term-r とは」
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant CC as Claude Code
+        participant IF as prompt.submit
+        participant FS as ファイル・settings
+
+        CC->>IF: term-r とは
+        IF-->>CC: 受け取ったまま
+        CC->>IF: term-r とは
+        IF->>FS: project-index の端末の設定の mtimeMs を確認する
+        FS-->>IF: 更新された
+        IF->>FS: 再読み込みする
+        IF-->>CC: context に term-r
+      ```
+
+      <!-- /map -->
+    expected:
+      - 1 回目の返る `context` が受け取ったまま
+      - 2 回目の返る `context` に term-r がある
+    test: test_normal_when_source_settings_changed
+  - name: 異常系（project-index の端末の設定を読み込めない）
+    summary: PROJECT_INDEX_CONFIG が指すファイルを読み込めないときは、既定のパスへ切り替えずに配信元で絞らない
+    setup:
+      - name: Mock
+        description: 配信元の scope で絞った行の正常系と同じ。ただし `mock.env` で `PROJECT_INDEX_CONFIG` を `/pi/missing.yaml`、`XDG_CONFIG_HOME` を `/xdg` にする
+      - name: project-index の端末の設定
+        description: '`/pi/missing.yaml` はメモリのファイル表に無い。`/xdg/project-index/settings.yaml` に、配信元の scope で絞った行の正常系と同じ内容を配置する'
+      - name: 入力
+        description: 1 回目「term-a と term-r と term-n」、2 回目「term-a とは」
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant CC as Claude Code
+        participant IF as prompt.submit
+        participant FS as ファイル・settings
+
+        CC->>IF: term-a と term-r と term-n
+        IF->>FS: /pi/missing.yaml を参照する
+        FS-->>IF: ファイルが無い
+        IF->>CC: $.ui.log（debug）でパスと理由を出す
+        IF->>IF: 配信元で絞らずに照合する
+        IF-->>CC: context に term-a と term-r と term-n
+      ```
+
+      <!-- /map -->
+    expected:
+      - 1 回目の返る `context` に term-a・term-r・term-n がある
+      - '`/xdg/project-index/settings.yaml` に `fs.read` が呼ばれていない'
+      - テストの `on` の `ui.log` に、`to` が `debug` で `/pi/missing.yaml` を含む行が 1 回だけ届き、2 回目の入力では増えない
+    test: test_error_when_source_settings_unreadable
 lead: 入力の文を設定の YAML の単語と照合し、初めて出た単語の引用の文脈を `context` に追加する `prompt.submit` の処理の入出力とフローを定め、入力への引用の文脈の追加を修正するときに参照する。
 idempotent: false
 side_effects: 追加した単語を `$.state` のセッションの記録に入れる。読み込んだ設定と単語の一覧をモジュールの中に持つ。文脈を追加した回は、追加した単語を `$.ui.log` で利用者の画面に 1 行表示する（`show_added` が false のときは表示しない）。ファイルへの書き込みと外への送信はしない
@@ -1204,6 +1409,9 @@ exceptions:
   - name: なし（表示に失敗する）
     condition: '追加した単語を表示する `$.ui.log(text, { to: "transcript" })` が失敗した'
     notes: 'テストの道具では Claude Code が失敗を受け止めて自身の debug log に `$.ui.log dropped` を出し、プラグインへ例外を返さない（LIB-1 の `$.ui.log`）。例外が返ったときは、例外を外へ出さず `$.ui.log(text, { to: "debug" })` で理由を debug log に出す。どちらも文脈を追加して返却し、記録は戻さない'
+  - name: なし（project-index の端末の設定を読み込めない）
+    condition: '`PROJECT_INDEX_CONFIG` が指すファイルが無いか、制約『project-index の端末の設定のパス』で決めたファイルを読み込めない・書式が誤っている、または `sources` が並びでない'
+    notes: '例外を外へ出さず、`$.ui.log(text, { to: "debug" })` で端末の設定のパスと理由を debug log に出し（ファイルの更新時刻が変わるまで 1 回だけ）、配信元で絞らずに照合する。`PROJECT_INDEX_CONFIG` が無く、既定のパスにファイルが無いときはログを出さない。`config` か `scope.read` の型が誤っている `sources` の行は、その行だけを対応づけに使用せず、同じく debug log に出す'
 constraints:
   - item: 処理時間
     constraint: 入力の送信で増える待ち時間は 200ms まで
@@ -1221,9 +1429,9 @@ constraints:
     notes: 1 つの文書の複数の単語（`name` と `aliases`）がヒットしても、その文書は 1 回だけ追加する
   - item: 記録の単位
     constraint: セッション ID（`$.session.id()`）ごとに、出所（`project-index.yaml` の絶対パスか設定ファイルの絶対パス）と行の `id` と文書の `id` の組で記録する。用語のやめた言い方は、その組にやめた言い方の値を加えた組で、用語とは別に記録する
-    notes: 同じ文書をエイリアスで入力しても二度目は追加しない。別のリポジトリが同じ行の `id` と文書の `id` を使用しても、それぞれを追加する
+    notes: 同じ文書をエイリアスで入力しても二度目は追加しない。別のリポジトリが同じ行の `id` と文書の `id` を使用しても、それぞれを追加する（`alias_type` が doc の同じ名前の文書は制約『同じ名前の文書』でまとめる）
   - item: 再読み込み
-    constraint: 入力の送信ごとに、照合の前に設定ファイル・`project-index.yaml`・`paths` に該当する YAML の `mtimeMs` とフォルダの一覧を確認し、変わったものだけ再読み込みする。同じ `project-index.yaml` を `global` と `projects` の両方が指すときは 1 回だけ参照する
+    constraint: 入力の送信ごとに、照合の前に設定ファイル・project-index の端末の設定・`project-index.yaml`・`paths` に該当する YAML の `mtimeMs` とフォルダの一覧を確認し、変わったものだけ再読み込みする。同じ `project-index.yaml` を `global` と `projects` の両方が指すときは 1 回だけ参照する
   - item: 出所
     constraint: '`origins` を記載しないときはすべての出所の入力に追加する。記載したときは、`origins` に対応づかない出所の入力には追加しない'
     decided_by: CFG-1#settings[global.origins]
@@ -1247,6 +1455,19 @@ constraints:
     constraint: '引用の文脈に単語を 1 つ以上追加した回だけ、記録の書き込みが確定した後の最終的に追加した単語を、選んだ順に `{単語}（{id}）` の書式で「、」でつないだ 1 行を `$.ui.log(text, { to: "transcript" })` で表示する（画面では Claude Code が行の頭に `● alias-inject: ` を付ける）。単語は文脈の箇条書きと同じ値（文書の `name`、用語のやめた言い方はその値）にする。記録済み（競合して再除外した単語を含む）・単語の数と文字数の上限・照合条件で追加しなかった単語は表示しない。`show_added` が false のときは表示しない'
     decided_by: CFG-1#settings[global.show_added]
     notes: 'Claude Code が行の先頭にプラグインの名前を付けるため、文面にプラグインの名前を入れない。表示した行は会話の記録に `type: system`・`subtype: informational` で残り、モデルの入力には入らない。単語の数は `max_items` で上限があるため、全てを 1 行に並べる'
+  - item: project-index の端末の設定のパス
+    constraint: ユーザースコープの settings の `env.PROJECT_INDEX_CONFIG`、環境変数 `PROJECT_INDEX_CONFIG`、`${XDG_CONFIG_HOME:-~/.config}/project-index/settings.yaml` の順に、最初に値があるものを使用する。`XDG_CONFIG_HOME` が空のときは `~/.config`
+    decided_by: CFG-1#settings[env.PROJECT_INDEX_CONFIG]
+    notes: project-index と同じ順。`PROJECT_INDEX_CONFIG` が指すファイルを読み込めないときも既定のパスへ切り替えない。入力の送信ごとに再決定する
+  - item: 配信元の絞り
+    constraint: '`repositories` の要素の `config` が、project-index の端末の設定のどれかの `sources[].config`（文字列か文字列の並び）に一致するリポジトリを、その配信元に対応づける。パスは先頭の `~` をホームに展開した絶対パスで比べる。対応づいたリポジトリの行は、作業場所（`$.session.root()`）が配信元の `scope.read` のどれかの glob に該当するか、その配信元が作業場所の配信元（制約『作業場所の配信元』）のときだけ照合に使用する。`scope.write` では判定しない。glob の書式は制約『作業場所の絞り』と同じ'
+    notes: 対応づかないリポジトリの行と設定ファイルの `aliases` の行は配信元で絞らない。`scope.read` が無い・空の配信元の行は、作業場所の配信元のときだけ使用する。`sources[].enabled` は参照しない。行の `scope.cwd` の絞りは配信元の絞りに重ねて適用する。該当しない行の YAML は読み込まない
+  - item: 作業場所の配信元
+    constraint: 作業場所と、配信元の `project-index.yaml` のフォルダのそれぞれから上のフォルダへたどって最初に見つかる `.git` で Git の共通のフォルダを求め、両方が一致する配信元を作業場所の配信元にする。`.git` がフォルダならそのフォルダ、ファイルなら `gitdir:` の行が指すフォルダの `commondir` のファイルの値（相対パスは `gitdir:` のフォルダから解決）、`commondir` が無ければ `gitdir:` のフォルダを共通のフォルダにする。どちらかが Git の作業ツリーに含まれないときは、`project-index.yaml` のフォルダかその配下に作業場所があるときだけ作業場所の配信元にする
+    notes: worktree の作業場所でも、同じリポジトリの別の worktree の `project-index.yaml` の配信元を作業場所の配信元にする。`.git` を読み込めないときは Git の作業ツリーに含まれないものとして扱う。制約『同じ名前の文書』も同じ判定を使用する
+  - item: 同じ名前の文書
+    constraint: '`alias_type` が doc の文書のうち、照合と照合条件で残った文書を、`name` の値を照合と同じ正規化でそろえた値でまとめる。2 件以上の組は、作業場所の配信元のリポジトリの文書を 1 件、無ければ照合する行の並び（`repositories` の並びの後に設定ファイルの `aliases`）で先の行の文書を 1 件残す。同じ行に 2 件以上あれば文書の並びで先の文書を残す。組の文書が 1 件でも記録済みなら組全体を追加しない。残した文書を追加したときは、組の全ての文書を記録に入れる'
+    notes: 単語の数・文字数の上限は残した文書だけで数え、上限で除外した組はどの文書も記録に入れない。doc 以外の種類の文書はまとめない
 refs:
   - SC-3#
   - SC-6#

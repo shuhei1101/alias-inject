@@ -15,6 +15,9 @@ files:
   - file: settings.sample.yaml
     manages: 設定ファイルの全キーのサンプル（実値を入れない）
     notes: プラグインの直下に配置する
+  - file: ~/.config/project-index/settings.yaml
+    manages: project-index の端末の設定。`sources[].config` と `sources[].scope.read` だけを参照する
+    notes: 既定の配置場所は `${XDG_CONFIG_HOME:-~/.config}/project-index/settings.yaml` で、`PROJECT_INDEX_CONFIG` の値で変えられる。project-index が持つファイルで、プラグインは書き込まない
 settings:
   - key: env.ALIAS_INJECT_CONFIG
     title: 設定ファイルのパス
@@ -312,7 +315,7 @@ settings:
     type: string
     required: false
     default: ~/.config
-    description: 既定のパス `{XDG_CONFIG_HOME}/alias-inject/settings.yaml` の基準のフォルダ。`$.env.get` で参照する
+    description: 既定のパス `{XDG_CONFIG_HOME}/alias-inject/settings.yaml` と `{XDG_CONFIG_HOME}/project-index/settings.yaml` の基準のフォルダ。`$.env.get` で参照する
     missing: 空のときも `~/.config` を使用する
   - key: global.show_added
     title: 追加した単語の表示
@@ -326,6 +329,20 @@ settings:
       - IF-3#constraints[表示]
       - IF-2#constraints[表示]
       - IF-7#constraints[表示]
+    status: planned
+  - key: env.PROJECT_INDEX_CONFIG
+    title: project-index の端末の設定のパス
+    file: ~/.claude/settings.json
+    type: string
+    required: false
+    description: project-index の端末の設定の絶対パス。先頭の `~` はホームに展開する。ユーザースコープの settings に値が無いときは、環境変数 `PROJECT_INDEX_CONFIG`（`$.env.get`）を参照する。端末の設定の `sources` で、配信元のリポジトリの行を `scope.read` で絞る
+    missing: 既定のパスを参照する。既定のパスにファイルが無ければ、配信元で絞らずに照合する
+    reload: immediate
+    notes:
+      反映: 入力の送信ごとにパスを再決定し、ファイルの `mtimeMs` が変わったときだけ再読み込みする
+    refs:
+      - IF-3#constraints[project-index の端末の設定のパス]
+      - IF-3#constraints[配信元の絞り]
     status: planned
 refs:
   - ARCH-1#subsystems[plugin]
