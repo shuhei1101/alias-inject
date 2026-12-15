@@ -142,7 +142,6 @@ functions:
         condition: 入力「term-a、term-b、term-b、term-c」の findHits の結果
         mock: なし
         expected: term-b・term-a・term-c の順
-    status: planned
 tags:
   - name: topic:照合
     main: true

@@ -34,7 +34,6 @@ functions:
         condition: '`tool` が `mcp__plugin_project-index_project-index__search_docs`、`tool_use_id` が `t1`、`agentId` が `agent-1`、`source` が `knowledge`、`filter` が `{ and: [{ field: id, op: eq, values: [term-a] }] }`、`limit` が 5'
         mock: なし
         expected: '`knowledge`・`id`・`eq`・`term-a` だけを持ち、`t1`・`agent-1`・ツール名を持たない'
-    status: planned
   - name: documentPathOf
     title: 文書のパス
     kind: 関数
@@ -70,7 +69,6 @@ functions:
         condition: path が `/repo/knowledge/terms/term-a.yaml` で bodyFile が無い単語と、origin が `/repo/knowledge/project-index.yaml`、path が `/repo/knowledge/hooks/files.yaml`、bodyFile が `hooks.json` の単語
         mock: なし
         expected: '`/repo/knowledge/terms/term-a.yaml` と `/repo/knowledge/hooks/hooks.json`'
-    status: planned
   - name: excludeReadingDocuments
     title: 参照している文書の除外
     kind: 関数
@@ -170,7 +168,6 @@ functions:
         condition: '`tool` が `Bash`、`tool_use_id` が `t1`、`timeout` が 1000'
         mock: なし
         expected: 空の文字列
-    status: planned
 tags:
   - name: topic:ツール
     main: true

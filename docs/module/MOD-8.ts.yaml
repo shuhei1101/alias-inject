@@ -63,7 +63,6 @@ functions:
         condition: '`text` が `!{} !{1ABC} !{A-B} {A} ${A}`'
         mock: なし
         expected: 空の並び
-    status: planned
   - name: parseEnvOutput
     title: env の出力の分割
     container: hooks/lib/variable.ts
@@ -91,7 +90,6 @@ functions:
         condition: '`stdout` が `A=1\0B=x=y\0C=line1\nline2\0\0=bad\0`'
         mock: なし
         expected: '`A` が `1`、`B` が `x=y`、`C` が `line1\nline2` の 3 件だけ'
-    status: planned
   - name: formatReferenceLines
     title: 値の行の組み立て
     container: hooks/lib/variable.ts
@@ -145,7 +143,6 @@ functions:
         condition: '`names` が 51 個。別に 50 個ちょうども指定する'
         mock: なし
         expected: '51 個では 50 行の後ろに `変数参照の値: ほか 1 件の変数参照は値を追加していない` が付く。50 個では 50 行だけ'
-    status: planned
 tags:
   - name: topic:変数参照
     main: true

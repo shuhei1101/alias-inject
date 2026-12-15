@@ -88,7 +88,6 @@ requirements:
       date: '2026-10-27'
       result: 合格
     overflow: 子プロセスを打ち切り、debug log に出して、文脈を追加せずにツールの結果をそのまま返却する
-    status: planned
   - id: NFR-7
     name: 1 回に値を追加する変数参照の名前の上限
     english_name: max_variable_references
@@ -99,7 +98,6 @@ requirements:
     unit: 名前
     rationale: 規約の 1 ページに出る変数参照の名前は多くて 10 前後。その 5 倍の余裕を持ち、1 回のツールの結果に追加する文脈の長さを抑える
     overflow: 本文に出た順で 50 名前までの行を作り、残りの名前は行を作らず、最後に残りの件数を添えた 1 行を追加する
-    status: planned
   - id: NFR-8
     name: 変数参照の値の長さの上限
     english_name: max_variable_reference_value_chars
@@ -110,7 +108,6 @@ requirements:
     unit: 文字
     rationale: 変数参照に使用する値はパス・URL・識別子で、長くて数百文字。`PATH` のような長い値が 1 行で文脈を占めないようにする
     overflow: 値の先頭 1000 文字だけを記載し、行の末尾に値の全体の文字数を添えて、切ったことを示す
-    status: planned
   - id: NFR-9
     name: ツールの呼び出しで増える待ち時間
     english_name: added_latency_on_tool_call

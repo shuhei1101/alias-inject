@@ -24,7 +24,6 @@ data_models:
       - name: caseSensitive
         type: boolean
         description: true なら本文と値を正規化せずに比べる
-    status: planned
   - name: Condition
     title: 照合条件
     container: hooks/lib/condition.ts
@@ -32,7 +31,6 @@ data_models:
     role: DTO
     summary: '条件か、`and`・`or`・`not` の束'
     description: "`ConditionTerm | { and: Condition[] } | { or: Condition[] } | { not: Condition }` の union"
-    status: planned
 constants:
   - name: MAX_CONDITION_DEPTH
     title: 束の入れ子の上限
@@ -42,7 +40,6 @@ constants:
     value: '3'
     refs:
       - IF-3#constraints[照合条件]
-    status: planned
 functions:
   - name: parseCondition
     title: 照合条件の検査
@@ -93,7 +90,6 @@ functions:
         condition: '`{and: []}`、`{and: [{field: text, op: regex, values: [f]}]}`、`{and: [...], or: [...]}`、`{field: name, op: contains, values: [a]}`、`{field: text, op: contains, values: []}`、`{field: text, op: not_contains, values: [" "]}`、`{field: text, op: contains, values: [a], match: some}`、`{field: text, op: contains, values: [a], case_sensitive: yes}`、`{field: text, op: contains, values: [a], value: b}`、4 レイヤーの束'
         mock: なし
         expected: 'どれも ok が false。path が順に `inject_when.and`・`inject_when.and[0].op`・`inject_when`・`inject_when.field`・`inject_when.values`・`inject_when.values`・`inject_when.match`・`inject_when.case_sensitive`・`inject_when.value`・4 レイヤー目の束のパス'
-    status: planned
   - name: evaluateCondition
     title: 照合条件の評価
     kind: 関数
@@ -134,7 +130,6 @@ functions:
         condition: '本文「React と Python」。`and` に `contains [react]` と `not_contains [python]`、`or` に同じ 2 つ、`not` に `contains [python]`'
         mock: なし
         expected: false・true・false
-    status: planned
   - name: filterByCondition
     title: 照合条件での絞り込み
     kind: 関数
@@ -167,7 +162,6 @@ functions:
         condition: '本文「term-a と term-c を Python で」。term-a は照合条件なし、term-c は `not_contains [python]`'
         mock: なし
         expected: term-a だけ
-    status: planned
 tags:
   - name: topic:条件
     main: true
