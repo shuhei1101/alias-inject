@@ -518,27 +518,56 @@ test('test_handle_tool_call_when_record_conflicts_exhausted', async ($, on) => {
   expect(world.logs.filter((line) => line.to === 'debug').length).toBeGreaterThan(0)
 })
 
-// 引数の文字列も照合し、本文の無い結果でも引数だけを照合する（正常系）
+// Write・Edit は引数も結果の本文も照合せず、他のツールは本文の無い結果でも引数だけを照合する（正常系）
 test('test_handle_tool_call_when_written_content', async ($, on) => {
   // 準備
   const world = installToolWorld(on, { fs: makeFs(), settings: SETTINGS })
+  const writeAnswer = { result: 'r', text: 'File created' }
+  const editAnswer = { result: 'r', text: 'term-a を更新した' }
 
   // 実行
-  world.answer = { result: 'r', text: 'File created' }
+  world.answer = writeAnswer
   const written = await callTool($, { tool: 'Write', tool_use_id: 't1', file_path: '/repo/sample/note.md', content: 'term-a の説明' })
+  world.answer = editAnswer
+  const edited = await callTool($, {
+    tool: 'Edit',
+    tool_use_id: 't2',
+    file_path: '/repo/sample/note.md',
+    old_string: 'x',
+    new_string: 'term-a の説明',
+  })
   // 別のセッションで、本文の無い MCP の書き込みのツールを呼ぶ
   if (world.files !== undefined) world.files.sessionId = 's2'
   world.answer = { result: 'r' }
   const mcpWritten = await callTool($, { tool: 'mcp__x__write', tool_use_id: 't1', items: [{ body: 'term-b の説明' }] })
+  if (world.files !== undefined) world.files.sessionId = 's1'
 
   // 検証
-  expect(written.text).toBe('File created')
-  expect(written.context?.length).toBe(1)
-  expect(written.context?.[0]).toContain('Term-A')
+  expect(written).toEqual(writeAnswer)
+  expect(edited).toEqual(editAnswer)
   expect(mcpWritten.text).toBeUndefined()
   expect(mcpWritten.context?.length).toBe(1)
   expect(mcpWritten.context?.[0]).toContain('Term-B')
   expect(mcpWritten.context?.[0]).not.toContain('Term-A')
+  // 最初のセッションの記録は空のため、入力の送信で term-a の文脈が追加される
+  expect((await submit($, 'term-a とは')).context?.length).toBe(1)
+})
+
+// Write・Edit でも、結果の本文の変数参照の値の行は追加する（正常系）
+test('test_handle_tool_call_when_writing_tool_has_reference', async ($, on) => {
+  // 準備
+  const world = installToolWorld(on, { fs: makeFs(), settings: SETTINGS })
+  world.answer = { result: 'r', text: 'term-a と !{VALUE_A}' }
+  world.run = VALUE_A_RUN
+
+  // 実行
+  const result = await callTool($, { tool: 'Write', tool_use_id: 't1', file_path: '/repo/sample/note.md', content: '' })
+
+  // 検証
+  expect(result.context).toEqual([VALUE_A_LINE])
+  expect(transcriptLines(world.logs)).toEqual([])
+  // 記録に入っていないため、入力の送信で term-a の文脈が追加される
+  expect((await submit($, 'term-a とは')).context?.length).toBe(1)
 })
 
 // 初めて出た単語の文脈を user の行で追加し、チャンクと結果を変えない（正常系）

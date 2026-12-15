@@ -501,13 +501,13 @@ test('test_is_origin_allowed', () => {
   expect(userOnly).toEqual([true, false])
 })
 
-// origins を記載しないときはすべての出所が対象になる（正常系）
+// origins を記載しないときは通知を除くすべての出所が対象になる（正常系）
 test('test_is_origin_allowed_when_origins_null', () => {
   // 実行
   const results = (['composer', 'plugin', 'task-notification'] as const).map((kind) => isOriginAllowed(null, kind))
 
   // 検証
-  expect(results).toEqual([true, true, true])
+  expect(results).toEqual([true, true, false])
 })
 
 // show_added は真偽値だけを参照し、それ以外は既定の true（正常系）
