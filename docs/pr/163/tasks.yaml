@@ -34,7 +34,9 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-15T11:42:14.344403+00:00'
   - process: 単一ユースケース設計
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-15T11:57:17.208204+00:00'
   - process: モック作成
     status: skipped
     reason: 画面を持たない hooks モジュールの変更のため対象外
