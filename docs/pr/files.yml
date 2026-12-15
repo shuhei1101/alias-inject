@@ -928,3 +928,15 @@ files:
   tags:
   - topic:pr
   - pr:165
+- path: 165/要件.mark.md
+  name: 'PR #165 要件'
+  description: 'PR #165「実装済みの設計書の行から status: planned を除く」の要件（終了の条件・同じ型の箇所）を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:165
+- path: 165/プラグイン.mark.md
+  name: 'PR #165 プラグインの計画書'
+  description: 'PR #165「実装済みの設計書の行から status: planned を除く」のプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:165
