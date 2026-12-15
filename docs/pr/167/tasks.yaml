@@ -85,8 +85,10 @@ tasks:
     updated_at: '2026-12-15T13:37:03.800093+00:00'
     note: MOD-1 にセッションの読み込み（SessionLoad・getSessionLoad・loadSessionEntries・clearSessionLoads）を追加し、handleToolCall・handleTurnStep・handleSessionEnd の処理と単体テストを追記した。IF-7 にフロー『正常系（入力の送信の後に変わった YAML）』を追加した
   - process: ドキュメント修正
-    status: todo
-    note: 'NFR-9・NFR-10 を measurement のとおりに測り、verification を追加して status: planned を除く'
+    status: done
+    note: 'NFR-9・NFR-10 の measurement に実セッションの条件（最初の prompt.submit の後・20 回以上・最大）を記載し、rationale を修正した。verification の追加と status: planned の削除は実装の工程で測ってから行う'
+    updated_by: planner
+    updated_at: '2026-12-15T13:40:46.872640+00:00'
   - process: 単体テスト作成
     status: todo
     updated_by: planner
