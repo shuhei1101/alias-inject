@@ -1,5 +1,5 @@
 #!/bin/sh
-# 作業ツリーのプラグインを一時のフォルダへコピーし、既存のテストを除いて、このフォルダの *.measure.ts を 1 つずつ tests/measure/*.test.ts として置いて `claude plugin test` で流す
+# 作業ツリーのプラグインを一時のフォルダへコピーし、既存のテストを除いて、このフォルダの *.measure.ts を 1 つずつ tests/measure/*.test.ts として配置し、`claude plugin test` で実行する
 # 使い方: sh run.sh {リポジトリの直下}（省略したら作業ディレクトリ）
 set -eu
 root=$(cd "${1:-.}" && pwd)

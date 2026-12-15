@@ -1,4 +1,4 @@
-// NFR-9・NFR-10 の待ち時間を、テストの道具が hooks モジュールを読み込んだ環境で測る。run.sh がコピーの tests/measure/ へ置いて `claude plugin test` で流す
+// NFR-9・NFR-10 の待ち時間を、テストの道具が hooks モジュールを読み込んだ環境で測る。run.sh がコピーの tests/measure/ へ配置して `claude plugin test` で実行する
 import { describe, expect, mock, test } from 'claude-code/testing'
 import type { Engine } from 'claude-code/testing'
 import { callTool, installWorld, processAnswer } from '../unit/hooks/support/engine'
@@ -50,7 +50,7 @@ const summary = (label: string, cold: number, warm: number[]): string => {
   return `${label}: 1 回目 ${cold.toFixed(2)}ms / 2 回目以降 ${warm.length} 回 p50 ${percentile(sorted, 50).toFixed(2)}ms・p99 ${percentile(sorted, 99).toFixed(2)}ms・最大 ${(sorted.at(-1) ?? Number.NaN).toFixed(2)}ms`
 }
 
-// 1 回ごとに別のセッションで流し、記録済みの単語で追加が減らないようにする
+// 1 回ごとに別のセッションで実行し、記録済みの単語で追加が減らないようにする
 const sessionOf = (run: number): string => `measure-${run}`
 
 describe('NFR-9・NFR-10 の待ち時間', () => {
