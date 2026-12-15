@@ -22,7 +22,7 @@ import { groupSameName, renderAddedLine, selectEntries } from './lib/context'
 import type { Selection } from './lib/context'
 import { loadAliasEntries } from './lib/entry'
 import type { Entry } from './lib/entry'
-import { createFileCache, parseYaml, readCached } from './lib/loader'
+import { createFileCache, expandPatterns, parseYaml, readCached } from './lib/loader'
 import { findHits, sortByCount } from './lib/match'
 import type { Hit } from './lib/match'
 import { addRecorded, clearRecorded, recordIdOf } from './lib/record'
@@ -179,9 +179,11 @@ async function loadEntries(
     cwd: projectRoot,
   })
   const aliases = filterByScope({ aliases: sourced, cwd: projectRoot })
+  // 全ての行の patterns を、起点のフォルダをまとめた `find` で一度に展開する
+  const listed = await expandPatterns($, { patterns: aliases.flatMap((alias) => alias.patterns) })
   const entries: Entry[] = []
   for (const [index, alias] of aliases.entries()) {
-    const loaded = await loadAliasEntries($, alias, index)
+    const loaded = await loadAliasEntries($, alias, index, listed)
     for (const failure of loaded.failures) logDebug($, `照合から除外しました（${failure.path}）: ${failure.reason}`)
     entries.push(...loaded.entries)
   }

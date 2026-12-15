@@ -4,12 +4,12 @@ import type { AliasKey, ResolvedAlias } from './alias'
 import { ALIAS_TYPE_DEFINITIONS } from './alias-types'
 import type { AliasType, AliasTypeDefinition } from './alias-types'
 import {
+  type FileStamp,
   type YamlResult,
   FS_CONCURRENCY,
   createFileCache,
   createKeyedCache,
   readCached,
-  expandFiles,
   mapWithLimit,
   parseYaml,
 } from './loader'
@@ -262,11 +262,16 @@ async function readYaml(
   }
 }
 
-/** 行の `patterns` に該当する YAML を更新時刻が変わったものだけ再読み込みし、単語の一覧を返却する */
-export async function loadAliasEntries($: EngineInterface, alias: ResolvedAlias, aliasIndex: number): Promise<LoadedEntries> {
-  const stamps = new Map<string, { path: string; mtimeMs: number }>()
+/** 行の `patterns` に該当する YAML（`listed` の展開の結果）を更新時刻が変わったものだけ再読み込みし、単語の一覧を返却する */
+export async function loadAliasEntries(
+  $: EngineInterface,
+  alias: ResolvedAlias,
+  aliasIndex: number,
+  listed: Map<string, FileStamp[]>,
+): Promise<LoadedEntries> {
+  const stamps = new Map<string, FileStamp>()
   for (const pattern of alias.patterns) {
-    for (const stamp of await expandFiles($, { pattern })) stamps.set(stamp.path, stamp)
+    for (const stamp of listed.get(pattern) ?? []) stamps.set(stamp.path, stamp)
   }
   const files = [...stamps.values()].sort((a, b) => (a.path < b.path ? -1 : 1))
 
