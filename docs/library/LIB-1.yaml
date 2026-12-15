@@ -47,7 +47,7 @@ catalogs:
           - name: name
             type: string
             required: true
-            description: 環境変数の名前
+            description: 環境変数の名前。文字列のリテラルで指定する。変数や式で指定すると、hooks モジュールの読み込みが `$.env.get takes a literal name as its first argument, so the variables a module reads and writes can be listed` で失敗する（2.1.327 の `claude plugin test .` で確認）
         returns:
           - name: '-'
             type: Promise<string | undefined>
