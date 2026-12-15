@@ -133,7 +133,6 @@ functions:
         condition: hits が term-a（path が `/repo/knowledge/terms/term-a.yaml`）と term-b、`e` が `Write` と `Edit` で `file_path` が `/repo/knowledge/terms/term-a.yaml` の 2 通り
         mock: なし
         expected: どちらも term-a と term-b
-    status: planned
   - name: joinArgumentText
     title: 引数の文字列の連結
     kind: 関数

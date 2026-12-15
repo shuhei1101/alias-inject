@@ -68,3 +68,6 @@ scope_out:
   - item: Read・Bash・MCP のツールの結果の照合を止めること
     reason: ユーザーの回答で案 A に決定し、Read・Bash・MCP のツールの結果は今のまま照合する
     plan: none
+  - item: 'MOD-5 の `collectArgumentStrings`・`documentPathOf`・`joinArgumentText` の `status: planned`'
+    reason: 3 つとも `hooks/lib/tool.ts` に実装済みだが、この PR で変えた関数ではなく、#160 の対象の 4 行にも含まれない
+    plan: issue
