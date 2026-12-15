@@ -1161,38 +1161,6 @@ flows:
       - '`/repo/r/terms/` の YAML に `fs.read` が呼ばれていない'
       - テストの `on` の `ui.log` に `to` が `debug` の行が届いていない
     test: test_normal_when_source_scoped
-  - name: 正常系（作業場所の配信元）
-    summary: scope.read に該当しなくても、作業場所と同じ Git リポジトリの配信元の行は照合に使用する
-    setup:
-      - name: Mock
-        description: 配信元の scope で絞った行の正常系に加え、`$.session.root()` を `/repo/r/.claude/worktrees/feat-x` にする
-      - name: Git のファイル
-        description: '`/repo/r/.git/` をフォルダにし、`/repo/r/.claude/worktrees/feat-x/.git` を `gitdir: /repo/r/.git/worktrees/feat-x` のファイル、`/repo/r/.git/worktrees/feat-x/commondir` を `../..` のファイルにする'
-      - name: project-index の端末の設定
-        description: 配信元の scope で絞った行の正常系の `/repo/r` の行の `scope.read` を `/other/**` に替える。`/repo/knowledge` の行の `scope.read` は `/work/**` のまま
-      - name: 入力
-        description: 「term-a と term-r」
-    flow: |-
-      <!-- map -->
-
-      ```mermaid
-      sequenceDiagram
-        participant CC as Claude Code
-        participant IF as prompt.submit
-        participant FS as ファイル・settings
-
-        CC->>IF: term-a と term-r
-        IF->>FS: 作業場所と project-index.yaml のフォルダの .git を参照する
-        FS-->>IF: どちらも共通のフォルダが /repo/r/.git
-        IF->>IF: /repo/r の配信元を作業場所の配信元にして行を残す
-        IF->>IF: scope.read に該当しない /repo/knowledge の行を除外する
-        IF-->>CC: context に term-r
-      ```
-
-      <!-- /map -->
-    expected:
-      - 返る `context` に term-r があり、term-a が無い
-    test: test_normal_when_own_source
   - name: 正常系（同じ名前の文書）
     summary: 同じ名前の doc の文書を、作業場所の配信元か行の並びで先の 1 件にまとめ、組の全ての文書を記録する
     setup:
@@ -1460,11 +1428,11 @@ constraints:
     decided_by: CFG-1#settings[env.PROJECT_INDEX_CONFIG]
     notes: project-index と同じ順。`PROJECT_INDEX_CONFIG` が指すファイルを読み込めないときも既定のパスへ切り替えない。入力の送信ごとに再決定する
   - item: 配信元の絞り
-    constraint: '`repositories` の要素の `config` が、project-index の端末の設定のどれかの `sources[].config`（文字列か文字列の並び）に一致するリポジトリを、その配信元に対応づける。パスは先頭の `~` をホームに展開した絶対パスで比べる。対応づいたリポジトリの行は、作業場所（`$.session.root()`）が配信元の `scope.read` のどれかの glob に該当するか、その配信元が作業場所の配信元（制約『作業場所の配信元』）のときだけ照合に使用する。`scope.write` では判定しない。glob の書式は制約『作業場所の絞り』と同じ'
-    notes: 対応づかないリポジトリの行と設定ファイルの `aliases` の行は配信元で絞らない。`scope.read` が無い・空の配信元の行は、作業場所の配信元のときだけ使用する。`sources[].enabled` は参照しない。行の `scope.cwd` の絞りは配信元の絞りに重ねて適用する。該当しない行の YAML は読み込まない
+    constraint: '`repositories` の要素の `config` が、project-index の端末の設定のどれかの `sources[].config`（文字列か文字列の並び）に一致するリポジトリを、その配信元に対応づける。パスは先頭の `~` をホームに展開した絶対パスで比べる。対応づいたリポジトリの行は、作業場所（`$.session.root()`）が配信元の `scope.read` のどれかの glob に該当するときだけ照合に使用する。`scope.write` では判定しない。glob の書式は制約『作業場所の絞り』と同じ'
+    notes: 対応づかないリポジトリの行と設定ファイルの `aliases` の行は配信元で絞らない。`scope.read` が無い・空の配信元の行は使用しない。`sources[].enabled` は参照しない。行の `scope.cwd` の絞りは配信元の絞りに重ねて適用する。該当しない行の YAML は読み込まない
   - item: 作業場所の配信元
     constraint: 作業場所と、配信元の `project-index.yaml` のフォルダのそれぞれから上のフォルダへたどって最初に見つかる `.git` で Git の共通のフォルダを求め、両方が一致する配信元を作業場所の配信元にする。`.git` がフォルダならそのフォルダ、ファイルなら `gitdir:` の行が指すフォルダの `commondir` のファイルの値（相対パスは `gitdir:` のフォルダから解決）、`commondir` が無ければ `gitdir:` のフォルダを共通のフォルダにする。どちらかが Git の作業ツリーに含まれないときは、`project-index.yaml` のフォルダかその配下に作業場所があるときだけ作業場所の配信元にする
-    notes: worktree の作業場所でも、同じリポジトリの別の worktree の `project-index.yaml` の配信元を作業場所の配信元にする。`.git` を読み込めないときは Git の作業ツリーに含まれないものとして扱う。制約『同じ名前の文書』も同じ判定を使用する
+    notes: worktree の作業場所でも、同じリポジトリの別の worktree の `project-index.yaml` の配信元を作業場所の配信元にする。`.git` を読み込めないときは Git の作業ツリーに含まれないものとして扱う。制約『同じ名前の文書』で残す文書を選ぶときだけ使用し、配信元の絞りには使用しない
   - item: 同じ名前の文書
     constraint: '`alias_type` が doc の文書のうち、照合と照合条件で残った文書を、`name` の値を照合と同じ正規化でそろえた値でまとめる。2 件以上の組は、作業場所の配信元のリポジトリの文書を 1 件、無ければ照合する行の並び（`repositories` の並びの後に設定ファイルの `aliases`）で先の行の文書を 1 件残す。同じ行に 2 件以上あれば文書の並びで先の文書を残す。組の文書が 1 件でも記録済みなら組全体を追加しない。残した文書を追加したときは、組の全ての文書を記録に入れる'
     notes: 単語の数・文字数の上限は残した文書だけで数え、上限で除外した組はどの文書も記録に入れない。doc 以外の種類の文書はまとめない
