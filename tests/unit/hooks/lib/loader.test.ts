@@ -447,7 +447,7 @@ const expectedFiles = (fs: MemoryFs): Map<string, { path: string; mtimeMs: numbe
   ])
 }
 
-const FORMAT = '%y\t%T@\t%s\t%p\0'
+const FORMAT = '%y\\t%T@\\t%s\\t%p\\0'
 
 // 浅い起点と深い起点を `find` それぞれ 1 回で展開する（正常系）
 test('test_expand_patterns', async () => {

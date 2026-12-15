@@ -70,6 +70,8 @@ export type FakeEngine = {
 /** ファイル表の `find` の結果を、`$.process.run` の結果にする。`find` 以外のコマンドは例外 */
 export const runOnFiles = (fs: MemoryFs, argv: readonly string[]): ProcessRunResult => {
   if (argv[0] !== 'find') throw new Error(`ENOENT: ${argv[0] ?? ''}`)
+  // エンジンと同じく、NUL を含む引数は起動を断る
+  if (argv.some((arg) => arg.includes('\0'))) throw new Error('ERR_INVALID_ARG_VALUE')
   return { ...fs.find(argv), isStdoutTruncated: false, isStderrTruncated: false }
 }
 
