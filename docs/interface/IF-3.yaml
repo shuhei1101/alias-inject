@@ -267,7 +267,7 @@ flows:
       - name: Mock
         description: 正常系と同じ。`fs.read` の呼ばれたパスを記録する
       - name: 用語の YAML
-        description: 1 回目の入力の後に、term-a の YAML の `mtimeMs` を進めて `description` を書き換え、同じフォルダに term-c の YAML を追加する
+        description: 1 回目の入力の後に、term-a の YAML の `mtimeMs` を進めて `description` を書き換え、同じフォルダに term-c の YAML を追加してフォルダの `mtimeMs` を進める
       - name: 入力
         description: 1 回目「term-b とは」、2 回目「term-a と term-c」
     flow: |-
@@ -293,6 +293,7 @@ flows:
     expected:
       - 2 回目の返る `context` に、書き換え後の term-a の `description` と term-c が含まれる
       - 2 回目の入力で `fs.read` が呼ばれたのは term-a と term-c の YAML だけ（設定ファイルと term-b の YAML は再読み込みしていない）
+      - 2 回目の入力で `fs.list` が呼ばれたのは、`mtimeMs` を進めた用語の YAML のフォルダだけ
     test: test_normal_when_files_changed
   - name: 正常系（別のリポジトリの同じ ID）
     summary: 別のリポジトリが同じ行の id と文書の id を使用しても、両方を追加して記録する
@@ -1402,6 +1403,38 @@ flows:
       - 同じセッションで `origin.kind` が `composer` の「term-a とは」を送信すると、term-a の文脈が追加される（通知で記録されていない）
       - '`ui.log` に `to: "transcript"` の行が届かない'
     test: test_normal_when_task_notification
+  - name: 正常系（変わっていないファイル）
+    summary: 設定ファイル・YAML・フォルダの更新時刻が変わっていなければ、フォルダの一覧も参照もせずに前に組み立てた単語で照合する
+    setup:
+      - name: Mock
+        description: 正常系と同じ。`fs.list`・`fs.read` の呼ばれたパスを記録する
+      - name: 入力
+        description: 1 回目「term-b とは」、2 回目「term-a とは」
+        notes: 2 回の入力の間にファイルを変えない
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant CC as Claude Code
+        participant IF as prompt.submit
+        participant FS as ファイル・settings
+
+        CC->>IF: term-b とは
+        IF->>FS: 設定ファイル・フォルダの一覧・YAML を参照する
+        IF-->>CC: context に term-b
+        CC->>IF: term-a とは
+        IF->>FS: 設定ファイル・YAML・フォルダの mtimeMs を確認する
+        FS-->>IF: どれも変わっていない
+        IF->>IF: 前に組み立てた単語で照合する
+        IF-->>CC: context に term-a
+      ```
+
+      <!-- /map -->
+    expected:
+      - 2 回目の返る `context` に term-a が含まれる
+      - 2 回目の入力で `fs.list` と `fs.read` が呼ばれていない
+    test: test_normal_when_files_unchanged
 lead: 入力の文を設定の YAML の単語と照合し、初めて出た単語の引用の文脈を `context` に追加する `prompt.submit` の処理の入出力とフローを定め、入力への引用の文脈の追加を修正するときに参照する。
 idempotent: false
 side_effects: 追加した単語を `$.state` のセッションの記録に入れる。読み込んだ設定と単語の一覧をモジュールの中に持つ。文脈を追加した回は、追加した単語を `$.ui.log` で利用者の画面に 1 行表示する（`show_added` が false のときは表示しない）。ファイルへの書き込みと外への送信はしない
@@ -1503,7 +1536,7 @@ constraints:
     constraint: セッション ID（`$.session.id()`）ごとに、出所（`project-index.yaml` の絶対パスか設定ファイルの絶対パス）と行の `id` と文書の `id` の組で記録する。用語のやめた言い方は、その組にやめた言い方の値を加えた組で、用語とは別に記録する
     notes: 同じ文書をエイリアスで入力しても二度目は追加しない。別のリポジトリが同じ行の `id` と文書の `id` を使用しても、それぞれを追加する（`alias_type` が doc の同じ名前の文書は制約『同じ名前の文書』でまとめる）
   - item: 再読み込み
-    constraint: 入力の送信ごとに、照合の前に設定ファイル・project-index の端末の設定・`project-index.yaml`・`paths` に該当する YAML の `mtimeMs` とフォルダの一覧を確認し、変わったものだけ再読み込みする。同じ `project-index.yaml` を `global` と `projects` の両方が指すときは 1 回だけ参照する。読み込んだ設定と単語の一覧は、次の入力の送信まで同じセッションの [ツールの結果への引用の文脈の追加](id:IF-2) と [応答の文への引用の文脈の追加](id:IF-7) が使用する
+    constraint: 入力の送信ごとに、照合の前に設定ファイル・project-index の端末の設定・`project-index.yaml`・`paths` に該当する YAML と、一覧を取ったフォルダの `mtimeMs` を確認し、変わったものだけ再読み込みする。`mtimeMs` が変わっていないフォルダは前の一覧を使用し、`mtimeMs` が変わっていない YAML は前に組み立てた単語を使用する。同じ `project-index.yaml` を `global` と `projects` の両方が指すときは 1 回だけ参照する。読み込んだ設定と単語の一覧は、次の入力の送信まで同じセッションの [ツールの結果への引用の文脈の追加](id:IF-2) と [応答の文への引用の文脈の追加](id:IF-7) が使用する
   - item: 出所
     constraint: '`origin.kind` が `task-notification` の入力には `origins` によらず追加せず、記録にも入れない。それ以外の出所は、`origins` を記載しないときはすべての入力に追加する。記載したときは、`origins` に対応づかない出所の入力には追加しない'
     decided_by: CFG-1#settings[global.origins]
@@ -1540,6 +1573,10 @@ constraints:
   - item: 同じ名前の文書
     constraint: '`alias_type` が doc の文書のうち、照合と照合条件で残った文書を、`name` の値を照合と同じ正規化でそろえた値でまとめる。2 件以上の組は、作業場所の配信元のリポジトリの文書を 1 件、無ければ照合する行の並び（`repositories` の並びの後に設定ファイルの `aliases`）で先の行の文書を 1 件残す。同じ行に 2 件以上あれば文書の並びで先の文書を残す。組の文書が 1 件でも記録済みなら組全体を追加しない。残した文書を追加したときは、組の全ての文書を記録に入れる'
     notes: 単語の数・文字数の上限は残した文書だけで数え、上限で除外した組はどの文書も記録に入れない。doc 以外の種類の文書はまとめない
+  - item: 最初の処理時間
+    constraint: hooks モジュールを読み込んでから最初の入力の送信で増える待ち時間は、最初の入力の送信で増える待ち時間の決定値まで
+    decided_by: NFR-1#requirements[最初の入力の送信で増える待ち時間]
+    notes: 照合する全ての YAML のフォルダの一覧・参照・単語の組み立てをする。制約『処理時間』は 2 回目以降の入力の送信に適用する
 refs:
   - SC-3#
   - SC-6#

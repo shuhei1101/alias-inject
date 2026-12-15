@@ -39,15 +39,13 @@ requirements:
     external_constraint: 10000ms（`HookBudget.ms`。hooks モジュールの処理を待つ上限で、超えると hook が無かった扱いになる）
     source_kind: 実行基盤の制限
     value: '200'
-    rationale: 'PoC の実測で `prompt.submit` 全体が 20.6〜97.6ms（照合だけなら 単語 2,500 個でも p99.9 1.87ms）。実測の最大の 2 倍の余裕を持ち、体感で待ちを感じない値にする。照合する YAML が大きく増えたときは見直す'
+    rationale: 'PoC の実測で `prompt.submit` 全体が 20.6〜97.6ms（照合だけなら 単語 2,500 個でも p99.9 1.87ms）。実測の最大の 2 倍の余裕を持ち、体感で待ちを感じない値にする。照合する YAML が大きく増えたときは見直す。2 回目以降の入力の送信は、変わっていないフォルダとファイルの単語を前の読み込みから使用する（IF-3 の制約『再読み込み』）。全てのファイルを読み込む最初の入力の送信は、最初の入力の送信で増える待ち時間で別に定める'
     source: https://github.com/shuhei1101/alias-inject/pull/7#discussion_r4367912268
     unit: ms
-    measurement: 照合する YAML を持つ設定で `prompt.submit` を実行し、処理が始まってから返るまでの時間を測る
-    verification:
-      device: Windows 11 の WSL2（Linux）の端末
-      version: Claude Code 2.1.311
-      date: '2026-10-27'
-      result: 合格
+    measurement: 単語 2,500 を持つ用語の YAML（1 単語 1 ファイル）を照合する設定で、実セッション（`claude -p --plugin-dir`）の最初の `prompt.submit` の後に `prompt.submit` を 20 回以上実行し、処理が始まってから返るまでの時間の最大を測る
+    status: planned
+    refs:
+      - IF-3#constraints[処理時間]
   - id: NFR-4
     name: 1 回に追加する単語の上限
     english_name: max_items
@@ -142,6 +140,20 @@ requirements:
       version: Claude Code 2.1.347
       date: '2026-12-15'
       result: 合格
+  - id: NFR-11
+    name: 最初の入力の送信で増える待ち時間
+    english_name: added_latency_on_first_submit
+    category: 性能
+    external_constraint: 10000ms（`HookBudget.ms`。hooks モジュールの処理を待つ上限で、超えると hook が無かった扱いになる）
+    source_kind: 実行基盤の制限
+    value: 未確定
+    unit: ms
+    rationale: 'hooks モジュールを読み込んでから最初の入力の送信は、照合する全ての YAML のフォルダの一覧・参照・単語の組み立てをするため、2 回目以降より長い。単語 2,500 個（1 単語 1 ファイル）では単語の読み込みだけで 3,583ms かかった（PR #167 の実セッションの計測）。利用者が待てる時間をユーザーが決めると決定する'
+    measurement: 単語 2,500 を持つ用語の YAML（1 単語 1 ファイル）を照合する設定で、実セッション（`claude -p --plugin-dir`）を 5 回起動し、それぞれの最初の `prompt.submit` の処理が始まってから返るまでの時間の最大を測る
+    overflow: 10000ms を超えると Claude Code が hook が無かった扱いにし、その入力に文脈を追加しない
+    status: planned
+    refs:
+      - IF-3#constraints[処理時間]
 lead: 外部の制約から逆算した alias-inject の決定値（決まっていない項目は `未確定`）を定め、上限や待ち時間などの値を決める・変えるときに参照する。
 tags:
   - name: topic:非機能要件
