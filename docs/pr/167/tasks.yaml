@@ -50,10 +50,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-15T12:52:07.928679+00:00'
   - process: インターフェース定義設計
-    status: skipped
-    reason: インターフェースを変えない
+    status: done
     updated_by: planner
-    updated_at: '2026-12-15T12:52:07.928679+00:00'
+    updated_at: '2026-12-15T13:27:22.874018+00:00'
+    note: IF-2・IF-7 に制約『再読み込み』を追加し、IF-3 の制約『再読み込み』に読み込んだ結果を tool.call・turn.step が使用することを追記した。IF-2 にフロー『正常系（入力の送信の後に変わった YAML）』を追加した
   - process: エージェント・MCP サーバー設計
     status: skipped
     reason: エージェント・MCP サーバーを持たない
@@ -83,7 +83,7 @@ tasks:
     status: todo
     updated_by: planner
     updated_at: '2026-12-15T13:22:53.284178+00:00'
-    note: 単語の読み込み（hooks/lib/loader.ts）を、呼び出しのたびに全ファイルを stat しない方式にする（確認事項で案 A に決定）
+    note: handlers.ts で、prompt.submit が読み込んだ設定と単語の一覧をセッションごとに持ち、tool.call・turn.step がそれを使用する構成にする
   - process: ドキュメント修正
     status: todo
     note: 'NFR-9・NFR-10 を measurement のとおりに測り、verification を追加して status: planned を除く'
@@ -91,14 +91,14 @@ tasks:
     status: todo
     updated_by: planner
     updated_at: '2026-12-15T13:22:53.284178+00:00'
-    note: 単語の読み込みの変更の単体テスト
+    note: 読み込みをセッションごとに持つ処理の単体テスト
   - process: 実装
     status: todo
     updated_by: planner
     updated_at: '2026-12-15T13:22:53.284178+00:00'
-    note: 単語の読み込みを速くする
+    note: tool.call・turn.step が直前の prompt.submit の読み込みを使用する
   - process: 結合テスト作成
-    status: skipped
-    reason: 単語の読み込みの外から見た振る舞い（ファイルの追加・変更・削除を次の呼び出しで反映する）は変えず、既存の結合テストが確認する。待ち時間は docs/pr/167/ の計測のスクリプトで測る
+    status: todo
     updated_by: planner
-    updated_at: '2026-12-15T12:52:07.928679+00:00'
+    updated_at: '2026-12-15T13:27:22.874018+00:00'
+    note: IF-2 のフロー『正常系（入力の送信の後に変わった YAML）』の結合テスト
