@@ -17,10 +17,20 @@ data_models:
         description: 追加する文脈
       - name: keys
         type: string[]
-        description: 選んだ単語の記録のキー
+        description: 選んだ単語の記録のキー。同じ名前の文書の組から選んだときは、組の全ての文書のキー
       - name: entries
         type: Entry[]
         description: 選んだ単語（選んだ順）。利用者の画面に表示する行の組み立てに使用する
+  - name: HitGroup
+    title: 同じ名前の文書の組
+    container: hooks/lib/context.ts
+    usecase: 共通
+    role: DTO
+    summary: 名前をそろえた値が同じ doc の単語の組。doc 以外の単語は 1 件だけの組
+    properties:
+      - name: members
+        type: Hit[]
+        description: 組の単語（照合の結果の並びの順。1 件以上）
 functions:
   - name: entryKey
     title: 記録のキー
@@ -100,7 +110,7 @@ functions:
     kind: 関数
     container: hooks/lib/context.ts
     usecase: 共通
-    summary: 該当した単語から記録済みの単語を除き、単語の数と文字数の上限に収まる単語を選んで文脈にする
+    summary: 該当した単語の同じ名前の文書を 1 件にまとめ、記録済みの単語を除き、単語の数と文字数の上限に収まる単語を選んで文脈にする
     scope: public
     is_async: false
     args:
@@ -119,17 +129,24 @@ functions:
         required: true
         passing: keyword
         description: 実効の設定の見出しと上限
+      - name: ownOrigins
+        type: ReadonlySet<string>
+        required: true
+        passing: keyword
+        description: 作業場所の配信元の `project-index.yaml` のパス。同じ名前の文書の組から残す文書を選ぶときに使用する
     returns:
       type: Selection | null
       description: 選んだ単語の文脈とキー。1 つの単語も選ばないときは null
     process: |-
-      1. hits を順に確認して、記録のキーが recorded にある単語と、既に選んだ単語を飛ばす
-      2. その単語を加えて文脈を書式化し、文字数（コードポイントの数）が maxChars を超えるなら加えずに次へ進む
-      3. 選んだ単語が maxItems に達したら止める
-      4. 1 つの単語も選ばなければ null、選んだら最後に書式化した文脈と選んだ単語のキーと選んだ単語（選んだ順）を返却する
+      1. hits に同じ名前の文書の組分けを適用し、組を順に確認して、組のどれかの単語の記録のキーが recorded か既に選んだキーにある組を飛ばす
+      2. 組から残す単語を 1 つ選ぶ。origin が ownOrigins にある単語があればその中で、無ければ組の全ての単語の中で、aliasIndex・itemIndex の小さい順で先の単語を残す
+      3. 残す単語を加えて文脈を書式化し、文字数（コードポイントの数）が maxChars を超えるなら加えずに次の組へ進む
+      4. 加えたら、組の全ての単語の記録のキーを選んだキーに入れる。残した単語が maxItems に達したら止める
+      5. 1 つの単語も選ばなければ null、選んだら最後に書式化した文脈と選んだキーと残した単語（選んだ順）を返却する
     callees:
       - MOD-9#functions[entryKey]
       - MOD-9#functions[renderContext]
+      - MOD-9#functions[groupSameName]
     unit_tests:
       - name: test_select_entries
         case: 正常
@@ -161,6 +178,30 @@ functions:
         condition: hits が term-a・term-long（description が 500 文字）・term-b、maxChars が 300
         mock: なし
         expected: entries が term-a・term-b の順で、keys と同じ単語
+      - name: test_select_entries_when_same_name_documents
+        case: 正常
+        summary: 同じ名前の文書は作業場所の配信元の文書を残し、組の全てのキーを返却する
+        condition: hits が doc の DOC-A（origin `/a/project-index.yaml`・aliasIndex 0・word `doc-same`）・DOC-B（`/b/…`・aliasIndex 1・word `Doc-Same`）・DOC-C（`/c/…`・aliasIndex 2・word `doc-same`）。ownOrigins が `/b/project-index.yaml`
+        mock: なし
+        expected: entries が DOC-B だけで、keys が DOC-A・DOC-B・DOC-C の 3 つのキー
+      - name: test_select_entries_when_same_name_without_own
+        case: 正常
+        summary: 作業場所の配信元の文書が無ければ行の並び、同じ行なら文書の並びで先の文書を残す
+        condition: test_select_entries_when_same_name_documents の hits を DOC-C・DOC-B・DOC-A の順に並べ、ownOrigins が空。続けて、aliasIndex 0 の itemIndex 1 と 0 の同じ名前の doc をこの順に並べる
+        mock: なし
+        expected: 1 つ目の entries が DOC-A だけ。2 つ目の entries が itemIndex 0 の文書だけ
+      - name: test_select_entries_when_same_name_recorded
+        case: 正常
+        summary: 組の文書が 1 件でも記録済みなら組全体を飛ばす
+        condition: test_select_entries_when_same_name_documents の hits と ownOrigins。recorded に DOC-C のキー
+        mock: なし
+        expected: 'null'
+      - name: test_select_entries_when_same_name_over_char_limit
+        case: 正常
+        summary: 上限で除外した組はどの文書のキーも返却しない
+        condition: hits が term-a と、description が 500 文字の同じ名前の doc 2 件。maxChars が 300
+        mock: なし
+        expected: keys が term-a のキーだけ
   - name: renderAddedLine
     title: 表示する行の書式化
     kind: 関数
@@ -194,6 +235,42 @@ functions:
         condition: word が `旧エー`、id が term-a、avoid が `旧エー` の単語 1 つ
         mock: なし
         expected: '`旧エー（term-a）`'
+  - name: groupSameName
+    title: 同じ名前の文書の組分け
+    kind: 関数
+    container: hooks/lib/context.ts
+    usecase: 共通
+    summary: 照合の結果の doc の単語を、名前を照合と同じ正規化でそろえた値ごとの組にまとめる
+    scope: public
+    is_async: false
+    args:
+      - name: hits
+        type: Hit[]
+        required: true
+        passing: positional
+        description: 照合の結果（選ぶ順）
+    returns:
+      type: HitGroup[]
+      description: 組の並び。組の位置は、組の最初の単語が hits に出た位置
+    process: |-
+      1. hits を順に確認し、type が doc の単語は word に照合の正規化を適用した値をキーにして、同じキーの組の members の後ろに加える。そのキーの組が無ければ、組を並びの後ろに新規作成する
+      2. doc 以外の単語は、1 件だけの組を並びの後ろに作る
+      3. 組の並びを返却する
+    callees:
+      - MOD-10#functions[normalize]
+    unit_tests:
+      - name: test_group_same_name
+        case: 正常
+        summary: 名前をそろえた値が同じ doc を 1 つの組にし、最初に出た位置に並べる
+        condition: hits が doc の `Doc-Same`（origin a）・term の term-x・doc の `doc-same`（origin b）の順
+        mock: なし
+        expected: 2 つの組で、1 つ目の members が a・b の doc、2 つ目が term-x
+      - name: test_group_same_name_when_not_doc
+        case: 正常
+        summary: doc 以外の種類は同じ名前でもまとめない
+        condition: hits が別の origin の term の `term-a` 2 件
+        mock: なし
+        expected: 1 件ずつの 2 つの組
 tags:
   - name: topic:引用の文脈
     main: true
@@ -201,3 +278,8 @@ tags:
   - name: action:組み立て
   - name: topic:モジュール
   - name: tool:typescript
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | HitGroup・groupSameName | 同じ名前・重複の除外・`normalize`・dedupe | MOD-2 の dedupeAliases（設定の行の重複を除外する）、MOD-10 の normalize | 別に新規作成する。dedupeAliases は行を除外し、照合の結果の単語を組にする処理を持たない。名前のそろえ方は MOD-10 の normalize を使用する |

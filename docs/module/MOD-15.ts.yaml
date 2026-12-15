@@ -98,6 +98,19 @@ data_models:
       - name: match
         type: string
         description: プロジェクトの一致の条件
+  - name: ConfigLocation
+    title: 設定ファイルの場所
+    container: hooks/lib/config.ts
+    usecase: 共通
+    role: DTO
+    summary: 設定ファイルのパスを決める環境変数の名前と、既定のパスの `XDG_CONFIG_HOME` からの相対パス
+    properties:
+      - name: envName
+        type: string
+        description: ユーザースコープの settings の `env` と環境変数で参照するキー
+      - name: file
+        type: string
+        description: 既定のパスの、`XDG_CONFIG_HOME`（無ければ `~/.config`）からの相対パス
 enums:
   - name: OriginKey
     title: 対象にする出所
@@ -117,7 +130,7 @@ functions:
     kind: 関数
     container: hooks/lib/config.ts
     usecase: 共通
-    summary: ユーザースコープの settings の `env.ALIAS_INJECT_CONFIG`、環境変数 `ALIAS_INJECT_CONFIG`、既定のパスの順に設定ファイルのパスを決め、`~` を展開した絶対パスを返却する
+    summary: ユーザースコープの settings の `env` の値、同じ名前の環境変数、`XDG_CONFIG_HOME` の下の既定のパスの順に設定ファイルのパスを決め、`~` を展開した絶対パスを返却する
     scope: public
     is_async: true
     args:
@@ -126,14 +139,19 @@ functions:
         required: true
         passing: injected
         description: '`$.settings.read`・`$.env.get`・`$.fs.stat` を使用する'
+      - name: location
+        type: ConfigLocation
+        required: true
+        passing: keyword
+        description: パスを決める環境変数の名前と既定のパス。alias-inject の設定ファイルは CONFIG_LOCATION、project-index の端末の設定は SOURCE_SETTINGS_LOCATION
     returns:
       type: Promise<string | null>
-      description: 設定ファイルの絶対パス。`ALIAS_INJECT_CONFIG` が無く、既定のパスにファイルが無いときは null
+      description: 設定ファイルの絶対パス。location.envName の値が無く、既定のパスにファイルが無いときは null
     process: |-
-      1. `$.settings.read({ source: "user" })` の `env.ALIAS_INJECT_CONFIG` を取る
-      2. 文字列でない・前後の空白を除いて空のときは、`$.env.get("ALIAS_INJECT_CONFIG")` を取る
+      1. `$.settings.read({ source: "user" })` の `env` の、location.envName のキーの値を取る
+      2. 文字列でない・前後の空白を除いて空のときは、`$.env.get(location.envName)` を取る
       3. 2 の値も文字列でない・前後の空白を除いて空のときは値が無いものとし、1・2 のどちらかに値があれば、ホームの展開（`$.env.get("HOME")`）を適用して返却する（ファイルの有無は調べない）
-      4. `$.env.get("XDG_CONFIG_HOME")` が空でなければその値、空か値が無ければ `~/.config` を基準にして（値の末尾の `/` は取り除く）、ホームの展開を適用した `{基準}/alias-inject/settings.yaml` を既定のパスにする
+      4. `$.env.get("XDG_CONFIG_HOME")` が空でなければその値、空か値が無ければ `~/.config` を基準にして（値の末尾の `/` は取り除く）、ホームの展開を適用した `{基準}/{location.file}` を既定のパスにする
       5. `$.fs.stat` が既定のパスで例外になったら null を返却する。例外にならなければ既定のパスを返却する
     callees:
       - MOD-16#functions[expandHome]
@@ -175,6 +193,12 @@ functions:
         condition: '`env.ALIAS_INJECT_CONFIG` が無いファイルを指し、既定のパスにファイルがある'
         mock: 同上
         expected: '`env.ALIAS_INJECT_CONFIG` の値'
+      - name: test_read_config_path_when_other_location
+        case: 正常
+        summary: location の環境変数の名前と既定のパスで決める
+        condition: "location が `{ envName: 'PROJECT_INDEX_CONFIG', file: 'project-index/settings.yaml' }`。`env.PROJECT_INDEX_CONFIG` が `~/pi.yaml` の場合と、`env` にも環境変数にも値が無く `XDG_CONFIG_HOME` が `/xdg` で `/xdg/project-index/settings.yaml` がある場合。`HOME` が `/home/u`"
+        mock: 同上
+        expected: '`/home/u/pi.yaml` と `/xdg/project-index/settings.yaml`'
     notes:
       例外の扱い: '`$.fs.stat` はファイルが無いときも権限が無いときも例外になり、値で見分けられない。既定のパスは利用者が指定していないので、どちらも設定なしとして null を返却する'
       HOME が無いとき: '`$.env.get("HOME")` は値の有無に関わらず最初に取り、無ければ例外を投げる。例外は `loadSettings` の外側の `catch` で debug log に出るので、`ALIAS_INJECT_CONFIG` が無く既定のパスにも設定ファイルが無い場合でもログが出る例外になる'
@@ -510,3 +534,12 @@ notes:
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |
     | ScopeValues・parseScope | parseScope・既定値・DEFAULT_MAX_ITEMS・ORIGIN_KEYS・設定のキー | `config.ts` の手作業の `parseScope`・`parseRepositoryConfig`・既定値の定数・`ORIGIN_KEYS`、Config・ProjectConfig・Settings の同じキーの並び | 既存を広げる（手作業の検証と既定値・キーの並びを、設定ファイルのスキーマのキーごとの検証と `default` に置き換え、型は ScopeValues を共有する） |
+constants:
+  - name: CONFIG_LOCATION
+    title: 設定ファイルの場所
+    container: hooks/lib/config.ts
+    usecase: 共通
+    summary: alias-inject の設定ファイルのパスを決める環境変数の名前と既定のパス
+    value: "{ envName: 'ALIAS_INJECT_CONFIG', file: 'alias-inject/settings.yaml' }"
+    refs:
+      - CFG-1#settings[env.ALIAS_INJECT_CONFIG]

@@ -1,0 +1,378 @@
+id: MOD-21
+visibility: internal
+title: プラグイン / 配信元 / source.ts
+lead: project-index の端末の設定の `sources` から配信元の `config` と `scope.read` を取り出し、作業場所で参照するリポジトリの行の絞り込みと作業場所の配信元の判定を受け持ち、配信元での絞り方を修正するときに参照する。
+test_files:
+  - tests/unit/hooks/lib/source.test.ts
+constants:
+  - name: SOURCE_SETTINGS_LOCATION
+    title: project-index の端末の設定の場所
+    container: hooks/lib/source.ts
+    usecase: 共通
+    summary: project-index の端末の設定のパスを決める環境変数の名前と、既定のパスの `XDG_CONFIG_HOME` からの相対パス
+    value: "{ envName: 'PROJECT_INDEX_CONFIG', file: 'project-index/settings.yaml' }"
+    refs:
+      - IF-3#constraints[project-index の端末の設定のパス]
+      - CFG-1#settings[env.PROJECT_INDEX_CONFIG]
+data_models:
+  - name: SourceRow
+    title: 配信元の行
+    container: hooks/lib/source.ts
+    usecase: 共通
+    role: DTO
+    summary: '`sources` の 1 行から取り出した `config` と `scope.read`'
+    properties:
+      - name: configs
+        type: string[]
+        description: '`config`（文字列か文字列の並び）の各値の先頭の `~` をホームに展開したパス'
+      - name: readPatterns
+        type: string[]
+        description: '`scope.read` の各 glob の先頭の `~` をホームに展開したもの。`scope.read` が無い・空の行は空の並び'
+  - name: SourceSettings
+    title: 配信元の一覧
+    container: hooks/lib/source.ts
+    usecase: 共通
+    role: DTO
+    summary: project-index の端末の設定から取り出した配信元の行と、除外した行の理由
+    properties:
+      - name: sources
+        type: SourceRow[]
+        description: 型の誤りの無い `sources` の行（並びの順）
+      - name: warnings
+        type: string[]
+        description: '`config` か `scope.read` の型が誤っている行の理由。呼び出し元が debug log に出す'
+classes:
+  - name: SourceSettingsError
+    title: project-index の端末の設定の読み込みの失敗
+    container: hooks/lib/source.ts
+    usecase: 共通
+    summary: project-index の端末の設定が無い・読み込めない・書式が誤っていることを、パスと理由つきで伝える例外
+    inherits: Error
+    properties:
+      - name: path
+        type: string
+        description: 読み込めなかった端末の設定の絶対パス
+      - name: reason
+        type: string
+        description: 理由（`$.fs` の例外のメッセージ・YAML のパースの理由・書式の誤り）
+      - name: mtimeMs
+        type: number | undefined
+        description: 読み込めなかったときのファイルの更新時刻。`$.fs.stat` が例外になったときは undefined
+functions:
+  - name: parseSourceSettings
+    title: project-index の端末の設定の検証
+    kind: 関数
+    container: hooks/lib/source.ts
+    usecase: 共通
+    summary: project-index の端末の設定の文字列から、`sources` の各行の `config` と `scope.read` を取り出す
+    scope: public
+    is_async: false
+    args:
+      - name: text
+        type: string
+        required: true
+        passing: keyword
+        description: 端末の設定の文字列
+      - name: path
+        type: string
+        required: true
+        passing: keyword
+        description: 端末の設定の絶対パス（例外に添える）
+      - name: home
+        type: string
+        required: true
+        passing: keyword
+        description: ホームのパス
+    returns:
+      type: SourceSettings
+      description: 配信元の行と、除外した行の理由
+    exceptions:
+      - name: SourceSettingsError
+        condition: YAML のパースに失敗した、最上位がマッピングでも空でもない、`sources` が並びでない
+    process: |-
+      1. YAML のパースをし、`ok` が false なら理由で SourceSettingsError を投げる
+      2. 空の入力と `sources` を持たないマッピングは、行 0 件として返却する。最上位がマッピングでなければ SourceSettingsError を投げる
+      3. `sources` が並びでなければ SourceSettingsError を投げる
+      4. `sources` の各要素について、`config` が空でない文字列か、空でない文字列の並びでなければ、`sources[{位置}]: config が文字列でも文字列の並びでもありません` を warnings に入れて飛ばす
+      5. `scope` が無い・`scope.read` が無いときは readPatterns を空にする。`scope` がマッピングでない、または `scope.read` が文字列の並びでないときは、`sources[{位置}]: scope.read が文字列の並びではありません` を warnings に入れて飛ばす
+      6. configs と readPatterns の各値にホームの展開を適用し、行を並びの順に返却する。`enabled`・`scope.write` などの他のキーは参照しない
+    callees:
+      - MOD-16#functions[parseYaml]
+      - MOD-16#functions[expandHome]
+      - MOD-20#functions[isRecord]
+      - MOD-20#functions[isStringArray]
+    unit_tests:
+      - name: test_parse_source_settings
+        case: 正常
+        summary: config の文字列と並びの両方を取り出し、`~` を展開する
+        condition: "`sources` に `config: ~/r/project-index.yaml`・`scope.read: [~/r/**]` の行と、`config: [/a/project-index.yaml, /b/project-index.yaml]`・`scope.read: [/work/**]`・`scope.write: ['/**']` の行。home が `/home/u`"
+        mock: なし
+        expected: 1 行目が configs `[/home/u/r/project-index.yaml]`・readPatterns `[/home/u/r/**]`、2 行目が configs `[/a/project-index.yaml, /b/project-index.yaml]`・readPatterns `[/work/**]`。warnings が空
+      - name: test_parse_source_settings_when_scope_read_missing
+        case: 正常
+        summary: scope が無い・scope.read が無い・空の行は readPatterns を空にして残す
+        condition: "`scope` が無い行、`scope: {write: ['/**']}` の行、`scope.read: []` の行"
+        mock: なし
+        expected: 3 行とも readPatterns が空で、warnings が空
+      - name: test_parse_source_settings_when_row_invalid
+        case: 正常
+        summary: config・scope.read の型が誤っている行だけを除外して理由を返却する
+        condition: '`config` が無い行、`config: 1` の行、`scope.read: /work/**`（文字列）の行、正しい行の 4 行'
+        mock: なし
+        expected: sources が正しい行の 1 行だけで、warnings に `sources[0]`・`sources[1]`・`sources[2]` を含む 3 件
+      - name: test_parse_source_settings_when_empty
+        case: 正常
+        summary: 空の入力と sources を持たないマッピングは行 0 件
+        condition: '空文字、コメントだけ、`port: 8000`'
+        mock: なし
+        expected: どれも sources と warnings が空
+      - name: test_parse_source_settings_when_invalid
+        case: 異常
+        summary: 書式の誤り・最上位がマッピングでない・sources が並びでないときは例外
+        condition: '`sources: [`、`- a`、`sources: a` の 3 通り'
+        mock: なし
+        expected: どれも SourceSettingsError で、path が指定したパス
+        exception: SourceSettingsError
+  - name: loadSourceSettings
+    title: project-index の端末の設定の読み込み
+    kind: 関数
+    container: hooks/lib/source.ts
+    usecase: 共通
+    summary: project-index の端末の設定を更新時刻が変わったときだけ再読み込みし、配信元の行を返却する
+    scope: public
+    is_async: true
+    args:
+      - name: $
+        type: EngineInterface
+        required: true
+        passing: injected
+        description: '`$.fs.stat`・`$.fs.read` を使用する'
+      - name: path
+        type: string
+        required: true
+        passing: keyword
+        description: 端末の設定の絶対パス
+      - name: home
+        type: string
+        required: true
+        passing: keyword
+        description: ホームのパス
+    returns:
+      type: Promise<SourceSettings>
+      description: 配信元の行と、除外した行の理由。更新時刻が前回と同じなら前回と同じオブジェクト
+    exceptions:
+      - name: SourceSettingsError
+        condition: '`$.fs.stat`・`$.fs.read` が例外になった、または端末の設定の検証が例外になった'
+    process: |-
+      1. `$.fs.stat(path)` で更新時刻を取る。例外になったら、メッセージを理由にして mtimeMs が undefined の SourceSettingsError を投げる
+      2. モジュールの最上位で作ったキャッシュ（ファイルのキャッシュの作成）を指定したキャッシュを持つ読み込みで参照する。変換は project-index の端末の設定の検証
+      3. 2 が例外になったら、SourceSettingsError はその理由で、それ以外はメッセージを理由にして、1 の更新時刻を添えた SourceSettingsError を投げる
+    callees:
+      - MOD-16#functions[createFileCache]
+      - MOD-16#functions[readCached]
+      - MOD-21#functions[parseSourceSettings]
+    unit_tests:
+      - name: test_load_source_settings_when_unchanged
+        case: 正常
+        summary: 更新時刻が変わらなければ再読み込みしない
+        condition: 同じパスで 2 回呼び、2 回目の前に mtimeMs を変えない。続けて mtimeMs を進めて内容を書き換え、3 回目を呼ぶ
+        mock: テストの `on` で `fs.stat`・`fs.read` をメモリのファイル表から応答し、`fs.read` の呼ばれた回数を記録する
+        expected: 1 回目と 2 回目が同じオブジェクトで `fs.read` が 1 回。3 回目は書き換え後の行を返却し、`fs.read` が 2 回
+      - name: test_load_source_settings_when_missing
+        case: 異常
+        summary: ファイルが無いときはパスつきの例外
+        condition: ファイル表に無いパス
+        mock: 同上
+        expected: SourceSettingsError で、path が指定したパス、mtimeMs が undefined
+        exception: SourceSettingsError
+  - name: filterBySource
+    title: 配信元での絞り込み
+    kind: 関数
+    container: hooks/lib/source.ts
+    usecase: 共通
+    summary: 配信元に対応づいたリポジトリの行のうち、作業場所が配信元の `scope.read` のどの glob にも該当しない行を除外する
+    scope: public
+    is_async: false
+    args:
+      - name: aliases
+        type: readonly ResolvedAlias[]
+        required: true
+        passing: keyword
+        description: 参照する行（リポジトリの行と設定ファイルの `aliases` の行）
+      - name: sources
+        type: readonly SourceRow[]
+        required: true
+        passing: keyword
+        description: 配信元の行
+      - name: cwd
+        type: string
+        required: true
+        passing: keyword
+        description: 作業場所の絶対パス
+    returns:
+      type: ResolvedAlias[]
+      description: 残った行（並びの順）
+    process: |-
+      1. 各行の origin と一致する値を configs に持つ配信元の行を、sources の並びで最初の 1 行だけ探す
+      2. 見つからない行（対応づかないリポジトリの行と、設定ファイルの `aliases` の行）は残す
+      3. 見つかった行は、cwd がその配信元の readPatterns のどれかに glob の判定で該当するときだけ残す。readPatterns が空なら除外する
+    callees:
+      - MOD-16#functions[matchPathGlob]
+    unit_tests:
+      - name: test_filter_by_source
+        case: 正常
+        summary: scope.read に該当しない配信元の行だけを除外する
+        condition: origin が `/repo/k/project-index.yaml`（readPatterns `[/work/**]`）・`/repo/r/project-index.yaml`（readPatterns `[/repo/r/**]`）・`/repo/n/project-index.yaml`（配信元の行なし）・設定ファイルのパスの 4 行。cwd が `/work/task`
+        mock: なし
+        expected: '`/repo/k`・`/repo/n`・設定ファイルの行が残り、`/repo/r` の行だけが除外される'
+      - name: test_filter_by_source_when_scope_read_empty
+        case: 正常
+        summary: scope.read が空の配信元の行は除外する
+        condition: origin が readPatterns の空の配信元の configs にある行。cwd が `/work/task`
+        mock: なし
+        expected: 空の並び
+      - name: test_filter_by_source_when_first_source
+        case: 正常
+        summary: 同じ config を持つ配信元の行が 2 つあるときは並びで先の行で判定する
+        condition: configs に `/repo/k/project-index.yaml` を持つ行が readPatterns `[/other/**]`・`[/work/**]` の順に 2 行。cwd が `/work/task`
+        mock: なし
+        expected: 空の並び
+  - name: findGitCommonDir
+    title: Git の共通のフォルダの取得
+    kind: 関数
+    container: hooks/lib/source.ts
+    usecase: 共通
+    summary: フォルダから上のフォルダへたどって最初に見つかる `.git` から、worktree の間で共有する Git の共通のフォルダを求める
+    scope: public
+    is_async: true
+    args:
+      - name: $
+        type: EngineInterface
+        required: true
+        passing: injected
+        description: '`$.fs.stat`・`$.fs.read` を使用する'
+      - name: dir
+        type: string
+        required: true
+        passing: keyword
+        description: たどり始めるフォルダの絶対パス
+      - name: home
+        type: string
+        required: true
+        passing: keyword
+        description: ホームのパス（`gitdir:` と `commondir` の値の解決に使用する）
+    returns:
+      type: Promise<string | null>
+      description: 共通のフォルダの絶対パス。Git の作業ツリーに含まれない・`.git` を読み込めないときは null
+    process: |-
+      1. dir から `/` まで順に、`$.fs.stat('{フォルダ}/.git')` を呼ぶ。例外になったら 1 つ上のフォルダへ進み、`/` でも例外なら null を返却する
+      2. kind が dir ならそのパスを返却する。file でも dir でもなければ null を返却する
+      3. file なら `$.fs.read` で参照し、`gitdir:` で始まる最初の行の値を前後の空白を除いて取り、`.git` のあるフォルダを基準に解決する。読み込めない・行が無いときは null を返却する
+      4. `{gitdir}/commondir` を `$.fs.read` で参照し、前後の空白を除いた値を gitdir を基準に解決して返却する。読み込めない・値が空なら gitdir を返却する
+    callees:
+      - MOD-16#functions[parentDir]
+      - MOD-16#functions[resolvePath]
+    unit_tests:
+      - name: test_find_git_common_dir
+        case: 正常
+        summary: 上のフォルダの `.git` のフォルダを返却する
+        condition: '`/repo/a/.git` がフォルダ、dir が `/repo/a/docs/sub`'
+        mock: テストの `on` で `fs.stat`・`fs.read` をメモリのファイル表から応答する
+        expected: '`/repo/a/.git`'
+      - name: test_find_git_common_dir_when_worktree
+        case: 正常
+        summary: worktree の `.git` のファイルから commondir をたどる
+        condition: '`/repo/a/.claude/worktrees/x/.git` が `gitdir: /repo/a/.git/worktrees/x` のファイル、`/repo/a/.git/worktrees/x/commondir` が `../..`。dir が `/repo/a/.claude/worktrees/x`。続けて `gitdir:` が相対パス `../../../.git/worktrees/x` の場合'
+        mock: 同上
+        expected: どちらも `/repo/a/.git`
+      - name: test_find_git_common_dir_when_no_commondir
+        case: 正常
+        summary: commondir が無いときは gitdir のフォルダを返却する
+        condition: '`.git` のファイルが `gitdir: /g/sub` を指し、`/g/sub/commondir` が無い'
+        mock: 同上
+        expected: '`/g/sub`'
+      - name: test_find_git_common_dir_when_outside
+        case: 正常
+        summary: Git の作業ツリーに含まれない・`.git` を読み込めないときは null
+        condition: どのフォルダにも `.git` が無い、`.git` のファイルの `fs.read` が例外になる、`.git` のファイルに `gitdir:` の行が無いの 3 通り
+        mock: 同上
+        expected: どれも null
+  - name: findOwnOrigins
+    title: 作業場所の配信元の判定
+    kind: 関数
+    container: hooks/lib/source.ts
+    usecase: 共通
+    summary: '`project-index.yaml` のパスのうち、作業場所と同じリポジトリの配信元のものを返却する'
+    scope: public
+    is_async: true
+    args:
+      - name: $
+        type: EngineInterface
+        required: true
+        passing: injected
+        description: '`$.fs.stat`・`$.fs.read` を使用する'
+      - name: origins
+        type: readonly string[]
+        required: true
+        passing: keyword
+        description: 判定する `project-index.yaml` の絶対パス
+      - name: cwd
+        type: string
+        required: true
+        passing: keyword
+        description: 作業場所の絶対パス
+      - name: home
+        type: string
+        required: true
+        passing: keyword
+        description: ホームのパス
+    returns:
+      type: Promise<Set<string>>
+      description: 作業場所の配信元の `project-index.yaml` のパス
+    process: |-
+      1. origins が空なら空の集合を返却する（`$.fs` を呼ばない）
+      2. cwd の Git の共通のフォルダを取得する
+      3. 重なりを除いた各 origin について、そのフォルダの Git の共通のフォルダを取得する。両方が null でなければ、一致するときだけ集合に入れる
+      4. どちらかが null なら、cwd がその origin のフォルダか、その配下にあるときだけ集合に入れる
+    callees:
+      - MOD-21#functions[findGitCommonDir]
+      - MOD-16#functions[parentDir]
+    unit_tests:
+      - name: test_find_own_origins
+        case: 正常
+        summary: 同じリポジトリの別の worktree の配信元を作業場所の配信元にする
+        condition: origins が `/repo/a/.claude/worktrees/develop/project-index.yaml`・`/repo/b/.claude/worktrees/develop/project-index.yaml`。cwd が `/repo/b/.claude/worktrees/feat-x`。どの worktree の `.git` も各リポジトリの `.git/worktrees/{名前}` を指し、commondir が `../..`
+        mock: テストの `on` で `fs.stat`・`fs.read` をメモリのファイル表から応答する
+        expected: '`/repo/b/.claude/worktrees/develop/project-index.yaml` だけ'
+      - name: test_find_own_origins_when_outside_git
+        case: 正常
+        summary: どちらかが Git の作業ツリーに含まれないときは、フォルダの配下かで判定する
+        condition: '`.git` が無い。origins が `/s/project-index.yaml`・`/t/project-index.yaml`、cwd が `/s/docs`'
+        mock: 同上
+        expected: '`/s/project-index.yaml` だけ'
+      - name: test_find_own_origins_when_empty
+        case: 正常
+        summary: origins が空なら `$.fs` を呼ばない
+        condition: origins が空
+        mock: 同上。`fs.stat` の呼ばれた回数を記録する
+        expected: 空の集合で、`fs.stat` が呼ばれていない
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | 端末の設定のパスの取得 | 設定ファイルのパス・`XDG_CONFIG_HOME`・`readConfigPath` | MOD-15 の readConfigPath（`ALIAS_INJECT_CONFIG` 専用） | 既存を広げる。settings の env・環境変数・XDG の既定のパスの順に決める知識が同じなので、環境変数の名前と既定の相対パスを引数にし、SOURCE_SETTINGS_LOCATION で呼ぶ |
+    | SourceSettings・SourceRow・parseSourceSettings | `sources`・`scope.read`・端末の設定の検証・parseConfig | MOD-15 の parseConfig、MOD-6 の parseRepository | 別に新規作成する。読み込む設定ファイルとキーが違い、入力・出力が違う |
+    | loadSourceSettings・SourceSettingsError | 更新時刻のキャッシュ・readCached・RepositoryError | MOD-6 の loadRepositoryAliases・RepositoryError、MOD-16 の readCached | 別に新規作成する。stat と readCached で包む処理は loadRepositoryAliases と 2 か所目で、3 か所目ではない。キャッシュは MOD-16 の readCached を使用する |
+    | filterBySource | 作業場所の絞り・`scope`・filterByScope・matchPathGlob | MOD-2 の filterByScope、MOD-16 の matchPathGlob | 別に新規作成する。filterByScope は行の `scope.cwd` で絞り、配信元の `scope.read` との対応づけは持たない。glob の判定は matchPathGlob を使用する |
+    | findGitCommonDir・findOwnOrigins | `.git`・`gitdir`・`commondir`・`$.session.repo` | `$.session.repo()`（セッションの作業場所だけを返却し、任意のフォルダを判定できない） | 別に新規作成する。同じ役割の既存が無い |
+tags:
+  - name: topic:配信元
+    main: true
+  - name: topic:作業場所
+  - name: topic:設定ファイル
+  - name: action:読み込み
+  - name: action:判定
+  - name: topic:モジュール
+  - name: tool:typescript
+  - name: tool:project-index
+  - name: tool:git
