@@ -16,10 +16,11 @@ def replace_once(source: str, old: str, new: str) -> str:
 def patch(source: str, function: str, exclude: str, done: str, label: str) -> str:
     start = source.index(f'async function {function}(')
     head, body = source[:start], source[start:]
-    body = replace_once(body, '    const loaded = await loadSettings($)', '    const measureStart = performance.now()\n    const loaded = await loadSettings($)\n    const measureSettings = performance.now()')
-    old = f'    const hits = filterByCondition(findHits({function_text(function)}, await loadEntries($, loaded), {exclude}), {function_text(function)})'
+    body = replace_once(body, '    const load = await getSessionLoad($)', '    const measureStart = performance.now()\n    const load = await getSessionLoad($)')
+    body = replace_once(body, '    const loaded = await load.settings', '    const loaded = await load.settings\n    const measureSettings = performance.now()')
+    old = f'    const hits = filterByCondition(findHits({function_text(function)}, await loadSessionEntries($, load, loaded), {exclude}), {function_text(function)})'
     new = (
-        f'    const measureEntries = await loadEntries($, loaded)\n'
+        f'    const measureEntries = await loadSessionEntries($, load, loaded)\n'
         f'    const measureLoaded = performance.now()\n'
         f'    const measureFound = findHits({function_text(function)}, measureEntries, {exclude})\n'
         f'    const measureMatched = performance.now()\n'
