@@ -3,5 +3,23 @@ docs:
     new: false
     change: 'NFR-9・NFR-10 に measurement のとおりに測った `verification` を追加し、`status: planned` を除く'
     status: todo
+  - page: docs/interface/IF-2.yaml
+    new: false
+    change: 制約『再読み込み』を追加し、直前の prompt.submit が読み込んだ設定と単語の一覧で照合する。フロー『正常系（入力の送信の後に変わった YAML）』を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-15T13:28:05.035296+00:00'
+  - page: docs/interface/IF-7.yaml
+    new: false
+    change: 制約『再読み込み』を追加し、IF-2 と同じく直前の prompt.submit が読み込んだ設定と単語の一覧で照合する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-15T13:28:05.035296+00:00'
+  - page: docs/interface/IF-3.yaml
+    new: false
+    change: 制約『再読み込み』に、読み込んだ設定と単語の一覧を次の入力の送信まで tool.call・turn.step が使用することを追記する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-15T13:28:05.035296+00:00'
 scope_out: []
 use_cases: []
