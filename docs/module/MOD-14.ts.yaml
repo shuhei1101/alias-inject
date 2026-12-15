@@ -13,7 +13,6 @@ constants:
     value: '3'
     refs:
       - IF-2#constraints[記録の書き込みの再試行]
-    status: planned
 functions:
   - name: recordIdOf
     title: 記録の ID
@@ -45,7 +44,6 @@ functions:
         condition: s1 と agentId なし、s1 と `agent-1`、s1 と `agent-2`
         mock: なし
         expected: 1 つ目が `s1`、3 つとも異なる
-    status: planned
   - name: readRecorded
     title: 記録の読み込み
     kind: 関数
