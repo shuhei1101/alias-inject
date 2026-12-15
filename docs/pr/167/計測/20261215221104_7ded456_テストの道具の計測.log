@@ -1,0 +1,28 @@
+$ sh docs/pr/167/計測/run.sh .
+Linux 6.6.87.2-microsoft-standard-WSL2
+2.1.347 (Claude Code)
+Testing the mod in /tmp/alias-inject-measure-jUuTZ3
+handleToolCall（本文 100,000 文字）: 1 回目 233.72ms / 2 回目以降 10 回 p50 101.31ms・最大 110.60ms / 全て 233.7 102.6 99.9 110.6 103.0 101.3 101.7 96.4 97.8 102.4 100.9
+handleTurnStep（応答の文 20,000 文字）: 1 回目 193.29ms / 2 回目以降 10 回 p50 61.72ms・最大 77.73ms / 全て 193.3 60.0 65.7 61.7 59.0 65.1 77.7 63.6 57.3 59.2 67.5
+findHits（本文 100,000 文字）: 1 回目 61.26ms / 2 回目以降 10 回 p50 55.67ms・最大 60.32ms / 全て 61.3 59.8 54.0 59.5 60.3 59.9 52.7 55.7 56.0 54.4 53.5
+findHits（応答の文 20,000 文字）: 1 回目 10.76ms / 2 回目以降 10 回 p50 10.17ms・最大 10.47ms / 全て 10.8 10.2 10.0 10.2 10.1 10.2 10.0 10.1 10.5 10.2 10.2
+
+tests/measure/handler.test.ts:
+(pass) フックの処理そのものの時間 > handler_tool_call [1262.79ms]
+(pass) フックの処理そのものの時間 > handler_turn_step [838.61ms]
+(pass) フックの処理そのものの時間 > find_hits [751.63ms]
+
+ 3 pass
+ 0 fail
+Ran 3 tests across 1 file. [2.99s]
+Testing the mod in /tmp/alias-inject-measure-jUuTZ3
+tool.call: 1 回目 502.66ms / 2 回目以降 20 回 p50 111.45ms・p99 129.39ms・最大 129.39ms
+turn.step: 1 回目 427.64ms / 2 回目以降 20 回 p50 69.40ms・p99 83.95ms・最大 83.95ms
+
+tests/measure/latency.test.ts:
+(pass) NFR-9・NFR-10 の待ち時間 > measure_tool_call [2867.84ms]
+(pass) NFR-9・NFR-10 の待ち時間 > measure_turn_step [1932.05ms]
+
+ 2 pass
+ 0 fail
+Ran 2 tests across 1 file. [4.90s]

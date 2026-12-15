@@ -95,13 +95,16 @@ async function loadRepositories(
   return aliases
 }
 
-// 設定ファイルを読み込み、実効の設定を組み立てる。設定ファイルのパスが無いとき、読み込めない設定のときは null
-async function loadSettings($: EngineInterface): Promise<{
+// 設定の読み込みが返却する実効の設定と、単語の読み込みと照合が使用する値
+type LoadedSettings = {
   settings: Settings
   schema: Record<string, unknown>
   home: string
   projectRoot: string
-} | null> {
+}
+
+// 設定ファイルを読み込み、実効の設定を組み立てる。設定ファイルのパスが無いとき、読み込めない設定のときは null
+async function loadSettings($: EngineInterface): Promise<LoadedSettings | null> {
   const configPath = await readConfigPath($, { location: CONFIG_LOCATION })
   if (configPath === null) return null
 
@@ -185,6 +188,47 @@ async function loadEntries(
   return entries
 }
 
+// 入力の送信が読み込んだ設定と単語の一覧。次の入力の送信まで、同じセッションのツールの呼び出しと応答の照合が使用する
+type SessionLoad = {
+  settings: Promise<LoadedSettings | null>
+  entries: Promise<Entry[]> | undefined
+}
+
+// セッションの読み込み。キーは `$.session.id()`
+const sessionLoads = new Map<string, SessionLoad>()
+
+/** 単体テスト・結合テストで、テストごとにセッションの読み込みを空に戻す */
+export const clearSessionLoads = (): void => {
+  sessionLoads.clear()
+}
+
+// 設定の読み込みを始めた要素をセッションの読み込みに登録する。例外で終わったら、置き換えられていなければ削除する
+function registerSessionLoad($: EngineInterface, sessionId: string): SessionLoad {
+  const load: SessionLoad = { settings: loadSettings($), entries: undefined }
+  sessionLoads.set(sessionId, load)
+  load.settings.catch(() => {
+    if (sessionLoads.get(sessionId) === load) sessionLoads.delete(sessionId)
+  })
+  return load
+}
+
+// 同じセッションで直前の入力の送信が登録した読み込みを返却し、無ければ設定を読み込んで登録する
+async function getSessionLoad($: EngineInterface): Promise<SessionLoad> {
+  const sessionId = await $.session.id()
+  return sessionLoads.get(sessionId) ?? registerSessionLoad($, sessionId)
+}
+
+// セッションの読み込みの単語の一覧を返却し、無ければ読み込んでその要素に登録する。例外で終わったら削除する
+function loadSessionEntries($: EngineInterface, load: SessionLoad, loaded: LoadedSettings): Promise<Entry[]> {
+  if (load.entries !== undefined) return load.entries
+  const entries = loadEntries($, loaded)
+  load.entries = entries
+  entries.catch(() => {
+    if (load.entries === entries) load.entries = undefined
+  })
+  return entries
+}
+
 // 同じ名前の文書が 2 件以上ある組の出所のうち、作業場所の配信元のもの
 async function findOwnOriginsOfGroups($: EngineInterface, hits: Hit[], { home, cwd }: { home: string; cwd: string }): Promise<Set<string>> {
   const origins = groupSameName(hits)
@@ -234,14 +278,17 @@ export async function handlePromptSubmit(
   let selection: Selection | null
   let settings: Settings
   try {
-    const loaded = await loadSettings($)
+    // 読み込みはセッションの要素を置き換えて登録し、次の入力の送信までツールの呼び出しと応答の照合が使用する
+    const sessionId = await $.session.id()
+    const load = registerSessionLoad($, sessionId)
+    const loaded = await load.settings
     if (loaded === null) return next(e)
     settings = loaded.settings
     if (!settings.enabled || !isOriginAllowed(settings.origins, e.origin.kind)) return next(e)
 
-    const hits = filterByCondition(findHits(e.text, await loadEntries($, loaded), settings.exclude), e.text)
+    const hits = filterByCondition(findHits(e.text, await loadSessionEntries($, load, loaded), settings.exclude), e.text)
     const recordId = recordIdOf({
-      sessionId: await $.session.id(),
+      sessionId,
       agentId: undefined,
     })
     selection = await addSelected($, hits, loaded, recordId)
@@ -275,6 +322,7 @@ export async function handleSessionEnd(
   next: Next<SessionEndInput, SessionEndResult>,
 ): Promise<SessionEndResult> {
   if (e.reason === 'clear') await clearRecorded($, e.sessionId)
+  sessionLoads.delete(e.sessionId)
   return next(e)
 }
 
@@ -284,12 +332,13 @@ const WRITING_TOOLS = new Set(['Write', 'Edit'])
 // ツールの結果の本文と引数を照合し、その会話で初めて出た単語の引用の文脈を返却する。追加しないときは null
 async function quoteToolResult($: EngineInterface, e: ToolCallInput, text: string): Promise<string | null> {
   try {
-    const loaded = await loadSettings($)
+    const load = await getSessionLoad($)
+    const loaded = await load.settings
     if (loaded === null) return null
     const { settings, home } = loaded
     if (!settings.enabled || WRITING_TOOLS.has(e.tool) || settings.exclude_tools.includes(e.tool)) return null
 
-    const hits = filterByCondition(findHits(text, await loadEntries($, loaded), settings.exclude), text)
+    const hits = filterByCondition(findHits(text, await loadSessionEntries($, load, loaded), settings.exclude), text)
     const remaining = excludeReadingDocuments(sortByCount(hits), { e, home })
     const recordId = recordIdOf({
       sessionId: await $.session.id(),
@@ -348,10 +397,11 @@ export async function handleToolCall(
 // 応答の文を照合し、その会話で初めて出た単語の引用の文脈を会話に追加して、追加した単語を利用者の画面に表示する
 async function quoteAnswer($: EngineInterface, e: TurnStepInput, answer: string): Promise<void> {
   try {
-    const loaded = await loadSettings($)
+    const load = await getSessionLoad($)
+    const loaded = await load.settings
     if (loaded === null || !loaded.settings.enabled) return
 
-    const hits = filterByCondition(findHits(answer, await loadEntries($, loaded), loaded.settings.exclude), answer)
+    const hits = filterByCondition(findHits(answer, await loadSessionEntries($, load, loaded), loaded.settings.exclude), answer)
     const recordId = recordIdOf({
       sessionId: await $.session.id(),
       agentId: e.agentId,

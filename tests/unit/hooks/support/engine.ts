@@ -1,6 +1,7 @@
 import type { EngineInterface, On, ProcessRunResult, Settings, ToolCallInput, ToolCallResult } from 'claude-code'
 import { mock } from 'claude-code/testing'
 import type { Engine } from 'claude-code/testing'
+import { clearSessionLoads } from '../../../../hooks/handlers'
 import { MemoryFs } from './memory-fs'
 
 /** 既定のホーム */
@@ -134,6 +135,8 @@ export type World = {
 /** エンジンの代わりに、プラグインが呼ぶ `$` の呼び出しを応答する処理をテストの `on` へ登録する */
 export const installWorld = (on: On, options: WorldOptions): World => {
   const { fs } = options
+  // 前のテストのセッションの読み込みを残さない
+  clearSessionLoads()
   const world: World = { logs: [], sessionId: options.sessionId ?? 's1', compactResult: { messages: [COMPACTED_MESSAGE] } }
 
   mock.env(on, { HOME: options.home ?? HOME, ...options.env })
@@ -224,6 +227,7 @@ export type ToolWorld = {
 
 /** ツールの結果と子プロセスの応答をテストの `on` へ登録する。応答はテストの途中で書き換えられる。`options` を指定すると設定ファイルと YAML のファイル表も登録し、指定しないと設定ファイルのパスの無い settings を返却する */
 export const installToolWorld = (on: On, options?: WorldOptions): ToolWorld => {
+  clearSessionLoads()
   const fileWorld = options === undefined ? undefined : installWorld(on, options)
   const world: ToolWorld = {
     answer: { result: 'r' },

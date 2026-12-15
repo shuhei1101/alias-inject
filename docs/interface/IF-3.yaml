@@ -1503,7 +1503,7 @@ constraints:
     constraint: セッション ID（`$.session.id()`）ごとに、出所（`project-index.yaml` の絶対パスか設定ファイルの絶対パス）と行の `id` と文書の `id` の組で記録する。用語のやめた言い方は、その組にやめた言い方の値を加えた組で、用語とは別に記録する
     notes: 同じ文書をエイリアスで入力しても二度目は追加しない。別のリポジトリが同じ行の `id` と文書の `id` を使用しても、それぞれを追加する（`alias_type` が doc の同じ名前の文書は制約『同じ名前の文書』でまとめる）
   - item: 再読み込み
-    constraint: 入力の送信ごとに、照合の前に設定ファイル・project-index の端末の設定・`project-index.yaml`・`paths` に該当する YAML の `mtimeMs` とフォルダの一覧を確認し、変わったものだけ再読み込みする。同じ `project-index.yaml` を `global` と `projects` の両方が指すときは 1 回だけ参照する
+    constraint: 入力の送信ごとに、照合の前に設定ファイル・project-index の端末の設定・`project-index.yaml`・`paths` に該当する YAML の `mtimeMs` とフォルダの一覧を確認し、変わったものだけ再読み込みする。同じ `project-index.yaml` を `global` と `projects` の両方が指すときは 1 回だけ参照する。読み込んだ設定と単語の一覧は、次の入力の送信まで同じセッションの [ツールの結果への引用の文脈の追加](id:IF-2) と [応答の文への引用の文脈の追加](id:IF-7) が使用する
   - item: 出所
     constraint: '`origin.kind` が `task-notification` の入力には `origins` によらず追加せず、記録にも入れない。それ以外の出所は、`origins` を記載しないときはすべての入力に追加する。記載したときは、`origins` に対応づかない出所の入力には追加しない'
     decided_by: CFG-1#settings[global.origins]

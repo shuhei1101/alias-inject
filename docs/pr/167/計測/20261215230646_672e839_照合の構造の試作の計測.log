@@ -1,0 +1,9 @@
+$ node docs/pr/167/計測/matcher.measure.mjs 30
+node v24.14.0、単語 2500 個（keys 2 つ）、30 回。照合の結果は全ての回で今の方式と一致した
+buildMatcher n=30 p50=1.91ms max=8.09ms
+照合の構造の走査（100000） n=30 p50=0.94ms max=2.39ms
+今の indexOf（100000） n=30 p50=47.16ms max=59.12ms
+照合の構造の走査（20000） n=30 p50=0.22ms max=0.55ms
+今の indexOf（20000） n=30 p50=9.38ms max=12.86ms
+照合の構造の走査（short） n=30 p50=0.02ms max=0.05ms
+今の indexOf（short） n=30 p50=0.14ms max=7.82ms

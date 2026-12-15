@@ -116,11 +116,15 @@ requirements:
     source_kind: 実行基盤の制限
     value: '200'
     unit: ms
-    rationale: 照合と設定の読み込みは `prompt.submit` と同じで、入力の送信で増える待ち時間と同じ値に統一する。ツールの結果は入力より長いため、長い本文で測る。変数参照の値を取得する子プロセスの待ち（上限 20ms）を含む
-    measurement: 単語 2,500 を持つ用語の YAML を照合する設定で、本文 100,000 文字で単語を 20 種類含む結果を返却する `tool.call` を実行し、`next(e)` が返ってからフックが返るまでの時間を測る
+    rationale: 照合は `prompt.submit` と同じで、設定と単語は直前の `prompt.submit` が読み込んだものを使用する（IF-2 の制約『再読み込み』）。入力の送信で増える待ち時間と同じ値に統一する。ツールの結果は入力より長いため、長い本文で測る。変数参照の値を取得する子プロセスの待ち（上限 20ms）を含む
+    measurement: 単語 2,500 を持つ用語の YAML を照合する設定で、実セッション（`claude -p --plugin-dir`）の最初の `prompt.submit` の後に、本文 100,000 文字で単語を 20 種類含む結果を返却する `tool.call` を 20 回以上実行し、`next(e)` が返ってからフックが返るまでの時間の最大を測る
     refs:
       - IF-2#constraints[処理時間]
-    status: planned
+    verification:
+      device: Windows 11 の WSL2（Linux）の端末
+      version: Claude Code 2.1.347
+      date: '2026-12-15'
+      result: 合格
   - id: NFR-10
     name: モデルへの要求ごとに増える待ち時間
     english_name: added_latency_on_turn_step
@@ -129,11 +133,15 @@ requirements:
     source_kind: 実行基盤の制限
     value: '200'
     unit: ms
-    rationale: 照合と設定の読み込みは `prompt.submit`・`tool.call` と同じで、入力の送信とツールの呼び出しで増える待ち時間と同じ値に統一する。照合は応答を読み切った後に 1 回だけ行い、`$.session.append` の 1 回の呼び出しを含む
-    measurement: 単語 2,500 を持つ用語の YAML を照合する設定で、`answer` が 20,000 文字で単語を 20 種類含む `turn.step` を実行し、`next(e)` を読み切ってからフックが返るまでの時間を測る
+    rationale: 照合は `prompt.submit`・`tool.call` と同じで、設定と単語は直前の `prompt.submit` が読み込んだものを使用する（IF-7 の制約『再読み込み』）。入力の送信とツールの呼び出しで増える待ち時間と同じ値に統一する。照合は応答を読み切った後に 1 回だけ行い、`$.session.append` の 1 回の呼び出しを含む
+    measurement: 単語 2,500 を持つ用語の YAML を照合する設定で、実セッション（`claude -p --plugin-dir`）の最初の `prompt.submit` の後に、`answer` が 20,000 文字で単語を 20 種類含む `turn.step` を 20 回以上実行し、`next(e)` を読み切ってからフックが返るまでの時間の最大を測る
     refs:
       - IF-7#constraints[処理時間]
-    status: planned
+    verification:
+      device: Windows 11 の WSL2（Linux）の端末
+      version: Claude Code 2.1.347
+      date: '2026-12-15'
+      result: 合格
 lead: 外部の制約から逆算した alias-inject の決定値（決まっていない項目は `未確定`）を定め、上限や待ち時間などの値を決める・変えるときに参照する。
 tags:
   - name: topic:非機能要件

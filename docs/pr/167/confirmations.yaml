@@ -1,0 +1,7 @@
+confirmations:
+  - topic: NFR-9・NFR-10 の待ち時間が決定値 200ms を超えたときの扱い
+    decision: 'この作業 PR で単語の読み込みを速くし、測り直して 200ms 以下にしてから verification を記載して status: planned を除く（推奨案 A）'
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit: 5a70ccb73a50dbba5828b80aaa52af5a085d15cc
+    thread: https://github.com/shuhei1101/alias-inject/pull/167#discussion_r4930031067

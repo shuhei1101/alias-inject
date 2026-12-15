@@ -1,0 +1,123 @@
+$ MEASURE_DEBUG_COPY=/tmp/pr167/debug-5.log sh docs/pr/167/計測/run-session.sh . 25（hooks/handlers.ts・hooks/lib/match.ts は commit 9133504）
+Linux 6.6.87.2-microsoft-standard-WSL2
+2.1.347 (Claude Code)
+負荷平均（前） 9.89 13.05 15.51 8/2044 86902（CPU 8 個）
+負荷平均（後） 7.76 11.83 14.93 6/1967 92347
+done
+alias-inject-measure-5mveuH/data/.claude/settings.json
+alias-inject-measure-5mveuH/data/.claude/settings.local.json
+alias-inject-measure-5mveuH is one plugin: .claude-plugin at its top marks it
+alias-inject-measure-5mveuH/hooks/hooks.json
+alias-inject-measure-5mveuH/data/.claude/settings.json
+alias-inject-measure-5mveuH/data/.claude/settings.local.json
+alias-inject-measure-5mveuH/data/.claude/settings.json
+alias-inject-measure-5mveuH/data/.claude/settings.local.json
+alias-inject-measure-5mveuH/data/.claude/settings.json
+alias-inject-measure-5mveuH/data/.claude/settings.local.json
+alias-inject-measure-5mveuH/data for /tmp/alias-inject-measure-5mveuH/data/.claude to appear
+alias-inject-measure-entries files=2500 expandFiles=160.68ms read=1677.75ms buildEntries=72.09ms
+alias-inject-measure-detail prompt.submit findHits=29.28ms
+alias-inject-measure-5mveuH-data that waited for this answer are flushed: the folder is not there yet
+alias-inject-measure-detail turn.step settings=1.13ms entries=0.02ms findHits=1.95ms after=19.05ms
+alias-inject-measure turn.step 22.76ms replaced=true
+alias-inject-measure-detail tool.call settings=0.35ms entries=0.01ms findHits=21.79ms after=1.93ms
+alias-inject-measure tool.call 25.00ms added=1
+alias-inject-measure-detail turn.step settings=0.28ms entries=0.00ms findHits=1.99ms after=2.98ms
+alias-inject-measure turn.step 5.53ms replaced=true
+alias-inject-measure-detail tool.call settings=0.26ms entries=0.01ms findHits=8.84ms after=1.91ms
+alias-inject-measure tool.call 11.16ms added=1
+alias-inject-measure-detail turn.step settings=0.33ms entries=0.00ms findHits=1.91ms after=2.91ms
+alias-inject-measure turn.step 5.32ms replaced=true
+alias-inject-measure-detail tool.call settings=0.26ms entries=0.00ms findHits=9.06ms after=1.69ms
+alias-inject-measure tool.call 11.14ms added=1
+alias-inject-measure-detail turn.step settings=0.25ms entries=0.00ms findHits=1.86ms after=2.39ms
+alias-inject-measure turn.step 4.70ms replaced=true
+alias-inject-measure-detail tool.call settings=0.21ms entries=0.01ms findHits=10.27ms after=3.20ms
+alias-inject-measure tool.call 13.86ms added=1
+alias-inject-measure-detail turn.step settings=0.22ms entries=0.00ms findHits=1.99ms after=2.26ms
+alias-inject-measure turn.step 4.74ms replaced=true
+alias-inject-measure-detail tool.call settings=0.29ms entries=0.01ms findHits=8.95ms after=2.04ms
+alias-inject-measure tool.call 11.39ms added=1
+alias-inject-measure-detail turn.step settings=0.25ms entries=0.01ms findHits=2.92ms after=3.56ms
+alias-inject-measure turn.step 6.93ms replaced=true
+alias-inject-measure-detail tool.call settings=0.25ms entries=0.54ms findHits=9.50ms after=2.16ms
+alias-inject-measure tool.call 12.56ms added=1
+alias-inject-measure-detail turn.step settings=3.13ms entries=0.00ms findHits=8.51ms after=11.81ms
+alias-inject-measure turn.step 23.63ms replaced=true
+alias-inject-measure-detail tool.call settings=0.26ms entries=0.00ms findHits=10.69ms after=2.22ms
+alias-inject-measure tool.call 13.31ms added=1
+alias-inject-measure-detail turn.step settings=5.95ms entries=0.00ms findHits=1.96ms after=8.06ms
+alias-inject-measure turn.step 16.24ms replaced=true
+alias-inject-measure-detail tool.call settings=0.81ms entries=0.01ms findHits=15.40ms after=3.39ms
+alias-inject-measure tool.call 20.46ms added=1
+alias-inject-measure-detail turn.step settings=0.82ms entries=0.00ms findHits=2.64ms after=3.29ms
+alias-inject-measure turn.step 7.01ms replaced=true
+alias-inject-measure-detail tool.call settings=0.25ms entries=0.00ms findHits=9.71ms after=2.24ms
+alias-inject-measure tool.call 12.34ms added=1
+alias-inject-measure-detail turn.step settings=0.22ms entries=0.00ms findHits=2.69ms after=2.71ms
+alias-inject-measure turn.step 5.85ms replaced=true
+alias-inject-measure-detail tool.call settings=0.89ms entries=0.00ms findHits=12.94ms after=3.80ms
+alias-inject-measure tool.call 17.80ms added=1
+alias-inject-measure-detail turn.step settings=0.24ms entries=0.00ms findHits=1.86ms after=2.46ms
+alias-inject-measure turn.step 4.80ms replaced=true
+alias-inject-measure-detail tool.call settings=0.21ms entries=0.00ms findHits=10.74ms after=2.39ms
+alias-inject-measure tool.call 13.47ms added=1
+alias-inject-measure-detail turn.step settings=0.25ms entries=0.00ms findHits=2.41ms after=2.47ms
+alias-inject-measure turn.step 5.38ms replaced=true
+alias-inject-measure-detail tool.call settings=0.18ms entries=0.00ms findHits=8.91ms after=2.05ms
+alias-inject-measure tool.call 11.27ms added=1
+alias-inject-measure-detail turn.step settings=0.24ms entries=0.00ms findHits=1.89ms after=3.22ms
+alias-inject-measure turn.step 5.55ms replaced=true
+alias-inject-measure-detail tool.call settings=0.20ms entries=0.00ms findHits=10.03ms after=2.32ms
+alias-inject-measure tool.call 12.67ms added=1
+alias-inject-measure-detail turn.step settings=0.21ms entries=0.00ms findHits=1.89ms after=2.77ms
+alias-inject-measure turn.step 5.06ms replaced=true
+alias-inject-measure-detail tool.call settings=0.21ms entries=0.00ms findHits=9.01ms after=2.59ms
+alias-inject-measure tool.call 11.92ms added=1
+alias-inject-measure-detail turn.step settings=0.23ms entries=0.00ms findHits=1.85ms after=2.75ms
+alias-inject-measure turn.step 5.56ms replaced=true
+alias-inject-measure-detail tool.call settings=0.22ms entries=0.00ms findHits=9.29ms after=2.24ms
+alias-inject-measure tool.call 12.02ms added=1
+alias-inject-measure-detail turn.step settings=0.27ms entries=0.01ms findHits=1.93ms after=3.07ms
+alias-inject-measure turn.step 5.46ms replaced=true
+alias-inject-measure-detail tool.call settings=0.24ms entries=0.00ms findHits=10.92ms after=2.38ms
+alias-inject-measure tool.call 14.18ms added=1
+alias-inject-measure-detail turn.step settings=0.22ms entries=0.00ms findHits=1.91ms after=4.23ms
+alias-inject-measure turn.step 6.63ms replaced=true
+alias-inject-measure-detail tool.call settings=0.34ms entries=0.01ms findHits=9.91ms after=3.06ms
+alias-inject-measure tool.call 13.45ms added=1
+alias-inject-measure-detail turn.step settings=1.74ms entries=0.01ms findHits=3.17ms after=9.57ms
+alias-inject-measure turn.step 14.73ms replaced=true
+alias-inject-measure-detail tool.call settings=0.18ms entries=0.00ms findHits=24.78ms after=7.53ms
+alias-inject-measure tool.call 32.63ms added=1
+alias-inject-measure-detail turn.step settings=3.14ms entries=0.00ms findHits=23.67ms after=15.62ms
+alias-inject-measure turn.step 43.23ms replaced=true
+alias-inject-measure-detail tool.call settings=0.22ms entries=0.00ms findHits=12.25ms after=2.52ms
+alias-inject-measure tool.call 15.13ms added=1
+alias-inject-measure-detail turn.step settings=0.28ms entries=0.00ms findHits=2.08ms after=3.96ms
+alias-inject-measure turn.step 6.55ms replaced=true
+alias-inject-measure-detail tool.call settings=0.24ms entries=0.00ms findHits=10.28ms after=7.31ms
+alias-inject-measure tool.call 17.97ms added=1
+alias-inject-measure-detail turn.step settings=0.20ms entries=0.00ms findHits=1.83ms after=3.50ms
+alias-inject-measure turn.step 5.75ms replaced=true
+alias-inject-measure-detail tool.call settings=0.25ms entries=0.00ms findHits=9.45ms after=3.05ms
+alias-inject-measure tool.call 12.93ms added=1
+alias-inject-measure-detail turn.step settings=0.17ms entries=0.00ms findHits=3.11ms after=2.81ms
+alias-inject-measure turn.step 6.47ms replaced=true
+alias-inject-measure-detail tool.call settings=0.26ms entries=0.00ms findHits=8.96ms after=2.63ms
+alias-inject-measure tool.call 12.01ms added=1
+alias-inject-measure-detail turn.step settings=0.22ms entries=0.00ms findHits=2.49ms after=4.82ms
+alias-inject-measure turn.step 7.69ms replaced=true
+alias-inject-measure-detail tool.call settings=0.26ms entries=0.00ms findHits=9.75ms after=3.46ms
+alias-inject-measure tool.call 13.60ms added=1
+alias-inject-measure-detail turn.step settings=0.18ms entries=0.00ms findHits=2.12ms after=2.80ms
+alias-inject-measure turn.step 5.45ms replaced=true
+alias-inject-measure-detail tool.call settings=0.22ms entries=0.00ms findHits=9.66ms after=3.49ms
+alias-inject-measure tool.call 13.50ms added=1
+alias-inject-measure-detail turn.step settings=2.29ms entries=0.00ms findHits=2.02ms after=10.22ms
+alias-inject-measure turn.step 16.58ms replaced=true
+alias-inject-measure-detail tool.call settings=0.24ms entries=0.00ms findHits=10.53ms after=4.25ms
+alias-inject-measure tool.call 15.14ms added=1
+alias-inject-measure-detail turn.step settings=0.27ms entries=0.00ms findHits=1.93ms after=3.96ms
+alias-inject-measure turn.step 6.36ms replaced=true
+exit=0

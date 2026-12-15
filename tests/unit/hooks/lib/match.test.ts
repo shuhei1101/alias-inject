@@ -101,6 +101,45 @@ test('test_find_hits_when_no_match', () => {
   expect(hits).toEqual([])
 })
 
+// 重なって出る key と、別の key の中に出る key も数える（正常系）
+test('test_find_hits_when_overlapping', () => {
+  // 準備
+  const aa = makeEntry('aa', 'ああ', ['ああ'])
+  const reviewThread = makeEntry('review-thread', 'レビュースレッド', ['レビュースレッド'])
+  const thread = makeEntry('thread', 'スレッド', ['スレッド'], 1)
+
+  // 実行
+  const aaHits = findHits('あああ', [aa], [])
+  const threadHits = findHits('レビュースレッド', [reviewThread, thread], [])
+
+  // 検証
+  expect(aaHits.map((hit) => [hit.position, hit.count])).toEqual([[0, 2]])
+  expect(threadHits.map((hit) => [hit.entry.id, hit.position])).toEqual([
+    ['review-thread', 0],
+    ['thread', 4],
+  ])
+})
+
+// 同じ単語の一覧の配列では同じ結果を返却し、別の配列では新規の単語も照合する（正常系）
+test('test_find_hits_when_entries_replaced', () => {
+  // 準備
+  const termA = makeEntry('term-a', 'Term-A', ['term-a'])
+  const termB = makeEntry('term-b', 'Term-B', ['term-b'], 1)
+  const termC = makeEntry('term-c', 'Term-C', ['term-c'], 2)
+  const entries = [termA, termB]
+  const text = 'term-a と term-c'
+
+  // 実行
+  const first = findHits(text, entries, [])
+  const second = findHits(text, entries, [])
+  const replaced = findHits(text, [termA, termB, termC], [])
+
+  // 検証
+  expect(first.map((hit) => hit.entry.id)).toEqual(['term-a'])
+  expect(second.map((hit) => hit.entry.id)).toEqual(['term-a'])
+  expect(replaced.map((hit) => hit.entry.id)).toEqual(['term-a', 'term-c'])
+})
+
 // 出た回数の多い単語が先、同じ回数なら先に出た単語が先になる（正常系）
 test('test_sort_by_count', () => {
   // 準備

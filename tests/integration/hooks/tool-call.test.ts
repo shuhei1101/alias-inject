@@ -16,6 +16,7 @@ import {
   SOURCE_SETTINGS_PATH,
   TERMS_DIR,
   TERM_C_WITH_CONDITION,
+  termYaml,
   makeConfig,
   makeCwdScopedFs,
   makeFs,
@@ -570,5 +571,29 @@ describe('ツールの結果への引用の文脈の追加', () => {
     expect(context).toContain('id: term-a')
     expect(context).toContain('id: term-n')
     expect(context).not.toContain('term-r')
+  })
+
+  // 入力の送信の後に増えた YAML の単語は、次の入力の送信までツールの結果で照合しない（正常系）
+  test('test_normal_when_yaml_changed_after_submit', async ($, on) => {
+    // 準備
+    const fs = makeFs()
+    const world = installToolWorld(on, { fs, settings: SETTINGS })
+    await submit($, 'こんにちは')
+    fs.write(`${TERMS_DIR}/term-c.yaml`, termYaml({ id: 'term-c', name: 'Term-C' }))
+    world.answer = { result: 'r', text: 'term-a と term-c', context: ['other'] }
+    const listsBeforeFirst = fs.lists.length
+
+    // 実行
+    const first = await callTool($, readInput())
+    const listsInFirst = fs.lists.length - listsBeforeFirst
+    await submit($, '次へ')
+    const second = await callTool($, readInput())
+
+    // 検証
+    const firstContext = first.context?.[1] ?? ''
+    expect(firstContext).toContain('Term-A')
+    expect(firstContext).not.toContain('Term-C')
+    expect(listsInFirst).toBe(0)
+    expect(second.context?.[1] ?? '').toContain('Term-C')
   })
 })

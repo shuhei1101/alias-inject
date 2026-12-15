@@ -52,6 +52,8 @@ functions:
 
       2〜6 の設定の読み込み、8・9 の単語の読み込み、11 の作業場所の配信元の判定と単語の選択は、handleToolCall と共有する内部の関数に配置する
 
+      2〜6 の設定の読み込みと 8・9 の単語の読み込みは、セッションの読み込みの Map の `$.session.id()` の要素を置き換えて登録し、次の入力の送信まで handleToolCall と handleTurnStep が使用する。1 で返却したときは要素を変えない
+
       6・8 の warnings は、同じ読み込みの結果（設定ファイルは検証した設定、リポジトリは取り出した行）について同じ文言を 1 回だけ出す。再読み込みして結果が変われば、また出す
     callees:
       - MOD-15#functions[readConfigPath]
@@ -207,7 +209,7 @@ functions:
     summary: '`/clear` でセッションが終わったとき、そのセッションの記録を消去する'
     scope: public
     is_async: true
-    side_effects: '`$.state` の終わったセッションの記録を空にする'
+    side_effects: '`$.state` の終わったセッションの記録を空にする。終わったセッションの読み込みをセッションの読み込みの Map から削除する'
     inherits: IF-1#
     args:
       - name: $
@@ -230,7 +232,8 @@ functions:
       description: '`next(e)` の結果そのまま'
     process: |-
       1. `e.reason` が `clear` なら `e.sessionId` の記録の消去をする
-      2. `next(e)` を返却する
+      2. `e.reason` によらず、セッションの読み込みの Map から `e.sessionId` の要素を削除する
+      3. `next(e)` を返却する
     callees:
       - MOD-14#functions[clearRecorded]
     unit_tests:
@@ -240,6 +243,12 @@ functions:
         condition: '`$.session.id()` が s1。s1 と s2 の記録に term-a を入れ、`sessionId` が s2 で `reason` が `prompt_input_exit` と `clear`'
         mock: なし（`claude-code/testing` の `test` の `$.state`）
         expected: '`prompt_input_exit` では s2 に term-a が残り、`clear` では s2 だけが空になって s1 に term-a が残る'
+      - name: test_handle_session_end_clears_load
+        case: 正常
+        summary: 終わったセッションの読み込みを削除し、次のツールの呼び出しで再読み込みする
+        condition: '`$.session.id()` が s1。入力「こんにちは」を送信した後に term-c の YAML を追加し、`sessionId` が s1 で `reason` が `prompt_input_exit` の終了を送信する。続けて `next` の `text` が「term-c」のツールの呼び出しをする'
+        mock: test_handle_tool_call_when_skipped と同じファイル表
+        expected: ツールの呼び出しの返る `context` が term-c の文脈
   - name: handleToolCall
     title: ツールの結果への引用の文脈の追加
     container: hooks/handlers.ts
@@ -272,9 +281,9 @@ functions:
     process: |-
       1. `r = await next(e)`
       2. `r.deny` があるか、`r.isError` が true なら `r` を返却する。照合する本文は、`r.text`（文字列のとき）と引数の文字列の連結のうち空でないものをこの順に改行でつないだものにする。照合する本文が空なら引用の文脈を追加しない（7 へ進む）
-      3. 設定の読み込みをする（handlePromptSubmit の 2〜6 と同じ）。設定ファイルのパスが null・読み込めない設定のときは引用の文脈を追加しない（7 へ進む）
+      3. セッションの読み込みの取得をし、その設定を参照する。設定ファイルのパスが null・読み込めない設定のときは引用の文脈を追加しない（7 へ進む）
       4. enabled が false か、`e.tool` が `Write`・`Edit` か、`e.tool` が実効の設定の exclude_tools のどれかと完全に一致するときは引用の文脈を追加しない（7 へ進む）。origins では絞らない
-      5. 単語の読み込みをし（handlePromptSubmit の 8・9 と同じ）、照合する本文と照合して、照合する本文での照合条件での絞り込み・出た回数の順の並べ替え・参照している文書の除外（home は `$.env.get('HOME')`）を適用する
+      5. セッションの単語の一覧の取得をし、照合する本文と照合して、照合する本文での照合条件での絞り込み・出た回数の順の並べ替え・参照している文書の除外（home は `$.env.get('HOME')`）を適用する
       6. handlePromptSubmit の 11 と同じく作業場所の配信元の判定をし、記録への追加を、recordId を記録の ID（sessionId は `$.session.id()`、agentId は `e.agentId`）、select を記録済みのキーでの単語の選択（ownOrigins は判定の結果）にして呼び、結果の text を引用の文脈にする。結果が null でなければ、追加した単語の表示を実行する
       7. 3〜6 で想定しない例外（RecordConflictError を含む）が起きたら、理由を debug log に出し、引用の文脈を追加せずに続ける
       8. `r.text` が文字列で、`r.text` の変数参照の名前の検出が空でなければ、`$.process.run(['env', '-0'], { timeoutMs: VARIABLE_REFERENCE_TIMEOUT_MS })` を呼ぶ。`exitCode` が 0 なら env の出力の分割と値の行の組み立てをする。`exitCode` が 0 以外なら終了コードを、例外（起動できない・待ちの上限の超過を含む）なら理由を debug log に出し、値の行を追加しない
@@ -297,6 +306,8 @@ functions:
       - MOD-1#functions[showAdded]
       - MOD-9#functions[groupSameName]
       - MOD-21#functions[findOwnOrigins]
+      - MOD-1#functions[getSessionLoad]
+      - MOD-1#functions[loadSessionEntries]
     unit_tests:
       - name: test_handle_tool_call_when_context_given
         case: 正常
@@ -364,6 +375,24 @@ functions:
         condition: 設定ファイルと term-a の YAML がある。`e.tool` が `Write`、`next` が `text` が「term-a と !{VALUE_A}」の結果を返却する
         mock: test_handle_tool_call_when_skipped と同じファイル表。`process.run` は test_handle_tool_call_when_context_given と同じ
         expected: "返る `context` が `['変数参照の値: !{VALUE_A} = value-a']` だけで、記録が空。transcript の行が届かない"
+      - name: test_handle_tool_call_uses_submit_load
+        case: 正常
+        summary: 直前の入力の送信が読み込んだ単語の一覧で照合し、ファイルの一覧を確認しない
+        condition: 設定ファイルと term-a の YAML がある。入力「こんにちは」を送信した後に term-c の YAML を追加し、`next` の `text` が「term-a と term-c」の呼び出しをする。続けて入力「次へ」を送信し、同じ呼び出しをもう 1 回する
+        mock: test_handle_tool_call_when_skipped と同じ。`fs.list` の呼ばれた回数を記録する
+        expected: 1 回目の返る `context` が term-a の文脈だけで、1 回目の間に `fs.list` が呼ばれていない。2 回目の返る `context` が term-c の文脈
+      - name: test_handle_tool_call_when_not_submitted
+        case: 正常
+        summary: そのセッションで入力の送信が無ければ読み込み、結果を次の呼び出しで使用する
+        condition: 設定ファイルと term-a の YAML がある。入力を送信せず、`next` の `text` が「term-a」の呼び出しと「説明」の呼び出しを続けてする
+        mock: test_handle_tool_call_uses_submit_load と同じ
+        expected: 1 回目の返る `context` が term-a の文脈。`fs.list` は 1 回目の間だけ呼ばれ、2 回目の間に呼ばれていない
+      - name: test_handle_tool_call_when_submit_config_unreadable
+        case: 異常
+        summary: 直前の入力の送信が設定を読み込めなかったときは、次の入力の送信まで引用の文脈を追加しない
+        condition: 設定ファイルが YAML として解釈できない。入力「こんにちは」を送信した後に設定ファイルを正しい内容に戻し、`next` の `text` が「term-a」の呼び出しをする。続けて入力「次へ」を送信し、同じ呼び出しをもう 1 回する
+        mock: test_handle_tool_call_when_skipped と同じ
+        expected: 1 回目は返る結果が `next` の結果のまま。2 回目の返る `context` が term-a の文脈
   - name: handleTurnStep
     title: 応答の文への引用の文脈の追加
     kind: フック
@@ -396,9 +425,9 @@ functions:
     process: |-
       1. `r = yield* next(e)` でチャンクをそのまま送信し、結果を受け取る
       2. `r.answer` が空か文字列でなければ `r` を返却する
-      3. 設定の読み込みをする（handlePromptSubmit の 2〜6 と同じ）。設定ファイルのパスが null・読み込めない設定のときは `r` を返却する
+      3. セッションの読み込みの取得をし、その設定を参照する。設定ファイルのパスが null・読み込めない設定のときは `r` を返却する
       4. enabled が false なら `r` を返却する。origins と exclude_tools では絞らない
-      5. 単語の読み込みをし（handlePromptSubmit の 8・9 と同じ）、`r.answer` と照合して、`r.answer` での照合条件での絞り込み・出た回数の順の並べ替えを適用する
+      5. セッションの単語の一覧の取得をし、`r.answer` と照合して、`r.answer` での照合条件での絞り込み・出た回数の順の並べ替えを適用する
       6. handlePromptSubmit の 11 と同じく作業場所の配信元の判定をし、記録への追加を、recordId を記録の ID（sessionId は `$.session.id()`、agentId は `e.agentId`）、select を記録済みのキーでの単語の選択（ownOrigins は判定の結果）にして呼ぶ。結果が null なら `r` を返却する
       7. `$.session.append({ message: { type: 'user', content: [{ type: 'text', text: selection.text }] } })` を呼ぶ。`e.agentId` があれば `agentId` を付ける。結果に `deny` があれば理由を debug log に出し、表示せずに 9 へ進む。`deny` が無ければ、追加した単語の表示を selection と実効の設定で呼ぶ
       8. 3〜7 で想定しない例外（RecordConflictError を含む）が起きたら、理由を debug log に出す
@@ -413,6 +442,8 @@ functions:
       - MOD-1#functions[showAdded]
       - MOD-9#functions[groupSameName]
       - MOD-21#functions[findOwnOrigins]
+      - MOD-1#functions[getSessionLoad]
+      - MOD-1#functions[loadSessionEntries]
     unit_tests:
       - name: test_handle_turn_step
         case: 正常
@@ -450,6 +481,12 @@ functions:
         condition: '`global.show_added` が false、入力は test_handle_turn_step と同じ'
         mock: test_handle_turn_step_shows_added と同じ
         expected: 追加された行が 1 行で、transcript の行が届かない
+      - name: test_handle_turn_step_uses_submit_load
+        case: 正常
+        summary: 直前の入力の送信が読み込んだ単語の一覧で照合し、ファイルの一覧を確認しない
+        condition: 設定ファイルと term-a の YAML がある。入力「こんにちは」を送信した後に term-c の YAML を追加し、`answer` が「term-a と term-c」の要求をする。続けて入力「次へ」を送信し、同じ要求をもう 1 回する
+        mock: test_handle_turn_step と同じ。`fs.list` の呼ばれた回数を記録する
+        expected: 1 回目に追加された行の本文に term-a があり term-c が無く、1 回目の間に `fs.list` が呼ばれていない。2 回目に追加された行の本文に term-c がある
   - name: showAdded
     title: 追加した単語の表示
     kind: 関数
@@ -493,6 +530,86 @@ functions:
         condition: 入力「term-a とは」
         mock: '`ui.log` が `to: transcript` の呼び出しで失敗を返す（Claude Code が受け止める）'
         expected: 返る `context` に term-a の文脈があり、続けて同じ入力を送信すると返る `context` が空（term-a が記録に入っている）
+  - name: getSessionLoad
+    title: セッションの読み込みの取得
+    kind: 関数
+    container: hooks/handlers.ts
+    usecase: ツールの結果への引用の文脈の追加
+    summary: 同じセッションで直前の入力の送信が登録した読み込みを返却し、無ければ設定を読み込んで登録する
+    scope: internal
+    is_async: true
+    side_effects: セッションの読み込みの Map に要素を登録する
+    args:
+      - name: $
+        type: EngineInterface
+        required: true
+        passing: positional
+        description: エンジンから受け取る
+    returns:
+      type: Promise<SessionLoad>
+      description: そのセッションの読み込み
+    process: |-
+      1. `$.session.id()` の要素がセッションの読み込みの Map にあれば返却する
+      2. 無ければ、`settings` を設定の読み込み（handlePromptSubmit の 2〜6 と同じ）の Promise にした要素を登録して返却する。Promise が例外で終わったら、その要素が Map に残っていれば削除する
+
+      並列の呼び出しは同じ要素の Promise を待ち、設定を 1 回だけ読み込む
+    callees:
+      - MOD-15#functions[readConfigPath]
+      - MOD-15#functions[parseConfig]
+      - MOD-15#functions[resolveSettings]
+      - MOD-16#functions[readCached]
+  - name: loadSessionEntries
+    title: セッションの単語の一覧の取得
+    kind: 関数
+    container: hooks/handlers.ts
+    usecase: ツールの結果への引用の文脈の追加
+    summary: セッションの読み込みの単語の一覧を返却し、無ければ読み込んでその要素に登録する
+    scope: internal
+    is_async: true
+    side_effects: セッションの読み込みの要素に `entries` を登録する。読み込めない YAML を debug log に出す
+    args:
+      - name: $
+        type: EngineInterface
+        required: true
+        passing: positional
+        description: エンジンから受け取る
+      - name: load
+        type: SessionLoad
+        required: true
+        passing: positional
+        description: セッションの読み込みの取得が返却した要素
+      - name: loaded
+        type: LoadedSettings
+        required: true
+        passing: positional
+        description: '`load.settings` が返却した設定'
+    returns:
+      type: Promise<Entry[]>
+      description: 照合する単語の一覧
+    process: |-
+      1. `load.entries` があれば返却する
+      2. 無ければ、`load.entries` を単語の読み込み（handlePromptSubmit の 8・9 と同じ）の Promise にして返却する。Promise が例外で終わったら `load.entries` を削除する
+
+      並列の呼び出しは同じ Promise を待ち、単語を 1 回だけ読み込む
+    callees:
+      - MOD-6#functions[loadRepositoryAliases]
+      - MOD-17#functions[loadAliasEntries]
+      - MOD-2#functions[filterByScope]
+      - MOD-21#functions[filterBySource]
+  - name: clearSessionLoads
+    title: セッションの読み込みの消去
+    kind: 関数
+    container: hooks/handlers.ts
+    usecase: 共通
+    summary: 単体テスト・結合テストで、テストごとにセッションの読み込みの Map を空に戻す
+    scope: public
+    is_async: false
+    side_effects: セッションの読み込みの Map を空にする
+    args: []
+    returns:
+      type: void
+      description: なし
+    process: 1. セッションの読み込みの Map を空にする
 tags:
   - name: topic:イベント
     main: true
@@ -502,3 +619,35 @@ tags:
   - name: topic:記録
   - name: topic:モジュール
   - name: tool:typescript
+data_models:
+  - name: SessionLoad
+    title: セッションの読み込み
+    container: hooks/handlers.ts
+    usecase: ツールの結果への引用の文脈の追加
+    summary: 入力の送信が読み込んだ設定と単語の一覧を、次の入力の送信までセッションごとに持つ
+    description: モジュールの最上位の `Map<string, SessionLoad>`（セッションの読み込みの Map。キーは `$.session.id()`）に登録する。mod のホットリロードで空に戻り、次の呼び出しで再読み込みする
+    properties:
+      - name: settings
+        type: Promise<LoadedSettings | null>
+        description: 設定の読み込みの結果。設定ファイルのパスが無いとき・読み込めない設定のときは null
+      - name: entries
+        type: Promise<Entry[]> | undefined
+        description: 照合する単語の一覧。まだ読み込んでいなければ undefined
+  - name: LoadedSettings
+    title: 読み込んだ設定
+    container: hooks/handlers.ts
+    usecase: 共通
+    summary: 設定の読み込みが返却する実効の設定と、単語の読み込みと照合が使用する値
+    properties:
+      - name: settings
+        type: Settings
+        description: 実効の設定
+      - name: schema
+        type: Record<string, unknown>
+        description: エイリアスのスキーマ
+      - name: home
+        type: string
+        description: 環境変数 `HOME` の値
+      - name: projectRoot
+        type: string
+        description: '`$.session.root()` の値'

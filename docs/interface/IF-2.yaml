@@ -19,14 +19,12 @@ flows:
       sequenceDiagram
         participant CC as Claude Code
         participant IF as tool.call
-        participant FS as ファイル・settings
         participant ST as $.state
 
         CC->>IF: e
         IF->>CC: next(e)
         CC-->>IF: ツールの結果
-        IF->>FS: 設定ファイル・project-index.yaml・YAML を参照する
-        FS-->>IF: 単語の一覧
+        IF->>IF: 直前の prompt.submit が読み込んだ設定と単語の一覧を使用する
         IF->>IF: 本文と単語を正規化して照合し term-a がヒットする
         IF->>ST: セッションの記録を参照する
         ST-->>IF: 記録なし・version 0
@@ -467,6 +465,35 @@ flows:
     expected:
       - 返る `context` の末尾に term-a と term-n の文脈があり、term-r が無い
     test: test_normal_when_source_scoped
+  - name: 正常系（入力の送信の後に変わった YAML）
+    summary: 入力の送信の後に増えた YAML の単語は、次の入力の送信までツールの結果で照合しない
+    setup:
+      - name: Mock
+        description: 正常系と同じ。`fs.list` の呼ばれた回数を記録する
+      - name: 入力
+        description: '`prompt.submit` に「こんにちは」を送信した後、term-c の YAML（`name` が `Term-C`）を用語のフォルダへ追加する'
+      - name: ツールの結果
+        description: '`text` が「term-a と term-c」。続けて `prompt.submit` に「次へ」を送信し、同じ結果の `tool.call` をもう 1 回実行する'
+    flow: |-
+      sequenceDiagram
+        participant CC as Claude Code
+        participant IF as tool.call
+        participant FS as ファイル・settings
+
+        CC->>FS: prompt.submit が設定と YAML を読み込む
+        CC->>IF: e
+        IF->>CC: next(e)
+        CC-->>IF: ツールの結果
+        IF->>IF: prompt.submit が読み込んだ単語で照合し term-a だけがヒットする
+        IF-->>CC: context に term-a の文脈
+        CC->>FS: 次の prompt.submit が増えた term-c の YAML を読み込む
+        CC->>IF: e
+        IF-->>CC: context に term-c の文脈
+    expected:
+      - 1 回目の `tool.call` の返る `context` に term-a が含まれ、term-c が含まれない
+      - 1 回目の `tool.call` の間に `fs.list` が呼ばれていない
+      - 2 回目の `tool.call` の返る `context` に term-c が含まれる
+    test: test_normal_when_yaml_changed_after_submit
 lead: ツールの結果の本文を照合し、その会話で初めて出た単語の引用の文脈を `context` に追加する `tool.call` の処理の入出力とフローを定め、ツールの結果への引用の文脈の追加を修正するときに参照する。
 test_file: tests/integration/hooks/tool-call.test.ts
 idempotent: false
@@ -554,7 +581,7 @@ constraints:
   - item: 処理時間
     constraint: ツールの呼び出しで増える待ち時間は 200ms まで
     decided_by: NFR-1#requirements[ツールの呼び出しで増える待ち時間]
-    notes: ファイルは更新時刻が変わったときだけ参照し、単語の一覧はモジュールの中に持つ
+    notes: ファイルを参照せず、制約『再読み込み』のとおり直前の `prompt.submit` が読み込んだ設定と単語の一覧を使用する
   - item: 照合
     constraint: '[入力への引用の文脈の追加](id:IF-3) の照合と同じ（同じ設定ファイル・`project-index.yaml`・YAML・`exclude`）'
     notes: 設定と単語の読み込みは `prompt.submit` と共有する
@@ -603,6 +630,9 @@ constraints:
     constraint: '[入力への引用の文脈の追加](id:IF-3) の制約『表示』と同じ書式・条件で表示する。変数参照の値は表示せず、変数参照の値の行だけを追加した回（引用の文脈の単語が 0 個）は行を出さない。サブエージェントの呼び出し（`agentId` あり）で追加した単語も表示する'
     decided_by: CFG-1#settings[global.show_added]
     notes: サブエージェントの呼び出しで出した行も、メインの会話の画面と記録に出る
+  - item: 再読み込み
+    constraint: 設定ファイル・project-index の端末の設定・`project-index.yaml`・YAML の更新時刻とフォルダの一覧を確認せず、同じセッションで直前の `prompt.submit` が読み込んだ設定と単語の一覧で照合する。直前の `prompt.submit` が設定を読み込めなかったときは引用の文脈を追加しない。そのセッションでまだ読み込んでいないときだけ、[入力への引用の文脈の追加](id:IF-3) の制約『再読み込み』と同じく読み込み、その結果を次の入力の送信まで使用する
+    notes: 設定と YAML の変更は次の入力の送信から反映する。ファイルの一覧の確認は単語の数に比例して時間がかかるため、ツールの呼び出しごとに行わない
 refs:
   - SC-2#
 tags:

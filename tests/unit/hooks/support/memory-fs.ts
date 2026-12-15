@@ -31,6 +31,8 @@ const MAX_LINK_DEPTH = 32
 export class MemoryFs {
   /** `read` に指定されたパス（呼ばれた順） */
   readonly reads: string[] = []
+  /** `list` に指定されたパス（呼ばれた順） */
+  readonly lists: string[] = []
 
   private readonly files = new Map<string, StoredFile>()
   private readonly links = new Map<string, StoredLink>()
@@ -92,6 +94,7 @@ export class MemoryFs {
 
   /** フォルダの直下の項目を名前の順に返却する。フォルダが無ければ例外 */
   list(path: string): ListedEntry[] {
+    this.lists.push(path)
     const real = this.resolve(path)
     if (!this.dirs.has(real)) throw new Error(`ENOENT: no such file or directory, scandir '${path}'`)
     const prefix = real === '/' ? '/' : `${real}/`

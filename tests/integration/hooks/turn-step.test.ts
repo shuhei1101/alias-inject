@@ -4,10 +4,12 @@ import {
   SETTINGS,
   SOURCE_SCOPED_ROOT,
   SOURCE_SETTINGS_PATH,
+  TERMS_DIR,
   makeConfig,
   makeFs,
   makeSourceScopedFs,
   sourceSettingsYaml,
+  termYaml,
 } from './support/fixtures'
 
 // 正常系の要求のターンの ID
@@ -213,5 +215,30 @@ describe('応答の文への引用の文脈の追加', () => {
     expect(text).toContain('id: term-a')
     expect(text).toContain('id: term-n')
     expect(text).not.toContain('term-r')
+  })
+
+  // 入力の送信の後に増えた YAML の単語は、次の入力の送信まで応答の文で照合しない（正常系）
+  test('test_normal_when_yaml_changed_after_submit', async ($, on) => {
+    // 準備
+    const fs = makeFs()
+    const world = installStepWorld(on, { fs, settings: SETTINGS })
+    await submit($, 'こんにちは')
+    fs.write(`${TERMS_DIR}/term-c.yaml`, termYaml({ id: 'term-c', name: 'Term-C' }))
+    world.answer = 'term-a と term-c'
+    const listsBeforeFirst = fs.lists.length
+
+    // 実行
+    await step($, undefined, TURN_ID)
+    const listsInFirst = fs.lists.length - listsBeforeFirst
+    const firstRows = world.appended().map((row) => JSON.stringify(row.message))
+    await submit($, '次へ')
+    await step($, undefined, 'turn-2')
+    const secondRows = world.appended().map((row) => JSON.stringify(row.message)).slice(firstRows.length)
+
+    // 検証
+    expect(firstRows[0]).toContain('Term-A')
+    expect(firstRows[0]).not.toContain('Term-C')
+    expect(listsInFirst).toBe(0)
+    expect(secondRows[0]).toContain('Term-C')
   })
 })
