@@ -410,13 +410,14 @@ export const resolveSettings = (
     )
     exclude.push(...project.exclude)
     exclude_tools.push(...project.exclude_tools)
-    if (project.enabled !== undefined) enabled = project.enabled
+    // origins は null でも置き換えるため undefined だけを比べる。他のキーは null を持たない
     if (project.origins !== undefined) origins = project.origins
-    if (project.max_items !== undefined) max_items = project.max_items
-    if (project.max_chars !== undefined) max_chars = project.max_chars
-    if (project.heading !== undefined) heading = project.heading
-    if (project.show_added !== undefined) show_added = project.show_added
-    if (project.exclude_common_words !== undefined) exclude_common_words = project.exclude_common_words
+    enabled = project.enabled ?? enabled
+    max_items = project.max_items ?? max_items
+    max_chars = project.max_chars ?? max_chars
+    heading = project.heading ?? heading
+    show_added = project.show_added ?? show_added
+    exclude_common_words = project.exclude_common_words ?? exclude_common_words
   }
 
   const baseDirOf = (baseDir: 'config' | 'project') => (baseDir === 'config' ? parentDir(where.configPath) : where.projectRoot)
