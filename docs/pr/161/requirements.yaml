@@ -1,0 +1,58 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-3.yaml
+    impact: changed
+    detail: 設定に記載しなくても、一般の単語の引用の文脈を入力に追加しない
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-2.yaml
+    impact: following
+    detail: ツールの結果でも、一般の単語の引用の文脈を追加しない
+    depends_on:
+      - docs/scenario/SC-3.yaml
+  - kind: single
+    scenario: docs/scenario/SC-8.yaml
+    impact: following
+    detail: 応答の文でも、一般の単語の引用の文脈を追加しない
+    depends_on:
+      - docs/scenario/SC-3.yaml
+  - kind: composite
+    scenario: docs/scenario/SC-1.yaml
+    impact: run_only
+    detail: セッション全体で単語ごとに 1 回だけ追加する流れは変わらないが、照合する単語が減る
+    depends_on: []
+docs:
+  - page: docs/config/CFG-1.yaml
+    new: false
+    change: global.exclude の説明に既定の一覧と合わせて照合から除外することを記載し、global.exclude_common_words を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-15T11:02:42.088763+00:00'
+  - page: docs/guide/設定ファイル.md
+    new: false
+    change: exclude の説明に既定の一覧を記載し、exclude_common_words を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-15T11:17:49.881089+00:00'
+  - page: docs/guide/コアコンセプト-引用の文脈.md
+    new: false
+    change: 照合しない単語に既定の一覧を加える
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-15T11:17:49.881089+00:00'
+  - page: schemas/settings.schema.yaml
+    new: false
+    change: exclude の説明に既定の一覧を記載し、exclude_common_words を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-15T11:02:42.088763+00:00'
+  - page: settings.sample.yaml
+    new: false
+    change: global の exclude の後ろに exclude_common_words とコメントを追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-15T11:02:42.088763+00:00'
+scope_out:
+  - item: ツールの結果への引用の文脈の追加を、ユーザーの発言と読んだファイルの本文だけにする
+    reason: 注入する対象を絞る別の要望
+    plan: '#159'

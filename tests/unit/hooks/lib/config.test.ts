@@ -1,5 +1,6 @@
 import { expect, test } from 'claude-code/testing'
 import {
+  COMMON_WORDS,
   CONFIG_LOCATION,
   ConfigError,
   isOriginAllowed,
@@ -482,7 +483,7 @@ test('test_resolve_settings_when_project_overrides', () => {
   const settings = resolveSettings(config, { where: WHERE })
 
   // 検証
-  expect(settings.exclude).toEqual(['a', 'b'])
+  expect(settings.exclude).toEqual([...COMMON_WORDS, 'a', 'b'])
   expect(settings.exclude_tools).toEqual(['Bash', 'Grep'])
   expect(settings.max_items).toBe(3)
   expect(settings.origins).toBeNull()
@@ -534,6 +535,29 @@ test('test_resolve_settings_when_project_show_added', () => {
   expect(settings.show_added).toBe(false)
 })
 
+// exclude_common_words が true なら exclude の先頭に既定の一覧を並べ、該当した projects の false で置き換わる（正常系）
+test('test_resolve_settings_when_common_words', () => {
+  // 準備
+  const matched = parse({
+    global: { exclude: ['a'], exclude_common_words: true },
+    projects: [{ match: 'sample', exclude_common_words: false }],
+  })
+  const unmatched = parse({
+    global: { exclude: ['a'], exclude_common_words: true },
+    projects: [{ match: 'other', exclude_common_words: false }],
+  })
+
+  // 実行
+  const disabled = resolveSettings(matched, { where: WHERE })
+  const enabled = resolveSettings(unmatched, { where: WHERE })
+
+  // 検証
+  expect(disabled.exclude).toEqual(['a'])
+  expect(disabled.exclude_common_words).toBe(false)
+  expect(enabled.exclude).toEqual([...COMMON_WORDS, 'a'])
+  expect(enabled.exclude_common_words).toBe(true)
+})
+
 // 誤った値は記載しなかったものとし、理由を残す（正常系）
 test('test_parse_scope_when_invalid', () => {
   // 準備
@@ -577,7 +601,9 @@ test('test_parse_scope_without_defaults', () => {
 
   // 検証
   expect(values.max_items).toBe(5)
-  for (const key of ['max_chars', 'heading', 'enabled', 'show_added', 'origins'] as const) expect(values[key]).toBeUndefined()
+  for (const key of ['max_chars', 'heading', 'enabled', 'show_added', 'exclude_common_words', 'origins'] as const) {
+    expect(values[key]).toBeUndefined()
+  }
   for (const key of ['repositories', 'aliases', 'exclude', 'exclude_tools'] as const) expect(values[key]).toEqual([])
   expect(warnings).toEqual([])
 })

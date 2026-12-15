@@ -242,7 +242,7 @@ settings:
     file: ~/.config/alias-inject/settings.yaml
     type: string[]
     default: '[]'
-    description: 照合から除外する単語。入力・単語と同じ正規化（NFKC・英字の小文字・前後の空白の除去）をしてから比べる
+    description: 照合から除外する単語。`exclude_common_words` が true のときは、プラグインが同梱する一般の単語の既定の一覧と合わせて除外する。入力・単語と同じ正規化（NFKC・英字の小文字・前後の空白の除去）をしてから比べる
   - key: global.heading
     title: 文脈の先頭の見出し
     file: ~/.config/alias-inject/settings.yaml
@@ -343,6 +343,18 @@ settings:
     refs:
       - IF-3#constraints[project-index の端末の設定のパス]
       - IF-3#constraints[配信元の絞り]
+  - key: global.exclude_common_words
+    title: 一般の単語の除外
+    file: ~/.config/alias-inject/settings.yaml
+    type: boolean
+    default: 'true'
+    description: true のとき、プラグインが同梱する一般の単語の既定の一覧（タブ・キー・スキーマ・バージョン・プレビュー・tab・key・schema・version・preview）を `exclude` と合わせて照合から除外する。false のときは `exclude` の単語だけを除外する。一般の単語を用語として照合するプロジェクトは `projects[]` で false にする
+    allowed: true / false。それ以外の値は既定を使用する
+    reload: immediate
+    refs:
+      - SC-3#scenarios[正常シナリオ（一般の単語）]
+      - SC-3#scenarios[正常シナリオ（既定の一覧を使用しない設定）]
+      - IF-3#constraints[照合]
 refs:
   - ARCH-1#subsystems[plugin]
 tags:

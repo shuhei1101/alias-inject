@@ -43,6 +43,9 @@ data_models:
       - name: show_added
         type: boolean
         description: 追加した単語を利用者の画面に表示するか
+      - name: exclude_common_words
+        type: boolean
+        description: 同梱する一般の単語の既定の一覧も照合しないか
   - name: RepositoryConfig
     title: 参照するリポジトリの設定
     container: hooks/lib/config.ts
@@ -76,7 +79,7 @@ data_models:
     usecase: 共通
     role: DTO
     summary: 起動したプロジェクトに該当する `projects` の要素を重ね、パスを絶対パスにした設定
-    description: "`Omit<ScopeValues, 'repositories' | 'aliases'>` に下のプロパティを加えたもの。他のキーは、`exclude`・`exclude_tools` が Config の値の後ろに該当した projects の値を並べたもの、それ以外が Config の値を該当した projects の undefined でない値で置き換えたもの。"
+    description: "`Omit<ScopeValues, 'repositories' | 'aliases'>` に下のプロパティを加えたもの。他のキーは、`exclude`・`exclude_tools` が Config の値の後ろに該当した projects の値を並べたもの（`exclude` は、重ねた `exclude_common_words` が true のとき先頭に COMMON_WORDS を並べる）、それ以外が Config の値を該当した projects の undefined でない値で置き換えたもの。"
     properties:
       - name: repositories
         type: string[]
@@ -386,7 +389,8 @@ functions:
       3. 各 `repositories` の `config` を、`baseDir` が `config` なら設定ファイルのフォルダ（親のフォルダ）、`project` なら `projectRoot` を基準にパスの解決を適用し、同じパスは先の 1 つだけを残す
       4. `aliases` に id の重なりの確認を適用し、理由を warnings にする
       5. 残した `aliases` の `paths` を、global の要素は設定ファイルのフォルダ、projects の要素は `projectRoot` を基準にパスの解決を適用して `patterns` にし、`scope` を持つ行は `scope.cwd` を同じ基準でパスの解決を適用して `cwdPatterns` にし（持たない行は undefined）、`origin` を `configPath` にする
-      6. 重ねた値を返却する
+      6. 重ねた `exclude_common_words` が true なら、`exclude` の先頭に COMMON_WORDS を並べる
+      7. 重ねた値を返却する
     callees:
       - MOD-15#functions[matchProject]
       - MOD-16#functions[parentDir]
@@ -416,7 +420,7 @@ functions:
         summary: 該当した要素の exclude・exclude_tools は追加し、max_items は置き換え、記載しないキーは global のまま
         condition: global の exclude が `[a]`・exclude_tools が `[Bash]`・max_items が 20・heading が既定、該当する 2 要素が順に exclude `[b]`・exclude_tools `[Grep]`・max_items 5 と max_items 3・origins null（global は `['user']`）
         mock: なし
-        expected: exclude が `[a, b]`、exclude_tools が `[Bash, Grep]`、max_items が 3、origins が null、heading が既定
+        expected: exclude が COMMON_WORDS の後ろに a・b を並べたもの、exclude_tools が `[Bash, Grep]`、max_items が 3、origins が null、heading が既定
       - name: test_resolve_settings_when_cwd_scope
         case: 正常
         summary: '`scope.cwd` を `paths` と同じ基準で解決し、記載しない行は undefined'
@@ -429,6 +433,12 @@ functions:
         condition: '`global.show_added` が true、該当する projects の要素の `show_added` が false'
         mock: なし
         expected: show_added が false
+      - name: test_resolve_settings_when_common_words
+        case: 正常
+        summary: exclude_common_words が true なら exclude の先頭に既定の一覧を並べ、該当した projects の false で置き換わる
+        condition: 'global の exclude が `[a]`、exclude_common_words が true。`repoRoot` が `/repo/sample` で、`match: sample` の要素が exclude_common_words false を持つ場合と、該当しない `match: other` の要素だけが false を持つ場合'
+        mock: なし
+        expected: sample が false の場合は exclude が `[a]` で exclude_common_words が false、other だけが false の場合は exclude が COMMON_WORDS の後ろに a を並べたもので exclude_common_words が true
   - name: isOriginAllowed
     title: 出所の判定
     kind: 関数
@@ -526,7 +536,7 @@ functions:
         summary: useDefaults が false のときは記載しないキーを undefined か [] にする
         condition: 'path が `projects[0]`、useDefaults が false で、`{max_items: 5}`'
         mock: なし
-        expected: max_items が 5、max_chars・heading・enabled・show_added・origins が undefined、repositories・aliases・exclude・exclude_tools が []、warnings が空
+        expected: max_items が 5、max_chars・heading・enabled・show_added・exclude_common_words・origins が undefined、repositories・aliases・exclude・exclude_tools が []、warnings が空
     callees:
       - MOD-3#functions[validateSchema]
       - MOD-3#functions[filterItems]
@@ -546,6 +556,7 @@ notes:
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |
     | ScopeValues・parseScope | parseScope・既定値・DEFAULT_MAX_ITEMS・ORIGIN_KEYS・設定のキー | `config.ts` の手作業の `parseScope`・`parseRepositoryConfig`・既定値の定数・`ORIGIN_KEYS`、Config・ProjectConfig・Settings の同じキーの並び | 既存を広げる（手作業の検証と既定値・キーの並びを、設定ファイルのスキーマのキーごとの検証と `default` に置き換え、型は ScopeValues を共有する） |
+    | COMMON_WORDS | 一般の単語・common・exclude・既定の一覧 | 設定の `exclude`（実効の設定から `findHits` の引数へ渡る） | 既存を広げる（実効の設定の `exclude` の先頭に並べ、`match.ts` と `handlers.ts` の照合の経路は変えない） |
 constants:
   - name: CONFIG_LOCATION
     title: 設定ファイルの場所
@@ -555,3 +566,12 @@ constants:
     value: "{ envName: 'ALIAS_INJECT_CONFIG', file: 'alias-inject/settings.yaml' }"
     refs:
       - CFG-1#settings[env.ALIAS_INJECT_CONFIG]
+  - name: COMMON_WORDS
+    title: 一般の単語の既定の一覧
+    container: hooks/lib/config.ts
+    usecase: 共通
+    summary: exclude_common_words が true のとき照合しない、用語や文書の名前になりやすい一般の単語（正規化前）
+    value: "['タブ', 'キー', 'スキーマ', 'バージョン', 'プレビュー', 'tab', 'key', 'schema', 'version', 'preview']"
+    refs:
+      - CFG-1#settings[global.exclude_common_words]
+      - IF-3#constraints[照合]
