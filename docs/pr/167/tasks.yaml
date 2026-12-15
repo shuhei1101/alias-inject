@@ -95,10 +95,10 @@ tasks:
     updated_at: '2026-12-15T14:09:46.013199+00:00'
     note: 読み込みをセッションごとに持つ処理の単体テスト 5 件と、照合の構造の単体テスト 2 件（照合の結果を変えないため実装の前から pass）
   - process: 実装
-    status: todo
+    status: done
     updated_by: planner
-    updated_at: '2026-12-15T13:59:56.475285+00:00'
-    note: 'tool.call・turn.step が直前の prompt.submit の読み込みを使用する（commit 7a28007）。NFR-10 は合格。NFR-9 は 90 回中 1 回 200ms を超えたため、照合を本文を 1 回走査する方式に変えて run-session.sh で再計測し、NFR-9 に verification を追加して status: planned を除く'
+    updated_at: '2026-12-15T14:19:43.820694+00:00'
+    note: tool.call・turn.step が直前の prompt.submit の読み込みを使用する（commit 7a28007）。照合を照合の構造で入力を 1 回走査する方式に変えた（commit 9133504）。実セッションで 6 回測り、NFR-9 は tool.call 150 回の最大 114ms で合格。turn.step は 156 回中 1 回、設定の読み込みの区間で 4,905ms かかった（計画書の `### 照合の高速化の後の実セッション`）
   - process: 結合テスト作成
     status: todo
     updated_by: planner

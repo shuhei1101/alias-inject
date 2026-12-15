@@ -2,7 +2,9 @@ docs:
   - page: docs/nonfunctional/NFR-1.yaml
     new: false
     change: 'NFR-9・NFR-10 に measurement のとおりに測った `verification` を追加し、`status: planned` を除く'
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-15T14:19:38.996556+00:00'
   - page: docs/interface/IF-2.yaml
     new: false
     change: 制約『再読み込み』を追加し、直前の prompt.submit が読み込んだ設定と単語の一覧で照合する。フロー『正常系（入力の送信の後に変わった YAML）』を追加する

@@ -1,5 +1,6 @@
 # 実セッションの計測で、プラグインのコピーの hooks/handlers.ts の quoteToolResult・quoteAnswer に区間ごとの時刻を入れ、
-# 設定の読み込み・単語の読み込み・照合・照合の後（選択・記録・会話への追加）の時間を debug log に出す
+# 設定の読み込み・単語の読み込み・照合・照合の後（選択・記録・会話への追加）の時間を debug log に出す。
+# handlePromptSubmit の照合（照合の構造の作成を含む）の時間も出す
 # 使い方: python3 patch-handlers.py {コピーの hooks/handlers.ts}
 import sys
 
@@ -42,4 +43,13 @@ def function_text(function: str) -> str:
 
 text = patch(text, 'quoteToolResult', 'settings.exclude', '    return selection.text', 'tool.call')
 text = patch(text, 'quoteAnswer', 'loaded.settings.exclude', '    showAdded($, selection, loaded.settings)\n  } catch', 'turn.step')
+text = replace_once(
+    text,
+    '    const hits = filterByCondition(findHits(e.text, await loadSessionEntries($, load, loaded), settings.exclude), e.text)',
+    '    const measureEntries = await loadSessionEntries($, load, loaded)\n'
+    '    const measureStart = performance.now()\n'
+    '    const measureFound = findHits(e.text, measureEntries, settings.exclude)\n'
+    "    $.ui.log(`alias-inject-measure-detail prompt.submit findHits=${(performance.now() - measureStart).toFixed(2)}ms`, { to: 'debug' })\n"
+    '    const hits = filterByCondition(measureFound, e.text)',
+)
 open(path, 'w', encoding='utf-8').write(text)

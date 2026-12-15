@@ -120,7 +120,11 @@ requirements:
     measurement: 単語 2,500 を持つ用語の YAML を照合する設定で、実セッション（`claude -p --plugin-dir`）の最初の `prompt.submit` の後に、本文 100,000 文字で単語を 20 種類含む結果を返却する `tool.call` を 20 回以上実行し、`next(e)` が返ってからフックが返るまでの時間の最大を測る
     refs:
       - IF-2#constraints[処理時間]
-    status: planned
+    verification:
+      device: Windows 11 の WSL2（Linux）の端末
+      version: Claude Code 2.1.347
+      date: '2026-12-15'
+      result: 合格
   - id: NFR-10
     name: モデルへの要求ごとに増える待ち時間
     english_name: added_latency_on_turn_step
