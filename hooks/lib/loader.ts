@@ -295,10 +295,30 @@ async function runFind($: EngineInterface, group: FindGroup): Promise<FoundEntry
   return errorLines === (await countMissingBases($, group.bases, found)) ? found : undefined
 }
 
-// pattern ごとのファイルの表のうち、パスが該当する pattern にファイルを入れる
-const addMatched = (files: Map<string, Map<string, FileStamp>>, patterns: string[], stamp: FileStamp): void => {
+// 起点のフォルダ → その起点を持つ pattern の並び
+const indexByBase = (patterns: readonly string[]): Map<string, string[]> => {
+  const index = new Map<string, string[]>()
   for (const pattern of patterns) {
-    if (matchPathGlob({ pattern, path: stamp.path })) files.get(pattern)?.set(stamp.path, stamp)
+    const { base } = splitGlob(pattern)
+    index.set(base, [...(index.get(base) ?? []), pattern])
+  }
+  return index
+}
+
+// パスの祖先のフォルダを、近い順に `/` まで並べる
+const ancestorsOf = (path: string): string[] => {
+  const ancestors: string[] = []
+  for (let at = path.lastIndexOf('/'); at > 0; at = path.lastIndexOf('/', at - 1)) ancestors.push(path.slice(0, at))
+  ancestors.push('/')
+  return ancestors
+}
+
+// pattern ごとのファイルの表のうち、起点がパスの祖先にある pattern だけを照合し、該当する pattern にファイルを入れる
+const addMatched = (files: Map<string, Map<string, FileStamp>>, byBase: Map<string, string[]>, stamp: FileStamp): void => {
+  for (const ancestor of ancestorsOf(stamp.path)) {
+    for (const pattern of byBase.get(ancestor) ?? []) {
+      if (matchPathGlob({ pattern, path: stamp.path })) files.get(pattern)?.set(stamp.path, stamp)
+    }
   }
 }
 
@@ -322,15 +342,16 @@ async function collectFound(
   $: EngineInterface,
   { group, found, files }: { group: FindGroup; found: FoundEntry[]; files: Map<string, Map<string, FileStamp>> },
 ): Promise<string[]> {
+  const byBase = indexByBase(group.patterns)
   for (const entry of found) {
-    if (entry.type === 'f') addMatched(files, group.patterns, { path: entry.path, mtimeMs: entry.mtimeMs })
+    if (entry.type === 'f') addMatched(files, byBase, { path: entry.path, mtimeMs: entry.mtimeMs })
   }
   const links = found.filter((entry) => entry.type === 'l')
   const targets = await resolveLinks($, links)
   const fallback = new Set<string>()
   for (const [index, link] of links.entries()) {
     const target = targets[index]
-    if (target?.kind === 'file') addMatched(files, group.patterns, { path: link.path, mtimeMs: target.mtimeMs })
+    if (target?.kind === 'file') addMatched(files, byBase, { path: link.path, mtimeMs: target.mtimeMs })
     if (target?.kind !== 'dir') continue
     for (const pattern of group.patterns) if (isUnder(link.path, splitGlob(pattern).base)) fallback.add(pattern)
   }
