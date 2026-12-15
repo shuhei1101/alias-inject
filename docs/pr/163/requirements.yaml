@@ -70,4 +70,4 @@ scope_out:
     plan: none
   - item: 'MOD-5 の `collectArgumentStrings`・`documentPathOf`・`joinArgumentText` の `status: planned`'
     reason: 3 つとも `hooks/lib/tool.ts` に実装済みだが、この PR で変えた関数ではなく、#160 の対象の 4 行にも含まれない
-    plan: issue
+    plan: '#164'
