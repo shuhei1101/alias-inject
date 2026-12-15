@@ -41,6 +41,8 @@ export type ScopeValues = {
   heading: string
   /** 追加した単語を利用者の画面に表示するか */
   show_added: boolean
+  /** 同梱する一般の単語の既定の一覧も照合しないか */
+  exclude_common_words: boolean
 }
 
 // ScopeValues のキーの集合がスキーマの `$defs.scope.properties` のキーと一致しないと、型の確認が失敗する
@@ -90,6 +92,9 @@ export type ConfigLocation = {
 }
 
 /** alias-inject の設定ファイルの場所 */
+/** exclude_common_words が true のとき照合しない、用語や文書の名前になりやすい一般の単語（正規化前） */
+export const COMMON_WORDS: readonly string[] = ['タブ', 'キー', 'スキーマ', 'バージョン', 'プレビュー', 'tab', 'key', 'schema', 'version', 'preview']
+
 export const CONFIG_LOCATION = { envName: 'ALIAS_INJECT_CONFIG', file: 'alias-inject/settings.yaml' } as const satisfies ConfigLocation
 
 // 既定のパスの基準のフォルダ
@@ -290,20 +295,22 @@ export const parseScope = ({
     exclude_tools: (filteredOf(context, 'exclude_tools') ?? []).filter(isString),
     heading: scalarOf(context, 'heading', isString),
     show_added: scalarOf(context, 'show_added', isBoolean),
+    exclude_common_words: scalarOf(context, 'exclude_common_words', isBoolean),
   }
   return { values, warnings }
 }
 
 // `global` の値は記載しなかったキーもスキーマの `default` を持つ。`default` の欠けたスキーマは例外にする
 const completeScope = (values: Partial<ScopeValues> & Pick<ScopeValues, ListKey>): ScopeValues => {
-  const { enabled, origins, max_items, max_chars, heading, show_added } = values
+  const { enabled, origins, max_items, max_chars, heading, show_added, exclude_common_words } = values
   if (
     enabled === undefined ||
     origins === undefined ||
     max_items === undefined ||
     max_chars === undefined ||
     heading === undefined ||
-    show_added === undefined
+    show_added === undefined ||
+    exclude_common_words === undefined
   ) {
     throw new ConfigError('設定ファイルのスキーマの global の default が欠けています')
   }
@@ -315,6 +322,7 @@ const completeScope = (values: Partial<ScopeValues> & Pick<ScopeValues, ListKey>
     max_chars,
     heading,
     show_added,
+    exclude_common_words,
   }
 }
 
@@ -382,7 +390,7 @@ export const resolveSettings = (
 ): Settings => {
   const matched = config.projects.filter((project) => matchProject(project.match, where.repoRoot, where.home))
 
-  let { enabled, origins, max_items, max_chars, heading, show_added } = config
+  let { enabled, origins, max_items, max_chars, heading, show_added, exclude_common_words } = config
   const exclude = [...config.exclude]
   const exclude_tools = [...config.exclude_tools]
   const repositories = [...config.repositories]
@@ -408,6 +416,7 @@ export const resolveSettings = (
     if (project.max_chars !== undefined) max_chars = project.max_chars
     if (project.heading !== undefined) heading = project.heading
     if (project.show_added !== undefined) show_added = project.show_added
+    if (project.exclude_common_words !== undefined) exclude_common_words = project.exclude_common_words
   }
 
   const baseDirOf = (baseDir: 'config' | 'project') => (baseDir === 'config' ? parentDir(where.configPath) : where.projectRoot)
@@ -436,10 +445,11 @@ export const resolveSettings = (
     origins,
     max_items,
     max_chars,
-    exclude,
+    exclude: exclude_common_words ? [...COMMON_WORDS, ...exclude] : exclude,
     exclude_tools,
     heading,
     show_added,
+    exclude_common_words,
     warnings: deduped.warnings,
   }
 }
