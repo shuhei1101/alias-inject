@@ -10,6 +10,9 @@ import {
   SCOPED_LINKS,
   SCOPED_PROJECT_ROOT,
   SETTINGS,
+  SOURCE_REPOSITORY_DIRS,
+  SOURCE_SCOPED_ROOT,
+  SOURCE_SETTINGS_PATH,
   TERMS_DIR,
   TERM_C_WITH_CONDITION,
   aliasLines,
@@ -19,6 +22,8 @@ import {
   makeCwdScopedFs,
   makeDevDocs,
   makeFs,
+  makeSourceScopedFs,
+  sourceSettingsYaml,
   termAliasLines,
   termYaml,
 } from './support/fixtures'
@@ -748,4 +753,167 @@ test('test_error_when_display_fails', async ($, on) => {
   expect(result.context?.[0]).toContain('Term-A')
   expect(again.context ?? []).toEqual([])
   expect(transcriptLines(world.logs)).toEqual([])
+})
+
+// project-index の端末の設定の既定の配置先の XDG_CONFIG_HOME
+const XDG_DIR = '/xdg'
+
+// XDG_CONFIG_HOME の下の project-index の端末の設定のパス
+const XDG_SOURCE_SETTINGS_PATH = `${XDG_DIR}/project-index/settings.yaml`
+
+// 配信元の scope で絞った行のテストの入力
+const SOURCE_SCOPED_INPUT = 'term-a と term-r と term-n'
+
+// debug log に届いた行
+const debugLines = (logs: { text: string; to: string }[]): string[] => {
+  return logs.filter((line) => line.to === 'debug').map((line) => line.text)
+}
+
+// 作業場所が scope.read に該当しない配信元のリポジトリの行を、YAML を読み込まずに照合から除外する（正常系）
+test('test_normal_when_source_scoped', async ($, on) => {
+  // 準備
+  const fs = makeSourceScopedFs()
+  fs.write(SOURCE_SETTINGS_PATH, sourceSettingsYaml())
+  const world = installWorld(on, {
+    fs,
+    settings: SETTINGS,
+    projectRoot: SOURCE_SCOPED_ROOT,
+    env: { PROJECT_INDEX_CONFIG: SOURCE_SETTINGS_PATH },
+  })
+
+  // 実行
+  const result = await submit($, SOURCE_SCOPED_INPUT)
+
+  // 検証
+  const context = result.context?.[0] ?? ''
+  expect(context).toContain('id: term-a')
+  expect(context).toContain('id: term-n')
+  expect(context).not.toContain('term-r')
+  expect(fs.reads.filter((path) => path.startsWith(`${SOURCE_REPOSITORY_DIRS.r}/terms/`))).toEqual([])
+  expect(debugLines(world.logs)).toEqual([])
+})
+
+// 同じ名前の文書のテストの参照するリポジトリ。worktree の develop に project-index.yaml を配置する
+const SAME_NAME_REPOSITORIES = [
+  { dir: '/repo/a', docs: { 'DOC-A': 'doc-same', 'DOC-AC-A': 'doc-ac' } },
+  { dir: '/repo/b', docs: { 'DOC-B': 'Doc-Same' } },
+  { dir: '/repo/c', docs: { 'DOC-C': 'doc-same', 'DOC-AC-C': 'doc-ac' } },
+] as const
+
+// 同じ名前の文書のテストの、/repo/b の worktree の起動したプロジェクトの直下
+const SAME_NAME_PROJECT_ROOT = '/repo/b/.claude/worktrees/feat-x'
+
+// worktree のフォルダに .git の gitdir: のファイルを、リポジトリの .git/worktrees/{名前} に commondir を配置する
+const writeWorktree = (fs: MemoryFs, repository: string, name: string): void => {
+  const gitdir = `${repository}/.git/worktrees/${name}`
+  fs.write(`${repository}/.claude/worktrees/${name}/.git`, `gitdir: ${gitdir}\n`)
+  fs.write(`${gitdir}/commondir`, '../..\n')
+}
+
+// 3 つのリポジトリの develop の worktree の project-index.yaml と文書の YAML、/repo/b の feat-x の worktree、project-index の端末の設定を持つファイル表
+const makeSameNameFs = (): MemoryFs => {
+  const configs = SAME_NAME_REPOSITORIES.map(({ dir }) => `${dir}/.claude/worktrees/develop/project-index.yaml`)
+  const fs = new MemoryFs({ [CONFIG_PATH]: makeConfig({ repositories: configs.map((path) => `- config: ${path}`) }) })
+  for (const { dir, docs } of SAME_NAME_REPOSITORIES) {
+    const root = `${dir}/.claude/worktrees/develop`
+    fs.write(`${dir}/.git/HEAD`, 'ref: refs/heads/develop\n')
+    writeWorktree(fs, dir, 'develop')
+    fs.write(`${root}/project-index.yaml`, ['documents:', ...indent(aliasLines({ id: 'docs', type: 'doc', paths: 'docs/*.yaml' }), 2)].join('\n'))
+    for (const [id, name] of Object.entries(docs)) {
+      fs.write(`${root}/docs/${id}.yaml`, `id: ${id}\nname: ${name}\ndescription: 説明 ${id}\n`)
+    }
+  }
+  writeWorktree(fs, '/repo/b', 'feat-x')
+  const sources = configs.flatMap((path) => [`  - config: ${path}`, '    scope:', "      read: ['/**']"])
+  fs.write(SOURCE_SETTINGS_PATH, ['sources:', ...sources, ''].join('\n'))
+  return fs
+}
+
+// 同じ名前の doc の文書を、作業場所の配信元か行の並びで先の 1 件にまとめ、組の全ての文書を記録する（正常系）
+test('test_normal_when_same_name_documents', async ($, on) => {
+  // 準備
+  const world = installWorld(on, {
+    fs: makeSameNameFs(),
+    settings: SETTINGS,
+    projectRoot: SAME_NAME_PROJECT_ROOT,
+    env: { PROJECT_INDEX_CONFIG: SOURCE_SETTINGS_PATH },
+  })
+
+  // 実行
+  const first = await submit($, 'doc-same と doc-ac')
+  const shown = transcriptLines(world.logs)
+  const second = await submit($, 'doc-same')
+  const third = await submit($, 'doc-ac')
+
+  // 検証
+  const context = first.context?.[0] ?? ''
+  expect(context).toContain('## 文書')
+  const lines = context.split('\n')
+  expect(lines.filter((line) => line.includes('（id: DOC-B）')).length).toBe(1)
+  expect(lines.filter((line) => line.includes('（id: DOC-AC-A）')).length).toBe(1)
+  for (const id of ['DOC-A', 'DOC-C', 'DOC-AC-C']) expect(context).not.toContain(`（id: ${id}）`)
+  expect(shown).toEqual(['Doc-Same（DOC-B）、doc-ac（DOC-AC-A）'])
+  expect(second.context ?? []).toEqual([])
+  expect(third.context ?? []).toEqual([])
+})
+
+// PROJECT_INDEX_CONFIG が無いとき、XDG_CONFIG_HOME の下の project-index の端末の設定で絞る（正常系）
+test('test_normal_when_default_source_settings', async ($, on) => {
+  // 準備
+  const fs = makeSourceScopedFs()
+  fs.write(XDG_SOURCE_SETTINGS_PATH, sourceSettingsYaml())
+  installWorld(on, { fs, settings: SETTINGS, projectRoot: SOURCE_SCOPED_ROOT, env: { XDG_CONFIG_HOME: XDG_DIR } })
+
+  // 実行
+  const result = await submit($, SOURCE_SCOPED_INPUT)
+
+  // 検証
+  const context = result.context?.[0] ?? ''
+  expect(context).toContain('id: term-a')
+  expect(context).toContain('id: term-n')
+  expect(context).not.toContain('term-r')
+})
+
+// 更新時刻が変わった project-index の端末の設定を再読み込みし、次の入力から反映する（正常系）
+test('test_normal_when_source_settings_changed', async ($, on) => {
+  // 準備
+  const fs = makeSourceScopedFs()
+  fs.write(SOURCE_SETTINGS_PATH, sourceSettingsYaml())
+  installWorld(on, { fs, settings: SETTINGS, projectRoot: SOURCE_SCOPED_ROOT, env: { PROJECT_INDEX_CONFIG: SOURCE_SETTINGS_PATH } })
+
+  // 実行
+  const first = await submit($, 'term-r とは')
+  // 書き直すと更新時刻が進む
+  fs.write(SOURCE_SETTINGS_PATH, sourceSettingsYaml(['/repo/r/**', '/work/**']))
+  const second = await submit($, 'term-r とは')
+
+  // 検証
+  expect(first.context ?? []).toEqual([])
+  expect(second.context?.[0]).toContain('id: term-r')
+})
+
+// PROJECT_INDEX_CONFIG が指すファイルを読み込めないときは、既定のパスへ切り替えずに配信元で絞らない（異常系）
+test('test_error_when_source_settings_unreadable', async ($, on) => {
+  // 準備
+  const missingPath = '/pi/missing.yaml'
+  const fs = makeSourceScopedFs()
+  fs.write(XDG_SOURCE_SETTINGS_PATH, sourceSettingsYaml())
+  const world = installWorld(on, {
+    fs,
+    settings: SETTINGS,
+    projectRoot: SOURCE_SCOPED_ROOT,
+    env: { PROJECT_INDEX_CONFIG: missingPath, XDG_CONFIG_HOME: XDG_DIR },
+  })
+
+  // 実行
+  const first = await submit($, SOURCE_SCOPED_INPUT)
+  const loggedAfterFirst = debugLines(world.logs).filter((text) => text.includes(missingPath))
+  await submit($, 'term-a とは')
+
+  // 検証
+  const context = first.context?.[0] ?? ''
+  for (const id of ['term-a', 'term-r', 'term-n']) expect(context).toContain(`id: ${id}`)
+  expect(fs.reads).not.toContain(XDG_SOURCE_SETTINGS_PATH)
+  expect(loggedAfterFirst.length).toBe(1)
+  expect(debugLines(world.logs).filter((text) => text.includes(missingPath))).toEqual(loggedAfterFirst)
 })

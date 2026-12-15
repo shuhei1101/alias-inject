@@ -1,6 +1,14 @@
 import { describe, expect, test } from 'claude-code/testing'
 import { STEP_CHUNK, installStepWorld, step, stepResult, submit, userSettingsWithConfig } from '../../unit/hooks/support/engine'
-import { SETTINGS, makeConfig, makeFs } from './support/fixtures'
+import {
+  SETTINGS,
+  SOURCE_SCOPED_ROOT,
+  SOURCE_SETTINGS_PATH,
+  makeConfig,
+  makeFs,
+  makeSourceScopedFs,
+  sourceSettingsYaml,
+} from './support/fixtures'
 
 // 正常系の要求のターンの ID
 const TURN_ID = 'turn-1'
@@ -180,5 +188,30 @@ describe('応答の文への引用の文脈の追加', () => {
     expect(world.appended().length).toBe(1)
     expect(after.context ?? []).toEqual([])
     expect(transcriptLines(world.files.logs)).toEqual([])
+  })
+
+  // 作業場所が scope.read に該当しない配信元のリポジトリの単語を、応答の文に出ても会話に追加しない（正常系）
+  test('test_normal_when_source_scoped', async ($, on) => {
+    // 準備
+    const fs = makeSourceScopedFs()
+    fs.write(SOURCE_SETTINGS_PATH, sourceSettingsYaml())
+    const world = installStepWorld(on, {
+      fs,
+      settings: SETTINGS,
+      projectRoot: SOURCE_SCOPED_ROOT,
+      env: { PROJECT_INDEX_CONFIG: SOURCE_SETTINGS_PATH },
+    })
+    world.answer = 'term-a と term-r と term-n'
+
+    // 実行
+    await step($, undefined, TURN_ID)
+
+    // 検証
+    const rows = world.appended()
+    expect(rows.length).toBe(1)
+    const text = JSON.stringify(rows[0]?.message)
+    expect(text).toContain('id: term-a')
+    expect(text).toContain('id: term-n')
+    expect(text).not.toContain('term-r')
   })
 })
