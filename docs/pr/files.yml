@@ -904,3 +904,9 @@ files:
   tags:
   - topic:pr
   - pr:161
+- path: 163/README.md
+  name: 'PR #163 目次と概要'
+  description: 'PR #163「ツールの結果の照合から Write・Edit と通知を除き、handleToolCall などの設計書の行の status: planned を除く」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:163
