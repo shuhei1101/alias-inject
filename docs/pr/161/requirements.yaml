@@ -24,11 +24,11 @@ use_cases:
 docs:
   - page: docs/config/CFG-1.yaml
     new: false
-    change: global.exclude の説明に既定の一覧と合わせて照合から除外することを記載する（案 A では既定の一覧を使用しないキーを追加する）
+    change: global.exclude の説明に既定の一覧と合わせて照合から除外することを記載し、global.exclude_common_words を追加する
     status: todo
   - page: docs/guide/設定ファイル.md
     new: false
-    change: exclude の説明に既定の一覧を記載する（案 A では追加したキーも記載する）
+    change: exclude の説明に既定の一覧を記載し、exclude_common_words を追加する
     status: todo
   - page: docs/guide/コアコンセプト-引用の文脈.md
     new: false
@@ -36,7 +36,7 @@ docs:
     status: todo
   - page: schemas/settings.schema.yaml
     new: false
-    change: exclude の説明に既定の一覧を記載する（案 A では追加したキーを記載する）
+    change: exclude の説明に既定の一覧を記載し、exclude_common_words を追加する
     status: todo
 scope_out:
   - item: ツールの結果への引用の文脈の追加を、ユーザーの発言と読んだファイルの本文だけにする

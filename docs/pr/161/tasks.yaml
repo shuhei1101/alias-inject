@@ -35,17 +35,18 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-15T10:51:58.143671+00:00'
   - process: 単一ユースケース設計
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-15T10:54:44.663052+00:00'
   - process: モック作成
     status: skipped
     reason: 画面を持たないプラグインのため対象外
     updated_by: planner
     updated_at: '2026-12-15T10:51:58.143671+00:00'
   - process: データ設計
-    status: skipped
-    reason: データストアの構造は変わらない
+    status: todo
     updated_by: planner
-    updated_at: '2026-12-15T10:51:58.143671+00:00'
+    updated_at: '2026-12-15T10:54:44.663052+00:00'
   - process: インターフェース定義設計
     status: todo
   - process: エージェント・MCP サーバー設計
