@@ -41,9 +41,9 @@ export const documentPathOf = (entry: Entry, { home }: { home: string }): string
 }
 
 // file_path が参照している文書を指すツール
-const FILE_PATH_TOOLS = new Set(['Read', 'Write', 'Edit'])
+const FILE_PATH_TOOLS = new Set(['Read'])
 
-/** ツールが参照している文書の単語を除外する。Read・Write・Edit は file_path、MCP のツールは引数の文字列で判定する */
+/** ツールが参照している文書の単語を除外する。Read は file_path、MCP のツールは引数の文字列で判定する */
 export const excludeReadingDocuments = (hits: Hit[], { e, home }: { e: ToolCallInput; home: string }): Hit[] => {
   if (FILE_PATH_TOOLS.has(e.tool)) {
     const filePath = 'file_path' in e ? e.file_path : undefined

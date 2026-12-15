@@ -1,0 +1,73 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-2.yaml
+    impact: changed
+    detail: Claude Code が Write・Edit で書き込む内容と書き込みの結果には引用の文脈を追加しなくなる。Read・Bash・MCP のツールの結果は今のまま追加する。正常シナリオ（書き込む内容）を、書き込む内容に追加しない流れへ変える
+    depends_on: []
+  - kind: composite
+    scenario: docs/scenario/SC-1.yaml
+    impact: changed
+    detail: Write で書き込ませた単語に文脈が追加される流れ（UC8）が成り立たなくなるため、単語ごとに 1 回だけ追加されることを確認する流れを、書き込みを除いた流れへ変える
+    depends_on:
+      - docs/scenario/SC-2.yaml
+  - kind: single
+    scenario: docs/scenario/SC-3.yaml
+    impact: changed
+    detail: バックグラウンドの通知（入力の出所が通知）には引用の文脈を追加しなくなる。利用者の入力への追加は今のまま（ユーザーの回答で必須とされた）
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-7.yaml
+    impact: run_only
+    detail: 参照した本文への変数参照の値の追加は変えない。同じツールの結果の処理を変えるため、今のまま追加されることを確認する
+    depends_on: []
+docs:
+  - page: docs/architecture/ARCH-1.yaml
+    new: false
+    change: サブシステム『プラグイン』の役割から、ツールに書き込ませる引数を照合する記述を除く
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-15T12:05:33.119163+00:00'
+  - page: docs/config/CFG-1.yaml
+    new: false
+    change: '`global.exclude_tools` の説明を Write・Edit を既定で照合しないことに、`global.origins` の説明を通知の扱いに合わせる。`global.exclude_tools`・`global.show_added` の行の `status: planned` を除く（#160）'
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-15T12:05:33.119163+00:00'
+  - page: docs/module/MOD-1.ts.yaml
+    new: false
+    change: '`handleToolCall`・`quoteToolResult` の処理とテストを、Write・Edit と通知を照合しない処理に合わせる。`handleToolCall`・`handleTurnStep` の `status: planned` を除く（#160）'
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-15T12:10:02.722191+00:00'
+  - page: docs/guide/コアコンセプト-引用の文脈.md
+    new: false
+    change: ツールの結果と引数の照合の説明から Write・Edit を除き、照合しないものの表に Write・Edit とバックグラウンドの通知を加える
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-15T12:05:33.119163+00:00'
+  - page: docs/guide/設定ファイル.md
+    new: false
+    change: '`exclude_tools` の説明を Write・Edit を既定で照合しないことに、`origins` の説明を通知の扱いに合わせる'
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-15T12:05:33.119163+00:00'
+  - page: docs/module/MOD-5.ts.yaml
+    change: '`excludeReadingDocuments` の file_path での除外を Read だけにする'
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-15T12:10:02.722191+00:00'
+  - page: docs/module/MOD-15.ts.yaml
+    change: '`isOriginAllowed` が `task-notification` を origins によらず false にする'
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-15T12:10:02.722191+00:00'
+scope_out:
+  - item: 応答の文（turn.step）の照合の見直し
+    reason: ツールの結果ではなく要望に含まれない。#159 の確認事項で、どの案でも変えないと決定している
+    plan: none
+  - item: Read・Bash・MCP のツールの結果の照合を止めること
+    reason: ユーザーの回答で案 A に決定し、Read・Bash・MCP のツールの結果は今のまま照合する
+    plan: none
+  - item: 'MOD-5 の `collectArgumentStrings`・`documentPathOf`・`joinArgumentText` の `status: planned`'
+    reason: 3 つとも `hooks/lib/tool.ts` に実装済みだが、この PR で変えた関数ではなく、#160 の対象の 4 行にも含まれない
+    plan: '#164'

@@ -278,13 +278,16 @@ export async function handleSessionEnd(
   return next(e)
 }
 
+// 書き込ませる内容を持ち、照合しないツール
+const WRITING_TOOLS = new Set(['Write', 'Edit'])
+
 // ツールの結果の本文と引数を照合し、その会話で初めて出た単語の引用の文脈を返却する。追加しないときは null
 async function quoteToolResult($: EngineInterface, e: ToolCallInput, text: string): Promise<string | null> {
   try {
     const loaded = await loadSettings($)
     if (loaded === null) return null
     const { settings, home } = loaded
-    if (!settings.enabled || settings.exclude_tools.includes(e.tool)) return null
+    if (!settings.enabled || WRITING_TOOLS.has(e.tool) || settings.exclude_tools.includes(e.tool)) return null
 
     const hits = filterByCondition(findHits(text, await loadEntries($, loaded), settings.exclude), text)
     const remaining = excludeReadingDocuments(sortByCount(hits), { e, home })

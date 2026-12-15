@@ -273,7 +273,7 @@ functions:
       1. `r = await next(e)`
       2. `r.deny` があるか、`r.isError` が true なら `r` を返却する。照合する本文は、`r.text`（文字列のとき）と引数の文字列の連結のうち空でないものをこの順に改行でつないだものにする。照合する本文が空なら引用の文脈を追加しない（7 へ進む）
       3. 設定の読み込みをする（handlePromptSubmit の 2〜6 と同じ）。設定ファイルのパスが null・読み込めない設定のときは引用の文脈を追加しない（7 へ進む）
-      4. enabled が false か、`e.tool` が実効の設定の exclude_tools のどれかと完全に一致するときは引用の文脈を追加しない（7 へ進む）。origins では絞らない
+      4. enabled が false か、`e.tool` が `Write`・`Edit` か、`e.tool` が実効の設定の exclude_tools のどれかと完全に一致するときは引用の文脈を追加しない（7 へ進む）。origins では絞らない
       5. 単語の読み込みをし（handlePromptSubmit の 8・9 と同じ）、照合する本文と照合して、照合する本文での照合条件での絞り込み・出た回数の順の並べ替え・参照している文書の除外（home は `$.env.get('HOME')`）を適用する
       6. handlePromptSubmit の 11 と同じく作業場所の配信元の判定をし、記録への追加を、recordId を記録の ID（sessionId は `$.session.id()`、agentId は `e.agentId`）、select を記録済みのキーでの単語の選択（ownOrigins は判定の結果）にして呼び、結果の text を引用の文脈にする。結果が null でなければ、追加した単語の表示を実行する
       7. 3〜6 で想定しない例外（RecordConflictError を含む）が起きたら、理由を debug log に出し、引用の文脈を追加せずに続ける
@@ -348,17 +348,22 @@ functions:
         expected: "返る `context` が `['other', '変数参照の値: !{VALUE_A} = value-a']` で、`ui.log` に `to` が `debug` の行が届く"
       - name: test_handle_tool_call_when_written_content
         case: 正常
-        summary: 引数の文字列も照合し、本文の無い結果でも引数だけを照合する
-        condition: '設定ファイルと term-a・term-b の YAML がある。`e.tool` が `Write` で `content` が「term-a の説明」、`next` の `text` が「File created」。続けて別のセッションで `e.tool` が `mcp__x__write` で `items` が `[{ body: term-b の説明 }]`、`next` の `text` が無い'
+        summary: Write・Edit は引数も結果の本文も照合せず、他のツールは本文の無い結果でも引数だけを照合する
+        condition: '設定ファイルと term-a・term-b の YAML がある。`e.tool` が `Write` で `content` が「term-a の説明」、`next` の `text` が「File created」。続けて同じセッションで `e.tool` が `Edit` で `new_string` が「term-a の説明」、`next` の `text` が「term-a を更新した」。続けて別のセッションで `e.tool` が `mcp__x__write` で `items` が `[{ body: term-b の説明 }]`、`next` の `text` が無い'
         mock: test_handle_tool_call_when_skipped と同じ
-        expected: 1 回目の `context` の末尾が term-a の文脈、2 回目の `context` が term-b の文脈。どちらも `text` が `next` の結果のまま
+        expected: 1 回目・2 回目は返る結果が `next` の結果のままで、最初のセッションの記録が空。3 回目の `context` が term-b の文脈で、`text` が `next` の結果のまま
       - name: test_handle_tool_call_shows_added
         case: 正常
         summary: 引用の文脈を追加したときだけ、追加した単語を transcript に表示する
         condition: 結果の `text` が「term-a と !{VALUE_A}」の呼び出しと、結果の `text` が「!{VALUE_A}」だけの呼び出し
         mock: 同上。`process.run` は `VALUE_A=value-a` を含む出力を返却する
         expected: '1 つ目で `Term-A（term-a）` が 1 行届き、2 つ目（変数参照の値の行だけ）では transcript の行が届かない'
-    status: planned
+      - name: test_handle_tool_call_when_writing_tool_has_reference
+        case: 正常
+        summary: Write・Edit でも、結果の本文の変数参照の値の行は追加する
+        condition: 設定ファイルと term-a の YAML がある。`e.tool` が `Write`、`next` が `text` が「term-a と !{VALUE_A}」の結果を返却する
+        mock: test_handle_tool_call_when_skipped と同じファイル表。`process.run` は test_handle_tool_call_when_context_given と同じ
+        expected: "返る `context` が `['変数参照の値: !{VALUE_A} = value-a']` だけで、記録が空。transcript の行が届かない"
   - name: handleTurnStep
     title: 応答の文への引用の文脈の追加
     kind: フック
@@ -445,7 +450,6 @@ functions:
         condition: '`global.show_added` が false、入力は test_handle_turn_step と同じ'
         mock: test_handle_turn_step_shows_added と同じ
         expected: 追加された行が 1 行で、transcript の行が届かない
-    status: planned
   - name: showAdded
     title: 追加した単語の表示
     kind: 関数

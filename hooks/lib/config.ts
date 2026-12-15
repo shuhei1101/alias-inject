@@ -457,6 +457,7 @@ export const resolveSettings = (
 
 /** 入力の出所が `origins` の対象かを判定する */
 export const isOriginAllowed = (origins: OriginKey[] | null, kind: PromptOrigin['kind']): boolean => {
+  if (kind === 'task-notification') return false
   if (origins === null) return true
   if (kind === 'composer' || kind === 'bridge' || kind === 'sdk') return origins.includes('user')
   if (kind === 'plugin') return origins.includes('plugin')

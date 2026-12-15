@@ -105,7 +105,7 @@ test('test_exclude_reading_documents_when_other_tool', () => {
   expect(remaining.map((hit) => hit.entry.id)).toEqual(['term-a', 'term-b'])
 })
 
-// Write・Edit も文書のパスが file_path と一致する単語を除外する（正常系）
+// Write・Edit は file_path で除外しない（正常系）
 test('test_exclude_reading_documents_when_write', () => {
   // 準備
   const hits = [makeHit(makeEntry('term-a')), makeHit(makeEntry('term-b'))]
@@ -122,7 +122,7 @@ test('test_exclude_reading_documents_when_write', () => {
     const remaining = excludeReadingDocuments(hits, { e, home: HOME })
 
     // 検証
-    expect(remaining.map((hit) => hit.entry.id)).toEqual(['term-b'])
+    expect(remaining.map((hit) => hit.entry.id)).toEqual(['term-a', 'term-b'])
   }
 })
 
