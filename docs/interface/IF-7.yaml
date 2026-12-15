@@ -318,6 +318,38 @@ flows:
     expected:
       - '`mock.session` の追加された行が 1 行で、本文に term-a と term-n があり、term-r が無い'
     test: test_normal_when_source_scoped
+  - name: 正常系（入力の送信の後に変わった YAML）
+    summary: 入力の送信の後に増えた YAML の単語は、次の入力の送信まで応答の文で照合しない
+    test: test_normal_when_yaml_changed_after_submit
+    setup:
+      - name: Mock
+        description: 正常系と同じ。`fs.list` の呼ばれた回数を記録する
+      - name: 入力
+        description: '`prompt.submit` に「こんにちは」を送信した後、term-c の YAML（`name` が `Term-C`）を用語のフォルダへ追加する'
+      - name: 応答
+        description: '`answer` が「term-a と term-c」。続けて `prompt.submit` に「次へ」を送信し、同じ応答の `turn.step` をもう 1 回実行する'
+    flow: |-
+      sequenceDiagram
+        participant CC as Claude Code
+        participant IF as turn.step
+        participant FS as ファイル・settings
+        participant SA as $.session.append
+
+        CC->>FS: prompt.submit が設定と YAML を読み込む
+        CC->>IF: e
+        IF->>CC: next(e)
+        CC-->>IF: 応答の結果
+        IF->>IF: prompt.submit が読み込んだ単語で照合し term-a だけがヒットする
+        IF->>SA: term-a の文脈の user の行
+        IF-->>CC: 応答の結果そのまま
+        CC->>FS: 次の prompt.submit が増えた term-c の YAML を読み込む
+        CC->>IF: e
+        IF->>SA: term-c の文脈の user の行
+        IF-->>CC: 応答の結果そのまま
+    expected:
+      - 1 回目の `turn.step` で追加された行の本文に term-a が含まれ、term-c が含まれない
+      - 1 回目の `turn.step` の間に `fs.list` が呼ばれていない
+      - 2 回目の `turn.step` で追加された行の本文に term-c が含まれる
 exceptions:
   - name: なし（正常終了）
     condition: 照合して行を追加したか、追加する単語が無い・照合しない応答のため追加せずに返却した
