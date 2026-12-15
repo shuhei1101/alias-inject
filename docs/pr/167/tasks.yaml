@@ -98,7 +98,7 @@ tasks:
     status: todo
     updated_by: planner
     updated_at: '2026-12-15T13:22:53.284178+00:00'
-    note: tool.call・turn.step が直前の prompt.submit の読み込みを使用する
+    note: 'tool.call・turn.step が直前の prompt.submit の読み込みを使用する。実装の後に docs/pr/167/計測/run-session.sh で再計測し、NFR-9・NFR-10 に verification を追加して status: planned を除く（更新ドキュメントの NFR-1 の行）'
   - process: 結合テスト作成
     status: todo
     updated_by: planner
