@@ -201,16 +201,18 @@ functions:
     process: |-
       1. `pattern` に `*` が無い場合、`$.fs.stat` で確認し、ファイルなら 1 件、無い・フォルダなら空を返却する
       2. `*` を含む最初の区切りより前を起点のフォルダ、それ以降を区切りの並びとする
-      3. 起点から区切りを 1 つずつたどる
-         - `**` の場合、そのフォルダ自身と、`$.fs.list` でたどれる配下の全てのフォルダを次の区切りの起点にする
-         - `*` を含む場合、`$.fs.list` の項目のうち名前がヒットするものを残す（名前と glob の区切りの照合）
+      3. 起点から区切りを 1 つずつたどる。フォルダの子の項目はフォルダの一覧の読み込みで取得する
+         - `**` の場合、そのフォルダ自身と、たどれる配下の全てのフォルダを次の区切りの起点にする
+         - `*` を含む場合、項目のうち名前がヒットするものを残す（名前と glob の区切りの照合）
          - それ以外はその名前の項目を残す
          - 最後の区切りでは `kind` が `file` の項目だけを、それ以外では `dir` の項目だけを残す
          - `isLink` が true の項目は `$.fs.stat(path, { resolve: true })` で指す先の `kind` と `mtimeMs` を取って判定する（指す先が無いリンクは除外する）。`**` でたどる配下のフォルダも同じく判定し、同じ `realPath` のフォルダは 2 度たどらない
-      4. 無いフォルダの `$.fs.list` の失敗は、その枝を空として続ける
-      5. 該当したファイルを重複を除いてパスの順に返却する。更新時刻は `$.fs.list` の `mtimeMs`
+         - 前の一覧を使用したフォルダの最後の区切りのファイルは、`$.fs.stat(path, { resolve: true })` で今の更新時刻を取る（例外ならそのファイルを除外する）。ファイルごとの `$.fs.stat` は並列に呼ぶ
+      4. 無いフォルダは、その枝を空として続ける
+      5. 該当したファイルを重複を除いてパスの順に返却する。更新時刻は、一覧を再取得したフォルダのファイルは `$.fs.list` の `mtimeMs`、前の一覧を使用したフォルダのファイルは `$.fs.stat` の `mtimeMs`
     callees:
       - MOD-16#functions[matchSegment]
+      - MOD-16#functions[listCached]
     unit_tests:
       - name: test_expand_files
         case: 正常
@@ -242,6 +244,24 @@ functions:
         condition: '`pattern` が `/d/**/*.yaml`。`/d/a.yaml` がファイルへのリンク、`/d/x` が `b.yaml` を持つフォルダへのリンク、`/d/c.yaml` が指す先の無いリンク、`/d/loop` が `/d` へのリンク'
         mock: 'テストの `on` で `fs.list` はリンクを `kind: other`・`isLink: true` で、`fs.stat` は指す先と `realPath` を応答する'
         expected: '`/d/a.yaml` と `/d/x/b.yaml` が返り、`/d/c.yaml` は返らず、終わる（無限にたどらない）'
+      - name: test_expand_files_when_folder_unchanged
+        case: 正常
+        summary: 更新時刻が変わっていないフォルダは一覧を再取得せず、ファイルの更新時刻を `fs.stat` で取る
+        condition: '`pattern` が `/d/term/*.yaml` で 2 回呼ぶ。2 回の間に `/d/term/a.yaml` の `mtimeMs` だけを進める（フォルダの `mtimeMs` は変えない）'
+        mock: テストの `on` で `fs.list`・`fs.stat` をメモリのファイル表から応答し、`fs.list` の呼ばれた回数を数える
+        expected: '`fs.list` は 1 回。2 回目の戻り値の `a.yaml` の `mtimeMs` が進めた値'
+      - name: test_expand_files_when_folder_changed
+        case: 正常
+        summary: 更新時刻が変わったフォルダは一覧を再取得する
+        condition: '`pattern` が `/d/term/*.yaml` で 2 回呼ぶ。2 回の間に `/d/term/c.yaml` を追加してフォルダの `mtimeMs` を進める'
+        mock: 同上
+        expected: '`fs.list` は 2 回。2 回目の戻り値に `c.yaml` が含まれる'
+      - name: test_expand_files_when_folder_removed
+        case: 正常
+        summary: 一覧を取ったフォルダが無くなったら前の一覧を破棄して空を返却する
+        condition: '`pattern` が `/d/term/*.yaml` で 2 回呼ぶ。2 回の間に `/d/term` を削除する'
+        mock: 同上（無いパスの `fs.stat`・`fs.list` は例外）
+        expected: 2 回目は空。例外にならない
   - name: createFileCache
     title: ファイルのキャッシュの作成
     kind: 関数
@@ -435,8 +455,75 @@ functions:
         condition: 2 つのキャッシュを作り、同じ `FileStamp` で違う `convert` を指定して 1 回ずつ呼ぶ
         mock: テストの `on` で `fs.read` の呼ばれた回数を数える
         expected: '`fs.read` は 2 回。戻り値はそれぞれの `convert` の結果'
+  - name: listCached
+    title: フォルダの一覧の読み込み
+    kind: 関数
+    container: hooks/lib/loader.ts
+    usecase: 共通
+    summary: フォルダの更新時刻が前回と同じうちは前の一覧を返却し、変わったときだけ一覧を再取得する
+    scope: internal
+    is_async: true
+    side_effects: モジュールの最上位で作ったフォルダの一覧のキャッシュを書き換える
+    args:
+      - name: $
+        type: EngineInterface
+        required: true
+        passing: injected
+        description: '`$.fs.stat` と `$.fs.list` を使用する'
+      - name: folder
+        type: string
+        required: true
+        passing: positional
+        description: フォルダの絶対パス
+    returns:
+      type: 'Promise<{ entries: FsListEntry[]; reused: boolean }>'
+      description: '`$.fs.list` の項目と、前の一覧を使用したか。`FsListEntry` は `$.fs.list` の戻り値の要素の型'
+    process: |-
+      1. `$.fs.stat(folder, { resolve: true })` でフォルダの更新時刻を取る。例外ならキャッシュからそのフォルダを削除し、`{ entries: [], reused: false }` を返却する
+      2. キャッシュに同じフォルダ・同じ更新時刻の一覧があれば、`$.fs.list` を呼ばずに `{ entries: 一覧, reused: true }` を返却する
+      3. 無ければ `$.fs.list` で取り、更新時刻と一緒にキャッシュへ入れて `{ entries, reused: false }` を返却する。`$.fs.list` の例外はキャッシュから削除して空にする
+    refs:
+      - IF-3#constraints[再読み込み]
+    unit_tests:
+      - name: test_list_cached
+        case: 正常
+        summary: フォルダの更新時刻が同じうちは一覧を再取得しない
+        condition: 同じフォルダで 2 回呼ぶ
+        mock: テストの `on` で `fs.stat`・`fs.list` を応答し、`fs.list` の呼ばれた回数を数える
+        expected: '`fs.list` は 1 回。`reused` が false・true'
+      - name: test_list_cached_when_folder_missing
+        case: 正常
+        summary: 無いフォルダは空を返却し、前の一覧を破棄する
+        condition: 1 回目の後にフォルダを削除して 2 回目を呼び、同じ更新時刻で作成して 3 回目を呼ぶ
+        mock: 同上（無いパスの `fs.stat` は例外）
+        expected: 2 回目が空。3 回目は `fs.list` を呼び `reused` が false
+  - name: createKeyedCache
+    title: キーごとのキャッシュの作成
+    kind: 関数
+    container: hooks/lib/loader.ts
+    usecase: 共通
+    summary: 更新時刻を持たない値をキーごとに持つ空のキャッシュを作る
+    scope: public
+    is_async: false
+    side_effects: 作ったキャッシュを、`clearCache` が空に戻すモジュールの変数の並びに登録する
+    returns:
+      type: Map<string, T>
+      description: 空の `Map`
+    process: 1. 空の `Map` を作ってモジュールの変数の並びに登録し、返却する
+    unit_tests:
+      - name: test_create_keyed_cache
+        case: 正常
+        summary: '`clearCache` で空に戻る'
+        condition: 作ったキャッシュに 1 件入れて `clearCache` を呼ぶ
+        mock: なし
+        expected: キャッシュの件数が 0
 notes:
-  キャッシュ: 変わったファイルの読み込みのキャッシュは読み込みの値の型ごとに持ち、モジュールの変数の並びに登録する。キャッシュは呼び出し元のモジュールの最上位で、値の型ごとに 1 度だけ作る。mod のホットリロードで空に戻り、次の入力で再読み込みする。単体テストではテストごとに登録した全てのキャッシュを空に戻す関数 `clearCache` を使用する
+  キャッシュ: 変わったファイルの読み込みのキャッシュは読み込みの値の型ごとに持ち、モジュールの変数の並びに登録する。キャッシュは呼び出し元のモジュールの最上位で、値の型ごとに 1 度だけ作る。mod のホットリロードで空に戻り、次の入力で再読み込みする。フォルダの一覧は、モジュールの最上位で作ったファイルのキャッシュ（値は `$.fs.list` の項目）にフォルダの更新時刻と一緒に持つ。単体テストではテストごとに登録した全てのキャッシュを空に戻す関数 `clearCache` を使用する
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `listCached`（フォルダの更新時刻が同じうちは前の一覧を返却する） | 一覧・キャッシュ・更新時刻・list・cache | `readCached`（MOD-16）、`listOrEmpty`（`loader.ts` の内部の関数） | キャッシュの入れ物は既存のファイルのキャッシュの作成を使用する。読み込みは `readCached` が `$.fs.read` で更新時刻を引数で受け取るのに対し、フォルダを `$.fs.stat` して `$.fs.list` するため入力・出力が違う。広げると分岐用の引数が増えるため、別に新規作成し、`listOrEmpty` を置き換える |
+    | `createKeyedCache`（キーごとの値を持ち、`clearCache` で空に戻る入れ物） | キャッシュ・作成・clear・Map | `createFileCache`（MOD-16） | 値に更新時刻を持たない。`createFileCache` を広げると値の型に分岐が入るため、登録の並びだけを共用して別に新規作成する |
 tags:
   - name: topic:ファイル
     main: true

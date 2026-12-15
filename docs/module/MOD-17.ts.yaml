@@ -260,16 +260,18 @@ functions:
       description: 単語の一覧と、読み込めなかった YAML・除外した文書。該当するファイルが無ければどちらも空
     process: |-
       1. `patterns` ごとに glob の展開をし、重複を除いてパスの順に並べる
-      2. 各ファイルをモジュールの最上位で作った YAML のキャッシュ（ファイルのキャッシュの作成）を指定したキャッシュを持つ読み込み（変換は YAML のパース）で参照する
-      3. `$.fs.read` の例外か、パースの結果の `ok` が false なら、そのパスと理由を failures に入れ、そのファイルだけを除外して続ける
-      4. 読み込めたファイルに `alias.records` で文書の取り出しを適用し、`ok` が false ならそのパスと理由を failures に入れて除外する
-      5. 取り出した文書を path と位置（`records` を記載しない行は null）つきでつなげ、単語の組み立てを適用して、その failures を後ろにつなげて返却する
+      2. モジュールの最上位で作った単語のキャッシュ（キーごとのキャッシュの作成。キーは行の `origin` と `id`）に、同じ行の値（`alias` を JSON にした文字列）・同じ `aliasIndex`・同じパスと更新時刻の並びの結果があれば、ファイルを参照せずにその結果を返却する
+      3. 無ければ各ファイルをモジュールの最上位で作った YAML のキャッシュ（ファイルのキャッシュの作成）を指定したキャッシュを持つ読み込み（変換は YAML のパース）で参照する。ファイルごとの読み込みは並列に呼び、結果はパスの順に扱う
+      4. `$.fs.read` の例外か、パースの結果の `ok` が false なら、そのパスと理由を failures に入れ、そのファイルだけを除外して続ける
+      5. 読み込めたファイルに `alias.records` で文書の取り出しを適用し、`ok` が false ならそのパスと理由を failures に入れて除外する
+      6. 取り出した文書を path と位置（`records` を記載しない行は null）つきでつなげ、単語の組み立てを適用して、その failures を後ろにつなげる。結果を単語のキャッシュへ入れて返却する
     callees:
       - MOD-16#functions[expandFiles]
       - MOD-16#functions[parseYaml]
       - MOD-17#functions[parseDocuments]
       - MOD-17#functions[buildEntries]
       - MOD-16#functions[readCached]
+      - MOD-16#functions[createKeyedCache]
     unit_tests:
       - name: test_load_alias_entries
         case: 正常
@@ -289,6 +291,20 @@ functions:
         condition: 'term-b.yaml が閉じていない括弧を含む。`records: terms` の行で `terms` を持たない YAML'
         mock: 同上
         expected: 前者は entries が term-a だけで、failures が term-b.yaml のパスと行と列を含む理由の 1 件。後者は entries が空で、failures が `terms の並びがありません` の 1 件
+      - name: test_load_alias_entries_when_unchanged
+        case: 正常
+        summary: パスと更新時刻が前回と同じ行はファイルを参照せずに前の単語を返却する
+        condition: '`test_load_alias_entries` と同じ行で 2 回呼ぶ'
+        mock: テストの `on` で `fs.list`・`fs.stat`・`fs.read` をメモリのファイル表から応答し、`fs.read` の呼ばれた回数を数える
+        expected: '`fs.read` は 2 回（1 回目の 2 ファイルだけ）。2 回目の戻り値が 1 回目と同じ'
+      - name: test_load_alias_entries_when_file_changed
+        case: 正常
+        summary: 更新時刻が変わったファイルだけを再読み込みし、単語を組み立てる
+        condition: 同じ行で 2 回呼び、2 回の間に term-a.yaml の `mtimeMs` を進めて `name` を書き換える
+        mock: 同上
+        expected: '`fs.read` は 3 回。2 回目の entries の term-a の単語が書き換え後の `name`'
+    refs:
+      - IF-3#constraints[再読み込み]
 tags:
   - name: topic:単語
     main: true
@@ -297,3 +313,8 @@ tags:
   - name: action:組み立て
   - name: topic:モジュール
   - name: tool:typescript
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | 単語のキャッシュ（行ごとに、組み立てた単語の一覧をパスと更新時刻の並びと一緒に持つ） | キャッシュ・単語・組み立て・entries・cache | `yamlCache`（`entry.ts`）、`SessionLoad`（MOD-1） | `yamlCache` は 1 ファイルのパースの結果、`SessionLoad` は入力の送信ごとに再作成するセッションの読み込みで、行の全てのファイルから組み立てた結果を入力の送信をまたいで持つものは無い。入れ物はキーごとのキャッシュの作成（MOD-16）を使用し、値は別に新規作成する |
