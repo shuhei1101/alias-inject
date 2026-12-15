@@ -100,7 +100,7 @@ tasks:
     updated_at: '2026-12-15T14:19:43.820694+00:00'
     note: tool.call・turn.step が直前の prompt.submit の読み込みを使用する（commit 7a28007）。照合を照合の構造で入力を 1 回走査する方式に変えた（commit 9133504）。実セッションで 6 回測り、NFR-9 は tool.call 150 回の最大 114ms で合格。turn.step は 156 回中 1 回、設定の読み込みの区間で 4,905ms かかった（計画書の `### 照合の高速化の後の実セッション`）
   - process: 結合テスト作成
-    status: todo
+    status: done
     updated_by: planner
-    updated_at: '2026-12-15T13:27:22.874018+00:00'
-    note: IF-2・IF-7 のフロー『正常系（入力の送信の後に変わった YAML）』の結合テスト
+    updated_at: '2026-12-15T14:49:19.433799+00:00'
+    note: IF-2・IF-7 のフロー『正常系（入力の送信の後に変わった YAML）』の結合テストを追加し、全件 297 件 pass
