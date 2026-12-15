@@ -15,6 +15,12 @@ const caches: { clear: () => void }[] = []
 
 const BOM = '﻿'
 
+/** `$.fs.read`・`$.fs.stat` を同時に呼ぶ数の上限 */
+export const FS_CONCURRENCY = 764
+
+/** `$.fs.list` の 1 項目 */
+export type FsListEntry = Awaited<ReturnType<EngineInterface['fs']['list']>>[number]
+
 /** 作った全ての読み込みのキャッシュを空にする */
 export const clearCache = (): void => {
   for (const cache of caches) cache.clear()
@@ -109,12 +115,47 @@ async function inspect(
   }
 }
 
-// 一覧が取れないフォルダは、その枝を空として扱う
-async function listOrEmpty($: EngineInterface, folder: string) {
+/** 要素ごとの非同期の処理を、同時に動かす数を上限までにして実行し、結果を要素の順に返却する */
+export const mapWithLimit = async <T, R>({
+  items,
+  limit,
+  run,
+}: {
+  items: readonly T[]
+  limit: number
+  run: (item: T) => Promise<R>
+}): Promise<R[]> => {
+  const results: R[] = []
+  // 全ての worker が同じ反復子から次の要素を取る
+  const iterator = items.entries()
+  const worker = async (): Promise<void> => {
+    for (const [index, item] of iterator) results[index] = await run(item)
+  }
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker))
+  return results
+}
+
+/** フォルダの更新時刻が前回と同じうちは前の一覧を返却し、変わったときだけ一覧を再取得する。一覧が取れないフォルダは空にする */
+export async function listCached(
+  $: EngineInterface,
+  folder: string,
+): Promise<{ entries: FsListEntry[]; reused: boolean }> {
+  let mtimeMs: number
   try {
-    return await $.fs.list(folder)
+    mtimeMs = (await $.fs.stat(folder, { resolve: true })).mtimeMs
   } catch {
-    return []
+    listCache.delete(folder)
+    return { entries: [], reused: false }
+  }
+  const cached = listCache.get(folder)
+  if (cached !== undefined && cached.mtimeMs === mtimeMs) return { entries: cached.value, reused: true }
+  try {
+    const entries = await $.fs.list(folder)
+    listCache.set(folder, { mtimeMs, value: entries })
+    return { entries, reused: false }
+  } catch {
+    listCache.delete(folder)
+    return { entries: [], reused: false }
   }
 }
 
@@ -129,7 +170,7 @@ async function withDescendants($: EngineInterface, root: string, visited: Set<st
   if (visited.has(real)) return []
   visited.add(real)
   const folders = [root]
-  for (const entry of await listOrEmpty($, root)) {
+  for (const entry of (await listCached($, root)).entries) {
     const child = `${root === '/' ? '' : root}/${entry.name}`
     const info = await inspect($, child, entry)
     if (info?.kind !== 'dir') continue
@@ -148,22 +189,47 @@ async function statFile($: EngineInterface, path: string): Promise<FileStamp[]> 
   }
 }
 
+// 前の一覧から取ったファイルの今の更新時刻。無くなったファイルは undefined
+async function currentStamp($: EngineInterface, path: string): Promise<FileStamp | undefined> {
+  try {
+    const stat = await $.fs.stat(path, { resolve: true })
+    return stat.kind === 'file' ? { path, mtimeMs: stat.mtimeMs } : undefined
+  } catch {
+    return undefined
+  }
+}
+
+// フォルダの子のうち区切りに該当するものの、パスとリンクの指す先まで調べた種類・更新時刻。指す先が無いリンクは除く
+async function matchedChildren(
+  $: EngineInterface,
+  { folder, segment, entries }: { folder: string; segment: string; entries: FsListEntry[] },
+): Promise<{ path: string; kind: 'file' | 'dir' | 'other'; mtimeMs: number }[]> {
+  const children: { path: string; kind: 'file' | 'dir' | 'other'; mtimeMs: number }[] = []
+  for (const entry of entries) {
+    const matched = segment.includes('*') ? matchSegment(entry.name, segment) : entry.name === segment
+    if (!matched) continue
+    const path = `${folder === '/' ? '' : folder}/${entry.name}`
+    const info = await inspect($, path, entry)
+    if (info !== undefined) children.push({ path, kind: info.kind, mtimeMs: info.mtimeMs })
+  }
+  return children
+}
+
 // 1 つのフォルダの子のうち区切りに該当するもの。最後の区切りならファイルを files へ入れ、それ以外はフォルダを返却する
 async function matchChildren(
   $: EngineInterface,
   { folder, segment, isLast, files }: { folder: string; segment: string; isLast: boolean; files: Map<string, FileStamp> },
 ): Promise<string[]> {
-  const next: string[] = []
-  for (const entry of await listOrEmpty($, folder)) {
-    const matched = segment.includes('*') ? matchSegment(entry.name, segment) : entry.name === segment
-    if (!matched) continue
-    const path = `${folder === '/' ? '' : folder}/${entry.name}`
-    const info = await inspect($, path, entry)
-    if (info === undefined) continue
-    if (isLast && info.kind === 'file') files.set(path, { path, mtimeMs: info.mtimeMs })
-    if (!isLast && info.kind === 'dir') next.push(path)
-  }
-  return next
+  const { entries, reused } = await listCached($, folder)
+  const children = await matchedChildren($, { folder, segment, entries })
+  if (!isLast) return children.filter((child) => child.kind === 'dir').map((child) => child.path)
+  const found = children.filter((child) => child.kind === 'file')
+  // 前の一覧の更新時刻は古いため、今の更新時刻を取る
+  const stamps = reused
+    ? await mapWithLimit({ items: found, limit: FS_CONCURRENCY, run: (child) => currentStamp($, child.path) })
+    : found.map((child) => ({ path: child.path, mtimeMs: child.mtimeMs }))
+  for (const stamp of stamps) if (stamp !== undefined) files.set(stamp.path, stamp)
+  return []
 }
 
 /** 絶対パスの glob に該当するファイルを、更新時刻つきでパスの順に返却する */
@@ -200,6 +266,16 @@ export const createFileCache = <T>(): FileCache<T> => {
   caches.push(cache)
   return cache
 }
+
+/** 更新時刻を持たない値をキーごとに持つ空のキャッシュを作る。`clearCache` で空に戻る */
+export const createKeyedCache = <T>(): Map<string, T> => {
+  const cache = new Map<string, T>()
+  caches.push(cache)
+  return cache
+}
+
+// フォルダの一覧。値は `$.fs.list` の項目
+const listCache = createFileCache<FsListEntry[]>()
 
 /** 更新時刻が前回と同じファイルは参照せずにキャッシュの値を返却し、変わったときだけ参照して変換する */
 export async function readCached<T>(

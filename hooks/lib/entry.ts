@@ -3,7 +3,16 @@ import { getColumn, missingKeys, resolveMetadata } from './alias'
 import type { AliasKey, ResolvedAlias } from './alias'
 import { ALIAS_TYPE_DEFINITIONS } from './alias-types'
 import type { AliasType, AliasTypeDefinition } from './alias-types'
-import { type YamlResult, createFileCache, readCached, expandFiles, parseYaml } from './loader'
+import {
+  type YamlResult,
+  FS_CONCURRENCY,
+  createFileCache,
+  createKeyedCache,
+  readCached,
+  expandFiles,
+  mapWithLimit,
+  parseYaml,
+} from './loader'
 import { parseCondition } from './condition'
 import type { Condition } from './condition'
 import { normalize } from './match'
@@ -238,6 +247,21 @@ const documentsOf = (
 // 行が指す YAML の読み込み
 const yamlCache = createFileCache<YamlResult>()
 
+// 行ごとに組み立てた単語。キーは行の origin と id、signature は行の値・位置・ファイルのパスと更新時刻
+const entriesCache = createKeyedCache<{ signature: string; loaded: LoadedEntries }>()
+
+// 1 ファイルの読み込み。例外は理由にする
+async function readYaml(
+  $: EngineInterface,
+  file: { path: string; mtimeMs: number },
+): Promise<{ ok: true; result: YamlResult } | { ok: false; reason: string }> {
+  try {
+    return { ok: true, result: await readCached($, { cache: yamlCache, file, convert: parseYaml }) }
+  } catch (error) {
+    return { ok: false, reason: error instanceof Error ? error.message : String(error) }
+  }
+}
+
 /** 行の `patterns` に該当する YAML を更新時刻が変わったものだけ再読み込みし、単語の一覧を返却する */
 export async function loadAliasEntries($: EngineInterface, alias: ResolvedAlias, aliasIndex: number): Promise<LoadedEntries> {
   const stamps = new Map<string, { path: string; mtimeMs: number }>()
@@ -246,22 +270,32 @@ export async function loadAliasEntries($: EngineInterface, alias: ResolvedAlias,
   }
   const files = [...stamps.values()].sort((a, b) => (a.path < b.path ? -1 : 1))
 
+  const key = `${alias.origin}\u0000${alias.id}`
+  const signature = JSON.stringify({ alias, aliasIndex, files })
+  const cached = entriesCache.get(key)
+  if (cached?.signature === signature) return cached.loaded
+
+  const reads = await mapWithLimit({ items: files, limit: FS_CONCURRENCY, run: (file) => readYaml($, file) })
   const documents: SourceDocument[] = []
   const failures: LoadedEntries['failures'] = []
-  for (const file of files) {
+  let readFailed = false
+  for (const [index, file] of files.entries()) {
     // 読み込めない・書式の誤った YAML だけを除外して続ける
-    let result: YamlResult
-    try {
-      result = await readCached($, { cache: yamlCache, file, convert: parseYaml })
-    } catch (error) {
-      failures.push({ path: file.path, reason: error instanceof Error ? error.message : String(error) })
+    const read = reads[index]
+    if (read === undefined || !read.ok) {
+      readFailed = true
+      failures.push({ path: file.path, reason: read?.reason ?? '読み込めません' })
       continue
     }
-    const read = documentsOf(result, file.path, alias.records)
-    if (read.ok) documents.push(...read.documents)
-    else failures.push({ path: file.path, reason: read.reason })
+    const parsed = documentsOf(read.result, file.path, alias.records)
+    if (parsed.ok) documents.push(...parsed.documents)
+    else failures.push({ path: file.path, reason: parsed.reason })
   }
 
   const built = buildEntries(documents, alias, aliasIndex)
-  return { entries: built.entries, failures: [...failures, ...built.failures] }
+  const loaded = { entries: built.entries, failures: [...failures, ...built.failures] }
+  // 読み込めなかったファイルは次の入力の送信で読み直すため、組み立てた単語を残さない
+  if (readFailed) entriesCache.delete(key)
+  else entriesCache.set(key, { signature, loaded })
+  return loaded
 }

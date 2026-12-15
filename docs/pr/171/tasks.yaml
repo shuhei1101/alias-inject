@@ -89,7 +89,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-15T15:34:58.248009+00:00'
   - process: 単体テスト作成
-    status: todo
+    status: done
+    note: Red（274 pass / 2 fail）。fail は loader.ts に createKeyedCache・listCached・mapWithLimit が無いことと、単語のキャッシュが無いことによるものだけ。test_load_alias_entries_when_file_changed は既存の readCached で pass する
+    updated_by: planner
+    updated_at: '2026-12-15T15:38:01.390345+00:00'
   - process: 実装
     status: todo
   - process: 結合テスト作成
