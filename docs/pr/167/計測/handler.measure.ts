@@ -1,9 +1,12 @@
-// handleToolCall・handleTurnStep を、メモリ上の $（createFakeEngine）で直接呼んで測る。エンジンが fs などの応答に使う時間を除いた、フックの処理そのものの時間
+// handleToolCall・handleTurnStep を、メモリ上の $（createFakeEngine）で直接呼んで測る（エンジンが fs などの応答に使う時間を除いた、フックの処理そのものの時間）。
+// あわせて、照合（findHits）だけを同じ単語と本文で呼んで測り、ハンドラの全体との差を出す
 import { describe, expect, test } from 'claude-code/testing'
 import { createFakeEngine } from '../unit/hooks/support/engine'
 import { CONFIG_PATH, DEV_DOCS_PATH, SETTINGS, TERMS_DIR, makeConfig, makeDevDocs, termYaml } from '../integration/hooks/support/fixtures'
 import { MemoryFs } from '../unit/hooks/support/memory-fs'
 import { handleToolCall, handleTurnStep } from '../../hooks/handlers'
+import type { Entry } from '../../hooks/lib/entry'
+import { findHits, normalize } from '../../hooks/lib/match'
 
 const WORD_COUNT = 2500
 const HIT_KINDS = 20
@@ -75,5 +78,28 @@ describe('フックの処理そのものの時間', () => {
     }
     console.log(line('handleTurnStep（応答の文 20,000 文字）', times))
     expect(times.length).toBe(RUNS)
+  })
+
+  // 照合だけ: 単語 2,500 個（name と aliases の 2 つの key）を本文から探す
+  test('find_hits', () => {
+    const entries: Entry[] = Array.from({ length: WORD_COUNT }, (_, index) => {
+      const n = String(index).padStart(4, '0')
+      return {
+        aliasIndex: 0, itemIndex: index, origin: DEV_DOCS_PATH, aliasId: 'terms', type: 'term', id: `word-${n}`, word: `Word${n}`,
+        keys: [normalize(`Word${n}`), normalize(`別名${index}`)], fields: [], path: `${TERMS_DIR}/word-${n}.yaml`,
+        bodyFile: undefined, condition: undefined, avoid: undefined,
+      }
+    })
+    for (const [label, chars] of [['findHits（本文 100,000 文字）', 100_000], ['findHits（応答の文 20,000 文字）', 20_000]] as const) {
+      const times: number[] = []
+      for (let run = 0; run < RUNS; run += 1) {
+        const text = makeText(chars, run)
+        const started = performance.now()
+        const hits = findHits(text, entries, [])
+        times.push(performance.now() - started)
+        expect(hits.length).toBe(HIT_KINDS)
+      }
+      console.log(line(label, times))
+    }
   })
 })

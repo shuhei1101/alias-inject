@@ -946,3 +946,15 @@ files:
   tags:
   - topic:pr
   - pr:167
+- path: 167/要件.mark.md
+  name: 'PR #167 要件'
+  description: 'PR #167「NFR-9・NFR-10 の待ち時間を測って確認の記録を残し、status: planned を除く」の要件（終了の条件・待ち時間が決定値を超えたときの扱い）を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:167
+- path: 167/プラグイン.mark.md
+  name: 'PR #167 プラグインの計画書'
+  description: 'PR #167「NFR-9・NFR-10 の待ち時間を測って確認の記録を残し、status: planned を除く」のプラグインの計画書（計測の方法と結果）を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:167
