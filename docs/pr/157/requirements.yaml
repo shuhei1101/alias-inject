@@ -53,3 +53,6 @@ scope_out:
   - item: 自分で記載した本文・バックグラウンドの通知への注入を、ユーザーの発言と読んだファイルの本文だけにする
     reason: '判断: スコープ外。必読の資料 A-144 の alias-inject のセクションの行 13 にあるが、#156 の本文と下書き A-154 の「やりたいこと」には含まれず、ツールの結果への注入の対象（IF-2）を変える別の要望になる。含めるかはレビューで確定し、スコープ外ならその場で起票する'
     plan: to_file
+  - item: '実装済みの設計書の行に残る `status: planned`（CFG-1 の `global.exclude_tools`・`global.show_added`、MOD-1 の `handleToolCall`・`handleTurnStep`）'
+    reason: フェーズ『実装』の「実装した行の status を除く」に違反している。`hooks/handlers.ts` は `exclude_tools`・`showAdded` を既に実装しているが、これらの行は base ブランチから `planned` のままで、今回の要望（配信元の scope での絞り込み）に含まれない
+    plan: to_file
