@@ -343,7 +343,6 @@ settings:
     refs:
       - IF-3#constraints[project-index の端末の設定のパス]
       - IF-3#constraints[配信元の絞り]
-    status: planned
 refs:
   - ARCH-1#subsystems[plugin]
 tags:
