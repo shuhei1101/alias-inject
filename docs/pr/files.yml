@@ -922,3 +922,9 @@ files:
   tags:
   - topic:pr
   - pr:163
+- path: 165/README.md
+  name: 'PR #165 目次と概要'
+  description: 'PR #165「実装済みの設計書の行から status: planned を除く」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:165
