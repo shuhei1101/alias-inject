@@ -31,11 +31,15 @@ docs:
   - page: docs/guide/設定ファイル.md
     new: false
     change: exclude の説明に既定の一覧を記載し、exclude_common_words を追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-15T11:17:49.881089+00:00'
   - page: docs/guide/コアコンセプト-引用の文脈.md
     new: false
     change: 照合しない単語に既定の一覧を加える
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-15T11:17:49.881089+00:00'
   - page: schemas/settings.schema.yaml
     new: false
     change: exclude の説明に既定の一覧を記載し、exclude_common_words を追加する
