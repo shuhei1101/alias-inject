@@ -582,6 +582,53 @@ test('test_normal_when_term_avoid', async ($, on) => {
   expect(world.logs.filter((line) => line.to === 'debug')).toEqual([])
 })
 
+// 既定の一覧の一般の単語の用語（name・aliases が既定の一覧の単語だけ）
+const TERM_S = termYaml({ id: 'term-s', name: 'スキーマ', aliases: ['schema'] })
+
+// 既定の一覧の単語と exclude の単語を合わせて照合から除外する（正常系）
+test('test_normal_when_common_words', async ($, on) => {
+  // 準備
+  // exclude_common_words は記載しない（既定 true）
+  const fs = makeFs(makeConfig({ globalExtra: ['exclude: [term-b]'] }))
+  fs.write(`${TERMS_DIR}/term-s.yaml`, TERM_S)
+  const world = installWorld(on, { fs, settings: SETTINGS })
+
+  // 実行
+  // ＳＣＨＥＭＡ は正規化で schema に該当する
+  const first = await submit($, 'term-a と term-b とスキーマとＳＣＨＥＭＡ')
+  const shown = transcriptLines(world.logs)
+  const second = await submit($, 'term-a とは')
+
+  // 検証
+  const context = first.context?.[0] ?? ''
+  expect(context).toContain('Term-A')
+  expect(context).not.toContain('term-b')
+  expect(context).not.toContain('スキーマ')
+  expect(context).not.toContain('term-s')
+  // 記録に入れた単語だけを表示する。term-a は記録済みで 2 回目は追加しない
+  expect(shown).toEqual(['Term-A（term-a）'])
+  expect(second.context ?? []).toEqual([])
+})
+
+// exclude_common_words が false のときは既定の一覧の単語も照合する（正常系）
+test('test_normal_when_common_words_disabled', async ($, on) => {
+  // 準備
+  // global の exclude_common_words は記載しない（既定 true）。/repo/sample は match: sample の要素だけに該当する
+  const config = makeConfig({
+    projects: ['- match: sample', '  exclude_common_words: false', '- match: other', '  exclude_common_words: true'],
+  })
+  const fs = makeFs(config)
+  fs.write(`${TERMS_DIR}/term-s.yaml`, TERM_S)
+  installWorld(on, { fs, settings: SETTINGS, projectRoot: '/repo/sample' })
+
+  // 実行
+  const result = await submit($, 'スキーマとは')
+
+  // 検証
+  const context = result.context?.[0] ?? ''
+  expect(context).toContain('- スキーマ（id: term-s）')
+})
+
 // 照合条件の誤った文書だけを除外し、同じ行の他の文書の文脈は追加する（異常系）
 test('test_error_when_inject_condition_invalid', async ($, on) => {
   // 準備
