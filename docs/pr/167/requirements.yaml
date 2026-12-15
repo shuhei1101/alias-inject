@@ -1,0 +1,7 @@
+docs:
+  - page: docs/nonfunctional/NFR-1.yaml
+    new: false
+    change: 'NFR-9・NFR-10 に measurement のとおりに測った `verification` を追加し、`status: planned` を除く'
+    status: todo
+scope_out: []
+use_cases: []
