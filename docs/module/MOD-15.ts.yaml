@@ -106,7 +106,7 @@ data_models:
     summary: 設定ファイルのパスを決める環境変数の名前と、既定のパスの `XDG_CONFIG_HOME` からの相対パス
     properties:
       - name: envName
-        type: string
+        type: ConfigEnvName
         description: ユーザースコープの settings の `env` と環境変数で参照するキー
       - name: file
         type: string
@@ -124,6 +124,18 @@ enums:
       - value: plugin
         title: プラグインが送信した入力
         description: '`e.origin.kind` が `plugin`'
+  - name: ConfigEnvName
+    title: 設定ファイルのパスを決める環境変数の名前
+    container: hooks/lib/config.ts
+    usecase: 共通
+    summary: ConfigLocation の envName に指定できる環境変数の名前の union。`$.env.get` は名前をリテラルで受けるため、指定できる名前を列挙する
+    values:
+      - value: ALIAS_INJECT_CONFIG
+        title: alias-inject の設定ファイル
+        description: CONFIG_LOCATION の envName
+      - value: PROJECT_INDEX_CONFIG
+        title: project-index の端末の設定
+        description: SOURCE_SETTINGS_LOCATION の envName
 functions:
   - name: readConfigPath
     title: 設定ファイルのパスの取得
@@ -149,7 +161,7 @@ functions:
       description: 設定ファイルの絶対パス。location.envName の値が無く、既定のパスにファイルが無いときは null
     process: |-
       1. `$.settings.read({ source: "user" })` の `env` の、location.envName のキーの値を取る
-      2. 文字列でない・前後の空白を除いて空のときは、`$.env.get(location.envName)` を取る
+      2. 文字列でない・前後の空白を除いて空のときは、location.envName の環境変数を `$.env.get` で取る。`$.env.get` は名前をリテラルで受けるため、ConfigEnvName の値ごとに呼び分ける
       3. 2 の値も文字列でない・前後の空白を除いて空のときは値が無いものとし、1・2 のどちらかに値があれば、ホームの展開（`$.env.get("HOME")`）を適用して返却する（ファイルの有無は調べない）
       4. `$.env.get("XDG_CONFIG_HOME")` が空でなければその値、空か値が無ければ `~/.config` を基準にして（値の末尾の `/` は取り除く）、ホームの展開を適用した `{基準}/{location.file}` を既定のパスにする
       5. `$.fs.stat` が既定のパスで例外になったら null を返却する。例外にならなければ既定のパスを返却する
