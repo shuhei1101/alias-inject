@@ -88,12 +88,18 @@ export const SETTINGS_SCHEMA = {
         },
         "exclude": {
           "title": "照合から除外する単語",
-          "description": "照合から除外する単語。入力・単語と同じ正規化をしてから比べる。",
+          "description": "照合から除外する単語。exclude_common_words が true のときは、プラグインが同梱する一般の単語の既定の一覧と合わせて除外する。入力・単語と同じ正規化をしてから比べる。",
           "type": "array",
           "items": {
             "type": "string"
           },
           "default": []
+        },
+        "exclude_common_words": {
+          "title": "一般の単語の除外",
+          "description": "true のとき、プラグインが同梱する一般の単語の既定の一覧を exclude と合わせて照合から除外する。false のときは exclude の単語だけを除外する。",
+          "type": "boolean",
+          "default": true
         },
         "exclude_tools": {
           "title": "結果を照合しないツール",
