@@ -1374,6 +1374,34 @@ flows:
     expected:
       - '返る `context` に スキーマ（id: term-s）が並ぶ'
     test: test_normal_when_common_words_disabled
+  - name: 正常系（バックグラウンドの通知）
+    summary: 出所が task-notification の入力は origins によらず照合せずにそのまま返却する
+    setup:
+      - name: Mock
+        description: 正常系と同じ
+      - name: 設定ファイル
+        description: 正常系と同じ。`origins` を記載しない
+      - name: 入力
+        description: '`text` が「term-a の処理が完了した」、`origin.kind` が `task-notification`'
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant CC as Claude Code
+        participant IF as prompt.submit
+
+        CC->>IF: term-a の処理が完了した（origin は task-notification）
+        IF->>IF: 通知の入力は照合しない
+        IF-->>CC: 受け取ったまま
+      ```
+
+      <!-- /map -->
+    expected:
+      - 返る `text`・`context` が受け取ったまま
+      - 同じセッションで `origin.kind` が `composer` の「term-a とは」を送信すると、term-a の文脈が追加される（通知で記録されていない）
+      - '`ui.log` に `to: "transcript"` の行が届かない'
+    test: test_normal_when_task_notification
 lead: 入力の文を設定の YAML の単語と照合し、初めて出た単語の引用の文脈を `context` に追加する `prompt.submit` の処理の入出力とフローを定め、入力への引用の文脈の追加を修正するときに参照する。
 idempotent: false
 side_effects: 追加した単語を `$.state` のセッションの記録に入れる。読み込んだ設定と単語の一覧をモジュールの中に持つ。文脈を追加した回は、追加した単語を `$.ui.log` で利用者の画面に 1 行表示する（`show_added` が false のときは表示しない）。ファイルへの書き込みと外への送信はしない
@@ -1402,7 +1430,7 @@ request:
     type: PromptOrigin['kind']
     required: true
     location: argument
-    description: 入力の出所。設定の `origins` の `user`（`composer`・`bridge`・`sdk`）と `plugin`（`plugin`）に対応づける
+    description: 入力の出所。`task-notification`（バックグラウンドの通知）の入力は `origins` によらず照合しない。設定の `origins` の `user`（`composer`・`bridge`・`sdk`）と `plugin`（`plugin`）に対応づける
 response:
   - name: text
     type: string
@@ -1477,7 +1505,7 @@ constraints:
   - item: 再読み込み
     constraint: 入力の送信ごとに、照合の前に設定ファイル・project-index の端末の設定・`project-index.yaml`・`paths` に該当する YAML の `mtimeMs` とフォルダの一覧を確認し、変わったものだけ再読み込みする。同じ `project-index.yaml` を `global` と `projects` の両方が指すときは 1 回だけ参照する
   - item: 出所
-    constraint: '`origins` を記載しないときはすべての出所の入力に追加する。記載したときは、`origins` に対応づかない出所の入力には追加しない'
+    constraint: '`origin.kind` が `task-notification` の入力には `origins` によらず追加せず、記録にも入れない。それ以外の出所は、`origins` を記載しないときはすべての入力に追加する。記載したときは、`origins` に対応づかない出所の入力には追加しない'
     decided_by: CFG-1#settings[global.origins]
   - item: 検証
     constraint: '設定ファイルの `aliases` の行と、参照した `project-index.yaml` の `documents` のうち `alias_type` を持つ行を、行ごとに `schemas/aliases.schema.yaml` で検証する。行と `metadata` の他のキーは弾かない。`enabled: false` の `repositories` の要素と行は参照しない。`id` の重なりは出所ごとに確認し、設定ファイルは `global` と該当した `projects` を重ねた並びで確認する。種類ごとの必須のキーは、文書ごとに解決した値で確認する'
