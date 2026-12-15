@@ -31,4 +31,7 @@ scope_out:
   - item: Claude Code v2.1.347 の型で既存のテストの mcp__ のツール名が型検査（npm run typecheck）を通らない
     reason: 今回の差分に含まれない既存のテストの行で起き、origin/develop でも同じ 7 件が出る。今回の要望に含まれない
     plan: '#168'
+  - item: NFR-3（入力の送信で増える待ち時間）の測り方に単語の数が無く、単語 2,500 個では prompt.submit の単語の読み込みで 200ms を超える
+    reason: NFR-3 の rationale「照合する YAML が大きく増えたときは見直す」に該当する。今回の要望（NFR-9・NFR-10）に含まれない
+    plan: '#169'
 use_cases: []
