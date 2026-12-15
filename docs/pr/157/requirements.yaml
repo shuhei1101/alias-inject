@@ -31,15 +31,21 @@ docs:
   - page: docs/guide/コアコンセプト-引用の文脈.md
     new: false
     change: 照合する単語を作業場所が scope に入る配信元に絞ることと、同じ名前の文書を 1 行にまとめることを追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-15T09:59:52.325289+00:00'
   - page: docs/guide/設定ファイル.md
     new: false
     change: 配信元の scope による絞り込みに使用する設定（project-index の端末の設定の参照と、あれば追加するキー）を記載する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-15T09:59:52.325289+00:00'
   - page: docs/config/CFG-1.yaml
     new: false
     change: 配信元の scope を参照する project-index の端末の設定の場所と、追加するキー・既定値を記載する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-15T09:59:52.325289+00:00'
 scope_out:
   - item: 一般の単語（タブ・キー・スキーマ・バージョン・プレビュー）を照合から除外するリスト
     reason: '判断: スコープ外。必読の資料 A-144 の alias-inject のセクション（#156 に起票したとある）の行 12 にあるが、#156 の本文と下書き A-154 の「やりたいこと」は行 10・11 だけで、既にある設定の exclude でも除外できる。含めるかはレビューで確定し、スコープ外ならその場で起票する'
