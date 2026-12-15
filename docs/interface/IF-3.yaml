@@ -1341,14 +1341,14 @@ flows:
     summary: exclude_common_words が false のときは既定の一覧の単語も照合する
     setup:
       - name: Mock
-        description: 正常系と同じ
+        description: 正常系に加え、起動したプロジェクトの直下を `/repo/sample` にする
         notes: '-'
       - name: 用語の YAML
         description: 正常系（一般の単語）と同じ
         notes: '-'
       - name: 設定ファイル
-        description: '正常系に加え `projects[]` の該当する要素で `exclude_common_words: false`'
-        notes: '`global` は記載しない（既定 true）。並びでないキーなので `projects[]` の値で置き換わる'
+        description: '正常系の `global` に加え、`projects` に `match: sample`（`exclude_common_words: false`）と、`match: other`（`exclude_common_words: true`）の要素を持つ'
+        notes: '`global` の `exclude_common_words` は記載しない（既定 true）。`$.session.root()` の `/repo/sample` は `match: sample` の要素だけに該当し、並びでないキーなのでその要素の false で置き換わる'
       - name: 入力
         description: 「スキーマとは」
         notes: '-'

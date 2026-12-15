@@ -354,6 +354,7 @@ settings:
     refs:
       - SC-3#scenarios[正常シナリオ（一般の単語）]
       - SC-3#scenarios[正常シナリオ（既定の一覧を使用しない設定）]
+      - IF-3#constraints[照合]
     status: planned
 refs:
   - ARCH-1#subsystems[plugin]
