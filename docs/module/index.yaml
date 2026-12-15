@@ -40,3 +40,5 @@ items:
     summary: '`schemas/settings.schema.yaml` から生成して同梱する設定ファイルのスキーマのオブジェクト。手で書き換えない'
   - page: MOD-20.ts.yaml
     summary: 値がマッピングか・文字列の並びかを判定して型を絞る、モジュールが共通で使用する型ガード
+  - page: MOD-21.ts.yaml
+    summary: project-index の端末の設定の `sources` の読み込み、配信元の `scope.read` でのリポジトリの行の絞り込み、Git の共通のフォルダを比べた作業場所の配信元の判定

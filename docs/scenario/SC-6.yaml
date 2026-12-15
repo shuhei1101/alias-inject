@@ -91,6 +91,42 @@ scenarios:
       - もう一方の行の単語の文脈は追加されている
       - 入力の送信は止まっていない
     test: test_error_when_yaml_malformed
+  - name: 正常シナリオ（project-index の端末の設定の書き換え）
+    setup:
+      - name: Mock
+        description: 正常シナリオと同じ。claude は作業場所のフォルダで起動し、settings.json の `env` に `PROJECT_INDEX_CONFIG` を配置する
+        notes: '-'
+      - name: project-index の端末の設定
+        description: 単語 `term-r` を持つ用語の行の `project-index.yaml` を `config` に持つ配信元の行の `scope.read` が、作業場所に該当しない
+        notes: 書き換えで、その行の `scope.read` に作業場所の glob を追加する
+      - name: 設定ファイル
+        description: '`repositories` に、単語 `term-r` を持つ用語の行を持つ、作業場所の外部のフォルダの `project-index.yaml` を持つ'
+        notes: '-'
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant CC as Claude Code
+        participant P as alias-inject
+        participant M as モデル
+        U->>CC: term-r を含む入力を送信
+        CC->>P: prompt.submit
+        P->>CC: 入力をそのまま返却する
+        U->>U: scope.read に作業場所の glob を追加
+        U->>CC: term-r を含む入力を送信
+        CC->>P: prompt.submit
+        P->>P: project-index の端末の設定の更新時刻が変わったので再読み込みする
+        P->>CC: term-r の文脈を context に追加
+        CC->>M: 入力と文脈を送信
+      ```
+
+      <!-- /map -->
+    expected:
+      - 書き換える前の入力では term-r の文脈が追加されていない
+      - 書き換えた直後の入力で、term-r の文脈が追加されている
+    test: test_normal_when_source_settings_changed
 lead: 設定ファイル・`project-index.yaml`・照合の YAML の書き換えが次の入力から反映される流れを定め、再読み込みの振る舞いを変えるときに参照する。
 primary_actor: 利用者
 trigger: 利用者が設定ファイル・`project-index.yaml`・照合の YAML のどれかを書き換えた後に入力を送信する
@@ -105,3 +141,4 @@ tags:
   - name: topic:照合
   - name: action:再読み込み
   - name: action:変更
+  - name: topic:配信元

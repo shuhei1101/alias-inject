@@ -252,6 +252,46 @@ scenarios:
       - 応答の文は変わらずに表示されている
       - term-a の文脈の行が会話に追加され、term-a がセッションの記録に入っている
     test: test_error_when_display_fails
+  - name: 正常シナリオ（配信元の scope で絞った行）
+    setup:
+      - name: Mock
+        description: 正常シナリオと同じ。`claude` は一時の作業場所のフォルダで起動し、settings.json の `env` に `PROJECT_INDEX_CONFIG` を配置する
+        notes: '-'
+      - name: 設定ファイル
+        description: 『入力への引用の文脈の追加』の正常シナリオ（配信元の scope で絞った行）と同じ
+        notes: '-'
+      - name: project-index の端末の設定
+        description: 『入力への引用の文脈の追加』の正常シナリオ（配信元の scope で絞った行）と同じ
+        notes: '-'
+      - name: 回答させる入力
+        description: 入力の文に 3 つの単語を含めず、`term-` の後に `a`・`r`・`n` を続けた 3 つの単語を組み立てさせ、ツールを使用せずにその単語を含む一文だけを回答させる
+        notes: '-'
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant M as モデル
+        participant CC as Claude Code
+        participant P as alias-inject
+        U->>CC: 単語を組み立てて回答させる入力を送信
+        CC->>M: 入力を送信
+        M-->>CC: term-a・term-r・term-n を含む応答の文
+        CC->>P: turn.step の結果
+        P->>P: 作業場所が scope.read に該当しない配信元のリポジトリ R の行を照合から除外する
+        P->>P: 照合で term-a と term-n がヒットする
+        P->>CC: term-a と term-n の文脈を会話に追加する
+        U->>CC: 次の入力を送信
+        CC->>M: 入力と、追加した term-a と term-n の文脈を送信
+      ```
+
+      <!-- /map -->
+    expected:
+      - 次のターンのモデルへの要求に term-a と term-n の文脈が届いている
+      - term-r の文脈は追加されていない
+      - 表示の行は term-a と term-n だけで、term-r は表示されていない
+    test: test_normal_when_source_scoped
 tags:
   - name: topic:引用の文脈
     main: true
@@ -259,3 +299,5 @@ tags:
   - name: topic:照合
   - name: action:追加
   - name: action:照合
+  - name: topic:配信元
+  - name: topic:作業場所

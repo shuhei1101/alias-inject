@@ -1,5 +1,6 @@
 import { expect, test } from 'claude-code/testing'
 import {
+  CONFIG_LOCATION,
   ConfigError,
   isOriginAllowed,
   matchProject,
@@ -50,7 +51,7 @@ test('test_read_config_path', async () => {
   })
 
   // 実行
-  const result = await readConfigPath($)
+  const result = await readConfigPath($, { location: CONFIG_LOCATION })
 
   // 検証
   expect(result).toBe('/home/u/.config/alias-inject/settings.yaml')
@@ -66,7 +67,7 @@ test('test_read_config_path_when_missing', async () => {
   const results = []
   for (const settings of settingsList) {
     for (const env of envList) {
-      results.push(await readConfigPath(createFakeEngine({ settings, env }).$))
+      results.push(await readConfigPath(createFakeEngine({ settings, env }).$, { location: CONFIG_LOCATION }))
     }
   }
 
@@ -80,7 +81,7 @@ test('test_read_config_path_when_shell_env', async () => {
   const { $ } = createFakeEngine({ env: { ALIAS_INJECT_CONFIG: '~/shell/settings.yaml' }, home: '/home/u' })
 
   // 実行
-  const result = await readConfigPath($)
+  const result = await readConfigPath($, { location: CONFIG_LOCATION })
 
   // 検証
   expect(result).toBe('/home/u/shell/settings.yaml')
@@ -95,7 +96,7 @@ test('test_read_config_path_when_settings_preferred', async () => {
   })
 
   // 実行
-  const result = await readConfigPath($)
+  const result = await readConfigPath($, { location: CONFIG_LOCATION })
 
   // 検証
   expect(result).toBe('/a/settings.yaml')
@@ -115,7 +116,7 @@ test('test_read_config_path_when_default_path', async () => {
   const results = []
   for (const { env, path } of cases) {
     const fs = new MemoryFs({ [path]: 'global: {}' })
-    results.push(await readConfigPath(createFakeEngine({ env, fs, home: '/home/u' }).$))
+    results.push(await readConfigPath(createFakeEngine({ env, fs, home: '/home/u' }).$, { location: CONFIG_LOCATION }))
   }
 
   // 検証
@@ -129,10 +130,25 @@ test('test_read_config_path_when_explicit_file_missing', async () => {
   const { $ } = createFakeEngine({ settings: userSettingsWithConfig('/missing/settings.yaml'), fs, home: '/home/u' })
 
   // 実行
-  const result = await readConfigPath($)
+  const result = await readConfigPath($, { location: CONFIG_LOCATION })
 
   // 検証
   expect(result).toBe('/missing/settings.yaml')
+})
+
+// location の環境変数の名前と既定のパスで決める（正常系）
+test('test_read_config_path_when_other_location', async () => {
+  // 準備
+  const location = { envName: 'PROJECT_INDEX_CONFIG', file: 'project-index/settings.yaml' } as const
+  const explicit = createFakeEngine({ settings: { env: { PROJECT_INDEX_CONFIG: '~/pi.yaml' } }, home: '/home/u' })
+  const fs = new MemoryFs({ '/xdg/project-index/settings.yaml': 'sources: []' })
+  const fallback = createFakeEngine({ env: { XDG_CONFIG_HOME: '/xdg' }, fs, home: '/home/u' })
+
+  // 実行
+  const results = [await readConfigPath(explicit.$, { location }), await readConfigPath(fallback.$, { location })]
+
+  // 検証
+  expect(results).toEqual(['/home/u/pi.yaml', '/xdg/project-index/settings.yaml'])
 })
 
 // 全キーを記載した設定を読み込む（正常系）

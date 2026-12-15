@@ -93,6 +93,15 @@ files:
   related:
   - to: MOD-6
     type: implements
+- path: lib/source.ts
+  name: 配信元での絞り込み
+  description: project-index の端末の設定の sources から配信元の config と scope.read を取り出し、作業場所で参照するリポジトリの行の絞り込みと作業場所の配信元の判定を受け持ち、配信元での絞り方を修正するときに参照する。
+  tags:
+  - tool:project-index
+  - topic:配信元
+  related:
+  - to: MOD-21
+    type: implements
 - path: lib/schema.ts
   name: エイリアスの元の行の検証
   description: 同梱したスキーマのオブジェクトでエイリアスの元の行を検証する処理を受け持ち、検証が解釈するキーワードを修正するときに参照する。

@@ -12,11 +12,15 @@ import type { ProcessRunAnswer } from '../../unit/hooks/support/engine'
 import {
   SCOPED_PROJECT_ROOT,
   SETTINGS,
+  SOURCE_SCOPED_ROOT,
+  SOURCE_SETTINGS_PATH,
   TERMS_DIR,
   TERM_C_WITH_CONDITION,
   makeConfig,
   makeCwdScopedFs,
   makeFs,
+  makeSourceScopedFs,
+  sourceSettingsYaml,
 } from './support/fixtures'
 
 // `env -0` の出力。名前と値の組を NUL で区切る
@@ -527,5 +531,28 @@ describe('ツールの結果への引用の文脈の追加', () => {
     expect(result.text).toBe('用語エーの説明')
     expect(after.context ?? []).toEqual([])
     expect(transcriptLines(world.logs)).toEqual([])
+  })
+
+  // 作業場所が scope.read に該当しない配信元のリポジトリの単語を、ツールの結果の本文に出ても追加しない（正常系）
+  test('test_normal_when_source_scoped', async ($, on) => {
+    // 準備
+    const fs = makeSourceScopedFs()
+    fs.write(SOURCE_SETTINGS_PATH, sourceSettingsYaml())
+    const world = installToolWorld(on, {
+      fs,
+      settings: SETTINGS,
+      projectRoot: SOURCE_SCOPED_ROOT,
+      env: { PROJECT_INDEX_CONFIG: SOURCE_SETTINGS_PATH },
+    })
+    world.answer = { result: 'r', text: 'term-a と term-r と term-n' }
+
+    // 実行
+    const result = await callTool($, readInput())
+
+    // 検証
+    const context = result.context?.at(-1) ?? ''
+    expect(context).toContain('id: term-a')
+    expect(context).toContain('id: term-n')
+    expect(context).not.toContain('term-r')
   })
 })

@@ -293,6 +293,31 @@ flows:
       - '`mock.session` の追加された行が 1 行で、term-a が記録に入っている'
       - フックが例外で終わらない
     test: test_error_when_display_fails
+  - name: 正常系（配信元の scope で絞った行）
+    summary: 作業場所が scope.read に該当しない配信元のリポジトリの単語を、応答の文に出ても会話に追加しない
+    setup:
+      - name: Mock
+        description: '[入力への引用の文脈の追加](id:IF-3) の正常系（配信元の scope で絞った行）と同じファイル表・起動したプロジェクトの直下・`mock.env`。`mock.session(on)` で追加された行を参照する'
+      - name: 要求
+        description: 正常系と同じ
+      - name: 応答
+        description: '`answer` が「term-a と term-r と term-n」'
+    flow: |-
+      sequenceDiagram
+        participant CC as Claude Code
+        participant IF as turn.step
+        participant SA as $.session.append
+
+        CC->>IF: e
+        IF->>CC: next(e)
+        CC-->>IF: 応答の結果
+        IF->>IF: $.session.root() が配信元の scope.read に該当しない /repo/r の行を除外する
+        IF->>IF: 照合で term-a と term-n がヒットする
+        IF->>SA: term-a と term-n の文脈の user の行
+        IF-->>CC: 応答の結果そのまま
+    expected:
+      - '`mock.session` の追加された行が 1 行で、本文に term-a と term-n があり、term-r が無い'
+    test: test_normal_when_source_scoped
 exceptions:
   - name: なし（正常終了）
     condition: 照合して行を追加したか、追加する単語が無い・照合しない応答のため追加せずに返却した

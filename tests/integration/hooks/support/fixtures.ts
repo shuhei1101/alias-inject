@@ -160,3 +160,44 @@ export const makeCwdScopedFs = (): MemoryFs => {
   fs.write(SCOPED_LINKS.root, linksYaml('link-c'))
   return fs
 }
+
+/** 配信元の scope で絞った行のテストの、project-index の端末の設定のパス（`PROJECT_INDEX_CONFIG` の値） */
+export const SOURCE_SETTINGS_PATH = '/pi/settings.yaml'
+
+/** 配信元の scope で絞った行のテストの、Git の作業ツリーに含まれない起動したプロジェクトの直下 */
+export const SOURCE_SCOPED_ROOT = '/work/task'
+
+/** 配信元の scope で絞った行のテストの、参照するリポジトリのフォルダ（`knowledge` は既定のリポジトリ） */
+export const SOURCE_REPOSITORY_DIRS = { r: '/repo/r', n: '/repo/n' } as const
+
+/**
+ * 配信元の scope で絞った行のテストの project-index の端末の設定の本文。
+ * knowledge の配信元は `scope.read` が `/work/**`、r の配信元は `rRead`（既定は `/repo/r/**`）で、n の配信元の行は持たない
+ */
+export const sourceSettingsYaml = (rRead: string[] = ['/repo/r/**']): string => {
+  return [
+    'sources:',
+    `  - config: [${DEV_DOCS_PATH}]`,
+    '    scope:',
+    '      read: [/work/**]',
+    `  - config: ${SOURCE_REPOSITORY_DIRS.r}/project-index.yaml`,
+    '    scope:',
+    `      read: [${rRead.join(', ')}]`,
+    "      write: ['/**']",
+    '',
+  ].join('\n')
+}
+
+/**
+ * 設定ファイルの `global.repositories` に knowledge・r・n の `project-index.yaml` を並べ、
+ * r と n に用語の YAML（term-r・term-n）を加えたファイル表。project-index の端末の設定は配置しない
+ */
+export const makeSourceScopedFs = (): MemoryFs => {
+  const repositories = [DEV_DOCS_PATH, ...Object.values(SOURCE_REPOSITORY_DIRS).map((dir) => `${dir}/project-index.yaml`)]
+  const fs = makeFs(makeConfig({ repositories: repositories.map((path) => `- config: ${path}`) }))
+  for (const [name, dir] of Object.entries(SOURCE_REPOSITORY_DIRS)) {
+    fs.write(`${dir}/project-index.yaml`, makeDevDocs())
+    fs.write(`${dir}/terms/term-${name}.yaml`, termYaml({ id: `term-${name}`, name: `term-${name}` }))
+  }
+  return fs
+}

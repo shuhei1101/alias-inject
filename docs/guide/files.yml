@@ -2,7 +2,7 @@ files:
   - path: コアコンセプト-引用の文脈.md
     name: 引用の文脈
     description: 入力の単語を YAML と照合してモデルにだけ文脈を追加する仕組み（照合・照合条件・上限・文脈の書式）を説明し、引用の文脈が追加される条件や書式を確認するときに参照する。
-    tags: [topic:引用の文脈, topic:照合, topic:条件, topic:上限, topic:作業場所]
+    tags: [topic:引用の文脈, topic:照合, topic:条件, topic:上限, topic:作業場所, topic:配信元]
     visibility: public
     category: はじめに
   - path: コアコンセプト-変数参照の値.md
@@ -38,7 +38,7 @@ files:
   - path: 設定ファイル.md
     name: 設定ファイル
     description: 設定ファイルの場所・キー・既定値と `alias_type` ごとの `metadata` のキーを定め、設定ファイルを記載・修正するときに参照する。
-    tags: [topic:設定ファイル, topic:キー, topic:エイリアス, topic:メタデータ, topic:作業場所]
+    tags: [topic:設定ファイル, topic:キー, topic:エイリアス, topic:メタデータ, topic:作業場所, topic:配信元]
     visibility: public
     category: リファレンス
   - path: エイリアスのスキーマ.md

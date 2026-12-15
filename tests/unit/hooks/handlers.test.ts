@@ -169,6 +169,85 @@ test('test_handle_prompt_submit_when_cwd_scoped', async ($, on) => {
   expect(fs.reads).not.toContain(termSPath)
 })
 
+const SOURCE_SETTINGS_PATH = '/home/u/pi/settings.yaml'
+
+// 設定ファイルの repositories に指定したフォルダの project-index.yaml を並べ、各フォルダに 1 つの YAML を配置したファイル表
+const makeRepositoriesFs = (repos: { dir: string; aliasType: string; file: string; text: string }[]): MemoryFs => {
+  const config = ['global:', '  repositories:', ...repos.map(({ dir }) => `    - config: ${dir}/project-index.yaml`)].join('\n')
+  const fs = new MemoryFs({ [CONFIG_PATH]: config })
+  for (const { dir, aliasType, file, text } of repos) {
+    fs.write(`${dir}/project-index.yaml`, ['documents:', ...aliasLines('rows', 'docs/*.yaml', aliasType, 2)].join('\n'))
+    fs.write(`${dir}/docs/${file}`, text)
+  }
+  return fs
+}
+
+// /repo/other の term-o と /repo/sample の term-a を持つファイル表
+const makeOtherAndSampleFs = (): MemoryFs => {
+  return makeRepositoriesFs([
+    { dir: '/repo/other', aliasType: 'term', file: 'term-o.yaml', text: 'id: term-o\nname: Term-O\ndescription: 説明 O\n' },
+    { dir: '/repo/sample', aliasType: 'term', file: 'term-a.yaml', text: 'id: term-a\nname: Term-A\ndescription: 説明 A\n' },
+  ])
+}
+
+// 作業場所が配信元の scope.read に該当しないリポジトリの行の YAML を読み込まず、その単語の文脈を追加しない（正常系）
+test('test_handle_prompt_submit_when_source_scoped', async ($, on) => {
+  // 準備
+  const fs = makeOtherAndSampleFs()
+  fs.write(SOURCE_SETTINGS_PATH, ['sources:', '  - config: /repo/other/project-index.yaml', '    scope:', '      read: [/repo/other/**]'].join('\n'))
+  installWorld(on, { fs, settings: SETTINGS, projectRoot: '/repo/sample', env: { PROJECT_INDEX_CONFIG: SOURCE_SETTINGS_PATH } })
+
+  // 実行
+  const result = await submit($, 'term-a と term-o')
+
+  // 検証
+  expect(result.context?.length).toBe(1)
+  expect(result.context?.[0]).toContain('Term-A')
+  expect(result.context?.[0]).not.toContain('Term-O')
+  expect(fs.reads).not.toContain('/repo/other/docs/term-o.yaml')
+})
+
+// project-index の端末の設定を読み込めないときは配信元で絞らず、debug log に 1 回だけ出す（異常系）
+test('test_handle_prompt_submit_when_source_settings_unreadable', async ($, on) => {
+  // 準備
+  const fs = makeOtherAndSampleFs()
+  fs.write(SOURCE_SETTINGS_PATH, 'sources: [')
+  const world = installWorld(on, { fs, settings: SETTINGS, projectRoot: '/repo/sample', env: { PROJECT_INDEX_CONFIG: SOURCE_SETTINGS_PATH } })
+
+  // 実行
+  const first = await submit($, 'term-a と term-o')
+  world.sessionId = 's2'
+  const second = await submit($, 'term-a と term-o')
+
+  // 検証
+  for (const result of [first, second]) {
+    expect(result.context?.[0]).toContain('Term-A')
+    expect(result.context?.[0]).toContain('Term-O')
+  }
+  expect(world.logs.filter((line) => line.to === 'debug' && line.text.includes(SOURCE_SETTINGS_PATH)).length).toBe(1)
+})
+
+// 同じ名前の文書は作業場所の配信元の文書だけを追加し、組の全ての文書を記録する（正常系）
+test('test_handle_prompt_submit_when_same_name_documents', async ($, on) => {
+  // 準備
+  const fs = makeRepositoriesFs([
+    { dir: '/repo/a', aliasType: 'doc', file: 'doc-a.yaml', text: 'id: doc-a\nname: doc-same\ndescription: a の文書\n' },
+    { dir: '/repo/b', aliasType: 'doc', file: 'doc-b.yaml', text: 'id: doc-b\nname: doc-same\ndescription: b の文書\n' },
+  ])
+  fs.write('/repo/b/.git/HEAD', 'ref: refs/heads/develop\n')
+  installWorld(on, { fs, settings: SETTINGS, projectRoot: '/repo/b' })
+
+  // 実行
+  const first = await submit($, 'doc-same とは')
+  const second = await submit($, 'doc-same とは')
+
+  // 検証
+  expect(first.context?.length).toBe(1)
+  expect(first.context?.[0]).toContain('b の文書')
+  expect(first.context?.[0]).not.toContain('a の文書')
+  expect(second.context ?? []).toEqual([])
+})
+
 // 圧縮されたら記録を消去する（正常系）
 test('test_handle_session_compact', async ($, on) => {
   // 準備

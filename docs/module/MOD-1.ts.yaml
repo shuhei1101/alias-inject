@@ -14,7 +14,7 @@ functions:
     summary: 入力を参照するリポジトリの `documents` と設定ファイルの `aliases` の行が指す YAML の単語と照合し、そのセッションで初めて出た単語の文脈を `context` の末尾に追加して返却する
     scope: public
     is_async: true
-    side_effects: 追加した単語を `$.state` のセッションの記録に入れる。読み込めない設定ファイル・`project-index.yaml`・YAML と、除外した設定の値・行・文書を debug log に出す
+    side_effects: 追加した単語を `$.state` のセッションの記録に入れる。読み込めない設定ファイル・project-index の端末の設定・`project-index.yaml`・YAML と、除外した設定の値・行・文書を debug log に出す
     inherits: IF-3#
     args:
       - name: $
@@ -37,20 +37,20 @@ functions:
       description: '`next` の結果'
     process: |-
       1. `e.command` があれば `next(e)` を返却する
-      2. 設定ファイルのパスの取得が null なら `next(e)` を返却する（ログを出さない）
+      2. 設定ファイルのパスの取得（location は CONFIG_LOCATION）が null なら `next(e)` を返却する（ログを出さない）
       3. 設定ファイルのスキーマの読み込みと、スキーマの読み込みをする
       4. 設定ファイルを `$.fs.stat` で確認し、モジュールの最上位で作った設定ファイルのキャッシュ（ファイルのキャッシュの作成）を指定したキャッシュを持つ読み込みで参照する。変換は YAML のパース（`ok` が false なら理由で ConfigError）と設定ファイルの検証（スキーマは 3 の設定ファイルのスキーマ）
       5. 4 が例外になったら、設定ファイルのパスと理由を `$.ui.log(text, { to: "debug" })` に出して `next(e)` を返却する
       6. 実効の設定の組み立てをする（configPath は設定ファイルのパス、projectRoot は `$.session.root()`、repoRoot は `$.session.repo()?.root ?? $.session.root()`）。設定ファイルの検証と組み立ての warnings を、設定ファイルのパスを添えて debug log に出す
       7. enabled が false、または出所の判定が false なら `next(e)` を返却する
       8. 実効の設定の repositories を順に project-index.yaml の読み込みで参照する。RepositoryError はパスと理由を debug log に出し、そのリポジトリだけを除外する。読み込めたリポジトリの warnings は、`project-index.yaml` のパスを添えて debug log に出す
-      9. 8 のリポジトリの行を repositories の順に並べ、その後ろに実効の設定の aliases の行を並べ、作業場所での絞り込み（cwd は `$.session.root()`）を適用する。残った各行を並びの位置とともに行の文書の読み込みで参照し、failures は `照合から除外しました（{YAML のパス}）: {理由}` を debug log に出す
+      9. 8 のリポジトリの行を repositories の順に並べ、その後ろに実効の設定の aliases の行を並べる。設定ファイルのパスの取得（location は SOURCE_SETTINGS_LOCATION）が null でなければ project-index の端末の設定の読み込みをし、読み込めたら warnings をパスを添えて debug log に出し、配信元での絞り込み（cwd は `$.session.root()`）を適用する。SourceSettingsError は、パス・更新時刻・理由の組ごとに 1 回だけパスと理由を debug log に出し、配信元では絞らない。続けて作業場所での絞り込み（cwd は `$.session.root()`）を適用する。残った各行を並びの位置とともに行の文書の読み込みで参照し、failures は `照合から除外しました（{YAML のパス}）: {理由}` を debug log に出す
       10. 全ての単語を照合し、`e.text` で照合条件での絞り込みを適用する
-      11. 記録への追加を、recordId を記録の ID（sessionId は `$.session.id()`、agentId は undefined）、select を記録済みのキーでの単語の選択にして呼ぶ
+      11. 10 の単語に同じ名前の文書の組分けを適用し、2 件以上の組の単語の origin で作業場所の配信元の判定（cwd は `$.session.root()`、home は `$.env.get('HOME')`）をする。記録への追加を、recordId を記録の ID（sessionId は `$.session.id()`、agentId は undefined）、select を記録済みのキーでの単語の選択（ownOrigins は判定の結果）にして呼ぶ
       12. 結果が null なら `next(e)` を返却する。それ以外は、追加した単語の表示を実行してから `next({ ...e, context: [...(e.context ?? []), selection.text] })` を返却する
       13. 3〜11 で想定しない例外（SchemaError・RecordConflictError を含む）が起きたら、理由を debug log に出して `next(e)` を返却する（入力を止めない）
 
-      2〜6 の設定の読み込みと 8・9 の単語の読み込みは、handleToolCall と共有する内部の関数に配置する
+      2〜6 の設定の読み込み、8・9 の単語の読み込み、11 の作業場所の配信元の判定と単語の選択は、handleToolCall と共有する内部の関数に配置する
 
       6・8 の warnings は、同じ読み込みの結果（設定ファイルは検証した設定、リポジトリは取り出した行）について同じ文言を 1 回だけ出す。再読み込みして結果が変われば、また出す
     callees:
@@ -71,6 +71,12 @@ functions:
       - MOD-1#functions[showAdded]
       - MOD-3#functions[loadSettingsSchema]
       - MOD-16#functions[readCached]
+      - MOD-15#constants[CONFIG_LOCATION]
+      - MOD-21#constants[SOURCE_SETTINGS_LOCATION]
+      - MOD-21#functions[loadSourceSettings]
+      - MOD-21#functions[filterBySource]
+      - MOD-9#functions[groupSameName]
+      - MOD-21#functions[findOwnOrigins]
     unit_tests:
       - name: test_handle_prompt_submit_when_disabled
         case: 正常
@@ -120,6 +126,24 @@ functions:
         condition: '`global.show_added` が false、入力「term-a とは」'
         mock: 同上
         expected: 返る `context` に term-a の文脈があり、transcript の行が届かない
+      - name: test_handle_prompt_submit_when_source_scoped
+        case: 正常
+        summary: 配信元の scope.read に作業場所が該当しないリポジトリの YAML を読み込まず、どの配信元にも該当しないリポジトリは絞らない
+        condition: '`$.session.root()` が `/repo/sample`。設定ファイルの repositories に term-o を指す `/repo/other/project-index.yaml` と term-a を指す `/repo/sample/project-index.yaml`。project-index の端末の設定の sources に、config が `/repo/other/project-index.yaml` で `scope.read` が `[/repo/other/**]` の行だけ。入力「term-a と term-o」'
+        mock: test_handle_prompt_submit_when_cwd_scoped と同じ。`mock.env` で `PROJECT_INDEX_CONFIG` に端末の設定のパスを指定する
+        expected: 返る `context` の末尾が term-a の文脈だけで、term-o の YAML に `fs.read` が呼ばれていない
+      - name: test_handle_prompt_submit_when_source_settings_unreadable
+        case: 異常
+        summary: 読み込めない project-index の端末の設定は、更新時刻が変わらないうち 1 回だけ debug log に出し、配信元では絞らない
+        condition: test_handle_prompt_submit_when_source_scoped の設定で、端末の設定が YAML として解釈できない。入力「term-a と term-o」を 2 回送信し、記録は毎回空にする
+        mock: test_handle_prompt_submit_when_source_scoped と同じ。`ui.log` は届いた行を記録する
+        expected: どちらも返る `context` の末尾に term-a と term-o の文脈がある。`ui.log` に `to` が `debug` で端末の設定のパスを含む行が 1 回だけ届く
+      - name: test_handle_prompt_submit_when_same_name_documents
+        case: 正常
+        summary: 同じ名前の文書は作業場所の配信元の文書だけを追加し、組の全ての文書を記録に入れる
+        condition: '`$.session.root()` が `/repo/b` で、`/repo/b/.git` がフォルダ。設定ファイルの repositories に `/repo/a/project-index.yaml` と `/repo/b/project-index.yaml` をこの順に並べ、どちらも name が `doc-same` の doc を指す。端末の設定は無い。入力「doc-same とは」を 2 回送信する'
+        mock: test_handle_prompt_submit_when_cwd_scoped と同じ
+        expected: 1 回目の `context` の末尾が `/repo/b` の文書の文脈だけで、記録に 2 つの文書のキーが入る。2 回目は `context` が受け取ったまま
   - name: handleSessionCompact
     title: 圧縮の後の記録の消去
     kind: フック
@@ -251,7 +275,7 @@ functions:
       3. 設定の読み込みをする（handlePromptSubmit の 2〜6 と同じ）。設定ファイルのパスが null・読み込めない設定のときは引用の文脈を追加しない（7 へ進む）
       4. enabled が false か、`e.tool` が実効の設定の exclude_tools のどれかと完全に一致するときは引用の文脈を追加しない（7 へ進む）。origins では絞らない
       5. 単語の読み込みをし（handlePromptSubmit の 8・9 と同じ）、照合する本文と照合して、照合する本文での照合条件での絞り込み・出た回数の順の並べ替え・参照している文書の除外（home は `$.env.get('HOME')`）を適用する
-      6. 記録への追加を、recordId を記録の ID（sessionId は `$.session.id()`、agentId は `e.agentId`）、select を記録済みのキーでの単語の選択にして呼び、結果の text を引用の文脈にする。結果が null でなければ、追加した単語の表示を実行する
+      6. handlePromptSubmit の 11 と同じく作業場所の配信元の判定をし、記録への追加を、recordId を記録の ID（sessionId は `$.session.id()`、agentId は `e.agentId`）、select を記録済みのキーでの単語の選択（ownOrigins は判定の結果）にして呼び、結果の text を引用の文脈にする。結果が null でなければ、追加した単語の表示を実行する
       7. 3〜6 で想定しない例外（RecordConflictError を含む）が起きたら、理由を debug log に出し、引用の文脈を追加せずに続ける
       8. `r.text` が文字列で、`r.text` の変数参照の名前の検出が空でなければ、`$.process.run(['env', '-0'], { timeoutMs: VARIABLE_REFERENCE_TIMEOUT_MS })` を呼ぶ。`exitCode` が 0 なら env の出力の分割と値の行の組み立てをする。`exitCode` が 0 以外なら終了コードを、例外（起動できない・待ちの上限の超過を含む）なら理由を debug log に出し、値の行を追加しない
       9. 引用の文脈も値の行も無ければ `r` を返却する。あれば `{ ...r, context: [...(r.context ?? []), 引用の文脈, 値の行] }` を返却する（無い方は並べない）
@@ -271,6 +295,8 @@ functions:
       - MOD-8#constants[VARIABLE_REFERENCE_TIMEOUT_MS]
       - MOD-5#functions[joinArgumentText]
       - MOD-1#functions[showAdded]
+      - MOD-9#functions[groupSameName]
+      - MOD-21#functions[findOwnOrigins]
     unit_tests:
       - name: test_handle_tool_call_when_context_given
         case: 正常
@@ -368,7 +394,7 @@ functions:
       3. 設定の読み込みをする（handlePromptSubmit の 2〜6 と同じ）。設定ファイルのパスが null・読み込めない設定のときは `r` を返却する
       4. enabled が false なら `r` を返却する。origins と exclude_tools では絞らない
       5. 単語の読み込みをし（handlePromptSubmit の 8・9 と同じ）、`r.answer` と照合して、`r.answer` での照合条件での絞り込み・出た回数の順の並べ替えを適用する
-      6. 記録への追加を、recordId を記録の ID（sessionId は `$.session.id()`、agentId は `e.agentId`）、select を記録済みのキーでの単語の選択にして呼ぶ。結果が null なら `r` を返却する
+      6. handlePromptSubmit の 11 と同じく作業場所の配信元の判定をし、記録への追加を、recordId を記録の ID（sessionId は `$.session.id()`、agentId は `e.agentId`）、select を記録済みのキーでの単語の選択（ownOrigins は判定の結果）にして呼ぶ。結果が null なら `r` を返却する
       7. `$.session.append({ message: { type: 'user', content: [{ type: 'text', text: selection.text }] } })` を呼ぶ。`e.agentId` があれば `agentId` を付ける。結果に `deny` があれば理由を debug log に出し、表示せずに 9 へ進む。`deny` が無ければ、追加した単語の表示を selection と実効の設定で呼ぶ
       8. 3〜7 で想定しない例外（RecordConflictError を含む）が起きたら、理由を debug log に出す
       9. `r` を返却する
@@ -380,6 +406,8 @@ functions:
       - MOD-14#functions[addRecorded]
       - MOD-9#functions[selectEntries]
       - MOD-1#functions[showAdded]
+      - MOD-9#functions[groupSameName]
+      - MOD-21#functions[findOwnOrigins]
     unit_tests:
       - name: test_handle_turn_step
         case: 正常

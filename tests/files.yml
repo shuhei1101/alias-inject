@@ -145,6 +145,15 @@ files:
   related:
   - to: hooks/lib/repository.ts
     type: tests
+- path: unit/hooks/lib/source.test.ts
+  name: 配信元での絞り込みの単体テスト
+  description: project-index の端末の設定の読み込み・配信元での絞り込み・作業場所の配信元の判定の単体テストを受け持ち、配信元での絞り方を修正したときのテストを修正するときに参照する。
+  tags:
+  - topic:testing
+  - topic:配信元
+  related:
+  - to: hooks/lib/source.ts
+    type: tests
 - path: unit/hooks/lib/schema.test.ts
   name: エイリアスの元の行の検証の単体テスト
   description: スキーマのオブジェクトでの検証の単体テストを受け持ち、検証が解釈するキーワードを修正したときのテストを修正するときに参照する。

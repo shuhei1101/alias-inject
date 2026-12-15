@@ -706,6 +706,149 @@ scenarios:
       - term-a がセッションの記録に入っている
       - 入力の送信は止まらず、入力の文は送信したとおりのまま届いている
     test: test_error_when_display_fails
+  - name: 正常シナリオ（配信元の scope で絞った行）
+    setup:
+      - name: Mock
+        description: 正常シナリオと同じ。`claude` は一時の作業場所のフォルダで起動し、settings.json の `env` に `PROJECT_INDEX_CONFIG` を配置する
+        notes: '`PROJECT_INDEX_CONFIG` は一時の project-index の端末の設定を指す'
+      - name: 設定ファイル
+        description: '`global.repositories` に、正常シナリオの `project-index.yaml`（リポジトリ A）と、単語 `term-r` を持つ用語の行の `project-index.yaml`（リポジトリ R）と、単語 `term-n` を持つ用語の行の `project-index.yaml`（リポジトリ N）を指す要素を持つ'
+        notes: '-'
+      - name: project-index の端末の設定
+        description: '`sources[]` に、`config` がリポジトリ A の `project-index.yaml` で `scope.read` が作業場所に該当する行と、`config` がリポジトリ R の `project-index.yaml` で `scope.read` が作業場所に該当せず `scope.write` が `/**` の行を持つ。リポジトリ N の行は持たない'
+        notes: リポジトリ N で project-index の配信元でないリポジトリの扱いを確認する
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant CC as Claude Code
+        participant P as alias-inject
+        participant M as モデル
+        U->>CC: term-a・term-r・term-n を含む入力を送信
+        CC->>P: prompt.submit
+        P->>P: project-index の端末の設定を参照し、リポジトリの行を配信元と対応させる
+        P->>P: 作業場所が scope.read に該当しない配信元のリポジトリ R の行を照合から除外する
+        P->>P: 照合で term-a と term-n がヒットする
+        P->>CC: term-a と term-n の文脈を context に追加
+        CC->>M: 入力と文脈を送信
+      ```
+
+      <!-- /map -->
+    expected:
+      - term-a と term-n の文脈は追加されている
+      - term-r の文脈は追加されていない（`scope.write` が作業場所に該当しても除外される）
+      - 入力の文は送信したとおりのまま届いている
+    test: test_normal_when_source_scoped
+  - name: 正常シナリオ（同じ名前の文書）
+    setup:
+      - name: Mock
+        description: 配信元の scope で絞った行のシナリオと同じ。`claude` はリポジトリ B の、`project-index.yaml` を参照する worktree と別の worktree で起動する
+        notes: '-'
+      - name: 設定ファイル
+        description: '`global.repositories` に、リポジトリ A・リポジトリ B・リポジトリ C の `project-index.yaml` をこの順に指す要素を持つ'
+        notes: '-'
+      - name: project-index.yaml
+        description: 3 つのリポジトリはそれぞれ Git リポジトリで、設定ファイルが指す `project-index.yaml` は各リポジトリの worktree の 1 つに配置する。3 つとも `alias_type` が `doc` の行を持ち、それぞれ名前が `doc-same` で ID と `description` の違う文書に該当する。リポジトリ A・C の行は、名前が `doc-ac` の文書にも該当する
+        notes: '`doc-same` の ID は A が `DOC-A`、B が `DOC-B`、C が `DOC-C`。`doc-ac` の ID は A が `DOC-AC-A`、C が `DOC-AC-C`'
+      - name: project-index の端末の設定
+        description: 3 つのリポジトリの配信元とも `scope.read` が作業場所に該当する
+        notes: '-'
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant CC as Claude Code
+        participant P as alias-inject
+        participant M as モデル
+        U->>CC: doc-same と doc-ac を含む入力を送信
+        CC->>P: prompt.submit
+        P->>P: 照合で 3 つの doc-same と 2 つの doc-ac がヒットする
+        P->>P: doc-same は作業場所と同じ Git リポジトリ（共通の .git で判定）のリポジトリ B の文書を残す
+        P->>P: doc-ac は repositories の並びで先のリポジトリ A の文書を残す
+        P->>P: まとめた全ての文書を記録に入れる
+        P->>CC: DOC-B と DOC-AC-A の 2 行の文脈を context に追加
+        CC->>M: 入力と文脈を送信
+        U->>CC: doc-same を含む入力をもう一度送信
+        CC->>P: prompt.submit
+        P->>P: doc-same の 3 つの文書は記録済み
+        P->>CC: 入力をそのまま返却する
+      ```
+
+      <!-- /map -->
+    expected:
+      - 1 回目の入力の文脈で、doc-same は DOC-B の行 1 行だけ、doc-ac は DOC-AC-A の行 1 行だけが並んでいる
+      - DOC-A・DOC-C・DOC-AC-C の行は並んでいない
+      - 2 回目の入力では文脈が追加されていない
+    test: test_normal_when_same_name_documents
+  - name: 異常シナリオ（project-index の端末の設定を読み込めない）
+    setup:
+      - name: Mock
+        description: 配信元の scope で絞った行のシナリオと同じ
+        notes: '-'
+      - name: 設定ファイル
+        description: 配信元の scope で絞った行のシナリオと同じ
+        notes: '-'
+      - name: project-index の端末の設定
+        description: '`PROJECT_INDEX_CONFIG` が無いファイルを指す'
+        notes: '`claude` の起動時に環境変数 `XDG_CONFIG_HOME` を一時のフォルダにし、その下の `project-index/settings.yaml` にリポジトリ R を除外する端末の設定を配置する（`PROJECT_INDEX_CONFIG` を読み込めないときに既定のパスを参照しない）。書式の誤った YAML・`sources` が配列でない内容でも同じ結末になる'
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant CC as Claude Code
+        participant P as alias-inject
+        participant M as モデル
+        U->>CC: term-a・term-r・term-n を含む入力を送信
+        CC->>P: prompt.submit
+        P->>P: project-index の端末の設定を読み込めず、配信元の scope で絞らない
+        P->>CC: term-a・term-r・term-n の文脈を context に追加
+        CC->>M: 入力と文脈を送信
+      ```
+
+      <!-- /map -->
+    expected:
+      - term-a・term-r・term-n の文脈が追加されている
+      - 入力の送信は止まっていない
+    test: test_error_when_source_settings_unreadable
+  - name: 正常シナリオ（既定の場所の project-index の端末の設定）
+    setup:
+      - name: Mock
+        description: 配信元の scope で絞った行のシナリオと同じ。ただし settings.json の `env` に `PROJECT_INDEX_CONFIG` を配置せず、`claude` の起動時に環境変数 `XDG_CONFIG_HOME` を一時のフォルダにする
+        notes: '`PROJECT_INDEX_CONFIG` が継承されないように、起動する環境から除く'
+      - name: 設定ファイル
+        description: 配信元の scope で絞った行のシナリオと同じ
+        notes: '-'
+      - name: project-index の端末の設定
+        description: '`{XDG_CONFIG_HOME}/project-index/settings.yaml` に、配信元の scope で絞った行のシナリオと同じ内容を配置する'
+        notes: '-'
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant CC as Claude Code
+        participant P as alias-inject
+        participant M as モデル
+        U->>CC: term-a・term-r・term-n を含む入力を送信
+        CC->>P: prompt.submit
+        P->>P: PROJECT_INDEX_CONFIG が無いので既定の場所の project-index の端末の設定を参照する
+        P->>P: 作業場所が scope.read に該当しない配信元のリポジトリ R の行を照合から除外する
+        P->>CC: term-a と term-n の文脈を context に追加
+        CC->>M: 入力と文脈を送信
+      ```
+
+      <!-- /map -->
+    expected:
+      - term-a と term-n の文脈は追加されている
+      - term-r の文脈は追加されていない
+    test: test_normal_when_default_source_settings
 lead: 入力に初めて出た単語の引用の文脈を、入力の文を変えずにモデルにだけ追加する流れを定め、入力への引用の文脈の追加を変えるときに参照する。
 primary_actor: 利用者
 trigger: 利用者が対話のセッションで入力を送信する
@@ -724,3 +867,5 @@ tags:
   - name: topic:設定ファイル
   - name: action:追加
   - name: action:照合
+  - name: topic:配信元
+  - name: topic:作業場所
