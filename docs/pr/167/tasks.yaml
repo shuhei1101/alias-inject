@@ -80,25 +80,25 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-15T12:52:07.928679+00:00'
   - process: モジュール構成設計
-    status: skipped
-    reason: モジュールの構成・関数の仕様を変えない
+    status: todo
     updated_by: planner
-    updated_at: '2026-12-15T12:52:07.928679+00:00'
+    updated_at: '2026-12-15T13:22:53.284178+00:00'
+    note: 単語の読み込み（hooks/lib/loader.ts）を、呼び出しのたびに全ファイルを stat しない方式にする（確認事項で案 A に決定）
   - process: ドキュメント修正
     status: todo
     note: 'NFR-9・NFR-10 を measurement のとおりに測り、verification を追加して status: planned を除く'
   - process: 単体テスト作成
-    status: skipped
-    reason: 製品のコードを変えない
+    status: todo
     updated_by: planner
-    updated_at: '2026-12-15T12:52:07.928679+00:00'
+    updated_at: '2026-12-15T13:22:53.284178+00:00'
+    note: 単語の読み込みの変更の単体テスト
   - process: 実装
-    status: skipped
-    reason: 製品のコードを変えない
+    status: todo
     updated_by: planner
-    updated_at: '2026-12-15T12:52:07.928679+00:00'
+    updated_at: '2026-12-15T13:22:53.284178+00:00'
+    note: 単語の読み込みを速くする
   - process: 結合テスト作成
     status: skipped
-    reason: 製品のコードを変えない。計測は docs/pr/167/ のスクリプトで行う
+    reason: 単語の読み込みの外から見た振る舞い（ファイルの追加・変更・削除を次の呼び出しで反映する）は変えず、既存の結合テストが確認する。待ち時間は docs/pr/167/ の計測のスクリプトで測る
     updated_by: planner
     updated_at: '2026-12-15T12:52:07.928679+00:00'
