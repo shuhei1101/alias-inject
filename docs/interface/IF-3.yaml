@@ -1298,6 +1298,82 @@ flows:
       - '`/xdg/project-index/settings.yaml` に `fs.read` が呼ばれていない'
       - テストの `on` の `ui.log` に、`to` が `debug` で `/pi/missing.yaml` を含む行が 1 回だけ届き、2 回目の入力では増えない
     test: test_error_when_source_settings_unreadable
+  - name: 正常系（一般の単語）
+    summary: 既定の一覧の単語と exclude の単語を合わせて照合から除外する
+    setup:
+      - name: Mock
+        description: 正常系と同じ
+        notes: '-'
+      - name: 用語の YAML
+        description: 正常系の用語に加え、`id` が term-s、`name` が スキーマ、`aliases` が `[schema]` の用語を持つ
+        notes: スキーマ・schema は既定の一覧の単語
+      - name: 設定ファイル
+        description: '正常系に加え `exclude: [term-b]`'
+        notes: '`exclude_common_words` は記載しない（既定 true）'
+      - name: 入力
+        description: 「term-a と term-b とスキーマとＳＣＨＥＭＡ」
+        notes: ＳＣＨＥＭＡ は正規化で schema に該当する
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant CC as Claude Code
+        participant IF as prompt.submit
+        participant FS as ファイル・settings
+        participant ST as $.state
+
+        CC->>IF: term-a と term-b とスキーマとＳＣＨＥＭＡ
+        IF->>FS: 設定ファイル・project-index.yaml・用語の YAML を参照する
+        FS-->>IF: 文書
+        IF->>IF: 既定の一覧と exclude の term-b を合わせて除外して照合し、term-a だけがヒットする
+        IF->>ST: term-a を記録に入れる
+        IF-->>CC: context に term-a の文脈
+      ```
+
+      <!-- /map -->
+    expected:
+      - 返る `context` に Term-A が並ぶ
+      - 返る `context` に term-b・スキーマ・term-s が含まれない
+      - '`$.state` の記録は term-a だけ'
+    test: test_normal_when_common_words
+  - name: 正常系（既定の一覧を使用しない設定）
+    summary: exclude_common_words が false のときは既定の一覧の単語も照合する
+    setup:
+      - name: Mock
+        description: 正常系と同じ
+        notes: '-'
+      - name: 用語の YAML
+        description: 正常系（一般の単語）と同じ
+        notes: '-'
+      - name: 設定ファイル
+        description: '正常系に加え `projects[]` の該当する要素で `exclude_common_words: false`'
+        notes: '`global` は記載しない（既定 true）。並びでないキーなので `projects[]` の値で置き換わる'
+      - name: 入力
+        description: 「スキーマとは」
+        notes: '-'
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant CC as Claude Code
+        participant IF as prompt.submit
+        participant FS as ファイル・settings
+        participant ST as $.state
+
+        CC->>IF: スキーマとは
+        IF->>FS: 設定ファイル・project-index.yaml・用語の YAML を参照する
+        FS-->>IF: 文書
+        IF->>IF: projects[] を重ねて exclude_common_words が false になり、既定の一覧を使用せずに照合し、term-s がヒットする
+        IF->>ST: term-s を記録に入れる
+        IF-->>CC: context に term-s の文脈
+      ```
+
+      <!-- /map -->
+    expected:
+      - '返る `context` に スキーマ（id: term-s）が並ぶ'
+    test: test_normal_when_common_words_disabled
 lead: 入力の文を設定の YAML の単語と照合し、初めて出た単語の引用の文脈を `context` に追加する `prompt.submit` の処理の入出力とフローを定め、入力への引用の文脈の追加を修正するときに参照する。
 idempotent: false
 side_effects: 追加した単語を `$.state` のセッションの記録に入れる。読み込んだ設定と単語の一覧をモジュールの中に持つ。文脈を追加した回は、追加した単語を `$.ui.log` で利用者の画面に 1 行表示する（`show_added` が false のときは表示しない）。ファイルへの書き込みと外への送信はしない
@@ -1393,7 +1469,7 @@ constraints:
     decided_by: CFG-1#settings[global.max_chars]
     notes: 上限で除外された単語は記録に入れず、次に出た入力で追加の対象になる
   - item: 照合
-    constraint: 入力と文書の `name`・`aliases` の単語と、`alias_type` が term の文書の `avoid` のやめた言い方を NFKC・英字の小文字・前後の空白の除去でそろえ、単語が入力の部分文字列に含まれるかで判定する。正規表現は使用しない。`exclude` の単語は照合しない
+    constraint: 入力と文書の `name`・`aliases` の単語と、`alias_type` が term の文書の `avoid` のやめた言い方を NFKC・英字の小文字・前後の空白の除去でそろえ、単語が入力の部分文字列に含まれるかで判定する。正規表現は使用しない。`exclude` の単語と、`exclude_common_words` が true のときはプラグインが同梱する一般の単語の既定の一覧は照合しない。既定の一覧も同じ正規化をしてから比べる
     notes: 1 つの文書の複数の単語（`name` と `aliases`）がヒットしても、その文書は 1 回だけ追加する
   - item: 記録の単位
     constraint: セッション ID（`$.session.id()`）ごとに、出所（`project-index.yaml` の絶対パスか設定ファイルの絶対パス）と行の `id` と文書の `id` の組で記録する。用語のやめた言い方は、その組にやめた言い方の値を加えた組で、用語とは別に記録する
