@@ -139,7 +139,7 @@ test('test_read_config_path_when_explicit_file_missing', async () => {
 // location の環境変数の名前と既定のパスで決める（正常系）
 test('test_read_config_path_when_other_location', async () => {
   // 準備
-  const location = { envName: 'PROJECT_INDEX_CONFIG', file: 'project-index/settings.yaml' }
+  const location = { envName: 'PROJECT_INDEX_CONFIG', file: 'project-index/settings.yaml' } as const
   const explicit = createFakeEngine({ settings: { env: { PROJECT_INDEX_CONFIG: '~/pi.yaml' } }, home: '/home/u' })
   const fs = new MemoryFs({ '/xdg/project-index/settings.yaml': 'sources: []' })
   const fallback = createFakeEngine({ env: { XDG_CONFIG_HOME: '/xdg' }, fs, home: '/home/u' })
