@@ -416,6 +416,47 @@ scenarios:
       - term-a がセッションの記録に入っている
       - Read の結果の本文は参照させたファイルのとおりのまま届いている
     test: test_error_when_display_fails
+  - name: 正常シナリオ（配信元の scope で絞った行）
+    setup:
+      - name: Mock
+        description: 正常シナリオと同じ。`claude` は一時の作業場所のフォルダで起動し、settings.json の `env` に `PROJECT_INDEX_CONFIG` を配置する
+        notes: '-'
+      - name: 設定ファイル
+        description: 『入力への引用の文脈の追加』の正常シナリオ（配信元の scope で絞った行）と同じ
+        notes: '-'
+      - name: project-index の端末の設定
+        description: 『入力への引用の文脈の追加』の正常シナリオ（配信元の scope で絞った行）と同じ
+        notes: '-'
+      - name: 参照させるファイル
+        description: 本文に term-a・term-r・term-n を含むテキストファイル
+        notes: 参照させる入力の文には 3 つの単語を含めない
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant M as モデル
+        participant CC as Claude Code
+        participant P as alias-inject
+        U->>CC: ファイルを Read で参照させる入力を送信
+        CC->>M: 入力を送信
+        M->>CC: Read を呼ぶ
+        CC->>P: tool.call
+        P->>CC: ツールを実行させる
+        CC-->>P: ツールの結果
+        P->>P: 作業場所が scope.read に該当しない配信元のリポジトリ R の行を照合から除外する
+        P->>P: 照合で term-a と term-n がヒットする
+        P->>CC: term-a と term-n の文脈を context に追加
+        CC->>M: ツールの結果と文脈を送信
+      ```
+
+      <!-- /map -->
+    expected:
+      - Read の結果の後ろの文脈に term-a と term-n の文脈がある
+      - term-r の文脈は追加されていない
+      - 表示の行は term-a と term-n だけで、term-r は表示されていない
+    test: test_normal_when_source_scoped
 lead: ツールで参照した本文に、そのセッションで初めて出た単語の引用の文脈を追加する流れを定め、ツールの結果への引用の文脈の追加を変えるときに参照する。
 primary_actor: モデル
 stakeholders:
@@ -436,3 +477,5 @@ tags:
   - name: topic:照合
   - name: action:追加
   - name: action:照合
+  - name: topic:配信元
+  - name: topic:作業場所
