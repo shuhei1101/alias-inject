@@ -228,7 +228,7 @@ type FindGroup = { bases: string[]; maxDepth: number | undefined; patterns: stri
 // `find` の出力の 1 件
 type FoundEntry = { type: string; mtimeMs: number; path: string }
 
-const FIND_FORMAT = '%y\t%T@\t%s\t%p\0'
+const FIND_FORMAT = '%y\\t%T@\\t%s\\t%p\\0'
 
 // パスがフォルダの配下にあるか
 const isUnder = (path: string, folder: string): boolean => {
