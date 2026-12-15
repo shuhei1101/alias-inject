@@ -38,6 +38,10 @@ docs:
     new: false
     change: exclude の説明に既定の一覧を記載し、exclude_common_words を追加する
     status: todo
+  - page: settings.sample.yaml
+    new: false
+    change: global の exclude の後ろに exclude_common_words とコメントを追加する
+    status: todo
 scope_out:
   - item: ツールの結果への引用の文脈の追加を、ユーザーの発言と読んだファイルの本文だけにする
     reason: 注入する対象を絞る別の要望
