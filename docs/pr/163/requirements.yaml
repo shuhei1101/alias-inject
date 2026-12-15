@@ -36,7 +36,9 @@ docs:
   - page: docs/module/MOD-1.ts.yaml
     new: false
     change: '`handleToolCall`・`quoteToolResult` の処理とテストを、Write・Edit と通知を照合しない処理に合わせる。`handleToolCall`・`handleTurnStep` の `status: planned` を除く（#160）'
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-15T12:10:02.722191+00:00'
   - page: docs/guide/コアコンセプト-引用の文脈.md
     new: false
     change: ツールの結果と引数の照合の説明から Write・Edit を除き、照合しないものの表に Write・Edit とバックグラウンドの通知を加える
@@ -49,6 +51,16 @@ docs:
     status: done
     updated_by: planner
     updated_at: '2026-12-15T12:05:33.119163+00:00'
+  - page: docs/module/MOD-5.ts.yaml
+    change: '`excludeReadingDocuments` の file_path での除外を Read だけにする'
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-15T12:10:02.722191+00:00'
+  - page: docs/module/MOD-15.ts.yaml
+    change: '`isOriginAllowed` が `task-notification` を origins によらず false にする'
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-15T12:10:02.722191+00:00'
 scope_out:
   - item: 応答の文（turn.step）の照合の見直し
     reason: ツールの結果ではなく要望に含まれない。#159 の確認事項で、どの案でも変えないと決定している
