@@ -1435,6 +1435,39 @@ flows:
       - 2 回目の返る `context` に term-a が含まれる
       - 2 回目の入力で `fs.list` と `fs.read` が呼ばれていない
     test: test_normal_when_files_unchanged
+  - name: 正常系（フォルダの削除）
+    summary: 一覧を取ったフォルダが削除されたら、前の一覧を破棄し、配下の YAML の単語を照合しない
+    setup:
+      - name: Mock
+        description: 正常系と同じ
+      - name: フォルダの削除
+        description: 1 回目の入力の後に、`/repo/knowledge/terms/` をファイル表から削除し、そのフォルダと配下の YAML の `fs.stat` はファイルが無い例外を返却する
+      - name: 入力
+        description: 1 回目「term-b とは」、2 回目「Term-A とは」
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant CC as Claude Code
+        participant IF as prompt.submit
+        participant FS as ファイル・settings
+
+        CC->>IF: term-b とは
+        IF->>FS: 設定ファイル・フォルダの一覧・YAML を参照する
+        IF-->>CC: context に term-b
+        CC->>IF: Term-A とは
+        IF->>FS: フォルダ・YAML の mtimeMs を確認する
+        FS-->>IF: terms/ は無い
+        IF->>IF: terms/ の一覧と配下の単語を除外して照合する
+        IF-->>CC: context を追加しない
+      ```
+
+      <!-- /map -->
+    expected:
+      - 2 回目の返る `context` に term-a が含まれない
+      - 2 回目の入力が例外を投げずに返る
+    test: test_normal_when_folder_removed
 lead: 入力の文を設定の YAML の単語と照合し、初めて出た単語の引用の文脈を `context` に追加する `prompt.submit` の処理の入出力とフローを定め、入力への引用の文脈の追加を修正するときに参照する。
 idempotent: false
 side_effects: 追加した単語を `$.state` のセッションの記録に入れる。読み込んだ設定と単語の一覧をモジュールの中に持つ。文脈を追加した回は、追加した単語を `$.ui.log` で利用者の画面に 1 行表示する（`show_added` が false のときは表示しない）。ファイルへの書き込みと外への送信はしない
@@ -1519,7 +1552,7 @@ exceptions:
     notes: '例外を外へ出さず、`$.ui.log(text, { to: "debug" })` で端末の設定のパスと理由を debug log に出し（ファイルの更新時刻が変わるまで 1 回だけ）、配信元で絞らずに照合する。`PROJECT_INDEX_CONFIG` が無く、既定のパスにファイルが無いときはログを出さない。`config` か `scope.read` の型が誤っている `sources` の行は、その行だけを対応づけに使用せず、同じく debug log に出す'
 constraints:
   - item: 処理時間
-    constraint: 入力の送信で増える待ち時間は 200ms まで
+    constraint: 2 回目以降の入力の送信で増える待ち時間は 200ms まで
     decided_by: NFR-1#requirements[入力の送信で増える待ち時間]
     notes: ファイルは更新時刻が変わったときだけ参照し、単語の一覧はモジュールの中に持つ
   - item: 単語の数の上限
@@ -1536,7 +1569,7 @@ constraints:
     constraint: セッション ID（`$.session.id()`）ごとに、出所（`project-index.yaml` の絶対パスか設定ファイルの絶対パス）と行の `id` と文書の `id` の組で記録する。用語のやめた言い方は、その組にやめた言い方の値を加えた組で、用語とは別に記録する
     notes: 同じ文書をエイリアスで入力しても二度目は追加しない。別のリポジトリが同じ行の `id` と文書の `id` を使用しても、それぞれを追加する（`alias_type` が doc の同じ名前の文書は制約『同じ名前の文書』でまとめる）
   - item: 再読み込み
-    constraint: 入力の送信ごとに、照合の前に設定ファイル・project-index の端末の設定・`project-index.yaml`・`paths` に該当する YAML と、一覧を取ったフォルダの `mtimeMs` を確認し、変わったものだけ再読み込みする。`mtimeMs` が変わっていないフォルダは前の一覧を使用し、`mtimeMs` が変わっていない YAML は前に組み立てた単語を使用する。同じ `project-index.yaml` を `global` と `projects` の両方が指すときは 1 回だけ参照する。読み込んだ設定と単語の一覧は、次の入力の送信まで同じセッションの [ツールの結果への引用の文脈の追加](id:IF-2) と [応答の文への引用の文脈の追加](id:IF-7) が使用する
+    constraint: 入力の送信ごとに、照合の前に設定ファイル・project-index の端末の設定・`project-index.yaml`・`paths` に該当する YAML と、一覧を取ったフォルダの `mtimeMs` を確認し、変わったものだけ再読み込みする。`mtimeMs` が変わっていないフォルダは前の一覧を使用し、`mtimeMs` が変わっていない YAML は前に組み立てた単語を使用する。`mtimeMs` を確認できないフォルダ（削除・改名した）は前の一覧を破棄し、配下の YAML の単語を照合から除外する。同じ `project-index.yaml` を `global` と `projects` の両方が指すときは 1 回だけ参照する。読み込んだ設定と単語の一覧は、次の入力の送信まで同じセッションの [ツールの結果への引用の文脈の追加](id:IF-2) と [応答の文への引用の文脈の追加](id:IF-7) が使用する
   - item: 出所
     constraint: '`origin.kind` が `task-notification` の入力には `origins` によらず追加せず、記録にも入れない。それ以外の出所は、`origins` を記載しないときはすべての入力に追加する。記載したときは、`origins` に対応づかない出所の入力には追加しない'
     decided_by: CFG-1#settings[global.origins]
@@ -1576,7 +1609,7 @@ constraints:
   - item: 最初の処理時間
     constraint: hooks モジュールを読み込んでから最初の入力の送信で増える待ち時間は、最初の入力の送信で増える待ち時間の決定値まで
     decided_by: NFR-1#requirements[最初の入力の送信で増える待ち時間]
-    notes: 照合する全ての YAML のフォルダの一覧・参照・単語の組み立てをする。制約『処理時間』は 2 回目以降の入力の送信に適用する
+    notes: 照合する全ての YAML のフォルダの一覧・参照・単語の組み立てをする
 refs:
   - SC-3#
   - SC-6#
@@ -1595,3 +1628,4 @@ tags:
   - name: action:照合
   - name: tool:claude-code
   - name: tool:project-index
+  - name: action:再読み込み

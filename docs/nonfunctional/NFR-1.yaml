@@ -153,10 +153,11 @@ requirements:
     overflow: 10000ms を超えると Claude Code が hook が無かった扱いにし、その入力に文脈を追加しない
     status: planned
     refs:
-      - IF-3#constraints[処理時間]
+      - IF-3#constraints[最初の処理時間]
 lead: 外部の制約から逆算した alias-inject の決定値（決まっていない項目は `未確定`）を定め、上限や待ち時間などの値を決める・変えるときに参照する。
 tags:
   - name: topic:非機能要件
     main: true
   - name: topic:上限
   - name: topic:タイムアウト
+  - name: topic:待ち時間
