@@ -84,7 +84,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-15T15:24:50.174723+00:00'
   - process: ドキュメント修正
-    status: todo
+    status: done
+    note: 更新ドキュメントの NFR-1 は実装の後の再測定で内容が決定するため、実装の工程の関連ドキュメントの修正で修正する
+    updated_by: planner
+    updated_at: '2026-12-15T15:34:58.248009+00:00'
   - process: 単体テスト作成
     status: todo
   - process: 実装
