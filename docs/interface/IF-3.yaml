@@ -9,7 +9,7 @@ flows:
     summary: 初めて出た単語の文脈を追加し、記録に入れる
     setup:
       - name: Mock
-        description: テストの `on` で `settings.read`・`fs.stat`・`fs.list`・`fs.read` と、`process.run` の `find`（フォルダの直下の項目の種類・`mtimeMs`・名前）をメモリのファイル表から応答し、`mock.env` で `HOME` を指定する。`prompt.submit` は届いた `text`・`context` をそのまま返却する。`ui.log` は届いた行を記録する
+        description: テストの `on` で `settings.read`・`fs.stat`・`fs.list`・`fs.read` と、`process.run` の `find`（起点のフォルダの配下の項目の種類・`mtimeMs`・パス。`-H` のとき起点のリンクをたどり、無い起点は 1 行のエラーと終了コード 1）をメモリのファイル表から応答し、`mock.env` で `HOME` を指定する。`prompt.submit` は届いた `text`・`context` をそのまま返却する。`ui.log` は届いた行を記録する
         notes: '-'
       - name: ユーザースコープの settings
         description: '`env.ALIAS_INJECT_CONFIG` が `~/.config/alias-inject/settings.yaml`'
@@ -1440,7 +1440,7 @@ flows:
       - name: Mock
         description: 正常系と同じ
       - name: フォルダの削除
-        description: 1 回目の入力の後に、`/repo/knowledge/terms/` をファイル表から削除し、そのフォルダの `find` は終了コード 1 を、`fs.list` と配下の YAML の `fs.stat` はファイルが無い例外を返却する
+        description: 1 回目の入力の後に、`/repo/knowledge/terms/` をファイル表から削除し、`find` はそのフォルダの 1 行のエラーと終了コード 1 を、`fs.list` と配下の YAML の `fs.stat` はファイルが無い例外を返却する
       - name: 入力
         description: 1 回目「term-b とは」、2 回目「Term-A とは」
     flow: |-
@@ -1596,7 +1596,7 @@ constraints:
     constraint: セッション ID（`$.session.id()`）ごとに、出所（`project-index.yaml` の絶対パスか設定ファイルの絶対パス）と行の `id` と文書の `id` の組で記録する。用語のやめた言い方は、その組にやめた言い方の値を加えた組で、用語とは別に記録する
     notes: 同じ文書をエイリアスで入力しても二度目は追加しない。別のリポジトリが同じ行の `id` と文書の `id` を使用しても、それぞれを追加する（`alias_type` が doc の同じ名前の文書は制約『同じ名前の文書』でまとめる）
   - item: 再読み込み
-    constraint: 入力の送信ごとに、照合の前に設定ファイル・project-index の端末の設定・`project-index.yaml`・`paths` に該当する YAML の `mtimeMs` とフォルダの一覧を確認し、変わったものだけ再読み込みする。フォルダの一覧（直下の項目の種類と `mtimeMs`）は、フォルダごとに `find` の子プロセス 1 回で取り、起動できない・待ちの上限を超えた・終了コードが 0 でないときは `$.fs.list` で取る。`mtimeMs` が変わっていない YAML は前に組み立てた単語を使用する。一覧を取れないフォルダ（削除・改名した）の配下の YAML の単語は照合から除外する。同じ `project-index.yaml` を `global` と `projects` の両方が指すときは 1 回だけ参照する。読み込んだ設定と単語の一覧は、次の入力の送信まで同じセッションの [ツールの結果への引用の文脈の追加](id:IF-2) と [応答の文への引用の文脈の追加](id:IF-7) が使用する
+    constraint: 入力の送信ごとに、照合の前に設定ファイル・project-index の端末の設定・`project-index.yaml`・`paths` に該当する YAML の `mtimeMs` とフォルダの一覧を確認し、変わったものだけ再読み込みする。フォルダの一覧（項目の種類と `mtimeMs`）は、全ての行の `paths` の起点のフォルダをまとめた `find` の子プロセスで取る（`**` を含む `paths` と含まない `paths` の 2 回まで。回数はフォルダの数によらない）。起動できない・待ちの上限を超えた・無い起点のフォルダ以外で失敗した回の `paths` と、フォルダへのリンクを配下に持つ `paths` は、`$.fs.list` でフォルダをたどって取る。`mtimeMs` が変わっていない YAML は前に組み立てた単語を使用する。一覧を取れないフォルダ（削除・改名した）の配下の YAML の単語は照合から除外する。同じ `project-index.yaml` を `global` と `projects` の両方が指すときは 1 回だけ参照する。読み込んだ設定と単語の一覧は、次の入力の送信まで同じセッションの [ツールの結果への引用の文脈の追加](id:IF-2) と [応答の文への引用の文脈の追加](id:IF-7) が使用する
   - item: 出所
     constraint: '`origin.kind` が `task-notification` の入力には `origins` によらず追加せず、記録にも入れない。それ以外の出所は、`origins` を記載しないときはすべての入力に追加する。記載したときは、`origins` に対応づかない出所の入力には追加しない'
     decided_by: CFG-1#settings[global.origins]

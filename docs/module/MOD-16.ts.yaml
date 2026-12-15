@@ -181,7 +181,7 @@ functions:
     kind: 関数
     container: hooks/lib/loader.ts
     usecase: 共通
-    summary: 絶対パスの glob に該当するファイルを、更新時刻つきでパスの順に返却する
+    summary: 絶対パスの glob に該当するファイルを、`$.fs.list` でフォルダをたどって更新時刻つきでパスの順に返却する
     scope: public
     is_async: true
     args:
@@ -189,7 +189,7 @@ functions:
         type: EngineInterface
         required: true
         passing: injected
-        description: '`$.process.run`・`$.fs.list`・`$.fs.stat` を使用する'
+        description: '`$.fs.list` と `$.fs.stat` を使用する'
       - name: pattern
         type: string
         required: true
@@ -201,23 +201,22 @@ functions:
     process: |-
       1. `pattern` に `*` が無い場合、`$.fs.stat` で確認し、ファイルなら 1 件、無い・フォルダなら空を返却する
       2. `*` を含む最初の区切りより前を起点のフォルダ、それ以降を区切りの並びとする
-      3. 起点から区切りを 1 つずつたどる。フォルダの子の項目はフォルダの一覧の取得で取得する
+      3. 起点から区切りを 1 つずつたどる。フォルダの子の項目は `$.fs.list` で取得する（例外は空）
          - `**` の場合、そのフォルダ自身と、たどれる配下の全てのフォルダを次の区切りの起点にする
          - `*` を含む場合、項目のうち名前がヒットするものを残す（名前と glob の区切りの照合）
          - それ以外はその名前の項目を残す
          - 最後の区切りでは `kind` が `file` の項目だけを、それ以外では `dir` の項目だけを残す
          - `isLink` が true の項目は `$.fs.stat(path, { resolve: true })` で指す先の `kind` と `mtimeMs` を取って判定する（指す先が無いリンクは除外する）。`**` でたどる配下のフォルダも同じく判定し、同じ `realPath` のフォルダは 2 度たどらない
       4. 無いフォルダは、その枝を空として続ける
-      5. 該当したファイルを重複を除いてパスの順に返却する。更新時刻はフォルダの一覧の `mtimeMs`（リンクは指す先の `mtimeMs`）
+      5. 該当したファイルを重複を除いてパスの順に返却する。更新時刻は `$.fs.list` の `mtimeMs`（リンクは指す先の `mtimeMs`）
     callees:
       - MOD-16#functions[matchSegment]
-      - MOD-16#functions[listFolder]
     unit_tests:
       - name: test_expand_files
         case: 正常
         summary: 区切りの `*` に該当するファイルだけを返却する
         condition: '`pattern` が `/d/term/*.yaml`。`/d/term` に `a.yaml`・`b.yaml`・`c.md` とフォルダ `x.yaml`'
-        mock: テストの `on` で `process.run` の `find`・`fs.list`・`fs.stat` をメモリのファイル表から応答する
+        mock: テストの `on` で `fs.list`・`fs.stat` をメモリのファイル表から応答する
         expected: '`/d/term/a.yaml` と `/d/term/b.yaml`（パスの順、更新時刻つき）'
       - name: test_expand_files_when_double_star
         case: 正常
@@ -235,13 +234,13 @@ functions:
         case: 正常
         summary: 起点のフォルダが無いときは空を返却する
         condition: '`pattern` が `/none/*.yaml`'
-        mock: 同上（`find` は終了コード 1、`fs.list` は例外）
+        mock: 同上（`fs.list` は例外）
         expected: 空。例外にならない
       - name: test_expand_files_when_symlink
         case: 正常
         summary: シンボリックリンクは指す先の種類で判定する
         condition: '`pattern` が `/d/**/*.yaml`。`/d/a.yaml` がファイルへのリンク、`/d/x` が `b.yaml` を持つフォルダへのリンク、`/d/c.yaml` が指す先の無いリンク、`/d/loop` が `/d` へのリンク'
-        mock: 'テストの `on` で `find` はリンクを種類 `l` で、`fs.stat` は指す先と `realPath` を応答する'
+        mock: 'テストの `on` で `fs.list` はリンクを `kind: other`・`isLink: true` で、`fs.stat` は指す先と `realPath` を応答する'
         expected: '`/d/a.yaml` と `/d/x/b.yaml` が返り、`/d/c.yaml` は返らず、終わる（無限にたどらない）'
       - name: test_expand_files_when_folder_changed
         case: 正常
@@ -253,7 +252,7 @@ functions:
         case: 正常
         summary: 一覧を取ったフォルダが無くなったら空を返却する
         condition: '`pattern` が `/d/term/*.yaml` で 2 回呼ぶ。2 回の間に `/d/term` を削除する'
-        mock: test_expand_files と同じ（無いパスの `find` は終了コード 1、`fs.stat`・`fs.list` は例外）
+        mock: test_expand_files と同じ（無いパスの `fs.stat`・`fs.list` は例外）
         expected: 2 回目は空。例外にならない
   - name: createFileCache
     title: ファイルのキャッシュの作成
@@ -497,64 +496,80 @@ functions:
         condition: 要素 10 件・`limit` 3。要素ごとに終わるまでの時間を逆順にする
         mock: なし（`run` が動いている数を数える）
         expected: 動いている数の最大が 3。結果が要素の順
-  - name: listFolder
-    title: フォルダの一覧の取得
+  - name: expandPatterns
+    title: glob の一括の展開
     kind: 関数
     container: hooks/lib/loader.ts
     usecase: 共通
-    summary: フォルダの直下の項目を、`find` の子プロセス 1 回で取り、取れないときは `$.fs.list` で取る
-    scope: internal
+    summary: 絶対パスの glob の並びを、起点のフォルダをまとめた `find` の子プロセスで展開し、pattern ごとに該当するファイルを更新時刻つきで返却する
+    scope: public
     is_async: true
     args:
       - name: $
         type: EngineInterface
         required: true
         passing: injected
-        description: '`$.process.run` と `$.fs.list` を使用する'
-      - name: folder
-        type: string
+        description: '`$.process.run`・`$.fs.stat`・`$.fs.list` を使用する'
+      - name: patterns
+        type: readonly string[]
         required: true
-        passing: positional
-        description: フォルダの絶対パス
+        passing: keyword
+        description: 絶対パスの glob（パスの解決を適用したもの）
     returns:
-      type: Promise<FsListEntry[]>
-      description: '`$.fs.list` と同じ構造の項目。`FsListEntry` は `$.fs.list` の戻り値の要素の型。一覧が取れないフォルダは空'
+      type: Promise<Map<string, FileStamp[]>>
+      description: pattern → 該当したファイル（重複を除いてパスの順）。該当が無ければ空
     process: |-
-      1. `$.process.run(["find", folder, "-mindepth", "1", "-maxdepth", "1", "-printf", "%y\t%T@\t%s\t%f\0"], { timeoutMs: FIND_TIMEOUT_MS })` を呼ぶ
-      2. 終了コードが 0 で、出力が `\0` で終わる（出力の上限で切れていない）場合、`\0` で区切った 1 件ごとに次の項目にして返却する
-         - 種類 `f` は `file`、`d` は `dir`、`l` は `other` で `isLink: true`、それ以外は `other`
-         - `mtimeMs` は `%T@`（秒）の 1000 倍、`size` は `%s`、`name` は `%f`
-      3. 起動できない・待ちの上限を超えた・終了コードが 0 でない・出力が切れている場合、`$.fs.list(folder)` を返却する。`$.fs.list` の例外は空にする
+      1. `*` を含まない pattern は glob の展開（`expandFiles`）で取る
+      2. `*` を含む pattern を、`*` を含む最初の区切りより前の起点のフォルダと残りの区切りに分け、`**` を含む pattern の起点（深い起点）と含まない pattern の起点（浅い起点）に分ける。それぞれ重複を除き、深い起点はほかの深い起点の配下にあるものを除く
+      3. 浅い起点と深い起点のそれぞれで、起点があれば `$.process.run(["find", "-H", "--", ...起点, "-mindepth", "1", "-maxdepth", "{浅い pattern の残りの区切りの数の最大}", "-printf", "%y\t%T@\t%s\t%p\0"], { timeoutMs: FIND_TIMEOUT_MS })` を呼ぶ（深い起点は `-maxdepth` を付けない）。2 回は並列に呼ぶ
+      4. 次を両方満たす回の出力を受け入れる
+         - 出力が空か `\0` で終わる（出力の上限で切れていない）
+         - 終了コードが 0、または 1 で、エラー出力の空でない行の数が、出力に配下の項目が無く `$.fs.stat` が例外になる起点の数と等しい（無い起点のフォルダだけが失敗した）
+      5. 受け入れた出力を `\0` で区切り、1 件ごとに種類・`mtimeMs`（`%T@` の 1000 倍）・パスを取る。その回の pattern ごとに次を適用する
+         - 種類 `f` で、パスが pattern に該当すれば（パスの glob の判定）、その pattern のファイルにする
+         - 種類 `l` は `$.fs.stat(path, { resolve: true })` で指す先を取る（上限つきの並列実行で `FS_CONCURRENCY` 件まで同時に呼ぶ。例外は除外する）。ファイルで pattern に該当すれば、指す先の `mtimeMs` でその pattern のファイルにする。フォルダなら、そのリンクを配下に持つ起点の pattern を 6 の対象にする
+      6. 受け入れなかった回の pattern と、5 でフォルダへのリンクを配下に持つ pattern は、glob の展開（`expandFiles`）で再取得する
+      7. pattern ごとのファイルを重複を除いてパスの順に並べた Map を返却する
+    callees:
+      - MOD-16#functions[expandFiles]
+      - MOD-16#functions[matchPathGlob]
+      - MOD-16#functions[mapWithLimit]
     refs:
       - IF-3#constraints[再読み込み]
       - IF-3#constraints[フォルダの一覧の待ち]
     unit_tests:
-      - name: test_list_folder
+      - name: test_expand_patterns
         case: 正常
-        summary: '`find` の出力を `$.fs.list` と同じ構造の項目にする'
-        condition: '`find` の出力がファイル・フォルダ・リンク・その他の 4 件'
-        mock: テストの `on` で `process.run` が届いた argv・`timeoutMs` を記録して出力を応答し、`fs.list` の呼ばれた回数を数える
-        expected: '4 件が `file`・`dir`・`other`（`isLink: true`）・`other` で、`mtimeMs` が秒の 1000 倍。`timeoutMs` が `FIND_TIMEOUT_MS`。`fs.list` は呼ばれない'
-      - name: test_list_folder_when_find_failed
+        summary: 浅い起点と深い起点を `find` それぞれ 1 回で展開する
+        condition: '`patterns` が `/d/term/*.yaml`・`/d/cmd/*.yaml`・`/e/**/*.yaml`・`/f/one.yaml`。`/d/term` に `a.yaml`・`c.md`、`/d/cmd` に `b.yaml`、`/e/x/y` に `c.yaml`、`/f/one.yaml`'
+        mock: テストの `on` で `process.run` の `find`・`fs.stat`・`fs.list` をメモリのファイル表から応答し、`process.run` の argv・`timeoutMs` と `fs.list` の呼ばれたパスを記録する
+        expected: 4 つの pattern がそれぞれ `a.yaml`・`b.yaml`・`c.yaml`・`one.yaml` を更新時刻つきで返却する。`find` は 2 回で、浅い起点の回が `/d/term`・`/d/cmd` と `-maxdepth 1`、深い起点の回が `/e` で `-maxdepth` なし。`timeoutMs` が `FIND_TIMEOUT_MS`。`fs.list` は呼ばれない
+      - name: test_expand_patterns_when_base_missing
+        case: 正常
+        summary: 無い起点のフォルダだけが失敗した `find` の出力を使用する
+        condition: '`patterns` が `/d/term/*.yaml` と `/none/*.yaml`'
+        mock: 同上（無い起点の `find` は 1 行のエラーと終了コード 1、`fs.stat` は例外）
+        expected: '`/d/term/*.yaml` が `a.yaml` を、`/none/*.yaml` が空を返却する。`fs.list` は呼ばれない'
+      - name: test_expand_patterns_when_find_failed
         case: 異常
-        summary: '`find` が使用できないときは `$.fs.list` で取る'
-        condition: '`process.run` が例外・終了コード 1・`\0` で終わらない出力の 3 通り'
-        mock: 同上（`fs.list` は 1 件を応答する）
-        expected: 3 通りとも `fs.list` の 1 件を返却する
-      - name: test_list_folder_when_folder_missing
-        case: 異常
-        summary: '`find` も `$.fs.list` も失敗するフォルダは空を返却する'
-        condition: '`process.run` が終了コード 1、`fs.list` が例外'
+        summary: '`find` で取れない回の pattern は `$.fs.list` でたどる'
+        condition: '`process.run` が例外・無い起点の数より多い行のエラーと終了コード 1・`\0` で終わらない出力の 3 通り'
         mock: 同上
-        expected: 空。例外にならない
+        expected: 3 通りとも test_expand_patterns と同じファイルを返却し、`fs.list` が起点のフォルダで呼ばれる
+      - name: test_expand_patterns_when_symlink
+        case: 正常
+        summary: リンクは指す先で判定し、フォルダへのリンクを配下に持つ pattern は `$.fs.list` でたどる
+        condition: '`/d/term/l.yaml` がファイルへのリンク、`/d/term/c.yaml` が指す先の無いリンク、`/e/x` が `b.yaml` を持つフォルダへのリンク。起点 `/g` が `k.yaml` を持つフォルダへのリンク。`patterns` が `/d/term/*.yaml`・`/e/**/*.yaml`・`/g/*.yaml`'
+        mock: 同上（`find` は `-H` のとき起点のリンクをたどり、配下のリンクを種類 `l` で応答する）
+        expected: '`/d/term/*.yaml` が `l.yaml` を指す先の更新時刻で返却し `c.yaml` を含まない。`/e/**/*.yaml` が `/e/x/b.yaml` を返却し、`fs.list` が `/e` で呼ばれる。`/g/*.yaml` が `/g/k.yaml` を返却し、`fs.list` が `/g` で呼ばれない'
 notes:
-  キャッシュ: 変わったファイルの読み込みのキャッシュは読み込みの値の型ごとに持ち、モジュールの変数の並びに登録する。キャッシュは呼び出し元のモジュールの最上位で、値の型ごとに 1 度だけ作る。mod のホットリロードで空に戻り、次の入力で再読み込みする。フォルダの一覧はキャッシュせず、入力の送信ごとに `find` の子プロセスで取る（フォルダと配下のファイルを `$.fs.stat` で確認して前の一覧を使用するより速い）。単体テストではテストごとに登録した全てのキャッシュを空に戻す関数 `clearCache` を使用する
+  キャッシュ: 変わったファイルの読み込みのキャッシュは読み込みの値の型ごとに持ち、モジュールの変数の並びに登録する。キャッシュは呼び出し元のモジュールの最上位で、値の型ごとに 1 度だけ作る。mod のホットリロードで空に戻り、次の入力で再読み込みする。フォルダの一覧はキャッシュせず、入力の送信ごとに glob の一括の展開の `find` の子プロセスで取る（フォルダと配下のファイルを `$.fs.stat` で確認して前の一覧を使用するより速い）。単体テストではテストごとに登録した全てのキャッシュを空に戻す関数 `clearCache` を使用する
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |
-    | `listFolder`（`find` の子プロセスでフォルダの一覧を取る） | 一覧・list・find・process.run | `listOrEmpty`（`loader.ts` の内部の関数）、`formatToolResultReferences`（MOD-14。`$.process.run` で `env` を起動する） | `listOrEmpty` は `$.fs.list` だけで、`find` を先に呼ぶ分岐を加えると役割が変わるため、置き換えて新規作成する。`formatToolResultReferences` は起動するコマンドと出力の解釈が違い、共用できるのは `$.process.run` の呼び出しだけのため共用しない |
+    | `expandPatterns`（全ての pattern の起点をまとめた `find` で glob を展開する） | glob・展開・一覧・find・process.run | `expandFiles`（MOD-16）、`formatToolResultReferences`（MOD-14。`$.process.run` で `env` を起動する） | `expandFiles` は pattern 1 つを `$.fs.list` でたどる。入力・出力（pattern の並び → pattern ごとのファイル）と一覧の取り方が違い、広げると分岐が増えるため別に新規作成し、`expandFiles` は `find` で取れない pattern の経路として使用する。`formatToolResultReferences` は起動するコマンドと出力の解釈が違い、共用できるのは `$.process.run` の呼び出しだけのため共用しない |
     | `createKeyedCache`（キーごとの値を持ち、`clearCache` で空に戻る入れ物） | キャッシュ・作成・clear・Map | `createFileCache`（MOD-16） | 値に更新時刻を持たない。`createFileCache` を広げると値の型に分岐が入るため、登録の並びだけを共用して別に新規作成する |
-    | `mapWithLimit`（同時に呼ぶ数に上限を付けた並列実行） | 並列・同時・上限・Promise.all・concurrency | なし（`hooks/` に `Promise.all` も同時に呼ぶ数を絞る処理も無い） | 同じ役割・似た役割の既存が無いため、新規作成する。`loadAliasEntries`（MOD-17）で使用する |
+    | `mapWithLimit`（同時に呼ぶ数に上限を付けた並列実行） | 並列・同時・上限・Promise.all・concurrency | なし（`hooks/` に `Promise.all` も同時に呼ぶ数を絞る処理も無い） | 同じ役割・似た役割の既存が無いため、新規作成する。`loadAliasEntries`（MOD-17）と `expandPatterns` のリンクの確認で使用する |
   同時に開く数: '`FS_CONCURRENCY` は規約『資源の値の決め方』の同時実行数で導く。外部の上限は Linux の既定のファイル記述子の上限 1024（`ulimit -n`）から、Claude Code のプロセスが開いている数の実測の最大 69（2026-12-16 に動いていた 26 セッションの `/proc/{pid}/fd`）を引いた 955。同時に動く数は 1（単語の読み込みは入力の送信ごとに 1 つで、行は順に参照する）。安全率 20% を除いて 955 × 0.8 = 764'
 tags:
   - name: topic:ファイル
@@ -577,7 +592,7 @@ constants:
     title: ファイルを同時に開く数の上限
     container: hooks/lib/loader.ts
     usecase: 共通
-    summary: '`$.fs.read` を同時に呼ぶ数の上限'
+    summary: '`$.fs.read`・`$.fs.stat` を同時に呼ぶ数の上限'
     value: '764'
     refs:
       - IF-3#constraints[最初の処理時間]
@@ -585,8 +600,8 @@ constants:
     title: フォルダの一覧の待ちの上限
     container: hooks/lib/loader.ts
     usecase: 共通
-    summary: フォルダの一覧を取る `find` の子プロセスを待つ上限（ms）
-    value: '90'
+    summary: glob の一括の展開が起動する `find` の子プロセスを待つ上限（ms）
+    value: '80'
     refs:
       - NFR-1#requirements[フォルダの一覧を取得する子プロセスの待ちの上限]
       - IF-3#constraints[フォルダの一覧の待ち]

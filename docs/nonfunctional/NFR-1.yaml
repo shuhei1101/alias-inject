@@ -39,10 +39,10 @@ requirements:
     external_constraint: 10000ms（`HookBudget.ms`。hooks モジュールの処理を待つ上限で、超えると hook が無かった扱いになる）
     source_kind: 実行基盤の制限
     value: '200'
-    rationale: 'PoC の実測で `prompt.submit` 全体が 20.6〜97.6ms（照合だけなら 単語 2,500 個でも p99.9 1.87ms）。実測の最大の 2 倍の余裕を持ち、体感で待ちを感じない値にする。照合する YAML が大きく増えたときは見直す。2 回目以降の入力の送信は、フォルダの一覧を `find` の子プロセスで取り、変わっていないファイルの単語を前の読み込みから使用する（IF-3 の制約『再読み込み』）。全てのファイルを読み込む最初の入力の送信は、最初の入力の送信で増える待ち時間で別に定める'
+    rationale: 'PoC の実測で `prompt.submit` 全体が 20.6〜97.6ms（照合だけなら 単語 2,500 個でも p99.9 1.87ms）。実測の最大の 2 倍の余裕を持ち、体感で待ちを感じない値にする。照合する YAML が大きく増えたときは見直す。2 回目以降の入力の送信は、フォルダの一覧を全ての `paths` の起点をまとめた `find` の子プロセス（最大 2 回）で取り、変わっていないファイルの単語を前の読み込みから使用する（IF-3 の制約『再読み込み』）。全てのファイルを読み込む最初の入力の送信は、最初の入力の送信で増える待ち時間で別に定める'
     source: https://github.com/shuhei1101/alias-inject/pull/7#discussion_r4367912268
     unit: ms
-    measurement: 単語 2,500 を持つ用語の YAML（1 単語 1 ファイル）を照合する設定で、実セッション（`claude -p --plugin-dir`）の最初の `prompt.submit` の後に `prompt.submit` を 20 回以上実行し、処理が始まってから返るまでの時間の最大を測る
+    measurement: 単語 2,500 を持つ用語の YAML（1 単語 1 ファイル）を照合する設定で、実セッション（`claude -p --plugin-dir`）の最初の `prompt.submit` の後に `prompt.submit` を 20 回以上実行し、処理が始まってから返るまでの時間の最大を測る。加えて、利用者の端末の設定（2026-12-16 時点で `paths` が 85、その起点のフォルダが 76）を照合する設定で同じく測る
     status: planned
     refs:
       - IF-3#constraints[処理時間]
@@ -161,15 +161,10 @@ requirements:
     category: 性能
     external_constraint: 制限なし
     source_kind: 制限なし
-    value: '90'
+    value: '80'
     unit: ms
-    rationale: 規約『資源の値の決め方』の下流を待つタイムアウト（p99.9 + p99.9 の 50% の余裕）で導く。WSL2 の Ubuntu 24.04・Claude Code 2.1.347・GNU findutils 4.9.0 で、`tool.call` のフックの中から単語 2,500 個（1 単語 1 ファイル）のフォルダに `find` を 1000 回流す計測を 3 回行い（負荷平均 7〜10、CPU 8 個）、p50 は 4.98〜9.80ms、p99.9 は 29.64・42.23・57.58ms だった。最も大きい p99.9 の 57.58ms × 1.5 = 86.4ms を切り上げて 90ms にする。フックの予算（`HookBudget.ms`）は待ちを数えないため、外側の制約は無い。`$.process.run` の既定（30 秒）は使用せず `timeoutMs` で指定する
-    measurement: 単語 2,500 を持つ用語の YAML（1 単語 1 ファイル）のフォルダに、`tool.call` のフックの中から `$.process.run(["find", "-L", {フォルダ}, "-mindepth", "1", "-maxdepth", "1", "-printf", ...])` を 1000 回流し、1 回ごとに起動してから返るまでの時間の p50・p99.9 を測る
-    verification:
-      device: Windows 11 の WSL2（Linux）の端末
-      version: Claude Code 2.1.347
-      date: '2026-12-16'
-      result: 合格
+    rationale: 規約『資源の値の決め方』の下流を待つタイムアウト（p99.9 + p99.9 の 50% の余裕）で導く。WSL2 の Ubuntu 24.04・Claude Code 2.1.347・GNU findutils 4.9.0 で、測り方の 3 つの条件を 3 回ずつ測り（負荷平均 7〜11、CPU 8 個）、p99.9 は単語 2,500 個のフォルダが 24.60〜48.25ms、利用者の端末の設定の浅い起点 74 が 13.34〜36.99ms、深い起点 2 が 8.00〜12.58ms だった。最も大きい p99.9 の 48.25ms × 1.5 = 72.4ms を切り上げて 80ms にする。浅い起点と深い起点の 2 回は並列に呼ぶため、入力の送信で待つのは 1 回分。フックの予算（`HookBudget.ms`）は待ちを数えないため、外側の制約は無い。`$.process.run` の既定（30 秒）は使用せず `timeoutMs` で指定する
+    measurement: "`tool.call` のフックの中から、glob の一括の展開と同じ argv（`find -H -- {起点…} -mindepth 1 [-maxdepth 1] -printf '%y\\t%T@\\t%s\\t%p\\0'`）で、単語 2,500 を持つ用語の YAML（1 単語 1 ファイル）のフォルダ、利用者の端末の設定の `**` を含まない `paths` の起点のフォルダ（`-maxdepth 1`）、`**` を含む `paths` の起点のフォルダ（`-maxdepth` なし）の 3 つの条件を 1000 回ずつ実行し、1 回ごとに起動してから返るまでの時間の p50・p99.9 を測る"
     overflow: 子プロセスを打ち切り、`$.fs.list` でフォルダの一覧を取る
     status: planned
     refs:

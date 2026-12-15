@@ -244,7 +244,7 @@ functions:
         type: EngineInterface
         required: true
         passing: injected
-        description: '`$.fs` を使用する'
+        description: '`$.fs.read` を使用する'
       - name: alias
         type: ResolvedAlias
         required: true
@@ -255,18 +255,22 @@ functions:
         required: true
         passing: positional
         description: 参照する行の並びでの位置
+      - name: listed
+        type: Map<string, FileStamp[]>
+        required: true
+        passing: positional
+        description: glob の一括の展開（MOD-16 の `expandPatterns`）の結果。キーは pattern
     returns:
       type: Promise<LoadedEntries>
       description: 単語の一覧と、読み込めなかった YAML・除外した文書。該当するファイルが無ければどちらも空
     process: |-
-      1. `patterns` ごとに glob の展開をし、重複を除いてパスの順に並べる
+      1. `patterns` ごとに `listed` のファイルを取り（`listed` に無い pattern は空）、重複を除いてパスの順に並べる
       2. モジュールの最上位で作った単語のキャッシュ（キーごとのキャッシュの作成。キーは行の `origin` と `id`）に、同じ行の値（`alias` を JSON にした文字列）・同じ `aliasIndex`・同じパスと更新時刻の並びの結果があれば、ファイルを参照せずにその結果を返却する
       3. 無ければ各ファイルをモジュールの最上位で作った YAML のキャッシュ（ファイルのキャッシュの作成）を指定したキャッシュを持つ読み込み（変換は YAML のパース）で参照する。ファイルごとの読み込みは、上限つきの並列実行で `FS_CONCURRENCY`（MOD-16）件まで同時に呼び、結果はパスの順に扱う
       4. `$.fs.read` の例外か、パースの結果の `ok` が false なら、そのパスと理由を failures に入れ、そのファイルだけを除外して続ける
       5. 読み込めたファイルに `alias.records` で文書の取り出しを適用し、`ok` が false ならそのパスと理由を failures に入れて除外する
       6. 取り出した文書を path と位置（`records` を記載しない行は null）つきでつなげ、単語の組み立てを適用して、その failures を後ろにつなげる。結果を単語のキャッシュへ入れて返却する。`$.fs.read` が例外になったファイルがあれば、次の入力の送信で再読み込みするため、単語のキャッシュからその行を削除して返却する
     callees:
-      - MOD-16#functions[expandFiles]
       - MOD-16#functions[parseYaml]
       - MOD-17#functions[parseDocuments]
       - MOD-17#functions[buildEntries]
@@ -278,7 +282,7 @@ functions:
         case: 正常
         summary: glob に該当する全ての YAML を 1 件ずつの文書にして単語にする
         condition: '`records` を記載せず `patterns` が `/d/term/*.yaml` の term の行。`/d/term` に term-a.yaml と term-b.yaml'
-        mock: テストの `on` で `fs.list`・`fs.stat`・`fs.read` をメモリのファイル表から応答する
+        mock: テストの `on` で `process.run` の `find`・`fs.stat`・`fs.read` をメモリのファイル表から応答し、`listed` は行の `patterns` に glob の一括の展開を適用して作る
         expected: entries が term-a・term-b の順の 2 件で、origin・aliasId が行の値、type が term。failures が空
       - name: test_load_alias_entries_when_records
         case: 正常
