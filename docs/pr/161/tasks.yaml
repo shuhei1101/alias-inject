@@ -49,7 +49,10 @@ tasks:
     updated_at: '2026-12-15T11:02:44.088388+00:00'
     note: CFG-1 に exclude_common_words を追加。gen-schemas の --check に合格させるため settings.schema.yaml・settings.sample.yaml・生成した settings-schema.ts も同じ commit で修正
   - process: インターフェース定義設計
-    status: todo
+    status: done
+    note: IF-3 の照合の制約と 2 つのフロー。IF-2・IF-7 は IF-3 の照合と同じとする制約で追随する
+    updated_by: planner
+    updated_at: '2026-12-15T11:06:55.715101+00:00'
   - process: エージェント・MCP サーバー設計
     status: skipped
     reason: エージェント・MCP サーバーを持たない
