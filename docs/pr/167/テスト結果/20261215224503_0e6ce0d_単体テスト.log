@@ -1,0 +1,528 @@
+# 単体テスト（Red）
+
+テストコードの commit: 0e6ce0d
+
+## 1. claude plugin test .（テストコードのまま）
+
+tests/unit/hooks/support/engine.ts が hooks/handlers.ts の clearSessionLoads を import するため、engine.ts を使用するファイルは読み込めずに fail する（実装が無いことによる）。
+
+```
+Testing the mod in /home/shuhei2441/repo/alias-inject/.claude/worktrees/docs-nonfunctional-verify-tool-call-turn-step-latency
+
+tests/integration/hooks/prompt-submit.test.ts:
+(fail) the file did not load
+  Export named 'clearSessionLoads' not found in module '/home/shuhei2441/repo/alias-inject/.claude/worktrees/docs-nonfunctional-verify-tool-call-turn-step-latency/hooks/handlers.ts'.
+
+tests/integration/hooks/session-compact.test.ts:
+(fail) the file did not load
+  Export named 'clearSessionLoads' not found in module '/home/shuhei2441/repo/alias-inject/.claude/worktrees/docs-nonfunctional-verify-tool-call-turn-step-latency/hooks/handlers.ts'.
+
+tests/integration/hooks/session-end.test.ts:
+(fail) the file did not load
+  Export named 'clearSessionLoads' not found in module '/home/shuhei2441/repo/alias-inject/.claude/worktrees/docs-nonfunctional-verify-tool-call-turn-step-latency/hooks/handlers.ts'.
+
+tests/integration/hooks/tool-call.test.ts:
+(fail) the file did not load
+  Export named 'clearSessionLoads' not found in module '/home/shuhei2441/repo/alias-inject/.claude/worktrees/docs-nonfunctional-verify-tool-call-turn-step-latency/hooks/handlers.ts'.
+
+tests/integration/hooks/turn-step.test.ts:
+(fail) the file did not load
+  Export named 'clearSessionLoads' not found in module '/home/shuhei2441/repo/alias-inject/.claude/worktrees/docs-nonfunctional-verify-tool-call-turn-step-latency/hooks/handlers.ts'.
+
+tests/unit/hooks/handlers.test.ts:
+(fail) the file did not load
+  Export named 'clearSessionLoads' not found in module '/home/shuhei2441/repo/alias-inject/.claude/worktrees/docs-nonfunctional-verify-tool-call-turn-step-latency/hooks/handlers.ts'.
+
+tests/unit/hooks/lib/alias-types.test.ts:
+(pass) test_is_alias_type [1.36ms]
+
+tests/unit/hooks/lib/alias.test.ts:
+(pass) test_parse_aliases [2.24ms]
+(pass) test_parse_aliases_when_disabled [0.25ms]
+(pass) test_parse_aliases_when_alias_type_only [0.61ms]
+(pass) test_parse_aliases_when_invalid [1.01ms]
+(pass) test_dedupe_aliases [0.35ms]
+(pass) test_resolve_metadata [0.36ms]
+(pass) test_resolve_metadata_when_nested [0.23ms]
+(pass) test_missing_keys [0.27ms]
+(pass) test_missing_keys_when_env [0.23ms]
+(pass) test_parse_aliases_when_scope [0.60ms]
+(pass) test_filter_by_scope [0.39ms]
+
+tests/unit/hooks/lib/condition.test.ts:
+(pass) test_parse_condition [7.45ms]
+(pass) test_parse_condition_when_invalid [4.96ms]
+(pass) test_evaluate_condition [0.35ms]
+(pass) test_evaluate_condition_when_bundle [0.23ms]
+(pass) test_filter_by_condition [0.25ms]
+
+tests/unit/hooks/lib/config.test.ts:
+(fail) the file did not load
+  Export named 'clearSessionLoads' not found in module '/home/shuhei2441/repo/alias-inject/.claude/worktrees/docs-nonfunctional-verify-tool-call-turn-step-latency/hooks/handlers.ts'.
+
+tests/unit/hooks/lib/context.test.ts:
+(pass) test_entry_key [1.18ms]
+(pass) test_entry_key_when_avoid [0.33ms]
+(pass) test_render_context [7.56ms]
+(pass) test_render_context_when_same_id_in_repositories [2.73ms]
+(pass) test_select_entries [1.13ms]
+(pass) test_select_entries_when_over_item_limit [0.76ms]
+(pass) test_select_entries_when_over_char_limit [0.61ms]
+(pass) test_select_entries_when_nothing_selected [4.09ms]
+(pass) test_select_entries_returns_entries [0.36ms]
+(pass) test_group_same_name [0.24ms]
+(pass) test_group_same_name_when_not_doc [0.25ms]
+(pass) test_select_entries_when_same_name_documents [0.26ms]
+(pass) test_select_entries_when_same_name_without_own [0.42ms]
+(pass) test_select_entries_when_same_name_recorded [0.18ms]
+(pass) test_select_entries_when_same_name_over_char_limit [0.25ms]
+(pass) test_render_added_line [0.26ms]
+(pass) test_render_added_line_when_avoid [0.18ms]
+
+tests/unit/hooks/lib/entry.test.ts:
+(fail) the file did not load
+  Export named 'clearSessionLoads' not found in module '/home/shuhei2441/repo/alias-inject/.claude/worktrees/docs-nonfunctional-verify-tool-call-turn-step-latency/hooks/handlers.ts'.
+
+tests/unit/hooks/lib/guard.test.ts:
+(pass) test_is_record [1.16ms]
+(pass) test_is_string_array [0.30ms]
+
+tests/unit/hooks/lib/loader.test.ts:
+(fail) the file did not load
+  Export named 'clearSessionLoads' not found in module '/home/shuhei2441/repo/alias-inject/.claude/worktrees/docs-nonfunctional-verify-tool-call-turn-step-latency/hooks/handlers.ts'.
+
+tests/unit/hooks/lib/match.test.ts:
+(pass) test_normalize [1.44ms]
+(pass) test_find_hits [0.63ms]
+(pass) test_find_hits_when_same_position [0.34ms]
+(pass) test_find_hits_when_excluded [0.36ms]
+(pass) test_find_hits_when_counted [0.48ms]
+(pass) test_find_hits_when_no_match [0.28ms]
+(pass) test_sort_by_count [0.32ms]
+
+tests/unit/hooks/lib/record.test.ts:
+(fail) the file did not load
+  Export named 'clearSessionLoads' not found in module '/home/shuhei2441/repo/alias-inject/.claude/worktrees/docs-nonfunctional-verify-tool-call-turn-step-latency/hooks/handlers.ts'.
+
+tests/unit/hooks/lib/repository.test.ts:
+(fail) the file did not load
+  Export named 'clearSessionLoads' not found in module '/home/shuhei2441/repo/alias-inject/.claude/worktrees/docs-nonfunctional-verify-tool-call-turn-step-latency/hooks/handlers.ts'.
+
+tests/unit/hooks/lib/schema.test.ts:
+(pass) test_load_alias_schema [2.51ms]
+(pass) test_check_keywords [0.89ms]
+(pass) test_check_keywords_when_unsupported [1.19ms]
+(pass) test_validate_schema [2.39ms]
+(pass) test_validate_schema_when_required_missing [0.39ms]
+(pass) test_validate_schema_when_type_mismatch [0.59ms]
+(pass) test_validate_schema_when_additional_property [0.35ms]
+(pass) test_validate_schema_when_scope [1.72ms]
+(pass) test_validate_schema_when_if_not_matched [0.39ms]
+(pass) test_validate_schema_when_any_of_not_matched [0.77ms]
+(pass) test_validate_schema_when_minimum [0.45ms]
+(pass) test_load_settings_schema [0.63ms]
+(pass) test_filter_items [0.72ms]
+(pass) test_filter_items_when_precheck [0.61ms]
+(pass) test_filter_items_when_scalar [0.58ms]
+(pass) test_filter_items_without_skip_disabled [0.46ms]
+
+tests/unit/hooks/lib/source.test.ts:
+(fail) the file did not load
+  Export named 'clearSessionLoads' not found in module '/home/shuhei2441/repo/alias-inject/.claude/worktrees/docs-nonfunctional-verify-tool-call-turn-step-latency/hooks/handlers.ts'.
+
+tests/unit/hooks/lib/tool.test.ts:
+(pass) test_collect_argument_strings [2.82ms]
+(pass) test_document_path_of [0.39ms]
+(pass) test_exclude_reading_documents_when_read [0.27ms]
+(pass) test_exclude_reading_documents_when_mcp [0.21ms]
+(pass) test_exclude_reading_documents_when_other_tool [0.25ms]
+(pass) test_exclude_reading_documents_when_write [0.24ms]
+(pass) test_join_argument_text [0.17ms]
+(pass) test_join_argument_text_when_no_strings [0.16ms]
+
+tests/unit/hooks/lib/variable.test.ts:
+(fail) the file did not load
+  Export named 'clearSessionLoads' not found in module '/home/shuhei2441/repo/alias-inject/.claude/worktrees/docs-nonfunctional-verify-tool-call-turn-step-latency/hooks/handlers.ts'.
+
+tests/unit/hooks/register.test.ts:
+(fail) the file did not load
+  Export named 'clearSessionLoads' not found in module '/home/shuhei2441/repo/alias-inject/.claude/worktrees/docs-nonfunctional-verify-tool-call-turn-step-latency/hooks/handlers.ts'.
+
+ 67 pass
+ 14 fail
+Ran 81 tests across 22 files. [5.16s]
+exit=1
+```
+
+## 2. claude plugin test .（hooks/handlers.ts の末尾に一時的に空の clearSessionLoads を追加。commit しない）
+
+新規の単体テストごとの Red を確認するための実行。fail の 4 件は、tool.call・turn.step が呼び出しごとに設定と単語を読み込むことによる（実装が無いことによる）。
+test_handle_session_end_clears_load は、作業ブランチの既存の振る舞い（hooks/handlers.ts の quoteToolResult が呼び出しごとに loadSettings・loadEntries を呼ぶ。commit b3b4141）で pass する。
+
+```
+Testing the mod in /home/shuhei2441/repo/alias-inject/.claude/worktrees/docs-nonfunctional-verify-tool-call-turn-step-latency
+
+tests/integration/hooks/prompt-submit.test.ts:
+(pass) test_normal [322.60ms]
+(pass) test_normal_when_over_item_limit [211.60ms]
+(pass) test_normal_when_over_char_limit [121.15ms]
+(pass) test_normal_when_origin_excluded [166.45ms]
+(pass) test_normal_when_task_notification [109.97ms]
+(pass) test_normal_when_slash_command [76.89ms]
+(pass) test_normal_when_config_path_missing [78.30ms]
+(pass) test_normal_when_project_matched [118.42ms]
+(pass) test_normal_when_files_changed [169.63ms]
+(pass) test_normal_when_same_id_across_repositories [59.43ms]
+(pass) test_normal_when_disabled [96.88ms]
+(pass) test_normal_when_repository_config_changed [91.74ms]
+(pass) test_normal_when_added_types [126.67ms]
+(pass) test_error_when_config_unreadable [116.72ms]
+(pass) test_error_when_repository_unreadable [90.97ms]
+(pass) test_error_when_alias_invalid [108.19ms]
+(pass) test_error_when_yaml_malformed [238.04ms]
+(pass) test_error_when_env_without_endpoint [220.82ms]
+(pass) test_error_when_legacy_aliases [162.01ms]
+(pass) test_error_when_required_value_missing [99.32ms]
+(pass) test_normal_when_records_body_file [77.12ms]
+(pass) test_normal_when_inject_condition [83.25ms]
+(pass) test_normal_when_term_avoid [161.75ms]
+(pass) test_normal_when_common_words [164.99ms]
+(pass) test_normal_when_common_words_disabled [119.71ms]
+(pass) test_error_when_inject_condition_invalid [139.08ms]
+(pass) test_normal_when_cwd_scoped [82.68ms]
+(pass) test_error_when_cwd_scope_invalid [65.68ms]
+(pass) test_normal_when_default_config_path [108.22ms]
+(pass) test_normal_when_xdg_config_home_empty [102.88ms]
+(pass) test_normal_when_config_from_shell_env [72.92ms]
+(pass) test_normal_when_settings_env_preferred [68.56ms]
+(pass) test_normal_when_display_off [71.86ms]
+(pass) test_error_when_display_fails [88.91ms]
+(pass) test_normal_when_source_scoped [57.17ms]
+(pass) test_normal_when_same_name_documents [121.60ms]
+(pass) test_normal_when_default_source_settings [97.44ms]
+(pass) test_normal_when_source_settings_changed [119.64ms]
+(pass) test_error_when_source_settings_unreadable [106.93ms]
+
+tests/integration/hooks/session-compact.test.ts:
+(pass) test_normal [312.94ms]
+(pass) test_normal_when_not_compacted [198.94ms]
+(pass) test_normal_when_subagent_compacted [87.00ms]
+
+tests/integration/hooks/session-end.test.ts:
+(pass) test_normal [249.21ms]
+(pass) test_normal_when_not_clear [174.77ms]
+
+tests/integration/hooks/tool-call.test.ts:
+(pass) 参照した本文への変数参照の値の追加 > test_normal [170.92ms]
+(pass) 参照した本文への変数参照の値の追加 > test_normal_when_unset [192.47ms]
+(pass) 参照した本文への変数参照の値の追加 > test_normal_when_no_reference [163.47ms]
+(pass) 参照した本文への変数参照の値の追加 > test_normal_when_error_result [212.87ms]
+(pass) 参照した本文への変数参照の値の追加 > test_normal_when_over_reference_limit [103.96ms]
+(pass) 参照した本文への変数参照の値の追加 > test_normal_when_over_value_limit [275.08ms]
+(pass) 参照した本文への変数参照の値の追加 > test_error_when_nonzero_exit [245.22ms]
+(pass) 参照した本文への変数参照の値の追加 > test_error_when_process_failed [205.89ms]
+(pass) ツールの結果への引用の文脈の追加 > test_normal [167.77ms]
+(pass) ツールの結果への引用の文脈の追加 > test_normal_when_tool_excluded [89.32ms]
+(pass) ツールの結果への引用の文脈の追加 > test_normal_when_reading_own_document [113.56ms]
+(pass) ツールの結果への引用の文脈の追加 > test_normal_when_over_limit [108.00ms]
+(pass) ツールの結果への引用の文脈の追加 > test_normal_when_in_subagent [104.32ms]
+(pass) ツールの結果への引用の文脈の追加 > test_normal_when_not_matched_result [166.70ms]
+(pass) ツールの結果への引用の文脈の追加 > test_normal_when_written_content [264.44ms]
+(pass) ツールの結果への引用の文脈の追加 > test_normal_when_variable_reference_added [165.76ms]
+(pass) ツールの結果への引用の文脈の追加 > test_normal_when_record_conflicted [73.69ms]
+(pass) ツールの結果への引用の文脈の追加 > test_error_when_config_unreadable [48.05ms]
+(pass) ツールの結果への引用の文脈の追加 > test_error_when_record_conflicts_exhausted [55.97ms]
+(pass) ツールの結果への引用の文脈の追加 > test_error_when_unexpected_exception [66.03ms]
+(pass) ツールの結果への引用の文脈の追加 > test_normal_when_inject_condition [137.34ms]
+(pass) ツールの結果への引用の文脈の追加 > test_normal_when_cwd_scoped [96.96ms]
+(pass) ツールの結果への引用の文脈の追加 > test_normal_when_display_off [52.65ms]
+(pass) ツールの結果への引用の文脈の追加 > test_error_when_display_fails [71.88ms]
+(pass) ツールの結果への引用の文脈の追加 > test_normal_when_source_scoped [105.60ms]
+
+tests/integration/hooks/turn-step.test.ts:
+(pass) 応答の文への引用の文脈の追加 > test_normal [248.81ms]
+(pass) 応答の文への引用の文脈の追加 > test_normal_when_only_recorded_terms [190.61ms]
+(pass) 応答の文への引用の文脈の追加 > test_normal_when_in_subagent [188.67ms]
+(pass) 応答の文への引用の文脈の追加 > test_normal_when_no_answer [155.80ms]
+(pass) 応答の文への引用の文脈の追加 > test_error_when_config_unreadable [240.63ms]
+(pass) 応答の文への引用の文脈の追加 > test_error_when_append_denied [228.91ms]
+(pass) 応答の文への引用の文脈の追加 > test_error_when_unexpected [189.31ms]
+(pass) 応答の文への引用の文脈の追加 > test_normal_when_display_off [217.93ms]
+(pass) 応答の文への引用の文脈の追加 > test_error_when_display_fails [68.12ms]
+(pass) 応答の文への引用の文脈の追加 > test_normal_when_source_scoped [95.32ms]
+
+tests/unit/hooks/handlers.test.ts:
+(pass) test_handle_prompt_submit_when_disabled [166.69ms]
+(pass) test_handle_prompt_submit_when_context_given [137.41ms]
+(pass) test_handle_prompt_submit_when_settings_warned [181.79ms]
+(pass) test_handle_prompt_submit_when_inject_condition [206.56ms]
+(pass) test_handle_prompt_submit_when_cwd_scoped [197.43ms]
+(pass) test_handle_prompt_submit_when_source_scoped [186.83ms]
+(pass) test_handle_prompt_submit_when_source_settings_unreadable [243.45ms]
+(pass) test_handle_prompt_submit_when_same_name_documents [211.84ms]
+(pass) test_handle_session_compact [75.15ms]
+(pass) test_handle_session_compact_when_not_compacted [89.67ms]
+(pass) test_handle_session_compact_when_subagent [146.43ms]
+(pass) test_handle_prompt_submit_when_alias_paths_match_config [105.81ms]
+(pass) test_handle_session_end_when_clear [159.75ms]
+(pass) test_handle_session_end_clears_load [185.76ms]
+(pass) test_handle_tool_call_when_context_given [118.44ms]
+(pass) test_handle_tool_call_when_skipped [249.74ms]
+(pass) test_handle_tool_call_when_quote_added [110.67ms]
+(pass) test_handle_tool_call_when_tool_excluded [85.58ms]
+(pass) test_handle_tool_call_when_inject_condition [100.36ms]
+(pass) test_handle_tool_call_when_in_subagent [51.69ms]
+(pass) test_handle_tool_call_when_process_failed [117.38ms]
+(pass) test_handle_tool_call_when_record_conflicts_exhausted [122.75ms]
+(pass) test_handle_tool_call_when_written_content [67.68ms]
+(pass) test_handle_tool_call_when_writing_tool_has_reference [64.25ms]
+(fail) test_handle_tool_call_uses_submit_load [65.34ms]
+  AssertionError: expect(received).not.toContain()
+  
+  Expected: not containing "Term-C"
+  Received: "# この発言に出る用語\n\n## 用語\n\n- Term-A（id: term-a）\n  - description: 説明 A\n- Term-C（id: term-c）\n  - description: 説明 C"
+(fail) test_handle_tool_call_when_not_submitted [102.77ms]
+  AssertionError: expect(received).toBe()
+  
+  Expected: 1
+  Received: 2
+(fail) test_handle_tool_call_when_submit_config_unreadable [92.60ms]
+  AssertionError: expect(received).toEqual()
+  
+  Expected: { result: "r", text: "term-a" }
+  Received: {
+    result: "r",
+    text: "term-a",
+    context: [
+      "# この発言に出る用語\n\n## 用語\n\n- Term-A（id: term-a）\n  - description: 説明 A"
+    ]
+  }
+(pass) test_handle_turn_step [62.70ms]
+(pass) test_handle_turn_step_when_in_subagent [53.78ms]
+(fail) test_handle_turn_step_uses_submit_load [87.04ms]
+  AssertionError: expect(received).not.toContain()
+  
+  Expected: not containing "Term-C"
+  Received: "{\"type\":\"user\",\"role\":\"user\",\"isMeta\":true,\"content\":[{\"type\":\"text\",\"text\":\"# この発言に出る用語\\n\\n## 用語\\n\\n- Term-A（id: term-a）\\n  - description: 説明 A\\n- Term-C（id: term-c）\\n  - description: 説明 C\"}]}"
+(pass) test_handle_turn_step_when_skipped [61.45ms]
+(pass) test_handle_turn_step_when_append_denied [55.08ms]
+(pass) test_handle_prompt_submit_shows_added [79.05ms]
+(pass) test_handle_prompt_submit_when_show_added_off [63.88ms]
+(pass) test_handle_tool_call_shows_added [92.45ms]
+(pass) test_handle_turn_step_shows_added [82.31ms]
+(pass) test_handle_turn_step_when_show_added_off [123.20ms]
+(pass) test_show_added_when_log_fails [88.18ms]
+
+tests/unit/hooks/lib/alias-types.test.ts:
+(pass) test_is_alias_type [1.19ms]
+
+tests/unit/hooks/lib/alias.test.ts:
+(pass) test_parse_aliases [2.05ms]
+(pass) test_parse_aliases_when_disabled [1.63ms]
+(pass) test_parse_aliases_when_alias_type_only [0.66ms]
+(pass) test_parse_aliases_when_invalid [0.71ms]
+(pass) test_dedupe_aliases [0.33ms]
+(pass) test_resolve_metadata [0.36ms]
+(pass) test_resolve_metadata_when_nested [0.33ms]
+(pass) test_missing_keys [0.30ms]
+(pass) test_missing_keys_when_env [0.22ms]
+(pass) test_parse_aliases_when_scope [0.35ms]
+(pass) test_filter_by_scope [0.26ms]
+
+tests/unit/hooks/lib/condition.test.ts:
+(pass) test_parse_condition [2.53ms]
+(pass) test_parse_condition_when_invalid [1.85ms]
+(pass) test_evaluate_condition [5.43ms]
+(pass) test_evaluate_condition_when_bundle [6.29ms]
+(pass) test_filter_by_condition [0.49ms]
+
+tests/unit/hooks/lib/config.test.ts:
+(pass) test_read_config_path [2.02ms]
+(pass) test_read_config_path_when_missing [1.01ms]
+(pass) test_read_config_path_when_shell_env [0.27ms]
+(pass) test_read_config_path_when_settings_preferred [0.24ms]
+(pass) test_read_config_path_when_default_path [0.42ms]
+(pass) test_read_config_path_when_explicit_file_missing [0.23ms]
+(pass) test_read_config_path_when_other_location [0.29ms]
+(pass) test_parse_config [1.74ms]
+(pass) test_parse_config_when_keys_omitted [0.57ms]
+(pass) test_parse_config_when_alias_invalid [0.54ms]
+(pass) test_parse_config_when_origins_empty [0.34ms]
+(pass) test_parse_config_when_limit_invalid [0.57ms]
+(pass) test_parse_config_when_project_without_match [0.74ms]
+(pass) test_parse_config_when_projects_not_array [0.27ms]
+(pass) test_parse_config_when_project_disabled [0.29ms]
+(pass) test_parse_config_when_not_mapping [0.34ms]
+(pass) test_match_project_when_absolute [0.28ms]
+(pass) test_match_project_when_name [0.30ms]
+(pass) test_resolve_settings [2.14ms]
+(pass) test_resolve_settings_when_relative_paths [1.13ms]
+(pass) test_resolve_settings_when_duplicated [0.62ms]
+(pass) test_resolve_settings_when_cwd_scope [0.45ms]
+(pass) test_resolve_settings_when_project_overrides [0.44ms]
+(pass) test_is_origin_allowed [0.26ms]
+(pass) test_is_origin_allowed_when_origins_null [0.25ms]
+(pass) test_parse_config_show_added [0.26ms]
+(pass) test_resolve_settings_when_project_show_added [0.32ms]
+(pass) test_resolve_settings_when_common_words [0.49ms]
+(pass) test_parse_scope_when_invalid [1.01ms]
+(pass) test_parse_scope_without_defaults [0.59ms]
+
+tests/unit/hooks/lib/context.test.ts:
+(pass) test_entry_key [16.75ms]
+(pass) test_entry_key_when_avoid [0.33ms]
+(pass) test_render_context [0.32ms]
+(pass) test_render_context_when_same_id_in_repositories [0.29ms]
+(pass) test_select_entries [0.88ms]
+(pass) test_select_entries_when_over_item_limit [7.01ms]
+(pass) test_select_entries_when_over_char_limit [0.67ms]
+(pass) test_select_entries_when_nothing_selected [0.44ms]
+(pass) test_select_entries_returns_entries [0.51ms]
+(pass) test_group_same_name [0.48ms]
+(pass) test_group_same_name_when_not_doc [0.41ms]
+(pass) test_select_entries_when_same_name_documents [0.49ms]
+(pass) test_select_entries_when_same_name_without_own [0.58ms]
+(pass) test_select_entries_when_same_name_recorded [0.32ms]
+(pass) test_select_entries_when_same_name_over_char_limit [0.44ms]
+(pass) test_render_added_line [10.54ms]
+(pass) test_render_added_line_when_avoid [0.20ms]
+
+tests/unit/hooks/lib/entry.test.ts:
+(pass) test_parse_documents_when_file [1.29ms]
+(pass) test_parse_documents_when_records [0.33ms]
+(pass) test_parse_documents_when_unmatched [0.39ms]
+(pass) test_build_entries_when_term [4.08ms]
+(pass) test_build_entries_when_metadata_column [0.37ms]
+(pass) test_build_entries_when_name_missing [0.41ms]
+(pass) test_build_entries_when_required_missing [0.52ms]
+(pass) test_build_entries_when_inject_condition [0.73ms]
+(pass) test_build_entries_when_command [0.34ms]
+(pass) test_build_entries_when_doc_and_url [8.61ms]
+(pass) test_build_entries_when_skill_tool_path [0.79ms]
+(pass) test_build_entries_when_env_and_avoid [0.70ms]
+(pass) test_build_entries_when_term_avoid [1.54ms]
+(pass) test_load_alias_entries [17.03ms]
+(pass) test_load_alias_entries_when_records [0.76ms]
+(pass) test_load_alias_entries_when_yaml_malformed [1.09ms]
+
+tests/unit/hooks/lib/guard.test.ts:
+(pass) test_is_record [1.33ms]
+(pass) test_is_string_array [0.30ms]
+
+tests/unit/hooks/lib/loader.test.ts:
+(pass) test_expand_home [11.85ms]
+(pass) test_expand_home_when_tilde_only [0.33ms]
+(pass) test_expand_home_when_not_tilde [2.60ms]
+(pass) test_resolve_path [0.39ms]
+(pass) test_resolve_path_when_absolute [0.32ms]
+(pass) test_resolve_path_when_dot_segments [0.35ms]
+(pass) test_match_segment [9.66ms]
+(pass) test_match_segment_when_multiple_stars [0.39ms]
+(pass) test_expand_files [15.74ms]
+(pass) test_expand_files_when_double_star [0.70ms]
+(pass) test_expand_files_when_no_star [0.44ms]
+(pass) test_expand_files_when_dir_missing [9.78ms]
+(pass) test_expand_files_when_symlink [3.84ms]
+(pass) test_read_cached [0.45ms]
+(pass) test_read_cached_when_mtime_changed [0.30ms]
+(pass) test_read_cached_per_cache [0.40ms]
+(pass) test_parse_yaml [2.79ms]
+(pass) test_parse_yaml_when_empty [0.37ms]
+(pass) test_parse_yaml_when_malformed [0.91ms]
+(pass) test_parse_yaml_when_proto_key [6.70ms]
+(pass) test_parent_dir [0.38ms]
+(pass) test_match_path_glob_when_descendants [0.28ms]
+(pass) test_match_path_glob_when_folder_only [6.67ms]
+(pass) test_match_path_glob_when_stars [0.24ms]
+
+tests/unit/hooks/lib/match.test.ts:
+(pass) test_normalize [1.07ms]
+(pass) test_find_hits [0.59ms]
+(pass) test_find_hits_when_same_position [0.25ms]
+(pass) test_find_hits_when_excluded [0.28ms]
+(pass) test_find_hits_when_counted [7.52ms]
+(pass) test_find_hits_when_no_match [0.19ms]
+(pass) test_sort_by_count [0.22ms]
+
+tests/unit/hooks/lib/record.test.ts:
+(pass) test_record_id_of [1.54ms]
+(pass) test_read_recorded_when_never_written [8.62ms]
+(pass) test_add_recorded [0.87ms]
+(pass) test_add_recorded_when_nothing_selected [0.28ms]
+(pass) test_add_recorded_when_conflicted [0.33ms]
+(pass) test_add_recorded_when_conflicts_exhausted [0.33ms]
+(pass) test_clear_recorded [0.27ms]
+
+tests/unit/hooks/lib/repository.test.ts:
+(pass) test_parse_repository [16.65ms]
+(pass) test_parse_repository_when_documents_missing [0.87ms]
+(pass) test_parse_repository_when_alias_invalid [1.17ms]
+(pass) test_parse_repository_when_malformed [1.02ms]
+(pass) test_load_repository_aliases [2.39ms]
+(pass) test_load_repository_aliases_when_missing [0.34ms]
+(pass) test_parse_repository_when_cwd_scope [0.60ms]
+
+tests/unit/hooks/lib/schema.test.ts:
+(pass) test_load_alias_schema [10.14ms]
+(pass) test_check_keywords [0.91ms]
+(pass) test_check_keywords_when_unsupported [1.37ms]
+(pass) test_validate_schema [6.35ms]
+(pass) test_validate_schema_when_required_missing [0.34ms]
+(pass) test_validate_schema_when_type_mismatch [0.58ms]
+(pass) test_validate_schema_when_additional_property [5.70ms]
+(pass) test_validate_schema_when_scope [1.13ms]
+(pass) test_validate_schema_when_if_not_matched [2.69ms]
+(pass) test_validate_schema_when_any_of_not_matched [0.72ms]
+(pass) test_validate_schema_when_minimum [0.27ms]
+(pass) test_load_settings_schema [3.35ms]
+(pass) test_filter_items [0.51ms]
+(pass) test_filter_items_when_precheck [0.38ms]
+(pass) test_filter_items_when_scalar [1.08ms]
+(pass) test_filter_items_without_skip_disabled [1.61ms]
+
+tests/unit/hooks/lib/source.test.ts:
+(pass) test_parse_source_settings [5.11ms]
+(pass) test_parse_source_settings_when_scope_read_missing [3.29ms]
+(pass) test_parse_source_settings_when_row_invalid [0.62ms]
+(pass) test_parse_source_settings_when_empty [0.41ms]
+(pass) test_parse_source_settings_when_invalid [0.81ms]
+(pass) test_load_source_settings_when_unchanged [4.99ms]
+(pass) test_load_source_settings_when_missing [0.40ms]
+(pass) test_filter_by_source [0.34ms]
+(pass) test_filter_by_source_when_scope_read_empty [0.16ms]
+(pass) test_filter_by_source_when_first_source [0.17ms]
+(pass) test_find_git_common_dir [0.33ms]
+(pass) test_find_git_common_dir_when_worktree [0.42ms]
+(pass) test_find_git_common_dir_when_no_commondir [0.21ms]
+(pass) test_find_git_common_dir_when_outside [0.38ms]
+(pass) test_find_own_origins [0.42ms]
+(pass) test_find_own_origins_when_outside_git [0.24ms]
+(pass) test_find_own_origins_when_empty [0.21ms]
+
+tests/unit/hooks/lib/tool.test.ts:
+(pass) test_collect_argument_strings [4.77ms]
+(pass) test_document_path_of [0.40ms]
+(pass) test_exclude_reading_documents_when_read [0.38ms]
+(pass) test_exclude_reading_documents_when_mcp [0.24ms]
+(pass) test_exclude_reading_documents_when_other_tool [0.25ms]
+(pass) test_exclude_reading_documents_when_write [0.24ms]
+(pass) test_join_argument_text [0.21ms]
+(pass) test_join_argument_text_when_no_strings [0.16ms]
+
+tests/unit/hooks/lib/variable.test.ts:
+(pass) test_find_reference_names [1.36ms]
+(pass) test_find_reference_names_when_not_name [0.38ms]
+(pass) test_parse_env_output [0.33ms]
+(pass) test_format_reference_lines [0.22ms]
+(pass) test_format_reference_lines_when_multiline [0.23ms]
+(pass) test_format_reference_lines_when_value_too_long [0.25ms]
+(pass) test_format_reference_lines_when_too_many [0.45ms]
+
+tests/unit/hooks/register.test.ts:
+(pass) test_register [97.62ms]
+
+ 289 pass
+ 4 fail
+Ran 293 tests across 22 files. [5.16s]
+exit=1
+```
