@@ -94,11 +94,14 @@ scenarios:
   - name: 正常シナリオ（project-index の端末の設定の書き換え）
     setup:
       - name: Mock
-        description: 正常シナリオと同じ。settings.json の `env` に `PROJECT_INDEX_CONFIG` を配置する
+        description: 正常シナリオと同じ。claude は作業場所のフォルダで起動し、settings.json の `env` に `PROJECT_INDEX_CONFIG` を配置する
         notes: '-'
       - name: project-index の端末の設定
         description: 単語 `term-r` を持つ用語の行の `project-index.yaml` を `config` に持つ配信元の行の `scope.read` が、作業場所に該当しない
         notes: 書き換えで、その行の `scope.read` に作業場所の glob を追加する
+      - name: 設定ファイル
+        description: '`repositories` に、単語 `term-r` を持つ用語の行を持つ、作業場所の外部のフォルダの `project-index.yaml` を持つ'
+        notes: '-'
     flow: |-
       <!-- map -->
 

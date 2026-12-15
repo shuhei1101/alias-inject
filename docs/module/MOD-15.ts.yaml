@@ -201,7 +201,7 @@ functions:
         expected: '`/home/u/pi.yaml` と `/xdg/project-index/settings.yaml`'
     notes:
       例外の扱い: '`$.fs.stat` はファイルが無いときも権限が無いときも例外になり、値で見分けられない。既定のパスは利用者が指定していないので、どちらも設定なしとして null を返却する'
-      HOME が無いとき: '`$.env.get("HOME")` は値の有無に関わらず最初に取り、無ければ例外を投げる。例外は `loadSettings` の外側の `catch` で debug log に出るので、`ALIAS_INJECT_CONFIG` が無く既定のパスにも設定ファイルが無い場合でもログが出る例外になる'
+      HOME が無いとき: '`$.env.get("HOME")` は値の有無に関わらず最初に取り、無ければ例外を投げる。例外は `loadSettings` の外側の `catch` で debug log に出るので、`location.envName` の環境変数が無く既定のパスにも設定ファイルが無い場合でもログが出る例外になる'
   - name: parseConfig
     title: 設定ファイルの検証
     kind: 関数
