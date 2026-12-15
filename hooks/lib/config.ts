@@ -78,28 +78,55 @@ export class ConfigError extends Error {
   }
 }
 
-// 既定のパスの基準のフォルダと、その下の設定ファイル
+/** 設定ファイルのパスを決める環境変数の名前 */
+export type ConfigEnvName = 'ALIAS_INJECT_CONFIG' | 'PROJECT_INDEX_CONFIG'
+
+/** 設定ファイルのパスを決める環境変数の名前と、既定のパスの `XDG_CONFIG_HOME` からの相対パス */
+export type ConfigLocation = {
+  /** ユーザースコープの settings の `env` と環境変数で参照するキー */
+  envName: ConfigEnvName
+  /** 既定のパスの、`XDG_CONFIG_HOME`（無ければ `~/.config`）からの相対パス */
+  file: string
+}
+
+/** alias-inject の設定ファイルの場所 */
+export const CONFIG_LOCATION = { envName: 'ALIAS_INJECT_CONFIG', file: 'alias-inject/settings.yaml' } as const satisfies ConfigLocation
+
+// 既定のパスの基準のフォルダ
 const DEFAULT_CONFIG_HOME = '~/.config'
-const CONFIG_FILE = 'alias-inject/settings.yaml'
 
 const isNonEmptyString = (value: unknown): value is string => {
   return typeof value === 'string' && value.trim() !== ''
 }
 
-/** ユーザースコープの settings の `env.ALIAS_INJECT_CONFIG`、環境変数 `ALIAS_INJECT_CONFIG`、既定のパスの順に設定ファイルのパスを決め、`~` を展開した絶対パスを返却する */
-export async function readConfigPath($: EngineInterface): Promise<string | null> {
+// 環境変数の値。`$.env.get` は名前をリテラルで受けるため、名前ごとに呼び分ける
+async function readEnvValue($: EngineInterface, envName: ConfigEnvName): Promise<string | undefined> {
+  switch (envName) {
+    case 'ALIAS_INJECT_CONFIG':
+      return $.env.get('ALIAS_INJECT_CONFIG')
+    case 'PROJECT_INDEX_CONFIG':
+      return $.env.get('PROJECT_INDEX_CONFIG')
+    default: {
+      const unknownName: never = envName
+      throw new Error(`知らない環境変数の名前です: ${String(unknownName)}`)
+    }
+  }
+}
+
+/** ユーザースコープの settings の `env` の値、同じ名前の環境変数、既定のパスの順に設定ファイルのパスを決め、`~` を展開した絶対パスを返却する */
+export async function readConfigPath($: EngineInterface, { location }: { location: ConfigLocation }): Promise<string | null> {
   const settings: unknown = await $.settings.read({ source: 'user' })
   const env = isRecord(settings) ? settings.env : undefined
-  const fromSettings = isRecord(env) ? env.ALIAS_INJECT_CONFIG : undefined
+  const fromSettings = isRecord(env) ? env[location.envName] : undefined
   const home = await $.env.get('HOME')
   if (home === undefined) throw new Error('環境変数 HOME がありません')
 
-  const explicit = [fromSettings, await $.env.get('ALIAS_INJECT_CONFIG')].find(isNonEmptyString)
+  const explicit = [fromSettings, await readEnvValue($, location.envName)].find(isNonEmptyString)
   if (explicit !== undefined) return expandHome({ path: explicit, home })
 
   const xdgConfigHome = await $.env.get('XDG_CONFIG_HOME')
   const base = isNonEmptyString(xdgConfigHome) ? xdgConfigHome.replace(/\/+$/, '') : DEFAULT_CONFIG_HOME
-  const defaultPath = expandHome({ path: `${base}/${CONFIG_FILE}`, home })
+  const defaultPath = expandHome({ path: `${base}/${location.file}`, home })
   try {
     await $.fs.stat(defaultPath)
   } catch {

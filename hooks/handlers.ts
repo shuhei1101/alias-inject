@@ -15,10 +15,10 @@ import type {
 } from 'claude-code'
 import { filterByScope } from './lib/alias'
 import type { ResolvedAlias } from './lib/alias'
-import { ConfigError, isOriginAllowed, parseConfig, readConfigPath, resolveSettings } from './lib/config'
+import { CONFIG_LOCATION, ConfigError, isOriginAllowed, parseConfig, readConfigPath, resolveSettings } from './lib/config'
 import type { Config, Settings } from './lib/config'
 import { filterByCondition } from './lib/condition'
-import { renderAddedLine, selectEntries } from './lib/context'
+import { groupSameName, renderAddedLine, selectEntries } from './lib/context'
 import type { Selection } from './lib/context'
 import { loadAliasEntries } from './lib/entry'
 import type { Entry } from './lib/entry'
@@ -28,6 +28,7 @@ import type { Hit } from './lib/match'
 import { addRecorded, clearRecorded, recordIdOf } from './lib/record'
 import { RepositoryError, loadRepositoryAliases } from './lib/repository'
 import { loadAliasSchema, loadSettingsSchema } from './lib/schema'
+import { SOURCE_SETTINGS_LOCATION, SourceSettingsError, filterBySource, findOwnOrigins, loadSourceSettings } from './lib/source'
 import { excludeReadingDocuments, joinArgumentText } from './lib/tool'
 import { VARIABLE_REFERENCE_TIMEOUT_MS, findReferenceNames, formatReferenceLines, parseEnvOutput } from './lib/variable'
 
@@ -101,7 +102,7 @@ async function loadSettings($: EngineInterface): Promise<{
   home: string
   projectRoot: string
 } | null> {
-  const configPath = await readConfigPath($)
+  const configPath = await readConfigPath($, { location: CONFIG_LOCATION })
   if (configPath === null) return null
 
   const settingsSchema = loadSettingsSchema()
@@ -129,7 +130,32 @@ async function loadSettings($: EngineInterface): Promise<{
   return { settings, schema, home, projectRoot }
 }
 
-// 参照するリポジトリの行の後ろに、設定ファイルの aliases の行を並べ、作業場所に該当する行だけの単語を参照する。読み込めない YAML と必須の値が空の文書だけを除外する
+// debug log に出し終えた、読み込めない project-index の端末の設定のパス・更新時刻・理由の組
+const loggedSourceErrors = new Set<string>()
+
+// project-index の端末の設定の配信元の scope.read で行を絞る。端末の設定が無い・読み込めないときは絞らない
+async function applySourceScope(
+  $: EngineInterface,
+  { aliases, home, cwd }: { aliases: ResolvedAlias[]; home: string; cwd: string },
+): Promise<ResolvedAlias[]> {
+  const path = await readConfigPath($, { location: SOURCE_SETTINGS_LOCATION })
+  if (path === null) return aliases
+  try {
+    const loaded = await loadSourceSettings($, { path, home })
+    logWarningsOnce($, loaded, path, loaded.warnings)
+    return filterBySource({ aliases, sources: loaded.sources, cwd })
+  } catch (error) {
+    if (!(error instanceof SourceSettingsError)) throw error
+    const key = `${error.path}\u0000${String(error.mtimeMs)}\u0000${error.reason}`
+    if (!loggedSourceErrors.has(key)) {
+      loggedSourceErrors.add(key)
+      logDebug($, `project-index の端末の設定を読み込めないため、配信元の scope で絞りません（${error.path}）: ${error.reason}`)
+    }
+    return aliases
+  }
+}
+
+// 参照するリポジトリの行の後ろに、設定ファイルの aliases の行を並べ、配信元の scope と作業場所に該当する行だけの単語を参照する。読み込めない YAML と必須の値が空の文書だけを除外する
 async function loadEntries(
   $: EngineInterface,
   {
@@ -144,10 +170,12 @@ async function loadEntries(
     projectRoot: string
   },
 ): Promise<Entry[]> {
-  const aliases = filterByScope({
+  const sourced = await applySourceScope($, {
     aliases: [...(await loadRepositories($, settings.repositories, schema, home)), ...settings.aliases],
+    home,
     cwd: projectRoot,
   })
+  const aliases = filterByScope({ aliases: sourced, cwd: projectRoot })
   const entries: Entry[] = []
   for (const [index, alias] of aliases.entries()) {
     const loaded = await loadAliasEntries($, alias, index)
@@ -157,16 +185,30 @@ async function loadEntries(
   return entries
 }
 
+// 同じ名前の文書が 2 件以上ある組の出所のうち、作業場所の配信元のもの
+async function findOwnOriginsOfGroups($: EngineInterface, hits: Hit[], { home, cwd }: { home: string; cwd: string }): Promise<Set<string>> {
+  const origins = groupSameName(hits)
+    .filter((group) => group.members.length >= 2)
+    .flatMap((group) => group.members.map((hit) => hit.entry.origin))
+  return findOwnOrigins($, { origins, cwd, home })
+}
+
 // 該当した単語から、その会話で初めて出た単語を選んで記録に追加する。追加する単語が無ければ null
-function addSelected($: EngineInterface, hits: Hit[], settings: Settings, recordId: string): Promise<Selection | null> {
+async function addSelected(
+  $: EngineInterface,
+  hits: Hit[],
+  { settings, home, projectRoot }: { settings: Settings; home: string; projectRoot: string },
+  recordId: string,
+): Promise<Selection | null> {
   const limits = {
     heading: settings.heading,
     maxItems: settings.max_items,
     maxChars: settings.max_chars,
   }
+  const ownOrigins = await findOwnOriginsOfGroups($, hits, { home, cwd: projectRoot })
   return addRecorded($, {
     recordId,
-    select: (recorded) => selectEntries(hits, recorded, { limits }),
+    select: (recorded) => selectEntries(hits, recorded, { limits, ownOrigins }),
   })
 }
 
@@ -202,7 +244,7 @@ export async function handlePromptSubmit(
       sessionId: await $.session.id(),
       agentId: undefined,
     })
-    selection = await addSelected($, hits, settings, recordId)
+    selection = await addSelected($, hits, loaded, recordId)
   } catch (error) {
     // 想定しない例外でも入力の送信は止めない
     logDebug($, `文脈を追加できません: ${describe(error)}`)
@@ -250,7 +292,7 @@ async function quoteToolResult($: EngineInterface, e: ToolCallInput, text: strin
       sessionId: await $.session.id(),
       agentId: e.agentId,
     })
-    const selection = await addSelected($, remaining, settings, recordId)
+    const selection = await addSelected($, remaining, loaded, recordId)
     if (selection === null) return null
     showAdded($, selection, settings)
     return selection.text
@@ -311,7 +353,7 @@ async function quoteAnswer($: EngineInterface, e: TurnStepInput, answer: string)
       sessionId: await $.session.id(),
       agentId: e.agentId,
     })
-    const selection = await addSelected($, sortByCount(hits), loaded.settings, recordId)
+    const selection = await addSelected($, sortByCount(hits), loaded, recordId)
     if (selection === null) return
 
     const appended = await $.session.append({
