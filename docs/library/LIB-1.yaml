@@ -3,12 +3,12 @@ visibility: internal
 title: "claude-code"
 kind: "フレームワーク"
 version:
-  current: 2.1.327
+  current: 2.1.347
   checked_on: '2026-11-19'
   source: 利用者の手元の Claude Code のバージョン（`claude --version`）
 catalogs:
   - name: API
-    version: 2.1.327
+    version: 2.1.347
     entries:
       - name: Register
         kind: 型

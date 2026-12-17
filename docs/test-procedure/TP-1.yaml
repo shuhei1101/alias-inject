@@ -6,7 +6,7 @@ layers:
     name: 単体テスト（バック）
     description: '`claude plugin test` で実行する。`claude-code/testing` の `test` が hooks モジュールを読み込んだ環境で実行する。'
     prerequisites:
-      - Claude Code 2.1.310 以上（`claude` が PATH にある）
+      - Claude Code 2.1.347 以上（`claude` が PATH にある）
       - '`hooks/hooks.json` が `modules` で入口を指している（無いと `no hooks module to load` で失敗する）'
       - ランナーの全件実行は、`gh` 2.87.0 以上（`gh workflow run` が作った実行の URL を出す）がログイン済みで、今のブランチを push 済みで、`.github/workflows/test.yml` が develop にある（無ければ `run_all` で回す）
     run_all: |-
@@ -26,7 +26,7 @@ layers:
       ```
     description: '`tests/integration/` の下のテストを、単体テストと同じ `claude plugin test` で実行する。`claude-code/testing` の `test` が hooks モジュールを読み込んだ環境で、`on` に応答を登録して `$.prompt.submit`・`$.session.compact`・`$.session.end` を実行する。ファイルの指定はできないため、`tests/unit/` の単体テストも同時に流れる。'
     prerequisites:
-      - Claude Code 2.1.310 以上（`claude` が PATH にある）
+      - Claude Code 2.1.347 以上（`claude` が PATH にある）
       - '`hooks/hooks.json` が `modules` で入口を指している'
       - ランナーの全件実行は、`gh` 2.87.0 以上（`gh workflow run` が作った実行の URL を出す）がログイン済みで、今のブランチを push 済みで、`.github/workflows/test.yml` が develop にある（無ければ `run_all` で回す）
     location: runner
