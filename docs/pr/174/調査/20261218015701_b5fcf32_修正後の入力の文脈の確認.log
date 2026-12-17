@@ -1,0 +1,12 @@
+# 修正後（b5fcf32）の実セッションの確認（2.1.351、claude-balancer で借りたアカウント、作業場所 ~/repo）
+# UserPromptSubmit のフックで 1 回目（BLOCK を含む）を拒み、同じ単語の入力を送信し直す
+prompt.submit の回数: 2
+会話の記録（user・system・hook_additional_context の行）:
+  system informational 2026-12-17T16:56:14.408Z UserPromptSubmit operation blocked by hook: [/tmp/ai173-slow
+  user  2026-12-17T16:56:23.346Z 直コミットとは何ですか。このメッセージと一緒に「この発言に出る用語」という見出しの文脈が届いていれば見出しの下の最初の行
+  attachment hook_additional_context 2026-12-17T16:56:23.481Z ['# この発言に出る用語\n\n## 用語\n\n- 直コミット方式（id: direct-commit）\n  - 
+  system informational 2026-12-17T16:56:23.507Z alias-inject: 直コミット方式, 直コミット
+  system informational 2026-12-17T16:56:27.283Z alias-inject: 文書, 配信元, 配信元, 種類, 設定, project-index, 文書の書き込み, 
+  system stop_hook_summary 2026-12-17T16:56:27.341Z 
+  system turn_duration 2026-12-17T16:56:27.343Z 
+画面: 拒まれた 1 回目の後に alias-inject の表示の行は無い。2 回目の後に「alias-inject: 直コミット方式, 直コミット」が出て、モデルは文脈の見出しの下の最初の行（## 用語）を引用した
