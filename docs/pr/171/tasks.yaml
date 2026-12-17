@@ -50,10 +50,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-15T15:01:36.814250+00:00'
   - process: インターフェース定義設計
-    status: done
-    note: IF-3 の制約『再読み込み』に、mtimeMs が変わっていないフォルダの一覧と YAML の単語を前の読み込みから使用することを追加し、フロー『正常系（変わっていないファイル）』と制約『最初の処理時間』を追加した。NFR-3 の measurement を単語 2,500 個の条件にし、NFR-11 を追加した
+    status: todo
+    note: NFR-11 の measurement に利用者の端末の設定の条件を加える（確認ログの 2 行目）
     updated_by: planner
-    updated_at: '2026-12-15T15:07:36.896151+00:00'
+    updated_at: '2026-12-17T14:14:52.723492+00:00'
   - process: エージェント・MCP サーバー設計
     status: skipped
     reason: エージェント・MCP サーバーを持たない
@@ -80,22 +80,23 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-15T15:01:36.814250+00:00'
   - process: モジュール構成設計
-    status: done
+    status: todo
     updated_by: planner
-    updated_at: '2026-12-15T15:24:50.174723+00:00'
+    updated_at: '2026-12-17T14:14:52.723492+00:00'
+    note: 利用者の端末の設定で最初の読み込み（loadAliasEntries）を 1,000ms 以下にする
   - process: ドキュメント修正
     status: done
     note: 更新ドキュメントの NFR-1 は実装の後の再測定で内容が決定するため、実装の工程の関連ドキュメントの修正で修正する
     updated_by: planner
     updated_at: '2026-12-15T15:34:58.248009+00:00'
   - process: 単体テスト作成
-    status: done
+    status: todo
     note: Red（274 pass / 2 fail）。fail は loader.ts に createKeyedCache・listCached・mapWithLimit が無いことと、単語のキャッシュが無いことによるものだけ。test_load_alias_entries_when_file_changed は既存の readCached で pass する
     updated_by: planner
-    updated_at: '2026-12-15T15:38:01.390345+00:00'
+    updated_at: '2026-12-17T14:14:52.723492+00:00'
   - process: 実装
-    status: done
+    status: todo
     updated_by: planner
-    updated_at: '2026-12-15T16:43:17.010533+00:00'
+    updated_at: '2026-12-17T14:14:52.723492+00:00'
   - process: 結合テスト作成
     status: todo

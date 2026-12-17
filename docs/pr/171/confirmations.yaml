@@ -5,3 +5,9 @@ confirmations:
     approver: shuhei1101
     commit: 8e0e2e7
     thread: https://github.com/shuhei1101/alias-inject/pull/171#discussion_r4931756935
+  - topic: NFR-11（最初の入力の送信で増える待ち時間）を利用者の端末の設定でも満たすか
+    decision: 'A: measurement に利用者の端末の設定の条件を加え、この PR で最初の読み込みを 1,000ms 以下にする'
+    decided_by: 👍
+    approver: shuhei1101
+    commit: a6129dc
+    thread: https://github.com/shuhei1101/alias-inject/pull/171#discussion_r4963477380
