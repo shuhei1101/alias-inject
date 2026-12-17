@@ -104,7 +104,7 @@ loader = replace_once(
 )
 open(loader_path, 'w', encoding='utf-8').write(loader)
 
-# loader.ts: readCached の `$.fs.read` と変換（YAML の解析）の時間の合計を、プロセスの全体の変数へ足す
+# loader.ts: readCached の `$.fs.read` と変換（YAML の解析）の時間の合計を、プロセスの全体の変数へ足す。参照したパスは /tmp/alias-inject-measure-files.txt に記載する（parse-outside.mjs の入力）
 loader = open(loader_path, encoding='utf-8').read()
 loader = replace_once(
     loader,
@@ -117,7 +117,8 @@ loader = replace_once(
     '  measure.read += measureRead - measureStart\n'
     '  measure.convert += performance.now() - measureRead\n'
     '  measure.files += 1\n'
-    '  measure.chars += measureText.length\n',
+    '  measure.chars += measureText.length\n'
+    '  ;(measure.paths ??= []).push(file.path)\n',
 )
 open(loader_path, 'w', encoding='utf-8').write(loader)
 
@@ -154,7 +155,8 @@ handlers = replace_once(
         'loadAliasEntries files=${measure.files} chars=${measure.chars} wait=${(measure.wait ?? 0).toFixed(2)}ms '
         'read=${measure.read.toFixed(2)}ms convert=${measure.convert.toFixed(2)}ms build=${(measure.build ?? 0).toFixed(2)}ms',
     )
-    + '    ;(globalThis as any).aliasInjectMeasure = { read: 0, convert: 0, files: 0, chars: 0 }\n'
+    + '    if (measure.paths !== undefined) await $.fs.write(`/tmp/alias-inject-measure-files.txt`, measure.paths.join(`\\n`))\n'
+    '    ;(globalThis as any).aliasInjectMeasure = { read: 0, convert: 0, files: 0, chars: 0 }\n'
     '  }\n'
     '  return entries\n',
 )

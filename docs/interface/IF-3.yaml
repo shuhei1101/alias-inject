@@ -1592,12 +1592,47 @@ flows:
       - 返る `context` に term-a が含まれる
       - 入力が例外を投げずに返る
     test: test_abnormal_when_save_fails
+  - name: 異常系（壊れた保存）
+    summary: 保存を JSON として読み込めないときは、YAML を参照して組み立てた単語で文脈を追加する
+    setup:
+      - name: Mock
+        description: 正常系（保存した単語）と同じ
+      - name: 壊れた保存
+        description: 1 回目の入力の後に、保存のファイルを途中で切れた JSON に書き換える
+      - name: 入力
+        description: 1 回目「term-b とは」、hooks モジュールの中の単語を空にして「term-a とは」
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant CC as Claude Code
+        participant IF as prompt.submit
+        participant FS as ファイル・settings
+
+        CC->>IF: term-b とは
+        IF->>FS: YAML を参照し、組み立てた単語を保存する
+        IF-->>CC: context に term-b
+        Note over IF: 新規のセッション
+        CC->>IF: term-a とは
+        IF->>FS: 保存した単語を参照する
+        FS-->>IF: JSON として読み込めない
+        IF->>FS: YAML を参照して組み立て、保存を置き換える
+        IF-->>CC: context に term-a
+      ```
+
+      <!-- /map -->
+    expected:
+      - 2 回目の返る `context` に term-a が含まれる
+      - 2 回目の入力が例外を投げずに返る
+      - 2 回目の入力の後の保存が JSON として読み込める
+    test: test_abnormal_when_saved_entries_broken
 lead: 入力の文を設定の YAML の単語と照合し、初めて出た単語の引用の文脈を `context` に追加する `prompt.submit` の処理の入出力とフローを定め、入力への引用の文脈の追加を修正するときに参照する。
 idempotent: false
 side_effects: 追加した単語を `$.state` のセッションの記録に入れる。読み込んだ設定と単語の一覧をモジュールの中に持つ。文脈を追加した回は、追加した単語を `$.ui.log` で利用者の画面に 1 行表示する（`show_added` が false のときは表示しない）。組み立てた単語を、元の YAML のパスと `mtimeMs` とともにプラグインのデータのフォルダ（`CLAUDE_PLUGIN_DATA`）へ書き込む（制約『セッションをまたぐ単語』）。そのほかのファイルへの書き込みと外への送信はしない
 callers:
   - LIB-1#
-exclusivity: Claude Code が 1 セッションの `prompt.submit` を順に呼ぶ。メインの会話の記録を `tool.call` と共有するため、記録は [ツールの結果への引用の文脈の追加](id:IF-2) と同じく `$.state.set` の `ifVersion` で書き込み、一致しなかったら再読み込みして記録済みの単語を再除外する（3 回まで）。上限まで一致しなかったら、debug log に出して文脈を追加せずに返却する
+exclusivity: Claude Code が 1 セッションの `prompt.submit` を順に呼ぶ。メインの会話の記録を `tool.call` と共有するため、記録は [ツールの結果への引用の文脈の追加](id:IF-2) と同じく `$.state.set` の `ifVersion` で書き込み、一致しなかったら再読み込みして記録済みの単語を再除外する（3 回まで）。上限まで一致しなかったら、debug log に出して文脈を追加せずに返却する。プラグインのデータのフォルダの単語の保存は同時に動く複数のセッションが共有し、制約『セッションをまたぐ単語』の 1 回の置き換えで書き込む
 request:
   - name: text
     type: string
@@ -1739,7 +1774,7 @@ constraints:
     decided_by: NFR-1#requirements[フォルダの一覧を取得する子プロセスの待ちの上限]
     notes: 上限を超えたら子プロセスを打ち切り、`$.fs.list` でフォルダの一覧を取る
   - item: セッションをまたぐ単語
-    constraint: 入力の送信で組み立てた単語を、元の YAML のパスと `mtimeMs` とともにプラグインのデータのフォルダへ保存する。hooks モジュールを読み込んでから最初の入力の送信では、保存した単語のうち、元の YAML の `mtimeMs` がフォルダの一覧と一致し、組み立てた行の値が今の行と一致するものを、YAML を参照せずに使用する。保存を読み込めない・書き込めないときは、YAML を参照して組み立てて続ける
+    constraint: YAML を参照して単語を組み立てた入力の送信だけが、照合に使用する全ての単語を、元の YAML のパスと `mtimeMs` とともにプラグインのデータのフォルダへ保存する。YAML を参照しなかった送信は書き込まない。保存は、同じフォルダのセッションごとの一時のファイルへ書き込んでから `$.fs.move` で 1 回で置き換え、同時に動くほかのセッションに書き込みの途中の内容を参照させない。同時に書き込んだときは、後に置き換えたセッションの内容を残す。hooks モジュールを読み込んでから最初の入力の送信では、保存した単語のうち、元の YAML の `mtimeMs` がフォルダの一覧と一致し、組み立てた行の値が今の行と一致するものを、YAML を参照せずに使用する。保存が無い・JSON として読み込めない（壊れた）・書き込めないときは、YAML を参照して組み立てて続ける
     decided_by: NFR-1#requirements[最初の入力の送信で増える待ち時間]
     notes: 書き込めないことは debug log に出し、利用者の画面には表示しない。保存から使用した単語も、制約『再読み込み』の前に組み立てた単語として扱う
 refs:
