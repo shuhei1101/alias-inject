@@ -50,10 +50,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-15T15:01:36.814250+00:00'
   - process: インターフェース定義設計
-    status: todo
-    note: NFR-11 の measurement に利用者の端末の設定の条件を加える（確認ログの 2 行目）
+    status: done
+    note: NFR-11 の measurement に利用者の端末の設定の条件（前回のセッションから変えていない YAML）を加え、IF-3 に制約『セッションをまたぐ単語』とフロー 3 つを追加した
     updated_by: planner
-    updated_at: '2026-12-17T14:14:52.723492+00:00'
+    updated_at: '2026-12-17T14:20:00.953211+00:00'
   - process: エージェント・MCP サーバー設計
     status: skipped
     reason: エージェント・MCP サーバーを持たない
