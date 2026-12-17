@@ -119,7 +119,7 @@ export const SETTINGS_SCHEMA = {
         },
         "show_added": {
           "title": "追加した単語の表示",
-          "description": "引用の文脈を追加したとき、追加した単語と id を利用者の画面に 1 行表示するか。",
+          "description": "引用の文脈を追加したとき、追加した単語を選んだ順に「, 」でつないで利用者の画面に 1 行表示するか。",
           "type": "boolean",
           "default": true
         }

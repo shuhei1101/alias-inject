@@ -25,6 +25,18 @@ docs:
     new: false
     change: prompt.submit の context がモデルに届く条件を、特定した原因と確認した Claude Code のバージョンに合わせて修正する
     status: todo
+  - page: docs/guide/設定ファイル.md
+    new: false
+    change: show_added の行の説明を、単語を選んだ順に , でつないで表示する書式（id を含めない）に修正する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-17T16:03:11.648983+00:00'
+  - page: schemas/settings.schema.yaml
+    new: false
+    change: show_added の description を単語を選んだ順に , でつないで表示する書式に修正し、同梱の hooks/lib/settings-schema.ts を gen-schemas で書き出し直す
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-17T16:03:11.648983+00:00'
 scope_out:
   - item: '表示の行の行の頭（Claude Code が付ける ● alias-inject: ）の変更'
     reason: Claude Code が付ける部分で、プラグインからは変えられない。要望の書式もこの頭を含めたまま
