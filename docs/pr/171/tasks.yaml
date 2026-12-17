@@ -100,4 +100,7 @@ tasks:
     updated_at: '2026-12-17T15:28:04.217293+00:00'
     note: hooks/lib/saved.ts を追加し、entry.ts をファイルごとの解決と行の保存を使用する読み込みにした。workflow の Claude Code を 2.1.347 にした。ランナーで 320 件 pass、lint pass。NFR-11・NFR-2 を測り直した
   - process: 結合テスト作成
-    status: todo
+    status: done
+    note: IF-3 のフロー 7 つの結合テストを追加。手元の全件実行で 327 件 pass（ランナーは API の利用上限で起動できなかった）
+    updated_by: planner
+    updated_at: '2026-12-17T15:40:34.283080+00:00'
