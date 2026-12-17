@@ -80,10 +80,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-15T15:01:36.814250+00:00'
   - process: モジュール構成設計
-    status: todo
+    status: done
     updated_by: planner
-    updated_at: '2026-12-17T14:14:52.723492+00:00'
-    note: 利用者の端末の設定で最初の読み込み（loadAliasEntries）を 1,000ms 以下にする
+    updated_at: '2026-12-17T14:43:05.545802+00:00'
+    note: MOD-22（単語の保存）を追加し、MOD-17 をファイルごとの解決（resolveDocuments・assembleEntries）と行の保存を使用する loadAliasEntries にした。LIB-1 に $.fs.write・$.fs.rename・$.fs.remove・$.process.hookEnv を追加した
   - process: ドキュメント修正
     status: done
     note: 更新ドキュメントの NFR-1 は実装の後の再測定で内容が決定するため、実装の工程の関連ドキュメントの修正で修正する
