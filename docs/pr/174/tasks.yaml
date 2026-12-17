@@ -80,8 +80,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-17T15:54:51.159184+00:00'
   - process: モジュール構成設計
-    status: todo
+    status: done
     note: MOD-1 の handlePromptSubmit、MOD-9 の renderAddedLine
+    updated_by: planner
+    updated_at: '2026-12-17T16:34:46.864971+00:00'
   - process: ドキュメント修正
     status: todo
     note: コアコンセプト『引用の文脈』の表示の行の例
