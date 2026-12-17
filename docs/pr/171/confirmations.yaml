@@ -11,3 +11,9 @@ confirmations:
     approver: shuhei1101
     commit: a6129dc
     thread: https://github.com/shuhei1101/alias-inject/pull/171#discussion_r4963477380
+  - topic: NFR-11 を単語の保存が使用できない状態でも満たすか
+    decision: 'A: 行ごとの保存で変わったファイルだけを解析し、保存が使用できない状態の最初の送信は NFR-11 の対象から除外して 10,000ms までとする'
+    decided_by: 👍
+    approver: shuhei1101
+    commit: a6129dc
+    thread: https://github.com/shuhei1101/alias-inject/pull/171#discussion_r4963752992
