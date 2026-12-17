@@ -801,12 +801,11 @@ test('test_handle_prompt_submit_shows_added', async ($, on) => {
 test('test_handle_prompt_submit_when_dropped', async ($, on) => {
   // 準備
   const world = installWorld(on, { fs: makeFs(), settings: SETTINGS })
-  let calls = 0
   // 1 回目の入力だけ、Claude Code が入力を入れずに返却する
-  on('prompt.submit', (_, e, next) => {
-    calls += 1
-    return calls === 1 ? { drop: 'stopped' } : next(e)
-  })
+  world.submitAnswer = () => {
+    world.submitAnswer = undefined
+    return { drop: 'stopped' }
+  }
 
   // 実行
   const first = await submit($, 'term-a とは')
@@ -827,12 +826,11 @@ test('test_handle_prompt_submit_when_dropped', async ($, on) => {
 test('test_handle_prompt_submit_when_context_not_entered', async ($, on) => {
   // 準備
   const world = installWorld(on, { fs: makeFs(), settings: SETTINGS })
-  let calls = 0
   // 1 回目の入力だけ、文脈を入れずに入力を入れる
-  on('prompt.submit', (_, e, next) => {
-    calls += 1
-    return calls === 1 ? { text: e.text } : next(e)
-  })
+  world.submitAnswer = (e) => {
+    world.submitAnswer = undefined
+    return { text: e.text }
+  }
 
   // 実行
   await submit($, 'term-a とは')
@@ -852,11 +850,13 @@ test('test_handle_prompt_submit_when_record_conflicted', async ($, on) => {
   const world = installWorld(on, { fs: makeFs(), settings: SETTINGS })
   const written: unknown[] = []
   let interrupted = false
-  // 1 回目の ifVersion 付きの書き込みの前に、同じ記録へ別のキーを書き込んで version を進める
+  // 1 回目の ifVersion 付きの書き込みは、同じ記録へ別のキーを書き込んで version を進め、一致しなかったと返却する
   on('state.set', async (_, e, next) => {
     if (e.ifVersion !== undefined && !interrupted) {
       interrupted = true
-      await next({ ...e, value: ['other-key'], ifVersion: undefined })
+      const other = await next({ ...e, value: ['other-key'] })
+      const version = 'value' in other ? (other.value?.version ?? e.ifVersion + 1) : e.ifVersion + 1
+      return { value: { isSet: false, version } }
     }
     written.push(e.value)
     return next(e)

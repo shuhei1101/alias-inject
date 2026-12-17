@@ -1,4 +1,4 @@
-import type { EngineInterface, On, ProcessRunResult, Settings, ToolCallInput, ToolCallResult } from 'claude-code'
+import type { EngineInterface, On, ProcessRunResult, PromptSubmitInput, PromptSubmitResult, Settings, ToolCallInput, ToolCallResult } from 'claude-code'
 import { mock } from 'claude-code/testing'
 import type { Engine } from 'claude-code/testing'
 import { clearSessionLoads } from '../../../../hooks/handlers'
@@ -189,6 +189,8 @@ export type World = {
   compactResult: { messages: (typeof COMPACTED_MESSAGE)[] } | { skip: string }
   /** 指定すると、`find` 以外の `process.run` をこの処理で応答する（指定しなければ後ろの処理へ渡す） */
   otherRun: ((e: ProcessRun) => ProcessRunAnswer) | undefined
+  /** 指定すると、`prompt.submit` の一番下の処理がこの処理で応答する（指定しなければ届いた `text` と `context` を返却する） */
+  submitAnswer: ((e: PromptSubmitInput) => PromptSubmitResult) | undefined
 }
 
 /** エンジンの代わりに、プラグインが呼ぶ `$` の呼び出しを応答する処理をテストの `on` へ登録する */
@@ -196,7 +198,7 @@ export const installWorld = (on: On, options: WorldOptions): World => {
   const { fs } = options
   // 前のテストのセッションの読み込みを残さない
   clearSessionLoads()
-  const world: World = { logs: [], sessionId: options.sessionId ?? 's1', compactResult: { messages: [COMPACTED_MESSAGE] }, otherRun: undefined }
+  const world: World = { logs: [], sessionId: options.sessionId ?? 's1', compactResult: { messages: [COMPACTED_MESSAGE] }, otherRun: undefined, submitAnswer: undefined }
 
   mock.env(on, { HOME: options.home ?? HOME, ...options.env })
   on('settings.read', () => ({ value: options.settings }))
@@ -256,7 +258,7 @@ export const installWorld = (on: On, options: WorldOptions): World => {
   })
 
   // 一番下の処理は、届いた入力をそのまま返却する
-  on('prompt.submit', (_, e) => ({ text: e.text, context: e.context }))
+  on('prompt.submit', (_, e) => world.submitAnswer?.(e) ?? { text: e.text, context: e.context })
   on('session.compact', () => world.compactResult)
   on('session.end', (_, e) => ({ sessionId: e.sessionId }))
   return world
