@@ -103,3 +103,59 @@ loader = replace_once(
     + '  for (const [index, pattern] of fallback.entries()) {\n',
 )
 open(loader_path, 'w', encoding='utf-8').write(loader)
+
+# loader.ts: readCached の `$.fs.read` と変換（YAML の解析）の時間の合計を、プロセスの全体の変数へ足す
+loader = open(loader_path, encoding='utf-8').read()
+loader = replace_once(
+    loader,
+    '  const value = convert(await $.fs.read(file.path))\n',
+    '  const measure = ((globalThis as any).aliasInjectMeasure ??= { read: 0, convert: 0, files: 0, chars: 0 })\n'
+    '  const measureStart = performance.now()\n'
+    '  const measureText = await $.fs.read(file.path)\n'
+    '  const measureRead = performance.now()\n'
+    '  const value = convert(measureText)\n'
+    '  measure.read += measureRead - measureStart\n'
+    '  measure.convert += performance.now() - measureRead\n'
+    '  measure.files += 1\n'
+    '  measure.chars += measureText.length\n',
+)
+open(loader_path, 'w', encoding='utf-8').write(loader)
+
+# entry.ts: loadAliasEntries の読み込み（並列の待ちの全体）と単語の組み立ての時間の合計
+entry_path = f'{hooks}/lib/entry.ts'
+entry = open(entry_path, encoding='utf-8').read()
+entry = replace_once(
+    entry,
+    '  const reads = await mapWithLimit({ items: files, limit: FS_CONCURRENCY, run: (file) => readYaml($, file) })\n',
+    '  const measure = ((globalThis as any).aliasInjectMeasure ??= { read: 0, convert: 0, files: 0, chars: 0 })\n'
+    '  const measureStart = performance.now()\n'
+    '  const reads = await mapWithLimit({ items: files, limit: FS_CONCURRENCY, run: (file) => readYaml($, file) })\n'
+    '  measure.wait = (measure.wait ?? 0) + performance.now() - measureStart\n',
+)
+entry = replace_once(
+    entry,
+    '  const built = buildEntries(documents, alias, aliasIndex)\n',
+    '  const measureBuild = performance.now()\n'
+    '  const built = buildEntries(documents, alias, aliasIndex)\n'
+    '  measure.build = (measure.build ?? 0) + performance.now() - measureBuild\n',
+)
+open(entry_path, 'w', encoding='utf-8').write(entry)
+
+# handlers.ts: loadEntries の後に合計を出して 0 に戻す
+handlers = open(handlers_path, encoding='utf-8').read()
+handlers = replace_once(
+    handlers,
+    "loadAliasEntries=${(performance.now() - measureListed).toFixed(2)}ms`, { to: 'debug' })\n  return entries\n",
+    "loadAliasEntries=${(performance.now() - measureListed).toFixed(2)}ms`, { to: 'debug' })\n"
+    '  {\n'
+    '    const measure = ((globalThis as any).aliasInjectMeasure ??= { read: 0, convert: 0, files: 0, chars: 0 })\n'
+    + log(
+        '    ',
+        'loadAliasEntries files=${measure.files} chars=${measure.chars} wait=${(measure.wait ?? 0).toFixed(2)}ms '
+        'read=${measure.read.toFixed(2)}ms convert=${measure.convert.toFixed(2)}ms build=${(measure.build ?? 0).toFixed(2)}ms',
+    )
+    + '    ;(globalThis as any).aliasInjectMeasure = { read: 0, convert: 0, files: 0, chars: 0 }\n'
+    '  }\n'
+    '  return entries\n',
+)
+open(handlers_path, 'w', encoding='utf-8').write(handlers)
