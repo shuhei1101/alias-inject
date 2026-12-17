@@ -23,15 +23,11 @@ requirements:
     category: 動作環境
     external_constraint: hooks モジュール（`hooks/hooks.json` の `modules`）は Claude Code の EARLY ACCESS の機能で、バージョンの間で予告なく変わる
     source_kind: 実行基盤の制限
-    source: https://github.com/shuhei1101/alias-inject/pull/6
-    value: 2.1.310 以上
-    rationale: PoC 検証で読み込みとテスト・型の確認を実施した最も古いバージョン。それより前のバージョンは確認していない。新しいバージョンでは保証しない。Claude Code を上げたときに測り方の手順で再確認する
+    source: https://github.com/shuhei1101/alias-inject/pull/171#discussion_r4964070198
+    value: 2.1.347 以上
+    rationale: '単語の保存（IF-3 の制約『セッションをまたぐ単語』）が使用する `$.process.hookEnv`・`$.fs.write`・`$.fs.rename`・`$.fs.remove` を、型の宣言で確認した最も古いバージョン。2.1.325 では `claude plugin test` が `"process.hookEnv" is not an event` でテストを読み込めない（PR #171）。2.1.326〜2.1.346 は確認していない。新しいバージョンでは保証しない。Claude Code を上げたときに測り方の手順で再確認する'
     measurement: '`claude --version` のバージョンで、`claude plugin validate`・`claude plugin test`・`claude --plugin-dir {プラグインのフォルダ} -p` が通るかを確認する'
-    verification:
-      device: Windows 11 の WSL2（Linux）の端末
-      version: Claude Code 2.1.311
-      date: '2026-10-27'
-      result: 合格
+    status: planned
   - id: NFR-3
     name: 入力の送信で増える待ち時間
     english_name: added_latency_on_submit
