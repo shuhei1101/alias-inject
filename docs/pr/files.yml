@@ -1006,3 +1006,27 @@ files:
   tags:
   - topic:pr
   - pr:171
+- path: 171/計測/parse-outside.mjs
+  name: 'PR #171 計測/parse-outside.mjs'
+  description: 'PR #171「テストの mcp__ のツール名を Claude Code v2.1.347 の型に合わせ、NFR-3 を単語の数の条件で測り直す」の計測/parse-outside.mjsを記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:171
+- path: 171/計測/register.breakdown.tsx
+  name: 'PR #171 計測/register.breakdown.tsx'
+  description: 'PR #171「テストの mcp__ のツール名を Claude Code v2.1.347 の型に合わせ、NFR-3 を単語の数の条件で測り直す」の計測/register.breakdown.tsxを記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:171
+- path: 171/計測/register.find1000.tsx
+  name: 'PR #171 計測/register.find1000.tsx'
+  description: 'PR #171「テストの mcp__ のツール名を Claude Code v2.1.347 の型に合わせ、NFR-3 を単語の数の条件で測り直す」の計測/register.find1000.tsxを記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:171
+- path: 171/計測/register.session.tsx
+  name: 'PR #171 計測/register.session.tsx'
+  description: 'PR #171「テストの mcp__ のツール名を Claude Code v2.1.347 の型に合わせ、NFR-3 を単語の数の条件で測り直す」の計測/register.session.tsxを記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:171
