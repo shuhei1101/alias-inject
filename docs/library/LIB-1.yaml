@@ -224,6 +224,61 @@ catalogs:
       - name: mock.session
         kind: 関数
         purpose: '`claude-code/testing` で、テストの間に `$.session.append` で追加された行を `appended()` で参照する'
+      - name: $.fs.write
+        kind: 関数
+        purpose: ファイルへテキストを書き込む。無いフォルダも作る
+        description: ほかのセッションの書き込みに対して 1 回ではなく、参照する側が書き込みの途中の内容を読み込むことがある（2.1.347 の型の宣言）。途中の内容を参照させないときは、一時のファイルへ書き込んでから `$.fs.rename` で置き換える
+        params:
+          - name: path
+            type: string
+            required: true
+            description: 書き込むファイルの絶対パス
+          - name: data
+            type: 'string | { base64: string }'
+            required: true
+            description: ファイルの中身の全て
+        returns:
+          - name: '-'
+            type: Promise<void>
+            description: 書き込めないときは例外になる
+      - name: $.fs.rename
+        kind: 関数
+        purpose: 通常のファイルを 1 回で移動し、移動先の通常のファイルを置き換える
+        description: 無いフォルダも作る。リンク・フォルダは移動しない。別のデバイスへの移動は例外（`EXDEV`）になる（2.1.347 の型の宣言）
+        params:
+          - name: from
+            type: string
+            required: true
+            description: 移動するファイルの絶対パス
+          - name: to
+            type: string
+            required: true
+            description: 移動先の絶対パス
+        returns:
+          - name: '-'
+            type: Promise<void>
+            description: 移動できないときは例外になる
+      - name: $.process.hookEnv
+        kind: 関数
+        purpose: セッションとプラグインを指す変数（`CLAUDE_PLUGIN_DATA` など）を返却する
+        description: '`CLAUDE_PLUGIN_DATA` はプラグインのデータのフォルダで、プラグインの更新をまたいで残る。呼ぶとフォルダを作り、作れないときは例外になる（2.1.347 の型の宣言）'
+        returns:
+          - name: '-'
+            type: Promise<Record<string, string>>
+            description: '`CLAUDECODE`・`CLAUDE_CODE_SESSION_ID`・`CLAUDE_PROJECT_DIR`・`CLAUDE_PLUGIN_ROOT`・`CLAUDE_PLUGIN_DATA` などの変数'
+      - name: $.fs.remove
+        kind: 関数
+        purpose: ファイル・リンク・空のフォルダを 1 つ削除する
+        description: 無いとき・空でないフォルダは例外になる（2.1.347 の型の宣言）
+        params:
+          - name: path
+            type: string
+            required: true
+            description: 削除するパスの絶対パス
+        returns:
+          - name: '-'
+            type: Promise<void>
+            description: 削除できないときは例外になる
   - name: コマンド
     version: 2.1.310
     entries:

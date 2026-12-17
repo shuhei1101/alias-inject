@@ -80,6 +80,22 @@ data_models:
       - name: value
         type: Record<string, unknown>
         description: 文書（ファイルの最上位か `records` の要素のマッピング）
+  - name: ResolvedDocument
+    title: 解決した文書
+    container: hooks/lib/entry.ts
+    usecase: 共通
+    role: DTO
+    summary: 1 件の文書の `metadata` を解決した値。JSON にでき、行の保存（MOD-22）にそのまま書き込む
+    properties:
+      - name: index
+        type: number | null
+        description: '`records` の並びでの位置。ファイルを 1 件の文書にしたときは null'
+      - name: values
+        type: Partial<Record<AliasKey, unknown>>
+        description: 解決した値。`name` は空なら補った値。JSON にできない値（Date など）は除く
+      - name: bodyFile
+        type: string | undefined
+        description: '`records` の要素で、行の `body_file` が指す列の値。それ以外は undefined'
 functions:
   - name: parseDocuments
     title: 文書の取り出し
@@ -153,6 +169,8 @@ functions:
       type: LoadedEntries
       description: 単語の一覧と、除外した文書の YAML のパスと理由
     process: |-
+      文書を path ごとに（現れた順に）分けて `resolveDocuments` を適用し、その結果に `assembleEntries` を適用する。failures は `resolveDocuments` の failures を path の順につなげる。各文書への処理は次のとおり（1〜4 を `resolveDocuments`、5〜10 を `assembleEntries` が受け持つ）
+
       1. 各文書の値を `alias.metadata` で解決する（metadata の値の解決）
       2. `name` が空なら、`index` が null の文書はファイル名、それ以外は行の `body_file` が指す列の値のファイル名、それも空なら `id` の値を文字列にして `name` にする（ファイル名は拡張子を除く）
       3. 行の `alias_type` で必須のキーの確認をし、空のキーがあれば failures に `{path}` と `{文書の名前}: {空のキーを「、」でつなぐ} が空です` を入れて除外する。文書の名前は `id` が空でなければ `id`、空なら `{records}[{index}]`。`id` が空のファイルの文書は、文書の名前と `: ` を付けない
@@ -236,7 +254,7 @@ functions:
     kind: 関数
     container: hooks/lib/entry.ts
     usecase: 共通
-    summary: '行の `patterns` に該当する YAML を更新時刻が変わったものだけ再読み込みし、単語の一覧を返却する'
+    summary: '行の `patterns` に該当する YAML を、モジュールの中の解決した文書と行の保存（MOD-22）に無いものだけ参照し、単語の一覧を返却する'
     scope: public
     is_async: true
     args:
@@ -266,17 +284,20 @@ functions:
     process: |-
       1. `patterns` ごとに `listed` のファイルを取り（`listed` に無い pattern は空）、重複を除いてパスの順に並べる
       2. モジュールの最上位で作った単語のキャッシュ（キーごとのキャッシュの作成。キーは行の `origin` と `id`）に、同じ行の値（`alias` を JSON にした文字列）・同じ `aliasIndex`・同じパスと更新時刻の並びの結果があれば、ファイルを参照せずにその結果を返却する
-      3. 無ければ各ファイルをモジュールの最上位で作った YAML のキャッシュ（ファイルのキャッシュの作成）を指定したキャッシュを持つ読み込み（変換は YAML のパース）で参照する。ファイルごとの読み込みは、上限つきの並列実行で `FS_CONCURRENCY`（MOD-16）件まで同時に呼び、結果はパスの順に扱う
-      4. `$.fs.read` の例外か、パースの結果の `ok` が false なら、そのパスと理由を failures に入れ、そのファイルだけを除外して続ける
-      5. 読み込めたファイルに `alias.records` で文書の取り出しを適用し、`ok` が false ならそのパスと理由を failures に入れて除外する
-      6. 取り出した文書を path と位置（`records` を記載しない行は null）つきでつなげ、単語の組み立てを適用して、その failures を後ろにつなげる。結果を単語のキャッシュへ入れて返却する。`$.fs.read` が例外になったファイルがあれば、次の入力の送信で再読み込みするため、単語のキャッシュからその行を削除して返却する
+      3. 無ければ、各ファイルをモジュールの最上位で作った解決した文書のキャッシュ（キーごとのキャッシュの作成。キーは行の `origin`・`id` とパス、値は行の値と `SavedFile`（MOD-22））で、行の値と更新時刻が一致するものを使用する
+      4. 使用できないファイルがあり、この行の値で行の保存をまだ読み込んでいなければ（モジュールの中の読み込んだ行の集合。`clearCache` で空に戻る）、行の保存の読み込みを 1 回呼び、更新時刻が一致するファイルの保存を使用して解決した文書のキャッシュへ入れる
+      5. 残ったファイルを、上限つきの並列実行で `FS_CONCURRENCY`（MOD-16）件まで同時に `$.fs.read` で読み込み、YAML のパース・`alias.records` での文書の取り出し・文書の解決を適用して `SavedFile` にし、解決した文書のキャッシュへ入れる。パースの結果・文書の取り出しの `ok` が false なら、そのパスと理由を `SavedFile` の failures に入れ、documents を空にする。`$.fs.read` が例外になったファイルは、そのパスと理由を failures に入れて除外し、キャッシュにも入れない
+      6. 5 で `$.fs.read` に成功したファイルが 1 つ以上あれば、`$.fs.read` が例外になったファイルを除く全てのファイルの `SavedFile` で行の保存の書き込みを呼ぶ
+      7. パスの順に、各ファイルの documents で単語の組み立て（解決済み）を適用し、failures はパスの順に各ファイルの failures と読み込めなかった理由をつなげる。結果を単語のキャッシュへ入れて返却する。`$.fs.read` が例外になったファイルがあれば、次の入力の送信で再読み込みするため、単語のキャッシュからその行を削除して返却する
     callees:
       - MOD-16#functions[parseYaml]
       - MOD-17#functions[parseDocuments]
-      - MOD-17#functions[buildEntries]
-      - MOD-16#functions[readCached]
+      - MOD-17#functions[resolveDocuments]
+      - MOD-17#functions[assembleEntries]
       - MOD-16#functions[createKeyedCache]
       - MOD-16#functions[mapWithLimit]
+      - MOD-22#functions[readSavedRow]
+      - MOD-22#functions[writeSavedRow]
     unit_tests:
       - name: test_load_alias_entries
         case: 正常
@@ -301,15 +322,111 @@ functions:
         summary: パスと更新時刻が前回と同じ行はファイルを参照せずに前の単語を返却する
         condition: '`test_load_alias_entries` と同じ行で 2 回呼ぶ'
         mock: テストの `on` で `fs.list`・`fs.stat`・`fs.read` をメモリのファイル表から応答し、`fs.read` の呼ばれた回数を数える
-        expected: '`fs.read` は 2 回（1 回目の 2 ファイルだけ）。2 回目の戻り値が 1 回目と同じ'
+        expected: '用語の YAML の `fs.read` は 2 回（1 回目の 2 ファイルだけ）。2 回目の戻り値が 1 回目と同じ'
       - name: test_load_alias_entries_when_file_changed
         case: 正常
         summary: 更新時刻が変わったファイルだけを再読み込みし、単語を組み立てる
         condition: 同じ行で 2 回呼び、2 回の間に term-a.yaml の `mtimeMs` を進めて `name` を書き換える
         mock: 同上
-        expected: '`fs.read` は 3 回。2 回目の entries の term-a の単語が書き換え後の `name`'
+        expected: '用語の YAML の `fs.read` は 3 回。2 回目の entries の term-a の単語が書き換え後の `name`'
+      - name: test_load_alias_entries_when_saved
+        case: 正常
+        summary: モジュールの中の単語が空でも、行の保存を使用して YAML を参照しない
+        condition: '`test_load_alias_entries` と同じ行で 1 回呼んだ後に `clearCache` して、もう 1 回呼ぶ'
+        mock: '`test_load_alias_entries_when_unchanged` と同じ。`process.hookEnv` が `CLAUDE_PLUGIN_DATA: /data` を返却し、`fs.write`・`fs.rename` もメモリのファイル表で応答する'
+        expected: 用語の YAML の `fs.read` は 2 回（1 回目だけ）。2 回目の entries が 1 回目と等しく、`fs.write` は 1 回目だけ呼ばれる
+      - name: test_load_alias_entries_when_saved_and_changed
+        case: 正常
+        summary: 保存の後に更新時刻が変わったファイルだけを参照し、行の保存を書き込む
+        condition: 1 回呼んだ後に `clearCache` し、term-a.yaml の `mtimeMs` を進めて `name` を書き換えて、もう 1 回呼ぶ
+        mock: 同上
+        expected: 2 回目の用語の YAML の `fs.read` は term-a.yaml だけ。entries の term-a が書き換え後の `name`、term-b が 1 回目と同じ。`fs.write` が 2 回目にも呼ばれ、その後の行の保存の term-a.yaml の `mtimeMs` が進めた値
+      - name: test_load_alias_entries_when_row_changed
+        case: 正常
+        summary: 行の値が保存と違うときは保存を使用せず、全ての YAML を参照する
+        condition: '1 回呼んだ後に `clearCache` し、行の `metadata` に `description: summary` を加えてもう 1 回呼ぶ'
+        mock: 同上
+        expected: 用語の YAML の `fs.read` が 2 回目にも 2 回呼ばれる
     refs:
       - IF-3#constraints[再読み込み]
+      - IF-3#constraints[セッションをまたぐ単語]
+      - IF-3#constraints[最初の処理時間]
+  - name: resolveDocuments
+    title: 文書の解決
+    kind: 関数
+    container: hooks/lib/entry.ts
+    usecase: 共通
+    summary: 1 つの YAML の文書から `metadata` の値を解決し、必須の値が空の文書と照合条件が誤っている文書を除外する
+    scope: public
+    is_async: false
+    args:
+      - name: documents
+        type: SourceDocument[]
+        required: true
+        passing: positional
+        description: 1 つの YAML の文書（ファイルの中の順）
+      - name: alias
+        type: ResolvedAlias
+        required: true
+        passing: positional
+        description: 参照する行
+    returns:
+      type: '{ documents: ResolvedDocument[]; failures: { path: string; reason: string }[] }'
+      description: 残した文書の解決した値と、除外した文書の理由
+    process: |-
+      1. 各文書に `buildEntries` の処理の 1〜4 を適用する（`metadata` の値の解決・`name` を補う・必須のキーの確認・照合条件の検査）
+      2. 残した文書は、解決した値から JSON にできない値（Date・undefined・関数）を配下まで除いて `values` にし、`index`・`bodyFile` と一緒に返却する
+    callees:
+      - MOD-2#functions[resolveMetadata]
+      - MOD-2#functions[missingKeys]
+      - MOD-11#functions[parseCondition]
+    unit_tests:
+      - name: test_resolve_documents
+        case: 正常
+        summary: 解決した値を JSON にできる値だけで返却し、除外した文書の理由を返却する
+        condition: '`alias_type: term` の行で、term-a（`name: Term-A`、`description`、`related: [{to: term-b}]`、`aliases` に文字列と Date）と、`description` の無い term-n'
+        mock: なし
+        expected: 'documents が term-a の 1 件で、`values.aliases` に Date を持たず、`JSON.parse(JSON.stringify(documents))` が documents と等しい。failures が `term-n: description が空です` の 1 件'
+  - name: assembleEntries
+    title: 単語の組み立て（解決済み）
+    kind: 関数
+    container: hooks/lib/entry.ts
+    usecase: 共通
+    summary: 1 つの行の全ての YAML の解決した文書から、照合する単語と文脈に並べる列を持つ単語を作る
+    scope: public
+    is_async: false
+    args:
+      - name: files
+        type: '{ path: string; documents: ResolvedDocument[] }[]'
+        required: true
+        passing: positional
+        description: 行の読み込めた YAML ごとの解決した文書（ファイルのパスの順）
+      - name: alias
+        type: ResolvedAlias
+        required: true
+        passing: positional
+        description: 参照する行
+      - name: aliasIndex
+        type: number
+        required: true
+        passing: positional
+        description: 参照する行の並びでの位置
+    returns:
+      type: Entry[]
+      description: 単語の一覧
+    process: |-
+      1. `files` の順、ファイルの中の順に文書へ 0 から `itemIndex` を振る
+      2. 各文書に `buildEntries` の処理の 5〜10 を適用する。`condition` は `values.inject_when` が undefined・null でなければ照合条件の検査を適用した結果（`resolveDocuments` で検査済みのため `ok` が true）を入れる
+    callees:
+      - MOD-10#functions[normalize]
+      - MOD-11#functions[parseCondition]
+    unit_tests:
+      - name: test_assemble_entries
+        case: 正常
+        summary: 複数の YAML の解決した文書に全体で連番の itemIndex を振り、ほかの YAML の文書の名前で related を並べる
+        condition: '`alias_type: term` の行で、`/d/a.yaml` の term-a（`related: [{to: term-b}]`）と `/d/b.yaml` の term-b（`name: Term-B`）を `resolveDocuments` で解決し、JSON の文字列にして戻してから指定する'
+        mock: なし
+        expected: 'term-a・term-b の itemIndex が 0・1、path が各 YAML、term-a の fields に `related: term-b（Term-B）`'
 tags:
   - name: topic:単語
     main: true
@@ -325,3 +442,5 @@ notes:
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |
     | 単語のキャッシュ（行ごとに、組み立てた単語の一覧をパスと更新時刻の並びと一緒に持つ） | キャッシュ・単語・組み立て・entries・cache | `yamlCache`（`entry.ts`）、`SessionLoad`（MOD-1） | `yamlCache` は 1 ファイルのパースの結果、`SessionLoad` は入力の送信ごとに再作成するセッションの読み込みで、行の全てのファイルから組み立てた結果を入力の送信をまたいで持つものは無い。入れ物はキーごとのキャッシュの作成（MOD-16）を使用し、値は別に新規作成する |
+    | `resolveDocuments`・`assembleEntries`（ファイルごとの解決と、行の全てのファイルからの組み立て） | 解決・組み立て・resolve・build | `buildEntries`（MOD-17） | `buildEntries` は行の全ての文書から一度に組み立て、ファイルごとに保存できる途中の値を持たない。`buildEntries` の処理を 2 つに分けて広げ、`buildEntries` は 2 つを順に呼ぶ関数として残す |
+    | 解決した文書のキャッシュ（`yamlCache` の置き換え） | キャッシュ・yaml・resolved | `yamlCache`（`entry.ts`。YAML のパースの結果）、`createKeyedCache`（MOD-16） | `yamlCache` はパースした値の全て（利用者の端末の設定で約 11MB の YAML）を持つ。行の保存と同じ `SavedFile` を持つキャッシュに置き換え、入れ物は `createKeyedCache` を使用する |

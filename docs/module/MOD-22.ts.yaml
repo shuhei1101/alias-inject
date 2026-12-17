@@ -1,0 +1,249 @@
+id: MOD-22
+visibility: internal
+title: プラグイン / 保存 / saved.ts
+lead: 行ごとに解決した YAML の文書を、プラグインのデータのフォルダの保存のファイルへ書き込み・読み込む処理を受け持ち、セッションをまたぐ単語の保存を修正するときに参照する。
+test_files:
+  - tests/unit/hooks/lib/saved.test.ts
+data_models:
+  - name: SavedFile
+    title: 保存した YAML
+    container: hooks/lib/saved.ts
+    usecase: 共通
+    role: DTO
+    summary: 1 つの YAML について解決した文書と、除外した文書の理由
+    properties:
+      - name: mtimeMs
+        type: number
+        description: 解決したときの YAML の更新時刻
+      - name: documents
+        type: ResolvedDocument[]
+        description: YAML の文書ごとに解決した値（ファイルの中の順）
+      - name: failures
+        type: '{ path: string; reason: string }[]'
+        description: 書式の誤り・必須の値が空・照合条件が誤っている文書の理由
+  - name: SavedRow
+    title: 行の保存
+    container: hooks/lib/saved.ts
+    usecase: 共通
+    role: DTO
+    summary: 保存のファイル 1 つの中身。1 つの行の YAML ごとの解決した文書
+    properties:
+      - name: version
+        type: number
+        description: 保存の形式のバージョン。`SAVED_FORMAT_VERSION` と違えば使用しない
+      - name: key
+        type: string
+        description: 行の出所と `id` を NUL でつないだ値。ファイル名のハッシュが重なったときの見分けに使用する
+      - name: signature
+        type: string
+        description: 組み立てた行の値（`ResolvedAlias` を JSON にした文字列）。今の行と違えば使用しない
+      - name: files
+        type: Record<string, SavedFile>
+        description: YAML の絶対パスごとの保存
+functions:
+  - name: savedRowPath
+    title: 保存のファイルのパス
+    kind: 関数
+    container: hooks/lib/saved.ts
+    usecase: 共通
+    summary: 行のキーから、プラグインのデータのフォルダの下の保存のファイルの絶対パスを作る
+    scope: public
+    is_async: false
+    args:
+      - name: dataDir
+        type: string
+        required: true
+        passing: positional
+        description: プラグインのデータのフォルダの絶対パス
+      - name: key
+        type: string
+        required: true
+        passing: positional
+        description: 行の出所と `id` を NUL でつないだ値
+    returns:
+      type: string
+      description: '`{dataDir}/entries/{key の FNV-1a の 32 ビットの 16 進 8 桁}.json`'
+    process: |-
+      1. `key` の UTF-16 のコード単位ごとに FNV-1a（32 ビット）のハッシュを計算し、0 埋めの 16 進 8 桁にする
+      2. `{dataDir}/entries/{ハッシュ}.json` を返却する
+    unit_tests:
+      - name: test_saved_row_path
+        case: 正常
+        summary: 行のキーのハッシュをファイル名にする
+        condition: '`dataDir` が `/data`、`key` が `/p/project-index.yaml` と `terms` を NUL でつないだ値と、`/p/project-index.yaml` と `docs` をつないだ値'
+        mock: なし
+        expected: どちらも `/data/entries/` で始まり、`.json` で終わる 16 進 8 桁のファイル名。2 つのパスが違い、同じ `key` では同じパスになる
+  - name: pluginDataDir
+    title: プラグインのデータのフォルダ
+    kind: 関数
+    container: hooks/lib/saved.ts
+    usecase: 共通
+    summary: '`$.process.hookEnv` の `CLAUDE_PLUGIN_DATA` を返却する。取れないときは undefined'
+    scope: public
+    is_async: true
+    args:
+      - name: $
+        type: EngineInterface
+        required: true
+        passing: positional
+        description: エンジン
+    returns:
+      type: Promise<string | undefined>
+      description: プラグインのデータのフォルダの絶対パス
+    process: |-
+      1. モジュールの中に前に取った値があれば返却する
+      2. `$.process.hookEnv()` の `CLAUDE_PLUGIN_DATA` を取り、空でなければモジュールの中に持って返却する
+      3. 例外か空のときは debug log に `alias-inject: 単語の保存のフォルダを取得できません: {理由}` を出し、undefined を返却する（モジュールの中に持たず、次の呼び出しで取得する）
+    callees:
+      - LIB-1#catalogs[API].entries[$.process.hookEnv]
+    unit_tests:
+      - name: test_plugin_data_dir
+        case: 正常
+        summary: '`CLAUDE_PLUGIN_DATA` を返却し、2 回目は hookEnv を呼ばない'
+        condition: '`process.hookEnv` が `CLAUDE_PLUGIN_DATA: /data` を返却する。2 回呼ぶ'
+        mock: '`process.hookEnv` の呼ばれた回数を記録する'
+        expected: どちらも `/data` で、`process.hookEnv` が 1 回だけ呼ばれる
+      - name: test_plugin_data_dir_when_unavailable
+        case: 異常
+        summary: 取れないときは undefined を返却する
+        condition: '`process.hookEnv` が例外を返却する'
+        mock: 同上
+        expected: undefined で、debug log に `単語の保存のフォルダを取得できません` の行が出る
+  - name: readSavedRow
+    title: 行の保存の読み込み
+    kind: 関数
+    container: hooks/lib/saved.ts
+    usecase: 共通
+    summary: 行の保存のファイルを読み込み、使用できる YAML ごとの保存を返却する。使用できないときは空
+    scope: public
+    is_async: true
+    args:
+      - name: $
+        type: EngineInterface
+        required: true
+        passing: positional
+        description: エンジン
+      - name: key
+        type: string
+        required: true
+        passing: keyword
+        description: 行の出所と `id` を NUL でつないだ値
+      - name: signature
+        type: string
+        required: true
+        passing: keyword
+        description: 今の行の値を JSON にした文字列
+    returns:
+      type: Promise<Map<string, SavedFile>>
+      description: YAML の絶対パスごとの保存。使用できないときは空の Map
+    process: |-
+      1. `pluginDataDir` が undefined なら空を返却する
+      2. `savedRowPath` のファイルを `$.fs.read` で読み込む。読み込めない（無いを含む）ときは空を返却する
+      3. `JSON.parse` し、`version` が `SAVED_FORMAT_VERSION`・`key`・`signature` が引数と一致し、`files` がマッピングのときだけ、`files` の各値を Map にして返却する
+      4. JSON として読み込めない・構造が合わないときは debug log に `alias-inject: 単語の保存を使用できません（{パス}）: {理由}` を出して空を返却する。`version`・`key`・`signature` が違うだけのときはログを出さずに空を返却する
+    callees:
+      - MOD-22#functions[pluginDataDir]
+      - MOD-22#functions[savedRowPath]
+      - LIB-1#catalogs[API].entries[$.fs.read]
+    unit_tests:
+      - name: test_read_saved_row
+        case: 正常
+        summary: 書き込んだ保存を YAML のパスごとに返却する
+        condition: '`writeSavedRow` で `/d/term-a.yaml` の保存を書き込んだ後に、同じ `key`・`signature` で読み込む'
+        mock: '`process.hookEnv` が `CLAUDE_PLUGIN_DATA: /data` を返却し、`fs` はメモリのファイル表'
+        expected: '`/d/term-a.yaml` の `mtimeMs`・`documents`・`failures` が書き込んだ値と一致する'
+      - name: test_read_saved_row_when_mismatch
+        case: 正常
+        summary: バージョン・行の値が違う保存と、無い保存は使用しない
+        condition: '`signature` が違う。`version` が 0 の保存。保存のファイルが無い'
+        mock: 同上
+        expected: どれも空の Map で、debug log を出さない
+      - name: test_read_saved_row_when_broken
+        case: 異常
+        summary: JSON として読み込めない保存は使用しない
+        condition: 保存のファイルが途中で切れた JSON
+        mock: 同上
+        expected: 空の Map で、debug log に `単語の保存を使用できません` の行が出る
+  - name: writeSavedRow
+    title: 行の保存の書き込み
+    kind: 関数
+    container: hooks/lib/saved.ts
+    usecase: 共通
+    summary: 行の保存を一時のファイルへ書き込み、保存のファイルへ 1 回で置き換える。失敗しても例外を投げない
+    scope: public
+    is_async: true
+    args:
+      - name: $
+        type: EngineInterface
+        required: true
+        passing: positional
+        description: エンジン
+      - name: key
+        type: string
+        required: true
+        passing: keyword
+        description: 行の出所と `id` を NUL でつないだ値
+      - name: signature
+        type: string
+        required: true
+        passing: keyword
+        description: 今の行の値を JSON にした文字列
+      - name: files
+        type: Map<string, SavedFile>
+        required: true
+        passing: keyword
+        description: 行の YAML の絶対パスごとの保存（読み込めなかった YAML は含めない）
+    returns:
+      type: Promise<void>
+      description: なし
+    process: |-
+      1. `pluginDataDir` が undefined なら何もしない
+      2. `SavedRow`（`version` は `SAVED_FORMAT_VERSION`）を JSON にする
+      3. `savedRowPath` のパスに `.{$.session.id()}.tmp` を付けた一時のファイルへ `$.fs.write` で書き込み、`$.fs.rename` で保存のファイルへ置き換える
+      4. 例外のときは debug log に `alias-inject: 単語を保存できません（{パス}）: {理由}` を出し、一時のファイルを `$.fs.remove` で削除する（削除の例外は無視する）
+    callees:
+      - MOD-22#functions[pluginDataDir]
+      - MOD-22#functions[savedRowPath]
+      - LIB-1#catalogs[API].entries[$.fs.write]
+      - LIB-1#catalogs[API].entries[$.fs.rename]
+      - LIB-1#catalogs[API].entries[$.session.id]
+    unit_tests:
+      - name: test_write_saved_row
+        case: 正常
+        summary: 一時のファイルから置き換え、一時のファイルを残さない
+        condition: '`/d/term-a.yaml` の保存を書き込む'
+        mock: '`process.hookEnv` が `CLAUDE_PLUGIN_DATA: /data` を返却し、`fs` はメモリのファイル表で `write`・`rename` の呼ばれたパスを記録する'
+        expected: '`write` が `.tmp` で終わるパスで、`rename` がそのパスから保存のファイルへ呼ばれ、書き込み後のファイル表に `.tmp` のファイルが無い'
+      - name: test_write_saved_row_when_failed
+        case: 異常
+        summary: 書き込めなくても例外を投げない
+        condition: '`fs.write` が例外を返却する'
+        mock: 同上
+        expected: 例外を投げずに返り、debug log に `単語を保存できません` の行が出る
+constants:
+  - name: SAVED_FORMAT_VERSION
+    title: 保存の形式のバージョン
+    container: hooks/lib/saved.ts
+    usecase: 共通
+    summary: 保存の中身（`SavedRow`・`SavedFile`・`ResolvedDocument`）の構造を変えたら上げる番号
+    value: '1'
+    refs:
+      - IF-3#constraints[セッションをまたぐ単語]
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `saved.ts`（行の保存の読み込み・書き込み） | 保存・永続・キャッシュ・store・fs.write | `createFileCache`・`readCached`（MOD-16。モジュールの中だけのキャッシュ）、`$.state`（MOD-14。セッションの記録） | どちらもセッションをまたがない。`$.store` は合計 4 MiB の上限があり、行の数で増える保存に使用できないため、プラグインのデータのフォルダのファイルにする新規のモジュールを作る |
+    | `savedRowPath` のハッシュ（FNV-1a） | hash・ハッシュ・fnv・crypto | なし（`hooks/` にハッシュの計算も `crypto` の使用も無い） | 同じ役割の既存が無いため、関数の中に新規作成する |
+    | `pluginDataDir`（`CLAUDE_PLUGIN_DATA` の取得） | hookEnv・CLAUDE_PLUGIN_DATA・env | `readEnvValue`（MOD-15。`$.env.get` と settings の `env`） | `CLAUDE_PLUGIN_DATA` は `$.env.get` で取れず `$.process.hookEnv` が返却するため、別に新規作成する |
+  同時の書き込み: 一時のファイルの名前にセッション ID を付け、同時に書き込むセッションどうしが一時のファイルを共有しない。同じ行の保存を同時に置き換えたときは後の `$.fs.rename` の内容が残る（IF-3 の制約『セッションをまたぐ単語』）
+tags:
+  - name: topic:キャッシュ
+    main: true
+  - name: topic:ファイル
+  - name: topic:単語
+  - name: action:保存
+  - name: action:読み込み
+  - name: topic:モジュール
+  - name: tool:typescript
+  - name: topic:並列
