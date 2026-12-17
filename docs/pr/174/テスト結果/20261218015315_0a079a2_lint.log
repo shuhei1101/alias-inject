@@ -1,0 +1,20 @@
+# 結合テストの修正の後の TL-6 の typecheck・lint。lint は違反なし。typecheck の TS2322 は 20261218014225_b5fcf32_lint.log と同じ 7 件（origin/develop でも出る）
+
+$ npm run typecheck
+
+> typecheck
+> tsc -p tsconfig.json --noEmit
+
+tests/integration/hooks/tool-call.test.ts(248,7): error TS2322: Type '"mcp__plugin_project-index_project-index__search_docs"' is not assignable to type '"Agent" | "Artifact" | "ArtifactCheck" | "ArtifactComments" | "ArtifactData" | "AskUserQuestion" | "Bash" | "CodeHost" | "CronCreate" | "CronDelete" | "CronList" | "DesignSync" | ... 170 more ... | "mcp__plugin_rule-inject_rule-inject__write_index_entry"'.
+tests/integration/hooks/tool-call.test.ts(351,7): error TS2322: Type '"mcp__plugin_project-index_project-index__write_docs"' is not assignable to type '"Agent" | "Artifact" | "ArtifactCheck" | "ArtifactComments" | "ArtifactData" | "AskUserQuestion" | "Bash" | "CodeHost" | "CronCreate" | "CronDelete" | "CronList" | "DesignSync" | ... 170 more ... | "mcp__plugin_rule-inject_rule-inject__write_index_entry"'.
+tests/unit/hooks/handlers.test.ts(562,42): error TS2322: Type '"mcp__x__write"' is not assignable to type '"Agent" | "Artifact" | "ArtifactCheck" | "ArtifactComments" | "ArtifactData" | "AskUserQuestion" | "Bash" | "CodeHost" | "CronCreate" | "CronDelete" | "CronList" | "DesignSync" | ... 170 more ... | "mcp__plugin_rule-inject_rule-inject__write_index_entry"'.
+tests/unit/hooks/lib/tool.test.ts(39,5): error TS2322: Type '"mcp__plugin_project-index_project-index__search_docs"' is not assignable to type '"Agent" | "Artifact" | "ArtifactCheck" | "ArtifactComments" | "ArtifactData" | "AskUserQuestion" | "Bash" | "CodeHost" | "CronCreate" | "CronDelete" | "CronList" | "DesignSync" | ... 170 more ... | "mcp__plugin_rule-inject_rule-inject__write_index_entry"'.
+tests/unit/hooks/lib/tool.test.ts(86,30): error TS2322: Type '"mcp__plugin_project-index_project-index__search_docs"' is not assignable to type '"Agent" | "Artifact" | "ArtifactCheck" | "ArtifactComments" | "ArtifactData" | "AskUserQuestion" | "Bash" | "CodeHost" | "CronCreate" | "CronDelete" | "CronList" | "DesignSync" | ... 170 more ... | "mcp__plugin_rule-inject_rule-inject__write_index_entry"'.
+tests/unit/hooks/lib/tool.test.ts(133,5): error TS2322: Type '"mcp__x__write"' is not assignable to type '"Agent" | "Artifact" | "ArtifactCheck" | "ArtifactComments" | "ArtifactData" | "AskUserQuestion" | "Bash" | "CodeHost" | "CronCreate" | "CronDelete" | "CronList" | "DesignSync" | ... 170 more ... | "mcp__plugin_rule-inject_rule-inject__write_index_entry"'.
+tests/unit/hooks/lib/tool.test.ts(151,30): error TS2322: Type '"mcp__x__count"' is not assignable to type '"Agent" | "Artifact" | "ArtifactCheck" | "ArtifactComments" | "ArtifactData" | "AskUserQuestion" | "Bash" | "CodeHost" | "CronCreate" | "CronDelete" | "CronList" | "DesignSync" | ... 170 more ... | "mcp__plugin_rule-inject_rule-inject__write_index_entry"'.
+$ npm run lint
+
+> lint
+> eslint .
+
+exit 1
