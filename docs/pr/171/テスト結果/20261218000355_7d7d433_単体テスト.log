@@ -1,0 +1,579 @@
+$ run_url=$(gh workflow run test.yml --ref "$(git branch --show-current)" | grep -o 'https://[^ ]*/actions/runs/[0-9]*') && run_id=${run_url##*/} && (...) && (rc=0; gh run watch "$run_id" --exit-status > /dev/null || rc=1; gh run view "$run_id" --log; exit $rc)
+# commit: 7d7d4337f6967bfde20ecf8fc2783df468779b1a
+# 実行: https://github.com/shuhei1101/alias-inject/actions/runs/50083398685
+test	Set up job	﻿2026-12-17T15:04:02.7553686Z Current runner version: '2.338.2'
+test	Set up job	2026-12-17T15:04:02.7627743Z ##[group]Runner Image Provisioner
+test	Set up job	2026-12-17T15:04:02.7629143Z Hosted Compute Agent
+test	Set up job	2026-12-17T15:04:02.7630374Z Version: 20261111.635
+test	Set up job	2026-12-17T15:04:02.7631518Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+test	Set up job	2026-12-17T15:04:02.7632820Z Build Date: 2026-11-11T01:49:01Z
+test	Set up job	2026-12-17T15:04:02.7634115Z Worker ID: {723d3372-cfee-4bd0-8084-7db91a82c684}
+test	Set up job	2026-12-17T15:04:02.7635860Z Region: westcentralus
+test	Set up job	2026-12-17T15:04:02.7637099Z Cloud: Azure
+test	Set up job	2026-12-17T15:04:02.7638156Z ##[endgroup]
+test	Set up job	2026-12-17T15:04:02.7640582Z ##[group]Operating System
+test	Set up job	2026-12-17T15:04:02.7641664Z Ubuntu
+test	Set up job	2026-12-17T15:04:02.7642516Z 26.04.1
+test	Set up job	2026-12-17T15:04:02.7643511Z LTS
+test	Set up job	2026-12-17T15:04:02.7644439Z ##[endgroup]
+test	Set up job	2026-12-17T15:04:02.7645651Z ##[group]Runner Image
+test	Set up job	2026-12-17T15:04:02.7646896Z Image: ubuntu-26.04
+test	Set up job	2026-12-17T15:04:02.7647870Z Version: 20261129.15.1
+test	Set up job	2026-12-17T15:04:02.7649948Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+test	Set up job	2026-12-17T15:04:02.7653132Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+test	Set up job	2026-12-17T15:04:02.7655326Z ##[endgroup]
+test	Set up job	2026-12-17T15:04:02.7657177Z ##[group]GITHUB_TOKEN Permissions
+test	Set up job	2026-12-17T15:04:02.7660868Z Contents: read
+test	Set up job	2026-12-17T15:04:02.7661981Z Metadata: read
+test	Set up job	2026-12-17T15:04:02.7663075Z ##[endgroup]
+test	Set up job	2026-12-17T15:04:02.7666675Z Secret source: Actions
+test	Set up job	2026-12-17T15:04:02.7668355Z Cache mode: write
+test	Set up job	2026-12-17T15:04:02.7669822Z Prepare workflow directory
+test	Set up job	2026-12-17T15:04:02.8456953Z Prepare all required actions
+test	Set up job	2026-12-17T15:04:02.8663786Z Getting action download info
+test	Set up job	2026-12-17T15:04:03.3402688Z Download action repository 'actions/checkout@v7' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+test	Set up job	2026-12-17T15:04:03.4376596Z Download action repository 'actions/setup-node@v7' (SHA:8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce)
+test	Set up job	2026-12-17T15:04:04.0547384Z Download action repository 'actions/upload-artifact@v7' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+test	Set up job	2026-12-17T15:04:04.2317172Z Complete job name: test
+test	ブランチを取得する	﻿2026-12-17T15:04:04.3235452Z ##[group]Run actions/checkout@v7
+test	ブランチを取得する	2026-12-17T15:04:04.3236555Z with:
+test	ブランチを取得する	2026-12-17T15:04:04.3237097Z   repository: shuhei1101/alias-inject
+test	ブランチを取得する	2026-12-17T15:04:04.3241140Z   token: ***
+test	ブランチを取得する	2026-12-17T15:04:04.3241636Z   ssh-strict: true
+test	ブランチを取得する	2026-12-17T15:04:04.3242126Z   ssh-user: git
+test	ブランチを取得する	2026-12-17T15:04:04.3242625Z   persist-credentials: true
+test	ブランチを取得する	2026-12-17T15:04:04.3243170Z   clean: true
+test	ブランチを取得する	2026-12-17T15:04:04.3243675Z   sparse-checkout-cone-mode: true
+test	ブランチを取得する	2026-12-17T15:04:04.3244259Z   fetch-depth: 1
+test	ブランチを取得する	2026-12-17T15:04:04.3244941Z   fetch-tags: false
+test	ブランチを取得する	2026-12-17T15:04:04.3245455Z   show-progress: true
+test	ブランチを取得する	2026-12-17T15:04:04.3245952Z   lfs: false
+test	ブランチを取得する	2026-12-17T15:04:04.3246432Z   submodules: false
+test	ブランチを取得する	2026-12-17T15:04:04.3246931Z   set-safe-directory: true
+test	ブランチを取得する	2026-12-17T15:04:04.3247488Z   allow-unsafe-pr-checkout: false
+test	ブランチを取得する	2026-12-17T15:04:04.3248345Z ##[endgroup]
+test	ブランチを取得する	2026-12-17T15:04:04.6923375Z Syncing repository: shuhei1101/alias-inject
+test	ブランチを取得する	2026-12-17T15:04:04.6927871Z ##[group]Getting Git version info
+test	ブランチを取得する	2026-12-17T15:04:04.6930166Z Working directory is '/home/runner/work/alias-inject/alias-inject'
+test	ブランチを取得する	2026-12-17T15:04:04.6933484Z [command]/usr/bin/git version
+test	ブランチを取得する	2026-12-17T15:04:04.7046305Z git version 2.56.1
+test	ブランチを取得する	2026-12-17T15:04:04.7137069Z ##[endgroup]
+test	ブランチを取得する	2026-12-17T15:04:04.7167709Z Temporarily overriding HOME='/home/runner/work/_temp/9fa94148-018d-4588-a59b-04ab917e28b6' before making global git config changes
+test	ブランチを取得する	2026-12-17T15:04:04.7173155Z Adding repository directory to the temporary git global config as a safe directory
+test	ブランチを取得する	2026-12-17T15:04:04.7178148Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/alias-inject/alias-inject
+test	ブランチを取得する	2026-12-17T15:04:04.7228859Z Deleting the contents of '/home/runner/work/alias-inject/alias-inject'
+test	ブランチを取得する	2026-12-17T15:04:04.7247881Z ##[group]Determining repository object format
+test	ブランチを取得する	2026-12-17T15:04:04.7267830Z ##[endgroup]
+test	ブランチを取得する	2026-12-17T15:04:04.7289310Z ##[group]Initializing the repository
+test	ブランチを取得する	2026-12-17T15:04:04.7317849Z [command]/usr/bin/git init /home/runner/work/alias-inject/alias-inject
+test	ブランチを取得する	2026-12-17T15:04:04.7501276Z hint: Using 'master' as the name for the initial branch. This default branch name
+test	ブランチを取得する	2026-12-17T15:04:04.7522494Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+test	ブランチを取得する	2026-12-17T15:04:04.7526472Z hint: to use in all of your new repositories, which will suppress this warning,
+test	ブランチを取得する	2026-12-17T15:04:04.7529632Z hint: call:
+test	ブランチを取得する	2026-12-17T15:04:04.7531221Z hint:
+test	ブランチを取得する	2026-12-17T15:04:04.7533126Z hint: 	git config --global init.defaultBranch <name>
+test	ブランチを取得する	2026-12-17T15:04:04.7536067Z hint:
+test	ブランチを取得する	2026-12-17T15:04:04.7552942Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+test	ブランチを取得する	2026-12-17T15:04:04.7557045Z hint: 'development'. The just-created branch can be renamed via this command:
+test	ブランチを取得する	2026-12-17T15:04:04.7560046Z hint:
+test	ブランチを取得する	2026-12-17T15:04:04.7561632Z hint: 	git branch -m <name>
+test	ブランチを取得する	2026-12-17T15:04:04.7563440Z hint:
+test	ブランチを取得する	2026-12-17T15:04:04.7566296Z hint: Disable this message with "git config set advice.defaultBranchName false"
+test	ブランチを取得する	2026-12-17T15:04:04.7572693Z Initialized empty Git repository in /home/runner/work/alias-inject/alias-inject/.git/
+test	ブランチを取得する	2026-12-17T15:04:04.7588400Z [command]/usr/bin/git remote add origin https://github.com/shuhei1101/alias-inject
+test	ブランチを取得する	2026-12-17T15:04:04.7692365Z ##[endgroup]
+test	ブランチを取得する	2026-12-17T15:04:04.7696620Z ##[group]Disabling automatic garbage collection
+test	ブランチを取得する	2026-12-17T15:04:04.7699764Z [command]/usr/bin/git config --local gc.auto 0
+test	ブランチを取得する	2026-12-17T15:04:04.7787199Z ##[endgroup]
+test	ブランチを取得する	2026-12-17T15:04:04.7799258Z ##[group]Setting up auth
+test	ブランチを取得する	2026-12-17T15:04:04.7804148Z Removing SSH command configuration
+test	ブランチを取得する	2026-12-17T15:04:04.7807928Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+test	ブランチを取得する	2026-12-17T15:04:04.7905380Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+test	ブランチを取得する	2026-12-17T15:04:04.8756490Z Removing HTTP extra header
+test	ブランチを取得する	2026-12-17T15:04:04.8774436Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+test	ブランチを取得する	2026-12-17T15:04:04.8820426Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+test	ブランチを取得する	2026-12-17T15:04:04.9429739Z Removing includeIf entries pointing to credentials config files
+test	ブランチを取得する	2026-12-17T15:04:04.9433002Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+test	ブランチを取得する	2026-12-17T15:04:04.9483314Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+test	ブランチを取得する	2026-12-17T15:04:04.9830439Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-d5858905-d4fa-4052-a363-096dd8a17a80.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+test	ブランチを取得する	2026-12-17T15:04:04.9920937Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/alias-inject/alias-inject/.git.path /home/runner/work/_temp/git-credentials-d5858905-d4fa-4052-a363-096dd8a17a80.config
+test	ブランチを取得する	2026-12-17T15:04:04.9965174Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/alias-inject/alias-inject/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-d5858905-d4fa-4052-a363-096dd8a17a80.config
+test	ブランチを取得する	2026-12-17T15:04:05.0010840Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-d5858905-d4fa-4052-a363-096dd8a17a80.config
+test	ブランチを取得する	2026-12-17T15:04:05.0051384Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-d5858905-d4fa-4052-a363-096dd8a17a80.config
+test	ブランチを取得する	2026-12-17T15:04:05.0093717Z ##[endgroup]
+test	ブランチを取得する	2026-12-17T15:04:05.0097454Z ##[group]Fetching the repository
+test	ブランチを取得する	2026-12-17T15:04:05.0106050Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +7d7d4337f6967bfde20ecf8fc2783df468779b1a:refs/remotes/origin/bug/hooks/mcp-tool-names-and-submit-word-count
+test	ブランチを取得する	2026-12-17T15:04:05.9686335Z From https://github.com/shuhei1101/alias-inject
+test	ブランチを取得する	2026-12-17T15:04:05.9700485Z  * [new ref]         7d7d4337f6967bfde20ecf8fc2783df468779b1a -> origin/bug/hooks/mcp-tool-names-and-submit-word-count
+test	ブランチを取得する	2026-12-17T15:04:05.9703404Z [command]/usr/bin/git branch --list --remote origin/bug/hooks/mcp-tool-names-and-submit-word-count
+test	ブランチを取得する	2026-12-17T15:04:05.9739458Z   origin/bug/hooks/mcp-tool-names-and-submit-word-count
+test	ブランチを取得する	2026-12-17T15:04:05.9748092Z [command]/usr/bin/git rev-parse refs/remotes/origin/bug/hooks/mcp-tool-names-and-submit-word-count
+test	ブランチを取得する	2026-12-17T15:04:05.9778111Z 7d7d4337f6967bfde20ecf8fc2783df468779b1a
+test	ブランチを取得する	2026-12-17T15:04:05.9782857Z ##[endgroup]
+test	ブランチを取得する	2026-12-17T15:04:05.9784116Z ##[group]Determining the checkout info
+test	ブランチを取得する	2026-12-17T15:04:05.9785784Z ##[endgroup]
+test	ブランチを取得する	2026-12-17T15:04:05.9787953Z [command]/usr/bin/git sparse-checkout disable
+test	ブランチを取得する	2026-12-17T15:04:05.9848004Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+test	ブランチを取得する	2026-12-17T15:04:05.9892599Z ##[group]Checking out the ref
+test	ブランチを取得する	2026-12-17T15:04:05.9898079Z [command]/usr/bin/git checkout --progress --force -B bug/hooks/mcp-tool-names-and-submit-word-count refs/remotes/origin/bug/hooks/mcp-tool-names-and-submit-word-count
+test	ブランチを取得する	2026-12-17T15:04:06.0923150Z Switched to a new branch 'bug/hooks/mcp-tool-names-and-submit-word-count'
+test	ブランチを取得する	2026-12-17T15:04:06.0946521Z branch 'bug/hooks/mcp-tool-names-and-submit-word-count' set up to track 'origin/bug/hooks/mcp-tool-names-and-submit-word-count'.
+test	ブランチを取得する	2026-12-17T15:04:06.0973662Z ##[endgroup]
+test	ブランチを取得する	2026-12-17T15:04:06.1040329Z [command]/usr/bin/git log -1 --format=%H
+test	ブランチを取得する	2026-12-17T15:04:06.1080239Z 7d7d4337f6967bfde20ecf8fc2783df468779b1a
+test	Node を入れる	﻿2026-12-17T15:04:06.1417098Z ##[group]Run actions/setup-node@v7
+test	Node を入れる	2026-12-17T15:04:06.1417503Z with:
+test	Node を入れる	2026-12-17T15:04:06.1417758Z   node-version: 24
+test	Node を入れる	2026-12-17T15:04:06.1418028Z   check-latest: false
+test	Node を入れる	2026-12-17T15:04:06.1418299Z   allow-alpha: false
+test	Node を入れる	2026-12-17T15:04:06.1420610Z   token: ***
+test	Node を入れる	2026-12-17T15:04:06.1420894Z   package-manager-cache: true
+test	Node を入れる	2026-12-17T15:04:06.1421222Z ##[endgroup]
+test	Node を入れる	2026-12-17T15:04:06.3073826Z Found in cache @ /opt/hostedtoolcache/node/24.22.3/x64
+test	Node を入れる	2026-12-17T15:04:06.4739238Z ##[group]Environment details
+test	Node を入れる	2026-12-17T15:04:07.0097656Z node: v24.22.3
+test	Node を入れる	2026-12-17T15:04:07.0098888Z npm: 11.19.1
+test	Node を入れる	2026-12-17T15:04:07.0099683Z yarn: 1.22.22
+test	Node を入れる	2026-12-17T15:04:07.0101009Z ##[endgroup]
+test	Claude Code を入れる	﻿2026-12-17T15:04:07.0270689Z ##[group]Run npm install -g @anthropic-ai/claude-code@2.1.347
+test	Claude Code を入れる	2026-12-17T15:04:07.0271253Z ^[[36;1mnpm install -g @anthropic-ai/claude-code@2.1.347^[[0m
+test	Claude Code を入れる	2026-12-17T15:04:07.0320657Z shell: /usr/bin/bash -e {0}
+test	Claude Code を入れる	2026-12-17T15:04:07.0320974Z ##[endgroup]
+test	Claude Code を入れる	2026-12-17T15:04:12.4875375Z 
+test	Claude Code を入れる	2026-12-17T15:04:12.4886481Z added 2 packages in 5s
+test	Claude Code を入れる	2026-12-17T15:04:12.4891805Z npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
+test	Claude Code を入れる	2026-12-17T15:04:12.4893467Z npm warn install-scripts   @anthropic-ai/claude-code@2.1.347 (postinstall: node install.cjs)
+test	Claude Code を入れる	2026-12-17T15:04:12.4894855Z npm warn install-scripts
+test	Claude Code を入れる	2026-12-17T15:04:12.4897321Z npm warn install-scripts Run `npm install -g --allow-scripts=@anthropic-ai/claude-code` to allow these scripts once, or `npm config set allow-scripts=@anthropic-ai/claude-code --location=user` to allow them for all global installs.
+test	テストの全件を回す	﻿2026-12-17T15:04:12.5471390Z ##[group]Run claude plugin test . 2>&1 | tee test.log
+test	テストの全件を回す	2026-12-17T15:04:12.5471854Z ^[[36;1mclaude plugin test . 2>&1 | tee test.log^[[0m
+test	テストの全件を回す	2026-12-17T15:04:12.5507172Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+test	テストの全件を回す	2026-12-17T15:04:12.5507558Z ##[endgroup]
+test	テストの全件を回す	2026-12-17T15:04:12.6406201Z Testing the mod in /home/runner/work/alias-inject/alias-inject
+test	テストの全件を回す	2026-12-17T15:04:18.5965747Z 
+test	テストの全件を回す	2026-12-17T15:04:18.5996072Z tests/integration/hooks/prompt-submit.test.ts:
+test	テストの全件を回す	2026-12-17T15:04:18.6015388Z (pass) test_normal [210.06ms]
+test	テストの全件を回す	2026-12-17T15:04:18.6066063Z (pass) test_normal_when_over_item_limit [164.09ms]
+test	テストの全件を回す	2026-12-17T15:04:18.6085882Z (pass) test_normal_when_over_char_limit [159.88ms]
+test	テストの全件を回す	2026-12-17T15:04:18.6115864Z (pass) test_normal_when_origin_excluded [130.71ms]
+test	テストの全件を回す	2026-12-17T15:04:18.6125633Z (pass) test_normal_when_task_notification [146.16ms]
+test	テストの全件を回す	2026-12-17T15:04:18.6142174Z (pass) test_normal_when_slash_command [133.58ms]
+test	テストの全件を回す	2026-12-17T15:04:18.6165431Z (pass) test_normal_when_config_path_missing [103.81ms]
+test	テストの全件を回す	2026-12-17T15:04:18.6185386Z (pass) test_normal_when_project_matched [134.50ms]
+test	テストの全件を回す	2026-12-17T15:04:18.6186307Z (pass) test_normal_when_files_changed [132.37ms]
+test	テストの全件を回す	2026-12-17T15:04:18.6205736Z (pass) test_normal_when_same_id_across_repositories [136.83ms]
+test	テストの全件を回す	2026-12-17T15:04:18.6225355Z (pass) test_normal_when_disabled [126.67ms]
+test	テストの全件を回す	2026-12-17T15:04:18.6226202Z (pass) test_normal_when_repository_config_changed [133.91ms]
+test	テストの全件を回す	2026-12-17T15:04:18.6243875Z (pass) test_normal_when_added_types [137.35ms]
+test	テストの全件を回す	2026-12-17T15:04:18.6295693Z (pass) test_error_when_config_unreadable [117.33ms]
+test	テストの全件を回す	2026-12-17T15:04:18.6297861Z (pass) test_error_when_repository_unreadable [132.63ms]
+test	テストの全件を回す	2026-12-17T15:04:18.6335626Z (pass) test_error_when_alias_invalid [132.60ms]
+test	テストの全件を回す	2026-12-17T15:04:18.6336699Z (pass) test_error_when_yaml_malformed [132.51ms]
+test	テストの全件を回す	2026-12-17T15:04:18.6343998Z (pass) test_error_when_env_without_endpoint [130.79ms]
+test	テストの全件を回す	2026-12-17T15:04:18.6375454Z (pass) test_error_when_legacy_aliases [129.36ms]
+test	テストの全件を回す	2026-12-17T15:04:18.6376587Z (pass) test_error_when_required_value_missing [125.80ms]
+test	テストの全件を回す	2026-12-17T15:04:18.6395477Z (pass) test_normal_when_records_body_file [110.50ms]
+test	テストの全件を回す	2026-12-17T15:04:18.6415403Z (pass) test_normal_when_inject_condition [153.41ms]
+test	テストの全件を回す	2026-12-17T15:04:18.6435479Z (pass) test_normal_when_term_avoid [131.54ms]
+test	テストの全件を回す	2026-12-17T15:04:18.6437245Z (pass) test_normal_when_common_words [120.34ms]
+test	テストの全件を回す	2026-12-17T15:04:18.6455714Z (pass) test_normal_when_common_words_disabled [138.49ms]
+test	テストの全件を回す	2026-12-17T15:04:18.6465448Z (pass) test_error_when_inject_condition_invalid [125.52ms]
+test	テストの全件を回す	2026-12-17T15:04:18.6485455Z (pass) test_normal_when_cwd_scoped [135.91ms]
+test	テストの全件を回す	2026-12-17T15:04:18.6495397Z (pass) test_error_when_cwd_scope_invalid [135.57ms]
+test	テストの全件を回す	2026-12-17T15:04:18.6515583Z (pass) test_normal_when_default_config_path [145.70ms]
+test	テストの全件を回す	2026-12-17T15:04:18.6534064Z (pass) test_normal_when_xdg_config_home_empty [125.61ms]
+test	テストの全件を回す	2026-12-17T15:04:18.6545408Z (pass) test_normal_when_config_from_shell_env [117.37ms]
+test	テストの全件を回す	2026-12-17T15:04:18.6555586Z (pass) test_normal_when_settings_env_preferred [122.62ms]
+test	テストの全件を回す	2026-12-17T15:04:18.6575440Z (pass) test_normal_when_display_off [121.16ms]
+test	テストの全件を回す	2026-12-17T15:04:18.6595304Z (pass) test_error_when_display_fails [132.56ms]
+test	テストの全件を回す	2026-12-17T15:04:18.6599048Z (pass) test_normal_when_source_scoped [150.11ms]
+test	テストの全件を回す	2026-12-17T15:04:18.6615445Z (pass) test_normal_when_same_name_documents [165.80ms]
+test	テストの全件を回す	2026-12-17T15:04:18.6635518Z (pass) test_normal_when_default_source_settings [127.44ms]
+test	テストの全件を回す	2026-12-17T15:04:18.6655500Z (pass) test_normal_when_source_settings_changed [187.49ms]
+test	テストの全件を回す	2026-12-17T15:04:18.6675620Z (pass) test_error_when_source_settings_unreadable [360.53ms]
+test	テストの全件を回す	2026-12-17T15:04:18.6684935Z 
+test	テストの全件を回す	2026-12-17T15:04:18.6695416Z tests/integration/hooks/session-compact.test.ts:
+test	テストの全件を回す	2026-12-17T15:04:18.6705477Z (pass) test_normal [186.30ms]
+test	テストの全件を回す	2026-12-17T15:04:18.6725510Z (pass) test_normal_when_not_compacted [144.62ms]
+test	テストの全件を回す	2026-12-17T15:04:18.6742425Z (pass) test_normal_when_subagent_compacted [167.33ms]
+test	テストの全件を回す	2026-12-17T15:04:18.6765027Z 
+test	テストの全件を回す	2026-12-17T15:04:18.6765649Z tests/integration/hooks/session-end.test.ts:
+test	テストの全件を回す	2026-12-17T15:04:18.6785244Z (pass) test_normal [174.50ms]
+test	テストの全件を回す	2026-12-17T15:04:18.6805531Z (pass) test_normal_when_not_clear [166.41ms]
+test	テストの全件を回す	2026-12-17T15:04:18.6814951Z 
+test	テストの全件を回す	2026-12-17T15:04:18.6825478Z tests/integration/hooks/tool-call.test.ts:
+test	テストの全件を回す	2026-12-17T15:04:18.6843582Z (pass) 参照した本文への変数参照の値の追加 > test_normal [140.10ms]
+test	テストの全件を回す	2026-12-17T15:04:18.6866427Z (pass) 参照した本文への変数参照の値の追加 > test_normal_when_unset [116.75ms]
+test	テストの全件を回す	2026-12-17T15:04:18.6885476Z (pass) 参照した本文への変数参照の値の追加 > test_normal_when_no_reference [94.80ms]
+test	テストの全件を回す	2026-12-17T15:04:18.6902005Z (pass) 参照した本文への変数参照の値の追加 > test_normal_when_error_result [133.01ms]
+test	テストの全件を回す	2026-12-17T15:04:18.6905631Z (pass) 参照した本文への変数参照の値の追加 > test_normal_when_over_reference_limit [100.77ms]
+test	テストの全件を回す	2026-12-17T15:04:18.6925766Z (pass) 参照した本文への変数参照の値の追加 > test_normal_when_over_value_limit [109.71ms]
+test	テストの全件を回す	2026-12-17T15:04:18.6944244Z (pass) 参照した本文への変数参照の値の追加 > test_error_when_nonzero_exit [109.15ms]
+test	テストの全件を回す	2026-12-17T15:04:18.6972551Z (pass) 参照した本文への変数参照の値の追加 > test_error_when_process_failed [95.02ms]
+test	テストの全件を回す	2026-12-17T15:04:18.6989843Z (pass) ツールの結果への引用の文脈の追加 > test_normal [157.27ms]
+test	テストの全件を回す	2026-12-17T15:04:18.6991191Z (pass) ツールの結果への引用の文脈の追加 > test_normal_when_tool_excluded [128.71ms]
+test	テストの全件を回す	2026-12-17T15:04:18.7015787Z (pass) ツールの結果への引用の文脈の追加 > test_normal_when_reading_own_document [141.86ms]
+test	テストの全件を回す	2026-12-17T15:04:18.7035694Z (pass) ツールの結果への引用の文脈の追加 > test_normal_when_over_limit [137.89ms]
+test	テストの全件を回す	2026-12-17T15:04:18.7036684Z (pass) ツールの結果への引用の文脈の追加 > test_normal_when_in_subagent [142.24ms]
+test	テストの全件を回す	2026-12-17T15:04:18.7085785Z (pass) ツールの結果への引用の文脈の追加 > test_normal_when_not_matched_result [124.99ms]
+test	テストの全件を回す	2026-12-17T15:04:18.7086896Z (pass) ツールの結果への引用の文脈の追加 > test_normal_when_written_content [145.96ms]
+test	テストの全件を回す	2026-12-17T15:04:18.7087922Z (pass) ツールの結果への引用の文脈の追加 > test_normal_when_variable_reference_added [134.50ms]
+test	テストの全件を回す	2026-12-17T15:04:18.7088991Z (pass) ツールの結果への引用の文脈の追加 > test_normal_when_record_conflicted [153.39ms]
+test	テストの全件を回す	2026-12-17T15:04:18.7089939Z (pass) ツールの結果への引用の文脈の追加 > test_error_when_config_unreadable [112.20ms]
+test	テストの全件を回す	2026-12-17T15:04:18.7090946Z (pass) ツールの結果への引用の文脈の追加 > test_error_when_record_conflicts_exhausted [136.56ms]
+test	テストの全件を回す	2026-12-17T15:04:18.7091987Z (pass) ツールの結果への引用の文脈の追加 > test_error_when_unexpected_exception [110.41ms]
+test	テストの全件を回す	2026-12-17T15:04:18.7092949Z (pass) ツールの結果への引用の文脈の追加 > test_normal_when_inject_condition [141.99ms]
+test	テストの全件を回す	2026-12-17T15:04:18.7093845Z (pass) ツールの結果への引用の文脈の追加 > test_normal_when_cwd_scoped [129.55ms]
+test	テストの全件を回す	2026-12-17T15:04:18.7094892Z (pass) ツールの結果への引用の文脈の追加 > test_normal_when_display_off [110.69ms]
+test	テストの全件を回す	2026-12-17T15:04:18.7095810Z (pass) ツールの結果への引用の文脈の追加 > test_error_when_display_fails [158.58ms]
+test	テストの全件を回す	2026-12-17T15:04:18.7096700Z (pass) ツールの結果への引用の文脈の追加 > test_normal_when_source_scoped [141.09ms]
+test	テストの全件を回す	2026-12-17T15:04:18.7097768Z (pass) ツールの結果への引用の文脈の追加 > test_normal_when_yaml_changed_after_submit [121.43ms]
+test	テストの全件を回す	2026-12-17T15:04:20.0063182Z 
+test	テストの全件を回す	2026-12-17T15:04:20.0075904Z tests/integration/hooks/turn-step.test.ts:
+test	テストの全件を回す	2026-12-17T15:04:20.0136628Z (pass) 応答の文への引用の文脈の追加 > test_normal [179.18ms]
+test	テストの全件を回す	2026-12-17T15:04:20.0138118Z (pass) 応答の文への引用の文脈の追加 > test_normal_when_only_recorded_terms [235.57ms]
+test	テストの全件を回す	2026-12-17T15:04:20.0175382Z (pass) 応答の文への引用の文脈の追加 > test_normal_when_in_subagent [211.60ms]
+test	テストの全件を回す	2026-12-17T15:04:20.0207166Z (pass) 応答の文への引用の文脈の追加 > test_normal_when_no_answer [179.52ms]
+test	テストの全件を回す	2026-12-17T15:04:20.0220670Z (pass) 応答の文への引用の文脈の追加 > test_error_when_config_unreadable [137.47ms]
+test	テストの全件を回す	2026-12-17T15:04:20.0237447Z (pass) 応答の文への引用の文脈の追加 > test_error_when_append_denied [295.59ms]
+test	テストの全件を回す	2026-12-17T15:04:20.0254453Z (pass) 応答の文への引用の文脈の追加 > test_error_when_unexpected [282.32ms]
+test	テストの全件を回す	2026-12-17T15:04:20.0275526Z (pass) 応答の文への引用の文脈の追加 > test_normal_when_display_off [218.40ms]
+test	テストの全件を回す	2026-12-17T15:04:20.0295500Z (pass) 応答の文への引用の文脈の追加 > test_error_when_display_fails [142.90ms]
+test	テストの全件を回す	2026-12-17T15:04:20.0296767Z (pass) 応答の文への引用の文脈の追加 > test_normal_when_source_scoped [133.83ms]
+test	テストの全件を回す	2026-12-17T15:04:20.0315727Z (pass) 応答の文への引用の文脈の追加 > test_normal_when_yaml_changed_after_submit [272.98ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8005256Z 
+test	テストの全件を回す	2026-12-17T15:04:25.8020022Z tests/unit/hooks/handlers.test.ts:
+test	テストの全件を回す	2026-12-17T15:04:25.8055743Z (pass) test_handle_prompt_submit_when_disabled [303.68ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8057402Z (pass) test_handle_prompt_submit_when_context_given [308.90ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8075789Z (pass) test_handle_prompt_submit_when_settings_warned [169.22ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8095578Z (pass) test_handle_prompt_submit_when_inject_condition [198.40ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8115469Z (pass) test_handle_prompt_submit_when_cwd_scoped [129.44ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8116643Z (pass) test_handle_prompt_submit_when_source_scoped [142.44ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8135632Z (pass) test_handle_prompt_submit_when_source_settings_unreadable [135.51ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8155558Z (pass) test_handle_prompt_submit_when_same_name_documents [140.49ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8175423Z (pass) test_handle_session_compact [146.20ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8176605Z (pass) test_handle_session_compact_when_not_compacted [134.16ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8195640Z (pass) test_handle_session_compact_when_subagent [202.46ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8215712Z (pass) test_handle_prompt_submit_when_alias_paths_match_config [142.96ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8235586Z (pass) test_handle_session_end_when_clear [178.42ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8236692Z (pass) test_handle_session_end_clears_load [119.16ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8255710Z (pass) test_handle_tool_call_when_context_given [115.81ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8275753Z (pass) test_handle_tool_call_when_skipped [126.46ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8295681Z (pass) test_handle_tool_call_when_quote_added [130.82ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8305548Z (pass) test_handle_tool_call_when_tool_excluded [95.76ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8315661Z (pass) test_handle_tool_call_when_inject_condition [231.27ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8316686Z (pass) test_handle_tool_call_when_in_subagent [176.54ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8317736Z (pass) test_handle_tool_call_when_process_failed [96.13ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8318801Z (pass) test_handle_tool_call_when_record_conflicts_exhausted [128.01ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8319844Z (pass) test_handle_tool_call_when_written_content [156.76ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8320860Z (pass) test_handle_tool_call_when_writing_tool_has_reference [200.20ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8321891Z (pass) test_handle_tool_call_uses_submit_load [274.21ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8322795Z (pass) test_handle_tool_call_when_not_submitted [109.39ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8323790Z (pass) test_handle_tool_call_when_submit_config_unreadable [148.86ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8324853Z (pass) test_handle_turn_step [142.84ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8325739Z (pass) test_handle_turn_step_when_in_subagent [174.12ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8326625Z (pass) test_handle_turn_step_uses_submit_load [280.67ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8327491Z (pass) test_handle_turn_step_when_skipped [230.65ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8328364Z (pass) test_handle_turn_step_when_append_denied [225.02ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8329248Z (pass) test_handle_prompt_submit_shows_added [183.78ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8330207Z (pass) test_handle_prompt_submit_when_show_added_off [242.36ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8331124Z (pass) test_handle_tool_call_shows_added [217.65ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8331949Z (pass) test_handle_turn_step_shows_added [165.73ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8333212Z (pass) test_handle_turn_step_when_show_added_off [198.39ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8334063Z (pass) test_show_added_when_log_fails [193.45ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8334945Z 
+test	テストの全件を回す	2026-12-17T15:04:25.8335376Z tests/unit/hooks/lib/alias-types.test.ts:
+test	テストの全件を回す	2026-12-17T15:04:25.8336105Z (pass) test_is_alias_type [6.20ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8336536Z 
+test	テストの全件を回す	2026-12-17T15:04:25.8336914Z tests/unit/hooks/lib/alias.test.ts:
+test	テストの全件を回す	2026-12-17T15:04:25.8337586Z (pass) test_parse_aliases [12.91ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8338316Z (pass) test_parse_aliases_when_disabled [0.94ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8339153Z (pass) test_parse_aliases_when_alias_type_only [3.78ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8339977Z (pass) test_parse_aliases_when_invalid [6.68ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8340986Z (pass) test_dedupe_aliases [3.24ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8341670Z (pass) test_resolve_metadata [3.33ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8342416Z (pass) test_resolve_metadata_when_nested [0.88ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8343143Z (pass) test_missing_keys [3.07ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8343840Z (pass) test_missing_keys_when_env [0.96ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8344583Z (pass) test_parse_aliases_when_scope [3.75ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8345449Z (pass) test_filter_by_scope [3.14ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8345894Z 
+test	テストの全件を回す	2026-12-17T15:04:25.8346287Z tests/unit/hooks/lib/condition.test.ts:
+test	テストの全件を回す	2026-12-17T15:04:25.8346994Z (pass) test_parse_condition [13.38ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8347734Z (pass) test_parse_condition_when_invalid [9.38ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8348475Z (pass) test_evaluate_condition [3.23ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8349236Z (pass) test_evaluate_condition_when_bundle [0.88ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8350007Z (pass) test_filter_by_condition [3.00ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8350463Z 
+test	テストの全件を回す	2026-12-17T15:04:25.8350852Z tests/unit/hooks/lib/config.test.ts:
+test	テストの全件を回す	2026-12-17T15:04:25.8351566Z (pass) test_read_config_path [7.63ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8352320Z (pass) test_read_config_path_when_missing [4.10ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8353144Z (pass) test_read_config_path_when_shell_env [2.74ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8354039Z (pass) test_read_config_path_when_settings_preferred [0.68ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8355102Z (pass) test_read_config_path_when_default_path [3.28ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8356084Z (pass) test_read_config_path_when_explicit_file_missing [0.67ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8357159Z (pass) test_read_config_path_when_other_location [0.79ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8357937Z (pass) test_parse_config [12.33ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8358676Z (pass) test_parse_config_when_keys_omitted [5.60ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8359500Z (pass) test_parse_config_when_alias_invalid [3.85ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8360326Z (pass) test_parse_config_when_origins_empty [1.39ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8361140Z (pass) test_parse_config_when_limit_invalid [3.87ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8362037Z (pass) test_parse_config_when_project_without_match [4.15ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8363022Z (pass) test_parse_config_when_projects_not_array [0.84ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8363914Z (pass) test_parse_config_when_project_disabled [0.82ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8364884Z (pass) test_parse_config_when_not_mapping [0.99ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8365749Z (pass) test_match_project_when_absolute [0.71ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8366545Z (pass) test_match_project_when_name [0.59ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8367260Z (pass) test_resolve_settings [2.48ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8368054Z (pass) test_resolve_settings_when_relative_paths [1.40ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8369156Z (pass) test_resolve_settings_when_duplicated [1.86ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8373874Z (pass) test_resolve_settings_when_cwd_scope [1.42ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8375066Z (pass) test_resolve_settings_when_project_overrides [1.51ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8376214Z (pass) test_is_origin_allowed [0.93ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8378344Z (pass) test_is_origin_allowed_when_origins_null [0.71ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8379264Z (pass) test_parse_config_show_added [0.82ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8395645Z (pass) test_resolve_settings_when_project_show_added [0.69ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8425446Z (pass) test_resolve_settings_when_common_words [1.61ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8435453Z (pass) test_parse_scope_when_invalid [2.26ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8445525Z (pass) test_parse_scope_without_defaults [2.07ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8465132Z 
+test	テストの全件を回す	2026-12-17T15:04:25.8483353Z tests/unit/hooks/lib/context.test.ts:
+test	テストの全件を回す	2026-12-17T15:04:25.8505355Z (pass) test_entry_key [7.15ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8535474Z (pass) test_entry_key_when_avoid [2.83ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8545121Z (pass) test_render_context [0.93ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8555751Z (pass) test_render_context_when_same_id_in_repositories [0.94ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8559084Z (pass) test_select_entries [3.89ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8559912Z (pass) test_select_entries_when_over_item_limit [2.87ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8560875Z (pass) test_select_entries_when_over_char_limit [1.07ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8562281Z (pass) test_select_entries_when_nothing_selected [2.94ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8563284Z (pass) test_select_entries_returns_entries [1.17ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8564164Z (pass) test_group_same_name [2.98ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8565308Z (pass) test_group_same_name_when_not_doc [2.57ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8566287Z (pass) test_select_entries_when_same_name_documents [3.02ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8567266Z (pass) test_select_entries_when_same_name_without_own [1.13ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8568256Z (pass) test_select_entries_when_same_name_recorded [0.69ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8569282Z (pass) test_select_entries_when_same_name_over_char_limit [2.96ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8570848Z (pass) test_render_added_line [0.86ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8572392Z (pass) test_render_added_line_when_avoid [2.68ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8572970Z 
+test	テストの全件を回す	2026-12-17T15:04:25.8573399Z tests/unit/hooks/lib/entry.test.ts:
+test	テストの全件を回す	2026-12-17T15:04:25.8574161Z (pass) test_parse_documents_when_file [7.62ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8575411Z (pass) test_parse_documents_when_records [0.85ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8576377Z (pass) test_parse_documents_when_unmatched [3.46ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8577366Z (pass) test_build_entries_when_term [8.41ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8592344Z (pass) test_build_entries_when_metadata_column [3.24ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8593379Z (pass) test_build_entries_when_name_missing [3.74ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8594331Z (pass) test_build_entries_when_required_missing [3.58ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8595588Z (pass) test_build_entries_when_inject_condition [4.29ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8596486Z (pass) test_build_entries_when_command [3.00ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8597365Z (pass) test_build_entries_when_doc_and_url [1.04ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8598271Z (pass) test_build_entries_when_skill_tool_path [3.61ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8599177Z (pass) test_build_entries_when_env_and_avoid [2.46ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8600177Z (pass) test_build_entries_when_term_avoid [6.02ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8601147Z (pass) test_resolve_documents [6.22ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8601910Z (pass) test_assemble_entries [5.19ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8602661Z (pass) test_load_alias_entries [19.01ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8603499Z (pass) test_load_alias_entries_when_unchanged [2.39ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8604428Z (pass) test_load_alias_entries_when_file_changed [2.88ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8605859Z (pass) test_load_alias_entries_when_records [2.57ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8606817Z (pass) test_load_alias_entries_when_yaml_malformed [3.44ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8607732Z (pass) test_load_alias_entries_when_saved [3.04ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8608674Z (pass) test_load_alias_entries_when_saved_and_changed [2.71ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8609636Z (pass) test_load_alias_entries_when_row_changed [2.30ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8610226Z 
+test	テストの全件を回す	2026-12-17T15:04:25.8610664Z tests/unit/hooks/lib/guard.test.ts:
+test	テストの全件を回す	2026-12-17T15:04:25.8611378Z (pass) test_is_record [3.14ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8612071Z (pass) test_is_string_array [0.89ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8612567Z 
+test	テストの全件を回す	2026-12-17T15:04:25.8612989Z tests/unit/hooks/lib/loader.test.ts:
+test	テストの全件を回す	2026-12-17T15:04:25.8613712Z (pass) test_expand_home [6.15ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8614474Z (pass) test_expand_home_when_tilde_only [5.97ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8615540Z (pass) test_expand_home_when_not_tilde [0.80ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8616689Z (pass) test_resolve_path [2.60ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8617476Z (pass) test_resolve_path_when_absolute [0.82ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8618341Z (pass) test_resolve_path_when_dot_segments [0.76ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8619133Z (pass) test_match_segment [3.57ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8619942Z (pass) test_match_segment_when_multiple_stars [4.84ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8620745Z (pass) test_expand_files [4.38ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8621522Z (pass) test_expand_files_when_double_star [3.81ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8622502Z (pass) test_expand_files_when_no_star [3.57ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8623320Z (pass) test_expand_files_when_dir_missing [3.15ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8624134Z (pass) test_expand_files_when_symlink [3.79ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8625382Z (pass) test_expand_files_when_folder_changed [1.24ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8626264Z (pass) test_expand_files_when_folder_removed [3.09ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8627062Z (pass) test_create_keyed_cache [0.72ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8627775Z (pass) test_map_with_limit [3.96ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8628486Z (pass) test_read_cached [3.56ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8629246Z (pass) test_read_cached_when_mtime_changed [1.13ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8630040Z (pass) test_read_cached_per_cache [3.29ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8630767Z (pass) test_parse_yaml [12.75ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8631473Z (pass) test_parse_yaml_when_empty [3.42ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8632250Z (pass) test_parse_yaml_when_malformed [5.87ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8633042Z (pass) test_parse_yaml_when_proto_key [1.03ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8633784Z (pass) test_parent_dir [2.85ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8634543Z (pass) test_match_path_glob_when_descendants [0.99ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8635629Z (pass) test_match_path_glob_when_folder_only [2.83ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8636472Z (pass) test_match_path_glob_when_stars [0.99ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8637235Z (pass) test_expand_patterns [10.92ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8638042Z (pass) test_expand_patterns_when_base_missing [6.01ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8638941Z (pass) test_expand_patterns_when_find_failed [10.24ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8639813Z (pass) test_expand_patterns_when_symlink [4.91ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8640415Z 
+test	テストの全件を回す	2026-12-17T15:04:25.8640799Z tests/unit/hooks/lib/match.test.ts:
+test	テストの全件を回す	2026-12-17T15:04:25.8641463Z (pass) test_normalize [2.82ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8642092Z (pass) test_find_hits [2.24ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8642797Z (pass) test_find_hits_when_same_position [0.75ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8643579Z (pass) test_find_hits_when_excluded [0.83ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8644318Z (pass) test_find_hits_when_counted [0.77ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8645317Z (pass) test_find_hits_when_no_match [0.67ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8646091Z (pass) test_find_hits_when_overlapping [1.10ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8646952Z (pass) test_find_hits_when_entries_replaced [1.11ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8647706Z (pass) test_sort_by_count [0.83ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8648140Z 
+test	テストの全件を回す	2026-12-17T15:04:25.8648511Z tests/unit/hooks/lib/record.test.ts:
+test	テストの全件を回す	2026-12-17T15:04:25.8649183Z (pass) test_record_id_of [2.69ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8649924Z (pass) test_read_recorded_when_never_written [1.38ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8650679Z (pass) test_add_recorded [2.23ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8651447Z (pass) test_add_recorded_when_nothing_selected [0.81ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8652282Z (pass) test_add_recorded_when_conflicted [1.11ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8653154Z (pass) test_add_recorded_when_conflicts_exhausted [1.11ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8653936Z (pass) test_clear_recorded [1.05ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8654373Z 
+test	テストの全件を回す	2026-12-17T15:04:25.8654927Z tests/unit/hooks/lib/repository.test.ts:
+test	テストの全件を回す	2026-12-17T15:04:25.8655718Z (pass) test_parse_repository [23.24ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8656561Z (pass) test_parse_repository_when_documents_missing [4.00ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8657476Z (pass) test_parse_repository_when_alias_invalid [7.84ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8658343Z (pass) test_parse_repository_when_malformed [4.96ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8659133Z (pass) test_load_repository_aliases [7.97ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8659961Z (pass) test_load_repository_aliases_when_missing [3.32ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8661264Z (pass) test_parse_repository_when_cwd_scope [4.17ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8661801Z 
+test	テストの全件を回す	2026-12-17T15:04:25.8662176Z tests/unit/hooks/lib/saved.test.ts:
+test	テストの全件を回す	2026-12-17T15:04:25.8662939Z (pass) test_saved_row_path [7.43ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8663617Z (pass) test_plugin_data_dir [1.80ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8664384Z (pass) test_plugin_data_dir_when_unavailable [1.76ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8665320Z (pass) test_read_saved_row [6.56ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8666052Z (pass) test_read_saved_row_when_mismatch [1.69ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8666849Z (pass) test_read_saved_row_when_broken [0.85ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8667572Z (pass) test_write_saved_row [3.26ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8668295Z (pass) test_write_saved_row_when_failed [0.86ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8669006Z 
+test	テストの全件を回す	2026-12-17T15:04:25.8669382Z tests/unit/hooks/lib/schema.test.ts:
+test	テストの全件を回す	2026-12-17T15:04:25.8670079Z (pass) test_load_alias_schema [4.29ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8670751Z (pass) test_check_keywords [1.67ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8671509Z (pass) test_check_keywords_when_unsupported [2.21ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8672267Z (pass) test_validate_schema [3.65ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8673059Z (pass) test_validate_schema_when_required_missing [1.20ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8673953Z (pass) test_validate_schema_when_type_mismatch [1.81ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8675011Z (pass) test_validate_schema_when_additional_property [1.02ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8675949Z (pass) test_validate_schema_when_scope [2.09ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8676897Z (pass) test_validate_schema_when_if_not_matched [0.76ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8677804Z (pass) test_validate_schema_when_any_of_not_matched [1.13ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8678667Z (pass) test_validate_schema_when_minimum [0.82ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8679427Z (pass) test_load_settings_schema [1.91ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8680121Z (pass) test_filter_items [1.58ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8680835Z (pass) test_filter_items_when_precheck [1.10ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8681626Z (pass) test_filter_items_when_scalar [1.06ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8682874Z (pass) test_filter_items_without_skip_disabled [0.87ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8683448Z 
+test	テストの全件を回す	2026-12-17T15:04:25.8683847Z tests/unit/hooks/lib/source.test.ts:
+test	テストの全件を回す	2026-12-17T15:04:25.8684553Z (pass) test_parse_source_settings [18.90ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8685642Z (pass) test_parse_source_settings_when_scope_read_missing [3.45ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8686627Z (pass) test_parse_source_settings_when_row_invalid [4.70ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8687506Z (pass) test_parse_source_settings_when_empty [1.06ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8688371Z (pass) test_parse_source_settings_when_invalid [7.29ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8689245Z (pass) test_load_source_settings_when_unchanged [4.86ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8690108Z (pass) test_load_source_settings_when_missing [4.11ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8690889Z (pass) test_filter_by_source [1.07ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8691714Z (pass) test_filter_by_source_when_scope_read_empty [2.70ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8692605Z (pass) test_filter_by_source_when_first_source [0.70ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8693375Z (pass) test_find_git_common_dir [1.15ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8694169Z (pass) test_find_git_common_dir_when_worktree [3.63ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8695232Z (pass) test_find_git_common_dir_when_no_commondir [2.84ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8696123Z (pass) test_find_git_common_dir_when_outside [1.17ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8696888Z (pass) test_find_own_origins [3.39ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8697659Z (pass) test_find_own_origins_when_outside_git [3.14ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8698477Z (pass) test_find_own_origins_when_empty [0.91ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8698973Z 
+test	テストの全件を回す	2026-12-17T15:04:25.8699350Z tests/unit/hooks/lib/tool.test.ts:
+test	テストの全件を回す	2026-12-17T15:04:25.8700079Z (pass) test_collect_argument_strings [7.29ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8700810Z (pass) test_document_path_of [3.13ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8701620Z (pass) test_exclude_reading_documents_when_read [0.76ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8702502Z (pass) test_exclude_reading_documents_when_mcp [0.70ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8703414Z (pass) test_exclude_reading_documents_when_other_tool [2.67ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8704593Z (pass) test_exclude_reading_documents_when_write [0.83ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8705550Z (pass) test_join_argument_text [0.59ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8706347Z (pass) test_join_argument_text_when_no_strings [1.55ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8706874Z 
+test	テストの全件を回す	2026-12-17T15:04:25.8707268Z tests/unit/hooks/lib/variable.test.ts:
+test	テストの全件を回す	2026-12-17T15:04:25.8707989Z (pass) test_find_reference_names [10.82ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8708792Z (pass) test_find_reference_names_when_not_name [0.78ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8709561Z (pass) test_parse_env_output [6.07ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8710271Z (pass) test_format_reference_lines [0.97ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8711104Z (pass) test_format_reference_lines_when_multiline [2.68ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8712046Z (pass) test_format_reference_lines_when_value_too_long [0.97ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8713188Z (pass) test_format_reference_lines_when_too_many [3.30ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8713740Z 
+test	テストの全件を回す	2026-12-17T15:04:25.8714121Z tests/unit/hooks/register.test.ts:
+test	テストの全件を回す	2026-12-17T15:04:25.8714920Z (pass) test_register [200.79ms]
+test	テストの全件を回す	2026-12-17T15:04:25.8715367Z 
+test	テストの全件を回す	2026-12-17T15:04:25.8715665Z  320 pass
+test	テストの全件を回す	2026-12-17T15:04:25.8716105Z  0 fail
+test	テストの全件を回す	2026-12-17T15:04:25.8716656Z Ran 320 tests across 23 files. [13.21s]
+test	ログを成果物に上げる	﻿2026-12-17T15:04:25.8847284Z ##[group]Run actions/upload-artifact@v7
+test	ログを成果物に上げる	2026-12-17T15:04:25.8847781Z with:
+test	ログを成果物に上げる	2026-12-17T15:04:25.8848082Z   name: test-log
+test	ログを成果物に上げる	2026-12-17T15:04:25.8848404Z   path: test.log
+test	ログを成果物に上げる	2026-12-17T15:04:25.8848740Z   if-no-files-found: warn
+test	ログを成果物に上げる	2026-12-17T15:04:25.8849127Z   compression-level: 6
+test	ログを成果物に上げる	2026-12-17T15:04:25.8849478Z   overwrite: false
+test	ログを成果物に上げる	2026-12-17T15:04:25.8849826Z   include-hidden-files: false
+test	ログを成果物に上げる	2026-12-17T15:04:25.8850215Z   archive: true
+test	ログを成果物に上げる	2026-12-17T15:04:25.8850532Z ##[endgroup]
+test	ログを成果物に上げる	2026-12-17T15:04:26.2035727Z With the provided path, there will be 1 file uploaded
+test	ログを成果物に上げる	2026-12-17T15:04:26.2075392Z Artifact name is valid!
+test	ログを成果物に上げる	2026-12-17T15:04:26.2076252Z Root directory input is valid!
+test	ログを成果物に上げる	2026-12-17T15:04:26.5644468Z Uploading artifact: test-log.zip
+test	ログを成果物に上げる	2026-12-17T15:04:26.5682468Z Beginning upload of artifact content to blob storage
+test	ログを成果物に上げる	2026-12-17T15:04:26.8486440Z Uploaded bytes 4084
+test	ログを成果物に上げる	2026-12-17T15:04:26.9093797Z Finished uploading artifact content to blob storage!
+test	ログを成果物に上げる	2026-12-17T15:04:26.9118848Z SHA256 digest of uploaded artifact is 14b8055bf72576dab02fcd821aa93f0aaef76ac74dcfb5020450d61614d01fd5
+test	ログを成果物に上げる	2026-12-17T15:04:26.9136713Z Finalizing artifact upload
+test	ログを成果物に上げる	2026-12-17T15:04:27.4305859Z Artifact test-log successfully finalized. Artifact ID 17128593370
+test	ログを成果物に上げる	2026-12-17T15:04:27.4326442Z Artifact test-log has been successfully uploaded! Final size is 4084 bytes. Artifact ID is 17128593370
+test	ログを成果物に上げる	2026-12-17T15:04:27.4328501Z Artifact download URL: https://github.com/shuhei1101/alias-inject/actions/runs/50083398685/artifacts/17128593370
+test	Post Node を入れる	﻿2026-12-17T15:04:27.4579389Z Post job cleanup.
+test	Post ブランチを取得する	﻿2026-12-17T15:04:27.6777557Z Post job cleanup.
+test	Post ブランチを取得する	2026-12-17T15:04:27.8889609Z [command]/usr/bin/git version
+test	Post ブランチを取得する	2026-12-17T15:04:27.9033294Z git version 2.56.1
+test	Post ブランチを取得する	2026-12-17T15:04:27.9186412Z Temporarily overriding HOME='/home/runner/work/_temp/9bb84325-7c3a-4191-8bf1-b97a11259f20' before making global git config changes
+test	Post ブランチを取得する	2026-12-17T15:04:27.9188143Z Adding repository directory to the temporary git global config as a safe directory
+test	Post ブランチを取得する	2026-12-17T15:04:27.9189619Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/alias-inject/alias-inject
+test	Post ブランチを取得する	2026-12-17T15:04:27.9258311Z Removing SSH command configuration
+test	Post ブランチを取得する	2026-12-17T15:04:27.9285854Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+test	Post ブランチを取得する	2026-12-17T15:04:27.9339439Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+test	Post ブランチを取得する	2026-12-17T15:04:27.9849271Z Removing HTTP extra header
+test	Post ブランチを取得する	2026-12-17T15:04:27.9876875Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+test	Post ブランチを取得する	2026-12-17T15:04:27.9929171Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+test	Post ブランチを取得する	2026-12-17T15:04:28.0592455Z Removing includeIf entries pointing to credentials config files
+test	Post ブランチを取得する	2026-12-17T15:04:28.0608703Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+test	Post ブランチを取得する	2026-12-17T15:04:28.0628695Z includeif.gitdir:/home/runner/work/alias-inject/alias-inject/.git.path
+test	Post ブランチを取得する	2026-12-17T15:04:28.0656143Z includeif.gitdir:/home/runner/work/alias-inject/alias-inject/.git/worktrees/*.path
+test	Post ブランチを取得する	2026-12-17T15:04:28.0672235Z includeif.gitdir:/github/workspace/.git.path
+test	Post ブランチを取得する	2026-12-17T15:04:28.0675379Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+test	Post ブランチを取得する	2026-12-17T15:04:28.0740433Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/alias-inject/alias-inject/.git.path
+test	Post ブランチを取得する	2026-12-17T15:04:28.0760713Z /home/runner/work/_temp/git-credentials-d5858905-d4fa-4052-a363-096dd8a17a80.config
+test	Post ブランチを取得する	2026-12-17T15:04:28.0815909Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/alias-inject/alias-inject/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-d5858905\-d4fa\-4052\-a363\-096dd8a17a80\.config
+test	Post ブランチを取得する	2026-12-17T15:04:28.0884912Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/alias-inject/alias-inject/.git/worktrees/*.path
+test	Post ブランチを取得する	2026-12-17T15:04:28.0889699Z /home/runner/work/_temp/git-credentials-d5858905-d4fa-4052-a363-096dd8a17a80.config
+test	Post ブランチを取得する	2026-12-17T15:04:28.0919997Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/alias-inject/alias-inject/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-d5858905\-d4fa\-4052\-a363\-096dd8a17a80\.config
+test	Post ブランチを取得する	2026-12-17T15:04:28.0923002Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+test	Post ブランチを取得する	2026-12-17T15:04:28.0996158Z /github/runner_temp/git-credentials-d5858905-d4fa-4052-a363-096dd8a17a80.config
+test	Post ブランチを取得する	2026-12-17T15:04:28.1065714Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-d5858905\-d4fa\-4052\-a363\-096dd8a17a80\.config
+test	Post ブランチを取得する	2026-12-17T15:04:28.1155731Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+test	Post ブランチを取得する	2026-12-17T15:04:28.1181619Z /github/runner_temp/git-credentials-d5858905-d4fa-4052-a363-096dd8a17a80.config
+test	Post ブランチを取得する	2026-12-17T15:04:28.1236512Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-d5858905\-d4fa\-4052\-a363\-096dd8a17a80\.config
+test	Post ブランチを取得する	2026-12-17T15:04:28.1366174Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+test	Post ブランチを取得する	2026-12-17T15:04:28.1921839Z Removing credentials config '/home/runner/work/_temp/git-credentials-d5858905-d4fa-4052-a363-096dd8a17a80.config'
+test	Complete job	﻿2026-12-17T15:04:28.2149211Z Cleaning up orphan processes
+exit=0

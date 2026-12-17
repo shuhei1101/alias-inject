@@ -117,28 +117,42 @@ loader = replace_once(
     '  measure.read += measureRead - measureStart\n'
     '  measure.convert += performance.now() - measureRead\n'
     '  measure.files += 1\n'
-    '  measure.chars += measureText.length\n'
-    '  ;(measure.paths ??= []).push(file.path)\n',
+    '  measure.chars += measureText.length\n',
 )
 open(loader_path, 'w', encoding='utf-8').write(loader)
 
-# entry.ts: loadAliasEntries の読み込み（並列の待ちの全体）と単語の組み立ての時間の合計
+# entry.ts: YAML の参照（`$.fs.read`）と解決（パース・文書の解決）の時間の合計と、行のファイルの解決（キャッシュ・行の保存・YAML の参照・保存の書き込み）の待ちと、単語の組み立ての時間の合計
 entry_path = f'{hooks}/lib/entry.ts'
 entry = open(entry_path, encoding='utf-8').read()
 entry = replace_once(
     entry,
-    '  const reads = await mapWithLimit({ items: files, limit: FS_CONCURRENCY, run: (file) => readYaml($, file) })\n',
-    '  const measure = ((globalThis as any).aliasInjectMeasure ??= { read: 0, convert: 0, files: 0, chars: 0 })\n'
-    '  const measureStart = performance.now()\n'
-    '  const reads = await mapWithLimit({ items: files, limit: FS_CONCURRENCY, run: (file) => readYaml($, file) })\n'
-    '  measure.wait = (measure.wait ?? 0) + performance.now() - measureStart\n',
+    '    return { ok: true, saved: resolveFile(await $.fs.read(file.path), file, alias) }\n',
+    '    const measure = ((globalThis as any).aliasInjectMeasure ??= { read: 0, convert: 0, files: 0, chars: 0 })\n'
+    '    const measureStart = performance.now()\n'
+    '    const measureText = await $.fs.read(file.path)\n'
+    '    const measureRead = performance.now()\n'
+    '    const measureSaved = resolveFile(measureText, file, alias)\n'
+    '    measure.read += measureRead - measureStart\n'
+    '    measure.convert += performance.now() - measureRead\n'
+    '    measure.files += 1\n'
+    '    measure.chars += measureText.length\n'
+    '    ;(measure.paths ??= []).push(file.path)\n'
+    '    return { ok: true, saved: measureSaved }\n',
 )
 entry = replace_once(
     entry,
-    '  const built = buildEntries(documents, alias, aliasIndex)\n',
-    '  const measureBuild = performance.now()\n'
-    '  const built = buildEntries(documents, alias, aliasIndex)\n'
-    '  measure.build = (measure.build ?? 0) + performance.now() - measureBuild\n',
+    '  const { resolved, readFailures } = await resolveRowFiles($, { alias, key, row, files })\n',
+    '  const measure = ((globalThis as any).aliasInjectMeasure ??= { read: 0, convert: 0, files: 0, chars: 0 })\n'
+    '  const measureStart = performance.now()\n'
+    '  const { resolved, readFailures } = await resolveRowFiles($, { alias, key, row, files })\n'
+    '  measure.wait = (measure.wait ?? 0) + performance.now() - measureStart\n'
+    '  const measureBuild = performance.now()\n',
+)
+entry = replace_once(
+    entry,
+    '  const loaded = { entries, failures }\n',
+    '  measure.build = (measure.build ?? 0) + performance.now() - measureBuild\n'
+    '  const loaded = { entries, failures }\n',
 )
 open(entry_path, 'w', encoding='utf-8').write(entry)
 
