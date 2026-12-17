@@ -361,12 +361,12 @@ test('test_assemble_entries', () => {
     alias,
   )
   const b = resolveDocuments([fileDocument({ id: 'term-b', name: 'Term-B', description: '説明 B' }, '/d/b.yaml')], alias)
-  const files = JSON.parse(
-    JSON.stringify([
-      { path: '/d/a.yaml', documents: a.documents },
-      { path: '/d/b.yaml', documents: b.documents },
-    ]),
-  ) as Parameters<typeof assembleEntries>[0]
+  const files = [
+    { path: '/d/a.yaml', documents: a.documents },
+    { path: '/d/b.yaml', documents: b.documents },
+  ]
+  // 保存を通した値と同じであることを確認してから組み立てる
+  expect(JSON.parse(JSON.stringify(files))).toEqual(files)
 
   // 実行
   const entries = assembleEntries(files, alias, 0)
@@ -544,8 +544,8 @@ test('test_load_alias_entries_when_saved_and_changed', async () => {
   expect(termReads(fs)).toEqual(['/d/term/term-a.yaml', '/d/term/term-b.yaml', '/d/term/term-a.yaml'])
   expect(second.entries.map((entry) => entry.word)).toEqual(['Term-A2', 'Term-B'])
   expect(writes.length).toBe(2)
-  const saved = JSON.parse(fs.read(savedRowPath('/data', `${ORIGIN}\u0000terms`))) as { files: Record<string, { mtimeMs: number }> }
-  expect(saved.files['/d/term/term-a.yaml']?.mtimeMs).toBe(fs.mtime('/d/term/term-a.yaml'))
+  const saved: unknown = JSON.parse(fs.read(savedRowPath('/data', `${ORIGIN}\u0000terms`)))
+  expect(saved).toMatchObject({ files: { '/d/term/term-a.yaml': { mtimeMs: fs.mtime('/d/term/term-a.yaml') } } })
 })
 
 // 行の値が保存と違うときは保存を使用せず、全ての YAML を参照する（正常系）

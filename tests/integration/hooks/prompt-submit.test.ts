@@ -1,5 +1,5 @@
 import { expect, test } from 'claude-code/testing'
-import { installWorld, submit, userSettingsWithConfig } from '../../unit/hooks/support/engine'
+import { PLUGIN_DATA, installWorld, submit, userSettingsWithConfig } from '../../unit/hooks/support/engine'
 import { MemoryFs } from '../../unit/hooks/support/memory-fs'
 import {
   CONFIG_DIR,
@@ -298,7 +298,8 @@ test('test_normal_when_repository_config_changed', async ($, on) => {
   expect(context).toContain('cmd-a')
   expect(context).toContain('command: `make cmd-a`')
   expect(context).not.toContain('Term-A')
-  expect(fs.reads).toEqual([DEV_DOCS_PATH, `${KNOWLEDGE_DIR}/commands/cmd-a.yaml`])
+  // 単語の保存の読み込みを除いて照合する
+  expect(fs.reads.filter((path) => !path.startsWith(`${PLUGIN_DATA}/`))).toEqual([DEV_DOCS_PATH, `${KNOWLEDGE_DIR}/commands/cmd-a.yaml`])
 })
 
 // skill・tool・path・env・avoid の行の単語を、種類ごとのセクションとキーで追加する（正常系）
