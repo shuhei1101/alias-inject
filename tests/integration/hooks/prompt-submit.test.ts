@@ -84,11 +84,14 @@ test('test_abnormal_when_prompt_dropped', async ($, on) => {
   const first = await submit($, 'term-a とは')
   const shownByFirst = transcriptLines(world.logs)
   const second = await submit($, 'term-a とは')
+  // 2 回目で記録に入っていれば、3 回目は追加しない
+  const third = await submit($, 'term-a とは')
 
   // 検証
   expect(first.drop).toBe('stopped')
   expect(shownByFirst).toEqual([])
   expect(second.context?.[0]).toContain('id: term-a')
+  expect(third.context ?? []).toEqual([])
   expect(transcriptLines(world.logs)).toEqual(['Term-A'])
 })
 
@@ -106,10 +109,13 @@ test('test_abnormal_when_context_not_entered', async ($, on) => {
   await submit($, 'term-a とは')
   const shownByFirst = transcriptLines(world.logs)
   const second = await submit($, 'term-a とは')
+  // 2 回目で記録に入っていれば、3 回目は追加しない
+  const third = await submit($, 'term-a とは')
 
   // 検証
   expect(shownByFirst).toEqual([])
   expect(second.context?.[0]).toContain('id: term-a')
+  expect(third.context ?? []).toEqual([])
   expect(transcriptLines(world.logs)).toEqual(['Term-A'])
 })
 
