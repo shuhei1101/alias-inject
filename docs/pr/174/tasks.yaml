@@ -35,8 +35,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-17T15:54:51.159184+00:00'
   - process: 単一ユースケース設計
-    status: todo
+    status: done
     note: SC-2・SC-3・SC-8 の表示の行の記載
+    updated_by: planner
+    updated_at: '2026-12-17T15:58:28.534007+00:00'
   - process: モック作成
     status: skipped
     reason: 画面を持たないプラグイン

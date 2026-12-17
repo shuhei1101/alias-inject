@@ -18,7 +18,9 @@ docs:
   - page: docs/guide/コアコンセプト-引用の文脈.md
     new: false
     change: 表示の行の説明と例を、単語だけを , でつないだ書式（ID を含めない）に修正する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-17T15:58:26.649602+00:00'
   - page: docs/library/LIB-1.yaml
     new: false
     change: prompt.submit の context がモデルに届く条件を、特定した原因と確認した Claude Code のバージョンに合わせて修正する
