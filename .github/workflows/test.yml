@@ -25,7 +25,7 @@ jobs:
 
       - name: Claude Code を入れる
         timeout-minutes: 1
-        run: npm install -g @anthropic-ai/claude-code@2.1.325
+        run: npm install -g @anthropic-ai/claude-code@2.1.347
 
       - name: テストの全件を回す
         timeout-minutes: 1
