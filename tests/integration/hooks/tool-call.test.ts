@@ -213,7 +213,7 @@ describe('ツールの結果への引用の文脈の追加', () => {
     expect(result.text).toBe('用語エーの説明')
     expect(after.context ?? []).toEqual([])
     expect(world.runs).toEqual([])
-    expect(transcriptLines(world.logs)).toEqual(['Term-A（term-a）'])
+    expect(transcriptLines(world.logs)).toEqual(['Term-A'])
   })
 
   // exclude_tools のツールの結果は照合しない（正常系）
@@ -231,7 +231,7 @@ describe('ツールの結果への引用の文脈の追加', () => {
     expect(bash).toEqual(answer)
     expect(read.context?.[0]).toContain('Term-A')
     // 除外したツールの結果では表示せず、続く Read の 1 行だけが出る
-    expect(transcriptLines(world.logs)).toEqual(['Term-A（term-a）'])
+    expect(transcriptLines(world.logs)).toEqual(['Term-A'])
   })
 
   // Read の file_path と MCP の引数の ID に該当する単語を除外する（正常系）
@@ -274,8 +274,8 @@ describe('ツールの結果への引用の文脈の追加', () => {
     expect(result.context?.[0]).not.toContain('id: term-a')
     expect(after.context?.[0]).toContain('Term-A')
     expect(shown.length).toBe(1)
-    expect(shown[0]).toContain('（term-b）')
-    expect(shown[0]).not.toContain('（term-a）')
+    expect(shown[0]?.split(', ')).toContain('term-b')
+    expect(shown[0]?.split(', ')).not.toContain('Term-A')
   })
 
   // agentId のある呼び出しはメインの会話と別の記録で照合する（正常系）
@@ -300,9 +300,9 @@ describe('ツールの結果への引用の文脈の追加', () => {
     expect(after.context?.[0]).toContain('id: term-b')
     // サブエージェントで追加した単語も 1 行で表示し、2 回目（記録済み）は表示しない
     expect(shownByFirst.length).toBe(1)
-    expect(shownByFirst[0]).toContain('（term-a）')
-    expect(shownByFirst[0]).toContain('（term-b）')
-    expect(transcriptLines(world.logs).filter((line) => line.includes('（term-a）、')).length).toBe(1)
+    expect(shownByFirst[0]?.split(', ')).toContain('Term-A')
+    expect(shownByFirst[0]?.split(', ')).toContain('term-b')
+    expect(transcriptLines(world.logs).filter((line) => line.startsWith('Term-A, ')).length).toBe(1)
   })
 
   // エラーの結果・deny は引数も結果も照合しない（正常系）
@@ -365,7 +365,7 @@ describe('ツールの結果への引用の文脈の追加', () => {
     expect(mcpWritten.context?.[0]).toContain('term-b')
     expect(mcpWritten.text).toBeUndefined()
     expect(shownByMcp.length).toBe(1)
-    expect(shownByMcp[0]).toContain('（term-b）')
+    expect(shownByMcp[0]?.split(', ')).toContain('term-b')
     // Write・Edit の内容は記録に入っていないため、入力の送信で term-a と term-b が追加される
     expect(after.context?.length).toBe(1)
     expect(after.context?.[0]).toContain('Term-A')
@@ -387,7 +387,7 @@ describe('ツールの結果への引用の文脈の追加', () => {
     expect(result.context?.[0]).toContain('Term-A')
     expect(result.context?.[1]).toBe(VALUE_A_LINE)
     // 変数参照の名前と値は表示しない
-    expect(transcriptLines(world.logs)).toEqual(['Term-A（term-a）'])
+    expect(transcriptLines(world.logs)).toEqual(['Term-A'])
   })
 
   // ifVersion が一致しなければ再読み込みし、他の呼び出しで記録された単語を除いて追加する（正常系）
@@ -414,9 +414,9 @@ describe('ツールの結果への引用の文脈の追加', () => {
     expect(result.context?.[0]).not.toContain('id: term-a')
     expect(after.context ?? []).toEqual([])
     // 入力の送信で追加した term-a の行と、再除外した後の term-b だけの行
-    const shownByTool = transcriptLines(world.logs).filter((line) => line.includes('（term-b）'))
+    const shownByTool = transcriptLines(world.logs).filter((line) => line.split(', ').includes('term-b'))
     expect(shownByTool.length).toBe(1)
-    expect(shownByTool[0]).not.toContain('（term-a）')
+    expect(shownByTool[0]?.split(', ')).not.toContain('Term-A')
   })
 
   // 設定ファイルを読み込めないときは引用の文脈を追加せずに返却する（異常系）

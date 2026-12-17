@@ -66,8 +66,51 @@ test('test_normal', async ($, on) => {
   expect(context).not.toContain('doc-z')
   expect(fs.reads).not.toContain(`${DOCS_DIR}/doc-z.yaml`)
   expect(second.context ?? []).toEqual([])
-  expect(shown).toEqual(['Term-A（term-a）'])
+  expect(shown).toEqual(['Term-A'])
   expect(transcriptLines(world.logs)).toEqual(shown)
+})
+
+// 文脈を付けた入力が入らなかった回は記録にも表示にも入れず、次に同じ単語を含む入力で文脈を追加する（異常系）
+test('test_abnormal_when_prompt_dropped', async ($, on) => {
+  // 準備
+  const world = installWorld(on, { fs: makeFs(), settings: SETTINGS })
+  // 1 回目の入力だけ、Claude Code が入力を入れずに返却する
+  world.submitAnswer = () => {
+    world.submitAnswer = undefined
+    return { drop: 'stopped' }
+  }
+
+  // 実行
+  const first = await submit($, 'term-a とは')
+  const shownByFirst = transcriptLines(world.logs)
+  const second = await submit($, 'term-a とは')
+
+  // 検証
+  expect(first.drop).toBe('stopped')
+  expect(shownByFirst).toEqual([])
+  expect(second.context?.[0]).toContain('id: term-a')
+  expect(transcriptLines(world.logs)).toEqual(['Term-A'])
+})
+
+// 入った入力の context に追加した文脈が無い回は記録にも表示にも入れず、次に同じ単語を含む入力で文脈を追加する（異常系）
+test('test_abnormal_when_context_not_entered', async ($, on) => {
+  // 準備
+  const world = installWorld(on, { fs: makeFs(), settings: SETTINGS })
+  // 1 回目の入力だけ、文脈を入れずに入力を入れる
+  world.submitAnswer = (e) => {
+    world.submitAnswer = undefined
+    return { text: e.text }
+  }
+
+  // 実行
+  await submit($, 'term-a とは')
+  const shownByFirst = transcriptLines(world.logs)
+  const second = await submit($, 'term-a とは')
+
+  // 検証
+  expect(shownByFirst).toEqual([])
+  expect(second.context?.[0]).toContain('id: term-a')
+  expect(transcriptLines(world.logs)).toEqual(['Term-A'])
 })
 
 // 入力に先に出た単語から max_items 個の単語だけを追加し、上限から漏れた単語は記録しない（正常系）
@@ -84,7 +127,7 @@ test('test_normal_when_over_item_limit', async ($, on) => {
   expect(first.context?.[0]).toContain('Term-A')
   expect(first.context?.[0]).not.toContain('id: term-b')
   expect(second.context?.[0]).toContain('id: term-b')
-  expect(shown).toEqual(['Term-A（term-a）'])
+  expect(shown).toEqual(['Term-A'])
 })
 
 // 追加すると max_chars を超える単語を飛ばし、後ろの収まる単語を追加する（正常系）
@@ -108,7 +151,7 @@ test('test_normal_when_over_char_limit', async ($, on) => {
   expect(added).not.toContain('Term-Long')
   expect([...added].length).toBeLessThanOrEqual(300)
   expect(second.context?.[0]).toContain('Term-Long')
-  expect(shown).toEqual(['Term-A（term-a）、term-b（term-b）'])
+  expect(shown).toEqual(['Term-A, term-b'])
 })
 
 // origins に対応づかない出所の入力はそのまま返却する（正常系）
@@ -626,7 +669,7 @@ test('test_normal_when_common_words', async ($, on) => {
   expect(context).not.toContain('スキーマ')
   expect(context).not.toContain('term-s')
   // 記録に入れた単語だけを表示する。term-a は記録済みで 2 回目は追加しない
-  expect(shown).toEqual(['Term-A（term-a）'])
+  expect(shown).toEqual(['Term-A'])
   expect(second.context ?? []).toEqual([])
 })
 
@@ -919,7 +962,7 @@ test('test_normal_when_same_name_documents', async ($, on) => {
   expect(lines.filter((line) => line.includes('（id: DOC-B）')).length).toBe(1)
   expect(lines.filter((line) => line.includes('（id: DOC-AC-A）')).length).toBe(1)
   for (const id of ['DOC-A', 'DOC-C', 'DOC-AC-C']) expect(context).not.toContain(`（id: ${id}）`)
-  expect(shown).toEqual(['Doc-Same（DOC-B）、doc-ac（DOC-AC-A）'])
+  expect(shown).toEqual(['Doc-Same, doc-ac'])
   expect(second.context ?? []).toEqual([])
   expect(third.context ?? []).toEqual([])
 })
