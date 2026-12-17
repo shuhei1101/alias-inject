@@ -95,8 +95,9 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-17T15:01:50.125121+00:00'
   - process: 実装
-    status: todo
+    status: done
     updated_by: planner
-    updated_at: '2026-12-17T14:14:52.723492+00:00'
+    updated_at: '2026-12-17T15:28:04.217293+00:00'
+    note: hooks/lib/saved.ts を追加し、entry.ts をファイルごとの解決と行の保存を使用する読み込みにした。workflow の Claude Code を 2.1.347 にした。ランナーで 320 件 pass、lint pass。NFR-11・NFR-2 を測り直した
   - process: 結合テスト作成
     status: todo
