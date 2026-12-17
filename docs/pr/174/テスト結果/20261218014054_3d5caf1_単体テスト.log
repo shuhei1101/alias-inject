@@ -1,0 +1,627 @@
+# Red（実装の前）。fail 9 件は、どれも実装が無いことによるもの（表示の行が旧書式・next の前に記録と表示をしている）。実装の前から pass したテストのうち、この作業 PR で追加・修正したものは無い
+
+$ run_url=$(gh workflow run test.yml --ref "$(git branch --show-current)" | ...) && gh run watch "$run_id" --exit-status && gh run view "$run_id" --log
+RUN https://github.com/shuhei1101/alias-inject/actions/runs/50103808301
+﻿2026-12-17T16:40:11.7133974Z Current runner version: '2.338.2'
+2026-12-17T16:40:11.7171537Z ##[group]Runner Image Provisioner
+2026-12-17T16:40:11.7172787Z Hosted Compute Agent
+2026-12-17T16:40:11.7173633Z Version: 20261207.648
+2026-12-17T16:40:11.7174505Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+2026-12-17T16:40:11.7175487Z Build Date: 2026-12-07T12:11:09Z
+2026-12-17T16:40:11.7176549Z Worker ID: {f0839b45-54cd-4bd4-b0ea-ac6f6f624049}
+2026-12-17T16:40:11.7177556Z Region: southcentralus
+2026-12-17T16:40:11.7178380Z Cloud: Azure
+2026-12-17T16:40:11.7179122Z ##[endgroup]
+2026-12-17T16:40:11.7181427Z ##[group]Operating System
+2026-12-17T16:40:11.7182361Z Ubuntu
+2026-12-17T16:40:11.7183071Z 26.04.1
+2026-12-17T16:40:11.7183726Z LTS
+2026-12-17T16:40:11.7184440Z ##[endgroup]
+2026-12-17T16:40:11.7185141Z ##[group]Runner Image
+2026-12-17T16:40:11.7185990Z Image: ubuntu-26.04
+2026-12-17T16:40:11.7186804Z Version: 20261214.36.1
+2026-12-17T16:40:11.7188265Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-17T16:40:11.7191162Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+2026-12-17T16:40:11.7192613Z ##[endgroup]
+2026-12-17T16:40:11.7194127Z ##[group]GITHUB_TOKEN Permissions
+2026-12-17T16:40:11.7197927Z Contents: read
+2026-12-17T16:40:11.7198767Z Metadata: read
+2026-12-17T16:40:11.7199699Z ##[endgroup]
+2026-12-17T16:40:11.7202958Z Secret source: Actions
+2026-12-17T16:40:11.7204241Z Cache mode: write
+2026-12-17T16:40:11.7205744Z Prepare workflow directory
+2026-12-17T16:40:11.7808184Z Prepare all required actions
+2026-12-17T16:40:11.8023326Z Getting action download info
+2026-12-17T16:40:12.2574400Z Download action repository 'actions/checkout@v7' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-17T16:40:12.3965639Z Download action repository 'actions/setup-node@v7' (SHA:8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce)
+2026-12-17T16:40:12.9981429Z Download action repository 'actions/upload-artifact@v7' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-17T16:40:13.2194310Z Complete job name: test
+﻿2026-12-17T16:40:13.3175399Z ##[group]Run actions/checkout@v7
+2026-12-17T16:40:13.3176839Z with:
+2026-12-17T16:40:13.3177770Z   repository: shuhei1101/alias-inject
+2026-12-17T16:40:13.3187154Z   token: ***
+2026-12-17T16:40:13.3188115Z   ssh-strict: true
+2026-12-17T16:40:13.3189073Z   ssh-user: git
+2026-12-17T16:40:13.3190152Z   persist-credentials: true
+2026-12-17T16:40:13.3191196Z   clean: true
+2026-12-17T16:40:13.3192159Z   sparse-checkout-cone-mode: true
+2026-12-17T16:40:13.3193286Z   fetch-depth: 1
+2026-12-17T16:40:13.3194239Z   fetch-tags: false
+2026-12-17T16:40:13.3195180Z   show-progress: true
+2026-12-17T16:40:13.3196124Z   lfs: false
+2026-12-17T16:40:13.3197026Z   submodules: false
+2026-12-17T16:40:13.3197993Z   set-safe-directory: true
+2026-12-17T16:40:13.3199042Z   allow-unsafe-pr-checkout: false
+2026-12-17T16:40:13.3200486Z ##[endgroup]
+2026-12-17T16:40:13.4508467Z Syncing repository: shuhei1101/alias-inject
+2026-12-17T16:40:13.4513333Z ##[group]Getting Git version info
+2026-12-17T16:40:13.4515683Z Working directory is '/home/runner/work/alias-inject/alias-inject'
+2026-12-17T16:40:13.4520147Z [command]/usr/bin/git version
+2026-12-17T16:40:13.4591939Z git version 2.56.1
+2026-12-17T16:40:13.4658418Z ##[endgroup]
+2026-12-17T16:40:13.4683744Z Temporarily overriding HOME='/home/runner/work/_temp/2f3e1dd5-2c3b-4286-919f-617be3f91024' before making global git config changes
+2026-12-17T16:40:13.4688025Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-17T16:40:13.4692157Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/alias-inject/alias-inject
+2026-12-17T16:40:13.4737246Z Deleting the contents of '/home/runner/work/alias-inject/alias-inject'
+2026-12-17T16:40:13.4772426Z ##[group]Determining repository object format
+2026-12-17T16:40:13.4775916Z ##[endgroup]
+2026-12-17T16:40:13.4778612Z ##[group]Initializing the repository
+2026-12-17T16:40:13.4781478Z [command]/usr/bin/git init /home/runner/work/alias-inject/alias-inject
+2026-12-17T16:40:13.4866811Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-17T16:40:13.4880502Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-17T16:40:13.4885774Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-17T16:40:13.4888856Z hint: call:
+2026-12-17T16:40:13.4910096Z hint:
+git config --global init.defaultBranch <name>
+2026-12-17T16:40:13.4914456Z hint:
+2026-12-17T16:40:13.4916476Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-17T16:40:13.4919860Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-17T16:40:13.4922505Z hint:
+git branch -m <name>
+2026-12-17T16:40:13.4925967Z hint:
+2026-12-17T16:40:13.4928028Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-17T16:40:13.4931814Z Initialized empty Git repository in /home/runner/work/alias-inject/alias-inject/.git/
+2026-12-17T16:40:13.4937385Z [command]/usr/bin/git remote add origin https://github.com/shuhei1101/alias-inject
+2026-12-17T16:40:13.5021561Z ##[endgroup]
+2026-12-17T16:40:13.5024423Z ##[group]Disabling automatic garbage collection
+2026-12-17T16:40:13.5055799Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-17T16:40:13.5113729Z ##[endgroup]
+2026-12-17T16:40:13.5131963Z ##[group]Setting up auth
+2026-12-17T16:40:13.5151030Z Removing SSH command configuration
+2026-12-17T16:40:13.5157411Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-17T16:40:13.5229579Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-17T16:40:13.5888949Z Removing HTTP extra header
+2026-12-17T16:40:13.5892435Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-17T16:40:13.5918986Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-17T16:40:13.6135344Z Removing includeIf entries pointing to credentials config files
+2026-12-17T16:40:13.6138832Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-17T16:40:13.6172698Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-17T16:40:13.6433174Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-1adc1465-b51c-45e7-96ae-44d909b0de7c.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-17T16:40:13.6473904Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/alias-inject/alias-inject/.git.path /home/runner/work/_temp/git-credentials-1adc1465-b51c-45e7-96ae-44d909b0de7c.config
+2026-12-17T16:40:13.6510589Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/alias-inject/alias-inject/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-1adc1465-b51c-45e7-96ae-44d909b0de7c.config
+2026-12-17T16:40:13.6553396Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-1adc1465-b51c-45e7-96ae-44d909b0de7c.config
+2026-12-17T16:40:13.6586544Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-1adc1465-b51c-45e7-96ae-44d909b0de7c.config
+2026-12-17T16:40:13.6622506Z ##[endgroup]
+2026-12-17T16:40:13.6625735Z ##[group]Fetching the repository
+2026-12-17T16:40:13.6766110Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +3d5caf14555938183d3d567551de571c883fa082:refs/remotes/origin/fix/hooks/prompt-context-and-added-line
+2026-12-17T16:40:14.8941351Z From https://github.com/shuhei1101/alias-inject
+2026-12-17T16:40:14.8943927Z  * [new ref]         3d5caf14555938183d3d567551de571c883fa082 -> origin/fix/hooks/prompt-context-and-added-line
+2026-12-17T16:40:14.8955713Z [command]/usr/bin/git branch --list --remote origin/fix/hooks/prompt-context-and-added-line
+2026-12-17T16:40:14.8984962Z   origin/fix/hooks/prompt-context-and-added-line
+2026-12-17T16:40:14.8993752Z [command]/usr/bin/git rev-parse refs/remotes/origin/fix/hooks/prompt-context-and-added-line
+2026-12-17T16:40:14.9021119Z 3d5caf14555938183d3d567551de571c883fa082
+2026-12-17T16:40:14.9024714Z ##[endgroup]
+2026-12-17T16:40:14.9025994Z ##[group]Determining the checkout info
+2026-12-17T16:40:14.9027270Z ##[endgroup]
+2026-12-17T16:40:14.9028892Z [command]/usr/bin/git sparse-checkout disable
+2026-12-17T16:40:14.9087453Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-17T16:40:14.9125073Z ##[group]Checking out the ref
+2026-12-17T16:40:14.9129136Z [command]/usr/bin/git checkout --progress --force -B fix/hooks/prompt-context-and-added-line refs/remotes/origin/fix/hooks/prompt-context-and-added-line
+2026-12-17T16:40:15.1196013Z Switched to a new branch 'fix/hooks/prompt-context-and-added-line'
+2026-12-17T16:40:15.1637714Z branch 'fix/hooks/prompt-context-and-added-line' set up to track 'origin/fix/hooks/prompt-context-and-added-line'.
+2026-12-17T16:40:15.1662634Z ##[endgroup]
+2026-12-17T16:40:15.4452570Z [command]/usr/bin/git log -1 --format=%H
+2026-12-17T16:40:15.4495049Z 3d5caf14555938183d3d567551de571c883fa082
+﻿2026-12-17T16:40:15.4992827Z ##[group]Run actions/setup-node@v7
+2026-12-17T16:40:15.4993371Z with:
+2026-12-17T16:40:15.4993766Z   node-version: 24
+2026-12-17T16:40:15.4994215Z   check-latest: false
+2026-12-17T16:40:15.4994647Z   allow-alpha: false
+2026-12-17T16:40:15.4997669Z   token: ***
+2026-12-17T16:40:15.4998109Z   package-manager-cache: true
+2026-12-17T16:40:15.4998546Z ##[endgroup]
+2026-12-17T16:40:15.6943999Z Found in cache @ /opt/hostedtoolcache/node/24.24.0/x64
+2026-12-17T16:40:16.0372103Z ##[group]Environment details
+2026-12-17T16:40:18.1441341Z node: v24.24.0
+2026-12-17T16:40:18.1442353Z npm: 11.21.3
+2026-12-17T16:40:18.1460944Z yarn: 1.22.22
+2026-12-17T16:40:18.1471792Z ##[endgroup]
+﻿2026-12-17T16:40:18.1597247Z ##[group]Run npm install -g @anthropic-ai/claude-code@2.1.347
+2026-12-17T16:40:18.1597900Z ^[[36;1mnpm install -g @anthropic-ai/claude-code@2.1.347^[[0m
+2026-12-17T16:40:18.1639721Z shell: /usr/bin/bash -e {0}
+2026-12-17T16:40:18.1640162Z ##[endgroup]
+2026-12-17T16:40:23.1277091Z 
+2026-12-17T16:40:23.1286719Z added 2 packages in 5s
+2026-12-17T16:40:23.1297239Z npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
+2026-12-17T16:40:23.1303470Z npm warn install-scripts   @anthropic-ai/claude-code@2.1.347 (postinstall: node install.cjs)
+2026-12-17T16:40:23.1304848Z npm warn install-scripts
+2026-12-17T16:40:23.1306870Z npm warn install-scripts Run `npm install -g --allow-scripts=@anthropic-ai/claude-code` to allow these scripts once, or `npm config set allow-scripts=@anthropic-ai/claude-code --location=user` to allow them for all global installs.
+﻿2026-12-17T16:40:23.4436841Z ##[group]Run claude plugin test . 2>&1 | tee test.log
+2026-12-17T16:40:23.4437738Z ^[[36;1mclaude plugin test . 2>&1 | tee test.log^[[0m
+2026-12-17T16:40:23.4475440Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-17T16:40:23.4476143Z ##[endgroup]
+2026-12-17T16:40:24.0333773Z Testing the mod in /home/runner/work/alias-inject/alias-inject
+2026-12-17T16:40:30.6050282Z 
+2026-12-17T16:40:30.6060794Z tests/integration/hooks/prompt-submit.test.ts:
+2026-12-17T16:40:30.6135240Z (pass) test_normal [188.18ms]
+2026-12-17T16:40:30.6161501Z (pass) test_normal_when_over_item_limit [138.10ms]
+2026-12-17T16:40:30.6162708Z (pass) test_normal_when_over_char_limit [131.33ms]
+2026-12-17T16:40:30.6164064Z (pass) test_normal_when_origin_excluded [147.24ms]
+2026-12-17T16:40:30.6165065Z (pass) test_normal_when_task_notification [137.96ms]
+2026-12-17T16:40:30.6166718Z (pass) test_normal_when_slash_command [134.20ms]
+2026-12-17T16:40:30.6167871Z (pass) test_normal_when_config_path_missing [93.25ms]
+2026-12-17T16:40:30.6169167Z (pass) test_normal_when_project_matched [297.79ms]
+2026-12-17T16:40:30.6170686Z (pass) test_normal_when_files_changed [182.35ms]
+2026-12-17T16:40:30.6171792Z (pass) test_normal_when_same_id_across_repositories [201.77ms]
+2026-12-17T16:40:30.6172904Z (pass) test_normal_when_disabled [125.41ms]
+2026-12-17T16:40:30.6173933Z (pass) test_normal_when_repository_config_changed [133.01ms]
+2026-12-17T16:40:30.6175144Z (pass) test_normal_when_added_types [138.82ms]
+2026-12-17T16:40:30.6176199Z (pass) test_error_when_config_unreadable [94.44ms]
+2026-12-17T16:40:30.6177287Z (pass) test_error_when_repository_unreadable [142.18ms]
+2026-12-17T16:40:30.6178314Z (pass) test_error_when_alias_invalid [126.53ms]
+2026-12-17T16:40:30.6179422Z (pass) test_error_when_yaml_malformed [126.65ms]
+2026-12-17T16:40:30.6180688Z (pass) test_error_when_env_without_endpoint [132.81ms]
+2026-12-17T16:40:30.6181747Z (pass) test_error_when_legacy_aliases [122.38ms]
+2026-12-17T16:40:30.6183131Z (pass) test_error_when_required_value_missing [134.66ms]
+2026-12-17T16:40:30.6184401Z (pass) test_normal_when_records_body_file [125.90ms]
+2026-12-17T16:40:30.6185359Z (pass) test_normal_when_inject_condition [130.13ms]
+2026-12-17T16:40:30.6186421Z (pass) test_normal_when_term_avoid [152.35ms]
+2026-12-17T16:40:30.6187496Z (pass) test_normal_when_common_words [127.54ms]
+2026-12-17T16:40:30.6191344Z (pass) test_normal_when_common_words_disabled [124.54ms]
+2026-12-17T16:40:30.6192485Z (pass) test_error_when_inject_condition_invalid [119.86ms]
+2026-12-17T16:40:30.6193561Z (pass) test_normal_when_cwd_scoped [134.34ms]
+2026-12-17T16:40:30.6194719Z (pass) test_error_when_cwd_scope_invalid [123.08ms]
+2026-12-17T16:40:30.6195618Z (pass) test_normal_when_default_config_path [133.60ms]
+2026-12-17T16:40:30.6196681Z (pass) test_normal_when_xdg_config_home_empty [134.32ms]
+2026-12-17T16:40:30.6198210Z (pass) test_normal_when_config_from_shell_env [126.22ms]
+2026-12-17T16:40:30.6199511Z (pass) test_normal_when_settings_env_preferred [139.57ms]
+2026-12-17T16:40:30.6200503Z (pass) test_normal_when_display_off [125.45ms]
+2026-12-17T16:40:30.6201681Z (pass) test_error_when_display_fails [125.77ms]
+2026-12-17T16:40:30.6202669Z (pass) test_normal_when_source_scoped [140.37ms]
+2026-12-17T16:40:30.6203666Z (pass) test_normal_when_same_name_documents [154.86ms]
+2026-12-17T16:40:30.6204646Z (pass) test_normal_when_default_source_settings [144.14ms]
+2026-12-17T16:40:30.6205843Z (pass) test_normal_when_source_settings_changed [136.75ms]
+2026-12-17T16:40:30.6206902Z (pass) test_error_when_source_settings_unreadable [138.62ms]
+2026-12-17T16:40:30.6208011Z (pass) test_normal_when_files_unchanged [129.07ms]
+2026-12-17T16:40:30.6209033Z (pass) test_normal_when_folder_removed [132.20ms]
+2026-12-17T16:40:30.6210014Z (pass) test_normal_when_find_unavailable [124.42ms]
+2026-12-17T16:40:30.6211159Z (pass) test_normal_when_saved_entries [130.38ms]
+2026-12-17T16:40:30.6212199Z (pass) test_normal_when_file_changed_after_save [108.96ms]
+2026-12-17T16:40:30.6213208Z (pass) test_abnormal_when_save_fails [124.21ms]
+2026-12-17T16:40:30.6214947Z (pass) test_abnormal_when_saved_entries_broken [122.70ms]
+2026-12-17T16:40:30.6215500Z 
+2026-12-17T16:40:30.6216101Z tests/integration/hooks/session-compact.test.ts:
+2026-12-17T16:40:30.6216908Z (pass) test_normal [219.14ms]
+2026-12-17T16:40:30.6217621Z (pass) test_normal_when_not_compacted [147.11ms]
+2026-12-17T16:40:30.6218656Z (pass) test_normal_when_subagent_compacted [144.35ms]
+2026-12-17T16:40:30.6219195Z 
+2026-12-17T16:40:30.6219990Z tests/integration/hooks/session-end.test.ts:
+2026-12-17T16:40:30.6220653Z (pass) test_normal [161.32ms]
+2026-12-17T16:40:30.6221386Z (pass) test_normal_when_not_clear [158.01ms]
+2026-12-17T16:40:30.6221861Z 
+2026-12-17T16:40:30.6222282Z tests/integration/hooks/tool-call.test.ts:
+2026-12-17T16:40:30.6223583Z (pass) 参照した本文への変数参照の値の追加 > test_normal [231.36ms]
+2026-12-17T16:40:30.6224837Z (pass) 参照した本文への変数参照の値の追加 > test_normal_when_unset [125.13ms]
+2026-12-17T16:40:30.6225771Z (pass) 参照した本文への変数参照の値の追加 > test_normal_when_no_reference [89.41ms]
+2026-12-17T16:40:30.6226845Z (pass) 参照した本文への変数参照の値の追加 > test_normal_when_error_result [123.26ms]
+2026-12-17T16:40:30.6227844Z (pass) 参照した本文への変数参照の値の追加 > test_normal_when_over_reference_limit [91.44ms]
+2026-12-17T16:40:30.6229026Z (pass) 参照した本文への変数参照の値の追加 > test_normal_when_over_value_limit [123.09ms]
+2026-12-17T16:40:30.6230430Z (pass) 参照した本文への変数参照の値の追加 > test_error_when_nonzero_exit [102.33ms]
+2026-12-17T16:40:30.6231528Z (pass) 参照した本文への変数参照の値の追加 > test_error_when_process_failed [124.35ms]
+2026-12-17T16:40:30.6232510Z (pass) ツールの結果への引用の文脈の追加 > test_normal [144.35ms]
+2026-12-17T16:40:30.6233478Z (pass) ツールの結果への引用の文脈の追加 > test_normal_when_tool_excluded [132.03ms]
+2026-12-17T16:40:30.6234713Z (pass) ツールの結果への引用の文脈の追加 > test_normal_when_reading_own_document [135.86ms]
+2026-12-17T16:40:30.6235971Z (pass) ツールの結果への引用の文脈の追加 > test_normal_when_over_limit [122.92ms]
+2026-12-17T16:40:30.6236993Z (pass) ツールの結果への引用の文脈の追加 > test_normal_when_in_subagent [150.14ms]
+2026-12-17T16:40:30.6238671Z (pass) ツールの結果への引用の文脈の追加 > test_normal_when_not_matched_result [133.27ms]
+2026-12-17T16:40:30.6239965Z (pass) ツールの結果への引用の文脈の追加 > test_normal_when_written_content [120.53ms]
+2026-12-17T16:40:30.6241122Z (pass) ツールの結果への引用の文脈の追加 > test_normal_when_variable_reference_added [123.93ms]
+2026-12-17T16:40:30.6242190Z (pass) ツールの結果への引用の文脈の追加 > test_normal_when_record_conflicted [156.06ms]
+2026-12-17T16:40:30.6243431Z (pass) ツールの結果への引用の文脈の追加 > test_error_when_config_unreadable [126.89ms]
+2026-12-17T16:40:30.6244570Z (pass) ツールの結果への引用の文脈の追加 > test_error_when_record_conflicts_exhausted [124.54ms]
+2026-12-17T16:40:30.6245627Z (pass) ツールの結果への引用の文脈の追加 > test_error_when_unexpected_exception [140.04ms]
+2026-12-17T16:40:30.6246697Z (pass) ツールの結果への引用の文脈の追加 > test_normal_when_inject_condition [106.46ms]
+2026-12-17T16:40:30.6247665Z (pass) ツールの結果への引用の文脈の追加 > test_normal_when_cwd_scoped [132.93ms]
+2026-12-17T16:40:30.6248601Z (pass) ツールの結果への引用の文脈の追加 > test_normal_when_display_off [139.01ms]
+2026-12-17T16:40:30.6249817Z (pass) ツールの結果への引用の文脈の追加 > test_error_when_display_fails [143.87ms]
+2026-12-17T16:40:30.6250885Z (pass) ツールの結果への引用の文脈の追加 > test_normal_when_source_scoped [145.34ms]
+2026-12-17T16:40:30.6252065Z (pass) ツールの結果への引用の文脈の追加 > test_normal_when_yaml_changed_after_submit [119.36ms]
+2026-12-17T16:40:30.6959913Z 
+2026-12-17T16:40:30.6995614Z tests/integration/hooks/turn-step.test.ts:
+2026-12-17T16:40:30.7016027Z (pass) 応答の文への引用の文脈の追加 > test_normal [189.49ms]
+2026-12-17T16:40:30.7061233Z (pass) 応答の文への引用の文脈の追加 > test_normal_when_only_recorded_terms [146.41ms]
+2026-12-17T16:40:30.7080767Z (pass) 応答の文への引用の文脈の追加 > test_normal_when_in_subagent [135.48ms]
+2026-12-17T16:40:30.7082868Z (pass) 応答の文への引用の文脈の追加 > test_normal_when_no_answer [129.35ms]
+2026-12-17T16:40:30.7083762Z (pass) 応答の文への引用の文脈の追加 > test_error_when_config_unreadable [96.18ms]
+2026-12-17T16:40:30.7084903Z (pass) 応答の文への引用の文脈の追加 > test_error_when_append_denied [142.26ms]
+2026-12-17T16:40:30.7120821Z (pass) 応答の文への引用の文脈の追加 > test_error_when_unexpected [103.77ms]
+2026-12-17T16:40:30.7155701Z (pass) 応答の文への引用の文脈の追加 > test_normal_when_display_off [141.63ms]
+2026-12-17T16:40:30.7180596Z (pass) 応答の文への引用の文脈の追加 > test_error_when_display_fails [115.02ms]
+2026-12-17T16:40:30.7200554Z (pass) 応答の文への引用の文脈の追加 > test_normal_when_source_scoped [153.33ms]
+2026-12-17T16:40:30.7220749Z (pass) 応答の文への引用の文脈の追加 > test_normal_when_yaml_changed_after_submit [153.69ms]
+2026-12-17T16:40:36.5630512Z 
+2026-12-17T16:40:36.5670525Z tests/unit/hooks/handlers.test.ts:
+2026-12-17T16:40:36.5690578Z (pass) test_handle_prompt_submit_when_disabled [95.39ms]
+2026-12-17T16:40:36.5691651Z (pass) test_handle_prompt_submit_when_context_given [95.71ms]
+2026-12-17T16:40:36.5693333Z (pass) test_handle_prompt_submit_when_settings_warned [90.70ms]
+2026-12-17T16:40:36.5694328Z (pass) test_handle_prompt_submit_when_inject_condition [96.59ms]
+2026-12-17T16:40:36.5695609Z (pass) test_handle_prompt_submit_when_cwd_scoped [124.33ms]
+2026-12-17T16:40:36.5696534Z (pass) test_handle_prompt_submit_when_source_scoped [133.32ms]
+2026-12-17T16:40:36.5697598Z (pass) test_handle_prompt_submit_when_source_settings_unreadable [136.09ms]
+2026-12-17T16:40:36.5698660Z (pass) test_handle_prompt_submit_when_same_name_documents [141.40ms]
+2026-12-17T16:40:36.5699699Z (pass) test_handle_session_compact [153.77ms]
+2026-12-17T16:40:36.5700536Z (pass) test_handle_session_compact_when_not_compacted [131.11ms]
+2026-12-17T16:40:36.5701559Z (pass) test_handle_session_compact_when_subagent [124.40ms]
+2026-12-17T16:40:36.5702494Z (pass) test_handle_prompt_submit_when_alias_paths_match_config [138.78ms]
+2026-12-17T16:40:36.5703447Z (pass) test_handle_session_end_when_clear [167.75ms]
+2026-12-17T16:40:36.5704272Z (pass) test_handle_session_end_clears_load [130.92ms]
+2026-12-17T16:40:36.5705176Z (pass) test_handle_tool_call_when_context_given [119.74ms]
+2026-12-17T16:40:36.5706002Z (pass) test_handle_tool_call_when_skipped [118.42ms]
+2026-12-17T16:40:36.5706858Z (pass) test_handle_tool_call_when_quote_added [133.21ms]
+2026-12-17T16:40:36.5707705Z (pass) test_handle_tool_call_when_tool_excluded [115.07ms]
+2026-12-17T16:40:36.5708632Z (pass) test_handle_tool_call_when_inject_condition [135.76ms]
+2026-12-17T16:40:36.5709634Z (pass) test_handle_tool_call_when_in_subagent [132.57ms]
+2026-12-17T16:40:36.5710541Z (pass) test_handle_tool_call_when_process_failed [131.83ms]
+2026-12-17T16:40:36.5711461Z (pass) test_handle_tool_call_when_record_conflicts_exhausted [140.46ms]
+2026-12-17T16:40:36.5712448Z (pass) test_handle_tool_call_when_written_content [253.54ms]
+2026-12-17T16:40:36.5713435Z (pass) test_handle_tool_call_when_writing_tool_has_reference [142.64ms]
+2026-12-17T16:40:36.5714358Z (pass) test_handle_tool_call_uses_submit_load [196.72ms]
+2026-12-17T16:40:36.5715194Z (pass) test_handle_tool_call_when_not_submitted [222.95ms]
+2026-12-17T16:40:36.5716124Z (pass) test_handle_tool_call_when_submit_config_unreadable [200.49ms]
+2026-12-17T16:40:36.5717048Z (pass) test_handle_turn_step [176.46ms]
+2026-12-17T16:40:36.5717929Z (pass) test_handle_turn_step_when_in_subagent [239.14ms]
+2026-12-17T16:40:36.5718970Z (pass) test_handle_turn_step_uses_submit_load [105.93ms]
+2026-12-17T16:40:36.5719972Z (pass) test_handle_turn_step_when_skipped [125.98ms]
+2026-12-17T16:40:36.5720633Z (pass) test_handle_turn_step_when_append_denied [115.24ms]
+2026-12-17T16:40:36.5721483Z (fail) test_handle_prompt_submit_shows_added [119.90ms]
+2026-12-17T16:40:36.5722214Z   AssertionError: expect(received).toEqual()
+2026-12-17T16:40:36.5722807Z   
+2026-12-17T16:40:36.5723272Z   Expected: ["Term-A"]
+2026-12-17T16:40:36.5724093Z   Received: ["Term-A（term-a）"]
+2026-12-17T16:40:36.5724860Z (fail) test_handle_prompt_submit_when_dropped [102.89ms]
+2026-12-17T16:40:36.5725568Z   AssertionError: expect(received).toEqual()
+2026-12-17T16:40:36.5726154Z   
+2026-12-17T16:40:36.5726626Z   Expected: []
+2026-12-17T16:40:36.5727211Z   Received: ["Term-A（term-a）"]
+2026-12-17T16:40:36.5728508Z (fail) test_handle_prompt_submit_when_context_not_entered [141.14ms]
+2026-12-17T16:40:36.5729528Z   AssertionError: expect(received).toEqual()
+2026-12-17T16:40:36.5730710Z   
+2026-12-17T16:40:36.5731276Z   Expected: []
+2026-12-17T16:40:36.5732111Z   Received: ["Term-A（term-a）"]
+2026-12-17T16:40:36.5732986Z (fail) test_handle_prompt_submit_when_record_conflicted [126.40ms]
+2026-12-17T16:40:36.5733867Z   AssertionError: expect(received).toEqual()
+2026-12-17T16:40:36.5734565Z   
+2026-12-17T16:40:36.5735099Z   Expected: ["Term-A"]
+2026-12-17T16:40:36.5735819Z   Received: ["Term-A（term-a）"]
+2026-12-17T16:40:36.5736730Z (fail) test_handle_prompt_submit_when_record_conflicts_exhausted [96.97ms]
+2026-12-17T16:40:36.5737665Z   AssertionError: expect(received).toContain()
+2026-12-17T16:40:36.5738396Z   
+2026-12-17T16:40:36.5739010Z   Expected: containing "Term-A"
+2026-12-17T16:40:36.5739808Z   Received: undefined
+2026-12-17T16:40:36.5740622Z (pass) test_handle_prompt_submit_when_show_added_off [120.55ms]
+2026-12-17T16:40:36.5741562Z (fail) test_handle_tool_call_shows_added [115.79ms]
+2026-12-17T16:40:36.5742390Z   AssertionError: expect(received).toEqual()
+2026-12-17T16:40:36.5743083Z   
+2026-12-17T16:40:36.5743623Z   Expected: ["Term-A"]
+2026-12-17T16:40:36.5744325Z   Received: ["Term-A（term-a）"]
+2026-12-17T16:40:36.5745095Z (fail) test_handle_turn_step_shows_added [97.84ms]
+2026-12-17T16:40:36.5746003Z   AssertionError: expect(received).toEqual()
+2026-12-17T16:40:36.5746679Z   
+2026-12-17T16:40:36.5747213Z   Expected: ["Term-A"]
+2026-12-17T16:40:36.5747905Z   Received: ["Term-A（term-a）"]
+2026-12-17T16:40:36.5748728Z (pass) test_handle_turn_step_when_show_added_off [114.24ms]
+2026-12-17T16:40:36.5749750Z (pass) test_show_added_when_log_fails [120.67ms]
+2026-12-17T16:40:36.5750291Z 
+2026-12-17T16:40:36.5750701Z tests/unit/hooks/lib/alias-types.test.ts:
+2026-12-17T16:40:36.5751465Z (pass) test_is_alias_type [8.07ms]
+2026-12-17T16:40:36.5752178Z 
+2026-12-17T16:40:36.5752590Z tests/unit/hooks/lib/alias.test.ts:
+2026-12-17T16:40:36.5753277Z (pass) test_parse_aliases [5.65ms]
+2026-12-17T16:40:36.5757795Z (pass) test_parse_aliases_when_disabled [0.81ms]
+2026-12-17T16:40:36.5759696Z (pass) test_parse_aliases_when_alias_type_only [1.70ms]
+2026-12-17T16:40:36.5761429Z (pass) test_parse_aliases_when_invalid [2.43ms]
+2026-12-17T16:40:36.5762173Z (pass) test_dedupe_aliases [0.99ms]
+2026-12-17T16:40:36.5763086Z (pass) test_resolve_metadata [1.01ms]
+2026-12-17T16:40:36.5763924Z (pass) test_resolve_metadata_when_nested [0.65ms]
+2026-12-17T16:40:36.5764761Z (pass) test_missing_keys [0.87ms]
+2026-12-17T16:40:36.5765478Z (pass) test_missing_keys_when_env [0.74ms]
+2026-12-17T16:40:36.5766172Z (pass) test_parse_aliases_when_scope [1.17ms]
+2026-12-17T16:40:36.5766928Z (pass) test_filter_by_scope [0.94ms]
+2026-12-17T16:40:36.5767384Z 
+2026-12-17T16:40:36.5767728Z tests/unit/hooks/lib/condition.test.ts:
+2026-12-17T16:40:36.5768703Z (pass) test_parse_condition [4.59ms]
+2026-12-17T16:40:36.5769681Z (pass) test_parse_condition_when_invalid [3.25ms]
+2026-12-17T16:40:36.5770509Z (pass) test_evaluate_condition [0.80ms]
+2026-12-17T16:40:36.5771302Z (pass) test_evaluate_condition_when_bundle [0.70ms]
+2026-12-17T16:40:36.5772439Z (pass) test_filter_by_condition [0.74ms]
+2026-12-17T16:40:36.5772865Z 
+2026-12-17T16:40:36.5773354Z tests/unit/hooks/lib/config.test.ts:
+2026-12-17T16:40:36.5774111Z (pass) test_read_config_path [3.85ms]
+2026-12-17T16:40:36.5774934Z (pass) test_read_config_path_when_missing [2.13ms]
+2026-12-17T16:40:36.5775934Z (pass) test_read_config_path_when_shell_env [1.05ms]
+2026-12-17T16:40:36.5776955Z (pass) test_read_config_path_when_settings_preferred [0.69ms]
+2026-12-17T16:40:36.5777881Z (pass) test_read_config_path_when_default_path [1.23ms]
+2026-12-17T16:40:36.5778825Z (pass) test_read_config_path_when_explicit_file_missing [0.75ms]
+2026-12-17T16:40:36.5779990Z (pass) test_read_config_path_when_other_location [0.80ms]
+2026-12-17T16:40:36.5780947Z (pass) test_parse_config [5.53ms]
+2026-12-17T16:40:36.5781916Z (pass) test_parse_config_when_keys_omitted [1.85ms]
+2026-12-17T16:40:36.5782798Z (pass) test_parse_config_when_alias_invalid [1.56ms]
+2026-12-17T16:40:36.5783649Z (pass) test_parse_config_when_origins_empty [2.71ms]
+2026-12-17T16:40:36.5784591Z (pass) test_parse_config_when_limit_invalid [3.85ms]
+2026-12-17T16:40:36.5785487Z (pass) test_parse_config_when_project_without_match [6.75ms]
+2026-12-17T16:40:36.5786405Z (pass) test_parse_config_when_projects_not_array [0.88ms]
+2026-12-17T16:40:36.5787313Z (pass) test_parse_config_when_project_disabled [0.84ms]
+2026-12-17T16:40:36.5788150Z (pass) test_parse_config_when_not_mapping [1.06ms]
+2026-12-17T16:40:36.5789057Z (pass) test_match_project_when_absolute [0.64ms]
+2026-12-17T16:40:36.5790024Z (pass) test_match_project_when_name [0.57ms]
+2026-12-17T16:40:36.5790698Z (pass) test_resolve_settings [2.19ms]
+2026-12-17T16:40:36.5791525Z (pass) test_resolve_settings_when_relative_paths [1.39ms]
+2026-12-17T16:40:36.5792226Z (pass) test_resolve_settings_when_duplicated [1.55ms]
+2026-12-17T16:40:36.5793055Z (pass) test_resolve_settings_when_cwd_scope [1.39ms]
+2026-12-17T16:40:36.5793743Z (pass) test_resolve_settings_when_project_overrides [1.35ms]
+2026-12-17T16:40:36.5794369Z (pass) test_is_origin_allowed [0.70ms]
+2026-12-17T16:40:36.5794999Z (pass) test_is_origin_allowed_when_origins_null [0.55ms]
+2026-12-17T16:40:36.5795625Z (pass) test_parse_config_show_added [0.75ms]
+2026-12-17T16:40:36.5796296Z (pass) test_resolve_settings_when_project_show_added [0.71ms]
+2026-12-17T16:40:36.5797099Z (pass) test_resolve_settings_when_common_words [1.24ms]
+2026-12-17T16:40:36.5807472Z (pass) test_parse_scope_when_invalid [3.73ms]
+2026-12-17T16:40:36.5808680Z (pass) test_parse_scope_without_defaults [1.12ms]
+2026-12-17T16:40:36.5809217Z 
+2026-12-17T16:40:36.5810078Z tests/unit/hooks/lib/context.test.ts:
+2026-12-17T16:40:36.5810890Z (pass) test_entry_key [2.90ms]
+2026-12-17T16:40:36.5811612Z (pass) test_entry_key_when_avoid [0.78ms]
+2026-12-17T16:40:36.5812345Z (pass) test_render_context [0.89ms]
+2026-12-17T16:40:36.5813357Z (pass) test_render_context_when_same_id_in_repositories [2.94ms]
+2026-12-17T16:40:36.5814207Z (pass) test_select_entries [1.86ms]
+2026-12-17T16:40:36.5815032Z (pass) test_select_entries_when_over_item_limit [1.03ms]
+2026-12-17T16:40:36.5816023Z (pass) test_select_entries_when_over_char_limit [1.05ms]
+2026-12-17T16:40:36.5816916Z (pass) test_select_entries_when_nothing_selected [0.87ms]
+2026-12-17T16:40:36.5817826Z (pass) test_select_entries_returns_entries [0.99ms]
+2026-12-17T16:40:36.5818632Z (pass) test_group_same_name [0.76ms]
+2026-12-17T16:40:36.5819576Z (pass) test_group_same_name_when_not_doc [0.64ms]
+2026-12-17T16:40:36.5820488Z (pass) test_select_entries_when_same_name_documents [0.80ms]
+2026-12-17T16:40:36.5821433Z (pass) test_select_entries_when_same_name_without_own [0.94ms]
+2026-12-17T16:40:36.5822405Z (pass) test_select_entries_when_same_name_recorded [0.57ms]
+2026-12-17T16:40:36.5823393Z (pass) test_select_entries_when_same_name_over_char_limit [0.81ms]
+2026-12-17T16:40:36.5824310Z (fail) test_render_added_line [0.95ms]
+2026-12-17T16:40:36.5825032Z   AssertionError: expect(received).toBe()
+2026-12-17T16:40:36.5825725Z   
+2026-12-17T16:40:36.5826335Z   Expected: "Term-A, doc-x"
+2026-12-17T16:40:36.5827488Z   Received: "Term-A（term-a）、doc-x（doc-x）"
+2026-12-17T16:40:36.5828328Z (fail) test_render_added_line_when_avoid [0.65ms]
+2026-12-17T16:40:36.5829092Z   AssertionError: expect(received).toBe()
+2026-12-17T16:40:36.5829931Z   
+2026-12-17T16:40:36.5830589Z   Expected: "旧エー"
+2026-12-17T16:40:36.5831196Z   Received: "旧エー（term-a）"
+2026-12-17T16:40:36.5831617Z 
+2026-12-17T16:40:36.5832075Z tests/unit/hooks/lib/entry.test.ts:
+2026-12-17T16:40:36.5832840Z (pass) test_parse_documents_when_file [2.85ms]
+2026-12-17T16:40:36.5833700Z (pass) test_parse_documents_when_records [0.84ms]
+2026-12-17T16:40:36.5834591Z (pass) test_parse_documents_when_unmatched [1.17ms]
+2026-12-17T16:40:36.5835384Z (pass) test_build_entries_when_term [4.01ms]
+2026-12-17T16:40:36.5836258Z (pass) test_build_entries_when_metadata_column [1.09ms]
+2026-12-17T16:40:36.5837277Z (pass) test_build_entries_when_name_missing [1.29ms]
+2026-12-17T16:40:36.5838209Z (pass) test_build_entries_when_required_missing [1.23ms]
+2026-12-17T16:40:36.5839096Z (pass) test_build_entries_when_inject_condition [1.92ms]
+2026-12-17T16:40:36.5840101Z (pass) test_build_entries_when_command [0.79ms]
+2026-12-17T16:40:36.5840969Z (pass) test_build_entries_when_doc_and_url [1.03ms]
+2026-12-17T16:40:36.5841983Z (pass) test_build_entries_when_skill_tool_path [1.32ms]
+2026-12-17T16:40:36.5843385Z (pass) test_build_entries_when_env_and_avoid [1.26ms]
+2026-12-17T16:40:36.5844263Z (pass) test_build_entries_when_term_avoid [2.48ms]
+2026-12-17T16:40:36.5845048Z (pass) test_resolve_documents [5.26ms]
+2026-12-17T16:40:36.5845825Z (pass) test_assemble_entries [8.23ms]
+2026-12-17T16:40:36.5846582Z (pass) test_load_alias_entries [14.36ms]
+2026-12-17T16:40:36.5847432Z (pass) test_load_alias_entries_when_unchanged [2.36ms]
+2026-12-17T16:40:36.5848316Z (pass) test_load_alias_entries_when_file_changed [2.11ms]
+2026-12-17T16:40:36.5849183Z (pass) test_load_alias_entries_when_records [2.33ms]
+2026-12-17T16:40:36.5850387Z (pass) test_load_alias_entries_when_yaml_malformed [3.21ms]
+2026-12-17T16:40:36.5851246Z (pass) test_load_alias_entries_when_saved [2.70ms]
+2026-12-17T16:40:36.5852179Z (pass) test_load_alias_entries_when_saved_and_changed [2.62ms]
+2026-12-17T16:40:36.5853074Z (pass) test_load_alias_entries_when_row_changed [2.08ms]
+2026-12-17T16:40:36.5853606Z 
+2026-12-17T16:40:36.5854079Z tests/unit/hooks/lib/guard.test.ts:
+2026-12-17T16:40:36.5854813Z (pass) test_is_record [7.89ms]
+2026-12-17T16:40:36.5855485Z (pass) test_is_string_array [0.90ms]
+2026-12-17T16:40:36.5856013Z 
+2026-12-17T16:40:36.5856395Z tests/unit/hooks/lib/loader.test.ts:
+2026-12-17T16:40:36.5857099Z (pass) test_expand_home [2.75ms]
+2026-12-17T16:40:36.5857912Z (pass) test_expand_home_when_tilde_only [0.64ms]
+2026-12-17T16:40:36.5858754Z (pass) test_expand_home_when_not_tilde [0.68ms]
+2026-12-17T16:40:36.5859693Z (pass) test_resolve_path [0.66ms]
+2026-12-17T16:40:36.5860484Z (pass) test_resolve_path_when_absolute [0.63ms]
+2026-12-17T16:40:36.5861339Z (pass) test_resolve_path_when_dot_segments [0.70ms]
+2026-12-17T16:40:36.5862157Z (pass) test_match_segment [1.36ms]
+2026-12-17T16:40:36.5863024Z (pass) test_match_segment_when_multiple_stars [0.65ms]
+2026-12-17T16:40:36.5863778Z (pass) test_expand_files [2.57ms]
+2026-12-17T16:40:36.5864564Z (pass) test_expand_files_when_double_star [1.49ms]
+2026-12-17T16:40:36.5865409Z (pass) test_expand_files_when_no_star [1.20ms]
+2026-12-17T16:40:36.5866273Z (pass) test_expand_files_when_dir_missing [2.48ms]
+2026-12-17T16:40:36.5867063Z (pass) test_expand_files_when_symlink [1.31ms]
+2026-12-17T16:40:36.5867845Z (pass) test_expand_files_when_folder_changed [3.10ms]
+2026-12-17T16:40:36.5868768Z (pass) test_expand_files_when_folder_removed [0.89ms]
+2026-12-17T16:40:36.5869725Z (pass) test_create_keyed_cache [2.65ms]
+2026-12-17T16:40:36.5870638Z (pass) test_map_with_limit [1.63ms]
+2026-12-17T16:40:36.5871296Z (pass) test_read_cached [3.26ms]
+2026-12-17T16:40:36.5871899Z (pass) test_read_cached_when_mtime_changed [3.04ms]
+2026-12-17T16:40:36.5872524Z (pass) test_read_cached_per_cache [1.05ms]
+2026-12-17T16:40:36.5873368Z (pass) test_parse_yaml [6.24ms]
+2026-12-17T16:40:36.5873955Z (pass) test_parse_yaml_when_empty [1.08ms]
+2026-12-17T16:40:36.5874456Z (pass) test_parse_yaml_when_malformed [2.56ms]
+2026-12-17T16:40:36.5874888Z (pass) test_parse_yaml_when_proto_key [0.90ms]
+2026-12-17T16:40:36.5875273Z (pass) test_parent_dir [0.65ms]
+2026-12-17T16:40:36.5875722Z (pass) test_match_path_glob_when_descendants [0.75ms]
+2026-12-17T16:40:36.5876249Z (pass) test_match_path_glob_when_folder_only [0.59ms]
+2026-12-17T16:40:36.5876709Z (pass) test_match_path_glob_when_stars [0.73ms]
+2026-12-17T16:40:36.5877119Z (pass) test_expand_patterns [4.10ms]
+2026-12-17T16:40:36.5877534Z (pass) test_expand_patterns_when_base_missing [1.57ms]
+2026-12-17T16:40:36.5878027Z (pass) test_expand_patterns_when_find_failed [5.28ms]
+2026-12-17T16:40:36.5878635Z (pass) test_expand_patterns_when_symlink [2.16ms]
+2026-12-17T16:40:36.5878845Z 
+2026-12-17T16:40:36.5879092Z tests/unit/hooks/lib/match.test.ts:
+2026-12-17T16:40:36.5879730Z (pass) test_normalize [2.79ms]
+2026-12-17T16:40:36.5880244Z (pass) test_find_hits [2.15ms]
+2026-12-17T16:40:36.5880867Z (pass) test_find_hits_when_same_position [0.80ms]
+2026-12-17T16:40:36.5881539Z (pass) test_find_hits_when_excluded [0.80ms]
+2026-12-17T16:40:36.5882221Z (pass) test_find_hits_when_counted [0.68ms]
+2026-12-17T16:40:36.5882839Z (pass) test_find_hits_when_no_match [0.55ms]
+2026-12-17T16:40:36.5883470Z (pass) test_find_hits_when_overlapping [1.00ms]
+2026-12-17T16:40:36.5884229Z (pass) test_find_hits_when_entries_replaced [0.95ms]
+2026-12-17T16:40:36.5884867Z (pass) test_sort_by_count [0.71ms]
+2026-12-17T16:40:36.5885181Z 
+2026-12-17T16:40:36.5885512Z tests/unit/hooks/lib/record.test.ts:
+2026-12-17T16:40:36.5886081Z (pass) test_record_id_of [3.07ms]
+2026-12-17T16:40:36.5886701Z (pass) test_read_recorded_when_never_written [1.69ms]
+2026-12-17T16:40:36.5887410Z (pass) test_add_recorded [2.17ms]
+2026-12-17T16:40:36.5888060Z (pass) test_add_recorded_when_nothing_selected [0.77ms]
+2026-12-17T16:40:36.5888837Z (pass) test_add_recorded_when_conflicted [1.04ms]
+2026-12-17T16:40:36.5889685Z (pass) test_add_recorded_when_conflicts_exhausted [1.01ms]
+2026-12-17T16:40:36.5890337Z (pass) test_clear_recorded [0.94ms]
+2026-12-17T16:40:36.5890758Z 
+2026-12-17T16:40:36.5891026Z tests/unit/hooks/lib/repository.test.ts:
+2026-12-17T16:40:36.5891973Z (pass) test_parse_repository [9.71ms]
+2026-12-17T16:40:36.5892771Z (pass) test_parse_repository_when_documents_missing [1.49ms]
+2026-12-17T16:40:36.5893545Z (pass) test_parse_repository_when_alias_invalid [2.39ms]
+2026-12-17T16:40:36.5894257Z (pass) test_parse_repository_when_malformed [2.27ms]
+2026-12-17T16:40:36.5895011Z (pass) test_load_repository_aliases [2.95ms]
+2026-12-17T16:40:36.5895721Z (pass) test_load_repository_aliases_when_missing [0.95ms]
+2026-12-17T16:40:36.5896470Z (pass) test_parse_repository_when_cwd_scope [1.62ms]
+2026-12-17T16:40:36.5896898Z 
+2026-12-17T16:40:36.5897192Z tests/unit/hooks/lib/saved.test.ts:
+2026-12-17T16:40:36.5897763Z (pass) test_saved_row_path [12.11ms]
+2026-12-17T16:40:36.5898425Z (pass) test_plugin_data_dir [1.62ms]
+2026-12-17T16:40:36.5899086Z (pass) test_plugin_data_dir_when_unavailable [3.10ms]
+2026-12-17T16:40:36.5899875Z (pass) test_read_saved_row [7.59ms]
+2026-12-17T16:40:36.5900573Z (pass) test_read_saved_row_when_mismatch [1.24ms]
+2026-12-17T16:40:36.5901221Z (pass) test_read_saved_row_when_broken [2.96ms]
+2026-12-17T16:40:36.5901919Z (pass) test_write_saved_row [3.26ms]
+2026-12-17T16:40:36.5902543Z (pass) test_write_saved_row_when_failed [0.91ms]
+2026-12-17T16:40:36.5902916Z 
+2026-12-17T16:40:36.5903190Z tests/unit/hooks/lib/schema.test.ts:
+2026-12-17T16:40:36.5903856Z (pass) test_load_alias_schema [3.96ms]
+2026-12-17T16:40:36.5904420Z (pass) test_check_keywords [1.47ms]
+2026-12-17T16:40:36.5905166Z (pass) test_check_keywords_when_unsupported [2.01ms]
+2026-12-17T16:40:36.5905814Z (pass) test_validate_schema [2.94ms]
+2026-12-17T16:40:36.5906508Z (pass) test_validate_schema_when_required_missing [0.96ms]
+2026-12-17T16:40:36.5907449Z (pass) test_validate_schema_when_type_mismatch [1.33ms]
+2026-12-17T16:40:36.5908297Z (pass) test_validate_schema_when_additional_property [0.91ms]
+2026-12-17T16:40:36.5909088Z (pass) test_validate_schema_when_scope [1.77ms]
+2026-12-17T16:40:36.5909893Z (pass) test_validate_schema_when_if_not_matched [0.69ms]
+2026-12-17T16:40:36.5910679Z (pass) test_validate_schema_when_any_of_not_matched [0.94ms]
+2026-12-17T16:40:36.5911442Z (pass) test_validate_schema_when_minimum [0.68ms]
+2026-12-17T16:40:36.5912159Z (pass) test_load_settings_schema [1.55ms]
+2026-12-17T16:40:36.5912811Z (pass) test_filter_items [1.41ms]
+2026-12-17T16:40:36.5913442Z (pass) test_filter_items_when_precheck [0.93ms]
+2026-12-17T16:40:36.5914112Z (pass) test_filter_items_when_scalar [0.84ms]
+2026-12-17T16:40:36.5914957Z (pass) test_filter_items_without_skip_disabled [0.77ms]
+2026-12-17T16:40:36.5915422Z 
+2026-12-17T16:40:36.5915698Z tests/unit/hooks/lib/source.test.ts:
+2026-12-17T16:40:36.5916367Z (pass) test_parse_source_settings [14.01ms]
+2026-12-17T16:40:36.5917145Z (pass) test_parse_source_settings_when_scope_read_missing [1.25ms]
+2026-12-17T16:40:36.5917980Z (pass) test_parse_source_settings_when_row_invalid [1.55ms]
+2026-12-17T16:40:36.5918782Z (pass) test_parse_source_settings_when_empty [1.07ms]
+2026-12-17T16:40:36.5919721Z (pass) test_parse_source_settings_when_invalid [2.01ms]
+2026-12-17T16:40:36.5920539Z (pass) test_load_source_settings_when_unchanged [2.20ms]
+2026-12-17T16:40:36.5921274Z (pass) test_load_source_settings_when_missing [0.85ms]
+2026-12-17T16:40:36.5921944Z (pass) test_filter_by_source [0.86ms]
+2026-12-17T16:40:36.5922686Z (pass) test_filter_by_source_when_scope_read_empty [0.52ms]
+2026-12-17T16:40:36.5923448Z (pass) test_filter_by_source_when_first_source [0.57ms]
+2026-12-17T16:40:36.5924192Z (pass) test_find_git_common_dir [0.91ms]
+2026-12-17T16:40:36.5924869Z (pass) test_find_git_common_dir_when_worktree [1.24ms]
+2026-12-17T16:40:36.5925623Z (pass) test_find_git_common_dir_when_no_commondir [0.61ms]
+2026-12-17T16:40:36.5926418Z (pass) test_find_git_common_dir_when_outside [0.88ms]
+2026-12-17T16:40:36.5927066Z (pass) test_find_own_origins [1.17ms]
+2026-12-17T16:40:36.5927801Z (pass) test_find_own_origins_when_outside_git [0.86ms]
+2026-12-17T16:40:36.5928494Z (pass) test_find_own_origins_when_empty [0.63ms]
+2026-12-17T16:40:36.5928843Z 
+2026-12-17T16:40:36.5929148Z tests/unit/hooks/lib/tool.test.ts:
+2026-12-17T16:40:36.5929919Z (pass) test_collect_argument_strings [3.33ms]
+2026-12-17T16:40:36.5930550Z (pass) test_document_path_of [1.12ms]
+2026-12-17T16:40:36.5931263Z (pass) test_exclude_reading_documents_when_read [0.72ms]
+2026-12-17T16:40:36.5932051Z (pass) test_exclude_reading_documents_when_mcp [0.57ms]
+2026-12-17T16:40:36.5932838Z (pass) test_exclude_reading_documents_when_other_tool [0.50ms]
+2026-12-17T16:40:36.5933677Z (pass) test_exclude_reading_documents_when_write [0.73ms]
+2026-12-17T16:40:36.5934351Z (pass) test_join_argument_text [0.63ms]
+2026-12-17T16:40:36.5935053Z (pass) test_join_argument_text_when_no_strings [0.58ms]
+2026-12-17T16:40:36.5935470Z 
+2026-12-17T16:40:36.5935776Z tests/unit/hooks/lib/variable.test.ts:
+2026-12-17T16:40:36.5936399Z (pass) test_find_reference_names [3.46ms]
+2026-12-17T16:40:36.5937126Z (pass) test_find_reference_names_when_not_name [0.72ms]
+2026-12-17T16:40:36.5937788Z (pass) test_parse_env_output [0.92ms]
+2026-12-17T16:40:36.5938423Z (pass) test_format_reference_lines [0.74ms]
+2026-12-17T16:40:36.5939179Z (pass) test_format_reference_lines_when_multiline [0.49ms]
+2026-12-17T16:40:36.5940083Z (pass) test_format_reference_lines_when_value_too_long [0.71ms]
+2026-12-17T16:40:36.5940930Z (pass) test_format_reference_lines_when_too_many [1.29ms]
+2026-12-17T16:40:36.5941361Z 
+2026-12-17T16:40:36.5941614Z tests/unit/hooks/register.test.ts:
+2026-12-17T16:40:36.5942212Z (pass) test_register [132.08ms]
+2026-12-17T16:40:36.5942536Z 
+2026-12-17T16:40:36.5942760Z  322 pass
+2026-12-17T16:40:36.5943197Z  9 fail
+2026-12-17T16:40:36.5943705Z Ran 331 tests across 23 files. [12.53s]
+2026-12-17T16:40:36.5958591Z ##[error]Process completed with exit code 1.
+﻿2026-12-17T16:40:36.6081419Z ##[group]Run actions/upload-artifact@v7
+2026-12-17T16:40:36.6081995Z with:
+2026-12-17T16:40:36.6082396Z   name: test-log
+2026-12-17T16:40:36.6082897Z   path: test.log
+2026-12-17T16:40:36.6083436Z   if-no-files-found: warn
+2026-12-17T16:40:36.6083956Z   compression-level: 6
+2026-12-17T16:40:36.6084415Z   overwrite: false
+2026-12-17T16:40:36.6084849Z   include-hidden-files: false
+2026-12-17T16:40:36.6085386Z   archive: true
+2026-12-17T16:40:36.6085809Z ##[endgroup]
+2026-12-17T16:40:36.8850462Z With the provided path, there will be 1 file uploaded
+2026-12-17T16:40:36.8910230Z Artifact name is valid!
+2026-12-17T16:40:36.8941418Z Root directory input is valid!
+2026-12-17T16:40:37.2150091Z Uploading artifact: test-log.zip
+2026-12-17T16:40:37.2180388Z Beginning upload of artifact content to blob storage
+2026-12-17T16:40:37.4152986Z Uploaded bytes 4384
+2026-12-17T16:40:37.4748955Z Finished uploading artifact content to blob storage!
+2026-12-17T16:40:37.4770653Z SHA256 digest of uploaded artifact is 30c83d8a189e442054a4223f67ff071ed7da7b0e9d40a2459b425d6010c3102a
+2026-12-17T16:40:37.4772376Z Finalizing artifact upload
+2026-12-17T16:40:38.0136964Z Artifact test-log successfully finalized. Artifact ID 17139407246
+2026-12-17T16:40:38.0153818Z Artifact test-log has been successfully uploaded! Final size is 4384 bytes. Artifact ID is 17139407246
+2026-12-17T16:40:38.0157144Z Artifact download URL: https://github.com/shuhei1101/alias-inject/actions/runs/50103808301/artifacts/17139407246
+﻿2026-12-17T16:40:38.0386798Z Post job cleanup.
+2026-12-17T16:40:38.1663861Z [command]/usr/bin/git version
+2026-12-17T16:40:38.1780803Z git version 2.56.1
+2026-12-17T16:40:38.1834463Z Temporarily overriding HOME='/home/runner/work/_temp/33ae4560-314a-4de9-9c69-e482220ff74a' before making global git config changes
+2026-12-17T16:40:38.1862804Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-17T16:40:38.1882500Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/alias-inject/alias-inject
+2026-12-17T16:40:38.1903445Z Removing SSH command configuration
+2026-12-17T16:40:38.1957852Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-17T16:40:38.2022965Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-17T16:40:38.2879720Z Removing HTTP extra header
+2026-12-17T16:40:38.2901297Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-17T16:40:38.2998387Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-17T16:40:38.3878629Z Removing includeIf entries pointing to credentials config files
+2026-12-17T16:40:38.3919146Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-17T16:40:38.3951721Z includeif.gitdir:/home/runner/work/alias-inject/alias-inject/.git.path
+2026-12-17T16:40:38.3990882Z includeif.gitdir:/home/runner/work/alias-inject/alias-inject/.git/worktrees/*.path
+2026-12-17T16:40:38.4009117Z includeif.gitdir:/github/workspace/.git.path
+2026-12-17T16:40:38.4030675Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-17T16:40:38.4111055Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/alias-inject/alias-inject/.git.path
+2026-12-17T16:40:38.4131431Z /home/runner/work/_temp/git-credentials-1adc1465-b51c-45e7-96ae-44d909b0de7c.config
+2026-12-17T16:40:38.4231454Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/alias-inject/alias-inject/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-1adc1465\-b51c\-45e7\-96ae\-44d909b0de7c\.config
+2026-12-17T16:40:38.4262729Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/alias-inject/alias-inject/.git/worktrees/*.path
+2026-12-17T16:40:38.4264492Z /home/runner/work/_temp/git-credentials-1adc1465-b51c-45e7-96ae-44d909b0de7c.config
+2026-12-17T16:40:38.4268048Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/alias-inject/alias-inject/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-1adc1465\-b51c\-45e7\-96ae\-44d909b0de7c\.config
+2026-12-17T16:40:38.4315000Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-17T16:40:38.4390715Z /github/runner_temp/git-credentials-1adc1465-b51c-45e7-96ae-44d909b0de7c.config
+2026-12-17T16:40:38.4429759Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-1adc1465\-b51c\-45e7\-96ae\-44d909b0de7c\.config
+2026-12-17T16:40:38.4516166Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-17T16:40:38.4545968Z /github/runner_temp/git-credentials-1adc1465-b51c-45e7-96ae-44d909b0de7c.config
+2026-12-17T16:40:38.4591857Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-1adc1465\-b51c\-45e7\-96ae\-44d909b0de7c\.config
+2026-12-17T16:40:38.4651239Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-17T16:40:38.5021322Z Removing credentials config '/home/runner/work/_temp/git-credentials-1adc1465-b51c-45e7-96ae-44d909b0de7c.config'
+﻿2026-12-17T16:40:38.5223162Z Cleaning up orphan processes
+rc=1
