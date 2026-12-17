@@ -1,0 +1,29 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-3.yaml
+    impact: changed
+    detail: 入力に初めて出た単語の文脈がその入力と同じターンでモデルに届くことと、利用者の画面の表示の行が単語だけを , でつないだ書式になる
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-2.yaml
+    impact: changed
+    detail: ツールの結果で追加した単語の表示の行が単語だけを , でつないだ書式になる
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-8.yaml
+    impact: changed
+    detail: 応答の文で追加した単語の表示の行が単語だけを , でつないだ書式になる
+    depends_on: []
+docs:
+  - page: docs/guide/コアコンセプト-引用の文脈.md
+    new: false
+    change: 表示の行の説明と例を、単語だけを , でつないだ書式（ID を含めない）に修正する
+    status: todo
+  - page: docs/library/LIB-1.yaml
+    new: false
+    change: prompt.submit の context がモデルに届く条件を、特定した原因と確認した Claude Code のバージョンに合わせて修正する
+    status: todo
+scope_out:
+  - item: '表示の行の行の頭（Claude Code が付ける ● alias-inject: ）の変更'
+    reason: Claude Code が付ける部分で、プラグインからは変えられない。要望の書式もこの頭を含めたまま
+    plan: none
