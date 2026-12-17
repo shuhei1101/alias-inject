@@ -1,9 +1,10 @@
 import { expect, test } from 'claude-code/testing'
 import type { EngineInterface } from 'claude-code'
 import type { ResolvedAlias } from '../../../../hooks/lib/alias'
-import { buildEntries, loadAliasEntries, parseDocuments } from '../../../../hooks/lib/entry'
+import { assembleEntries, buildEntries, loadAliasEntries, parseDocuments, resolveDocuments } from '../../../../hooks/lib/entry'
 import type { SourceDocument } from '../../../../hooks/lib/entry'
 import { clearCache, expandPatterns } from '../../../../hooks/lib/loader'
+import { savedRowPath } from '../../../../hooks/lib/saved'
 import { createFakeEngine } from '../support/engine'
 import { MemoryFs } from '../support/memory-fs'
 
@@ -321,6 +322,61 @@ test('test_build_entries_when_term_avoid', () => {
   expect(failures).toEqual([])
 })
 
+// 解決した値を JSON にできる値だけで返却し、除外した文書の理由を返却する（正常系）
+test('test_resolve_documents', () => {
+  // 準備
+  const documents = [
+    fileDocument(
+      {
+        id: 'term-a',
+        name: 'Term-A',
+        description: '説明 A',
+        related: [{ to: 'term-b' }],
+        aliases: ['用語エー', new Date('2026-12-17T00:00:00Z')],
+      },
+      '/d/term/term-a.yaml',
+    ),
+    fileDocument({ id: 'term-c', name: 'Term-C', description: Number.NaN, aliases: [Number.POSITIVE_INFINITY] }, '/d/term/term-a.yaml'),
+    fileDocument({ id: 'term-n', name: 'Term-N' }, '/d/term/term-a.yaml'),
+  ]
+
+  // 実行
+  const result = resolveDocuments(documents, makeAlias())
+
+  // 検証
+  expect(result.documents.map((document) => document.values.id)).toEqual(['term-a', 'term-c'])
+  expect(result.documents[0]?.values.aliases).toEqual(['用語エー'])
+  expect(result.documents[1]?.values.description).toBe(undefined)
+  expect(result.documents[1]?.values.aliases).toEqual([])
+  expect(JSON.parse(JSON.stringify(result.documents))).toEqual(result.documents)
+  expect(result.failures).toEqual([{ path: '/d/term/term-a.yaml', reason: 'term-n: description が空です' }])
+})
+
+// 複数の YAML の解決した文書に全体で連番の itemIndex を振り、ほかの YAML の文書の名前で related を並べる（正常系）
+test('test_assemble_entries', () => {
+  // 準備
+  const alias = makeAlias()
+  const a = resolveDocuments(
+    [fileDocument({ id: 'term-a', name: 'Term-A', description: '説明 A', related: [{ to: 'term-b' }] }, '/d/a.yaml')],
+    alias,
+  )
+  const b = resolveDocuments([fileDocument({ id: 'term-b', name: 'Term-B', description: '説明 B' }, '/d/b.yaml')], alias)
+  const files = JSON.parse(
+    JSON.stringify([
+      { path: '/d/a.yaml', documents: a.documents },
+      { path: '/d/b.yaml', documents: b.documents },
+    ]),
+  ) as Parameters<typeof assembleEntries>[0]
+
+  // 実行
+  const entries = assembleEntries(files, alias, 0)
+
+  // 検証
+  expect(entries.map((entry) => entry.itemIndex)).toEqual([0, 1])
+  expect(entries.map((entry) => entry.path)).toEqual(['/d/a.yaml', '/d/b.yaml'])
+  expect(entries[0]?.fields).toContainEqual({ name: 'related', value: 'term-b（Term-B）' })
+})
+
 // 行の patterns に glob の一括の展開を適用し、その結果で単語を読み込む
 const loadListed = async ($: EngineInterface, alias: ResolvedAlias) => {
   const listed = await expandPatterns($, { patterns: alias.patterns })
@@ -442,4 +498,68 @@ test('test_load_alias_entries_when_yaml_malformed', async () => {
   expect(malformed.failures[0]?.reason).toMatch(/\d+:\d+/)
   expect(noRecords.entries).toEqual([])
   expect(noRecords.failures).toEqual([{ path: '/d/terms.yaml', reason: 'terms の並びがありません' }])
+})
+
+const TERM_FILES = {
+  '/d/term/term-a.yaml': 'id: term-a\nname: Term-A\ndescription: 説明 A\n',
+  '/d/term/term-b.yaml': 'id: term-b\nname: Term-B\ndescription: 説明 B\n',
+}
+
+// 用語の YAML の読み込み（保存の読み込みを除く）
+const termReads = (fs: MemoryFs): string[] => fs.reads.filter((path) => path.startsWith('/d/'))
+
+// モジュールの中の単語が空でも、行の保存を使用して YAML を参照しない（正常系）
+test('test_load_alias_entries_when_saved', async () => {
+  // 準備
+  clearCache()
+  const fs = new MemoryFs(TERM_FILES)
+  const { $, writes } = createFakeEngine({ fs, pluginData: '/data' })
+  const first = await loadListed($, makeAlias())
+  clearCache()
+
+  // 実行
+  const second = await loadListed($, makeAlias())
+
+  // 検証
+  expect(termReads(fs)).toEqual(['/d/term/term-a.yaml', '/d/term/term-b.yaml'])
+  expect(second.entries).toEqual(first.entries)
+  expect(writes.length).toBe(1)
+})
+
+// 保存の後に更新時刻が変わったファイルだけを参照し、行の保存を書き込む（正常系）
+test('test_load_alias_entries_when_saved_and_changed', async () => {
+  // 準備
+  clearCache()
+  const fs = new MemoryFs(TERM_FILES)
+  const { $, writes } = createFakeEngine({ fs, pluginData: '/data' })
+  const alias = makeAlias()
+  await loadListed($, alias)
+  clearCache()
+  fs.write('/d/term/term-a.yaml', 'id: term-a\nname: Term-A2\ndescription: 説明 A\n')
+
+  // 実行
+  const second = await loadListed($, alias)
+
+  // 検証
+  expect(termReads(fs)).toEqual(['/d/term/term-a.yaml', '/d/term/term-b.yaml', '/d/term/term-a.yaml'])
+  expect(second.entries.map((entry) => entry.word)).toEqual(['Term-A2', 'Term-B'])
+  expect(writes.length).toBe(2)
+  const saved = JSON.parse(fs.read(savedRowPath('/data', `${ORIGIN}\u0000terms`))) as { files: Record<string, { mtimeMs: number }> }
+  expect(saved.files['/d/term/term-a.yaml']?.mtimeMs).toBe(fs.mtime('/d/term/term-a.yaml'))
+})
+
+// 行の値が保存と違うときは保存を使用せず、全ての YAML を参照する（正常系）
+test('test_load_alias_entries_when_row_changed', async () => {
+  // 準備
+  clearCache()
+  const fs = new MemoryFs(TERM_FILES)
+  const { $ } = createFakeEngine({ fs, pluginData: '/data' })
+  await loadListed($, makeAlias())
+  clearCache()
+
+  // 実行
+  await loadListed($, makeAlias({ metadata: { description: 'summary' } }))
+
+  // 検証
+  expect(termReads(fs)).toEqual(['/d/term/term-a.yaml', '/d/term/term-b.yaml', '/d/term/term-a.yaml', '/d/term/term-b.yaml'])
 })

@@ -7,6 +7,9 @@ import { MemoryFs } from './memory-fs'
 /** 既定のホーム */
 export const HOME = '/home/u'
 
+/** `installWorld` の `$.process.hookEnv` が返却するプラグインのデータのフォルダ */
+export const PLUGIN_DATA = '/plugin-data'
+
 /** 設定ファイルのパスを指定するユーザースコープの settings */
 export const userSettingsWithConfig = (path: string): Settings => {
   return { env: { ALIAS_INJECT_CONFIG: path } }
@@ -57,6 +60,10 @@ export type FakeEngineOptions = {
   onStateSet?: FakeStateSetHook
   /** 指定すると `$.process.run` の結果をこの処理で返却する（例外を投げると `$.process.run` も例外）。指定しないと `find` をファイル表から応答する */
   processRun?: (argv: readonly string[]) => ProcessRunResult
+  /** `$.process.hookEnv` が返却する `CLAUDE_PLUGIN_DATA`。指定しないと `$.process.hookEnv` は例外 */
+  pluginData?: string
+  /** 指定すると `$.fs.write` をこの理由で失敗させる */
+  writeError?: string
 }
 
 export type FakeEngine = {
@@ -65,6 +72,12 @@ export type FakeEngine = {
   logs: LogLine[]
   /** `$.process.run` に届いた argv と待ちの上限 */
   runs: ProcessRun[]
+  /** `$.fs.write` に指定されたパス（呼ばれた順） */
+  writes: string[]
+  /** `$.fs.rename` に指定された移動元と移動先（呼ばれた順） */
+  renames: [string, string][]
+  /** `$.process.hookEnv` が呼ばれた回数 */
+  hookEnvCalls: () => number
 }
 
 /** ファイル表の `find` の結果を、`$.process.run` の結果にする。`find` 以外のコマンドは例外 */
@@ -81,6 +94,9 @@ export const createFakeEngine = (options: FakeEngineOptions = {}): FakeEngine =>
   const home = options.home ?? HOME
   const logs: LogLine[] = []
   const runs: ProcessRun[] = []
+  const writes: string[] = []
+  const renames: [string, string][] = []
+  let hookEnvCalls = 0
   const versions = new Map<string, { value: unknown; version: number }>()
   const stateKey = (ref: StateRef): string => `${ref.plugin}\u0000${ref.key}\u0000${ref.id ?? ''}`
 
@@ -93,11 +109,29 @@ export const createFakeEngine = (options: FakeEngineOptions = {}): FakeEngine =>
       read: async (path: string) => fs.read(path),
       stat: async (path: string, opts?: { resolve: boolean }) => fs.stat(path, opts?.resolve ?? false),
       list: async (path: string) => fs.list(path),
+      write: async (path: string, text: string) => {
+        writes.push(path)
+        if (options.writeError !== undefined) throw new Error(options.writeError)
+        fs.write(path, text)
+      },
+      rename: async (from: string, to: string) => {
+        renames.push([from, to])
+        fs.rename(from, to)
+      },
+      remove: async (path: string) => {
+        if (!fs.has(path)) throw new Error(`ENOENT: no such file or directory, unlink '${path}'`)
+        fs.remove(path)
+      },
     },
     process: {
       run: async (argv: readonly string[], init?: { timeoutMs?: number }) => {
         runs.push({ argv, timeoutMs: init?.timeoutMs })
         return options.processRun === undefined ? runOnFiles(fs, argv) : options.processRun(argv)
+      },
+      hookEnv: async () => {
+        hookEnvCalls += 1
+        if (options.pluginData === undefined) throw new Error('CLAUDE_PLUGIN_DATA is unavailable')
+        return { CLAUDE_PLUGIN_DATA: options.pluginData }
       },
     },
     state: {
@@ -123,7 +157,7 @@ export const createFakeEngine = (options: FakeEngineOptions = {}): FakeEngine =>
   }
   // テストで呼ぶ $ の一部だけを実装したテストダブルのため、EngineInterface として扱う
   // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-  return { $: fake as unknown as EngineInterface, fs, logs, runs }
+  return { $: fake as unknown as EngineInterface, fs, logs, runs, writes, renames, hookEnvCalls: () => hookEnvCalls }
 }
 
 export type WorldOptions = {
@@ -187,6 +221,25 @@ export const installWorld = (on: On, options: WorldOptions): World => {
   on('process.run', (_, e, next) => {
     if (e.argv[0] === 'find') return { value: runOnFiles(fs, e.argv) }
     return world.otherRun === undefined ? next(e) : world.otherRun({ argv: e.argv, timeoutMs: e.init?.timeoutMs })
+  })
+  // 単語の保存は、ファイル表のプラグインのデータのフォルダへ書き込む
+  on('process.hookEnv', () => ({ value: { CLAUDE_PLUGIN_DATA: PLUGIN_DATA } }))
+  on('fs.write', (_, e) => {
+    fs.write(e.path, e.text)
+    return { value: undefined }
+  })
+  on('fs.rename', (_, e) => {
+    try {
+      fs.rename(e.from, e.to)
+      return { value: undefined }
+    } catch (error) {
+      return { deny: messageOf(error) }
+    }
+  })
+  on('fs.remove', (_, e) => {
+    if (!fs.has(e.path)) return { deny: `ENOENT: no such file or directory, unlink '${e.path}'` }
+    fs.remove(e.path)
+    return { value: undefined }
   })
   on('session.id', () => ({ value: world.sessionId }))
   on('session.root', () => ({ value: options.projectRoot ?? '/repo/sample' }))

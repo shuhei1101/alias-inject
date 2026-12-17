@@ -61,6 +61,23 @@ export class MemoryFs {
     if (created) this.touchParent(path)
   }
 
+  /** ファイルを移動し、移動先のファイルを置き換える。移動元が無ければ例外 */
+  rename(from: string, to: string): void {
+    const file = this.files.get(from)
+    if (file === undefined) throw new Error(`ENOENT: no such file or directory, rename '${from}'`)
+    this.files.delete(from)
+    this.touchParent(from)
+    const created = !this.files.has(to)
+    this.files.set(to, { text: file.text, mtimeMs: ++clock })
+    this.addAncestors(to)
+    if (created) this.touchParent(to)
+  }
+
+  /** ファイルがあるか */
+  has(path: string): boolean {
+    return this.files.has(path)
+  }
+
   /** ファイルを削除し、親のフォルダの更新時刻を進める */
   remove(path: string): void {
     this.files.delete(path)
