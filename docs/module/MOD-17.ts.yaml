@@ -375,7 +375,7 @@ functions:
       description: 残した文書の解決した値と、除外した文書の理由
     process: |-
       1. 各文書に `buildEntries` の処理の 1〜4 を適用する（`metadata` の値の解決・`name` を補う・必須のキーの確認・照合条件の検査）
-      2. 残した文書は、解決した値から JSON にできない値（Date・undefined・関数）を配下まで除いて `values` にし、`index`・`bodyFile` と一緒に返却する
+      2. 残した文書は、解決した値から JSON にできない値（Date・undefined・関数・有限でない数値）を配下まで除いて `values` にし、`index`・`bodyFile` と一緒に返却する
     callees:
       - MOD-2#functions[resolveMetadata]
       - MOD-2#functions[missingKeys]
@@ -384,9 +384,9 @@ functions:
       - name: test_resolve_documents
         case: 正常
         summary: 解決した値を JSON にできる値だけで返却し、除外した文書の理由を返却する
-        condition: '`alias_type: term` の行で、term-a（`name: Term-A`、`description`、`related: [{to: term-b}]`、`aliases` に文字列と Date）と、`description` の無い term-n'
+        condition: '`alias_type: term` の行で、term-a（`name: Term-A`、`description`、`related: [{to: term-b}]`、`aliases` に文字列と Date）、term-c（`description: .nan`、`aliases: [.inf]`）、`description` の無い term-n'
         mock: なし
-        expected: 'documents が term-a の 1 件で、`values.aliases` に Date を持たず、`JSON.parse(JSON.stringify(documents))` が documents と等しい。failures が `term-n: description が空です` の 1 件'
+        expected: 'documents が term-a・term-c の 2 件。term-a の `values.aliases` に Date を持たず、term-c の `values` が `description`・`aliases` の数値を持たない。`JSON.parse(JSON.stringify(documents))` が documents と等しい。failures が `term-n: description が空です` の 1 件'
   - name: assembleEntries
     title: 単語の組み立て（解決済み）
     kind: 関数
