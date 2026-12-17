@@ -1,4 +1,8 @@
-import { userSettingsWithConfig } from '../../../unit/hooks/support/engine'
+import { loadAliasEntries } from '../../../../hooks/lib/entry'
+import { clearCache, expandPatterns } from '../../../../hooks/lib/loader'
+import { loadRepositoryAliases } from '../../../../hooks/lib/repository'
+import { loadAliasSchema } from '../../../../hooks/lib/schema'
+import { HOME, PLUGIN_DATA, createFakeEngine, userSettingsWithConfig } from '../../../unit/hooks/support/engine'
 import { MemoryFs } from '../../../unit/hooks/support/memory-fs'
 
 /** 設定ファイルの絶対パス */
@@ -200,4 +204,17 @@ export const makeSourceScopedFs = (): MemoryFs => {
     fs.write(`${dir}/terms/term-${name}.yaml`, termYaml({ id: `term-${name}`, name: `term-${name}` }))
   }
   return fs
+}
+
+
+/**
+ * 前のセッションの hooks モジュールが単語を保存した状態にする。
+ * テストの `$` の hooks モジュールとは別のモジュールで、参照するリポジトリの行の YAML を読み込み、行ごとの保存をファイル表のプラグインのデータのフォルダへ書き込む
+ */
+export const saveInPreviousSession = async (fs: MemoryFs): Promise<void> => {
+  const { $ } = createFakeEngine({ fs, pluginData: PLUGIN_DATA })
+  const { aliases } = await loadRepositoryAliases($, { path: DEV_DOCS_PATH, schema: loadAliasSchema(), home: HOME })
+  const listed = await expandPatterns($, { patterns: aliases.flatMap((alias) => alias.patterns) })
+  for (const [index, alias] of aliases.entries()) await loadAliasEntries($, alias, index, listed)
+  clearCache()
 }

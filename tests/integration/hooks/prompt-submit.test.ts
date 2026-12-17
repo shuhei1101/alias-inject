@@ -23,6 +23,7 @@ import {
   makeDevDocs,
   makeFs,
   makeSourceScopedFs,
+  saveInPreviousSession,
   sourceSettingsYaml,
   termAliasLines,
   termYaml,
@@ -982,4 +983,134 @@ test('test_error_when_source_settings_unreadable', async ($, on) => {
   expect(fs.reads).not.toContain(XDG_SOURCE_SETTINGS_PATH)
   expect(loggedAfterFirst.length).toBe(1)
   expect(debugLines(world.logs).filter((text) => text.includes(missingPath))).toEqual(loggedAfterFirst)
+})
+
+// 用語の YAML の読み込み
+const termReads = (fs: MemoryFs): string[] => fs.reads.filter((path) => path.startsWith(`${TERMS_DIR}/`))
+
+// JSON として読み込めるか
+const isJson = (text: string): boolean => {
+  try {
+    JSON.parse(text)
+    return true
+  } catch {
+    return false
+  }
+}
+
+// 設定ファイル・YAML の更新時刻とフォルダの一覧が変わっていなければ、YAML を参照せずに前に組み立てた単語で照合する（正常系）
+test('test_normal_when_files_unchanged', async ($, on) => {
+  // 準備
+  const fs = makeFs()
+  installWorld(on, { fs, settings: SETTINGS })
+  await submit($, 'term-b とは')
+  fs.reads.length = 0
+  fs.lists.length = 0
+
+  // 実行
+  const second = await submit($, 'term-a とは')
+
+  // 検証
+  expect(second.context?.[0] ?? '').toContain('Term-A')
+  expect(fs.lists).toEqual([])
+  expect(fs.reads).toEqual([])
+})
+
+// 一覧を取ったフォルダが削除されたら、配下の YAML の単語を照合しない（正常系）
+test('test_normal_when_folder_removed', async ($, on) => {
+  // 準備
+  const fs = makeFs()
+  installWorld(on, { fs, settings: SETTINGS })
+  await submit($, 'term-b とは')
+  fs.removeDir(TERMS_DIR)
+
+  // 実行
+  const second = await submit($, 'Term-A とは')
+
+  // 検証
+  expect((second.context ?? []).join('\n')).not.toContain('Term-A')
+})
+
+// `find` を起動できないときは `$.fs.list` でフォルダの一覧を取り、文脈を追加する（正常系）
+test('test_normal_when_find_unavailable', async ($, on) => {
+  // 準備
+  const fs = makeFs()
+  installWorld(on, { fs, settings: SETTINGS, findError: 'ENOENT: find' })
+
+  // 実行
+  const result = await submit($, 'term-a とは')
+
+  // 検証
+  expect(result.context?.[0] ?? '').toContain('Term-A')
+  expect(fs.lists).toContain(TERMS_DIR)
+})
+
+// 新規のセッションの最初の入力で、前のセッションが保存した単語を YAML を参照せずに使用する（正常系）
+test('test_normal_when_saved_entries', async ($, on) => {
+  // 準備
+  const fs = makeFs()
+  installWorld(on, { fs, settings: SETTINGS })
+  await saveInPreviousSession(fs)
+  fs.reads.length = 0
+
+  // 実行
+  const result = await submit($, 'term-a とは')
+
+  // 検証
+  expect(result.context?.[0] ?? '').toContain('Term-A')
+  expect(fs.reads.some((path) => path.startsWith(`${PLUGIN_DATA}/entries/`))).toBe(true)
+  expect(termReads(fs)).toEqual([])
+})
+
+// 保存の後に変えた YAML だけを参照し、そのほかは保存した単語を使用する（正常系）
+test('test_normal_when_file_changed_after_save', async ($, on) => {
+  // 準備
+  const fs = makeFs()
+  installWorld(on, { fs, settings: SETTINGS })
+  await saveInPreviousSession(fs)
+  fs.write(`${TERMS_DIR}/term-a.yaml`, termYaml({ id: 'term-a', name: 'Term-C' }))
+  fs.reads.length = 0
+
+  // 実行
+  const result = await submit($, 'Term-C と term-b')
+
+  // 検証
+  const context = result.context?.[0] ?? ''
+  expect(context).toContain('Term-C')
+  expect(context).toContain('term-b')
+  expect(termReads(fs)).toEqual([`${TERMS_DIR}/term-a.yaml`])
+})
+
+// 単語を保存できなくても、組み立てた単語で文脈を追加する（異常系）
+test('test_abnormal_when_save_fails', async ($, on) => {
+  // 準備
+  const fs = makeFs()
+  const world = installWorld(on, { fs, settings: SETTINGS, writeError: 'EACCES: permission denied' })
+
+  // 実行
+  const result = await submit($, 'term-a とは')
+
+  // 検証
+  expect(result.context?.[0] ?? '').toContain('Term-A')
+  expect(world.logs.some((line) => line.to === 'debug' && line.text.includes('単語を保存できません'))).toBe(true)
+})
+
+// 保存を JSON として読み込めないときは、YAML を参照して組み立てた単語で文脈を追加する（異常系）
+test('test_abnormal_when_saved_entries_broken', async ($, on) => {
+  // 準備
+  const fs = makeFs()
+  installWorld(on, { fs, settings: SETTINGS })
+  await saveInPreviousSession(fs)
+  const savedPaths = fs.list(`${PLUGIN_DATA}/entries`).map((entry) => `${PLUGIN_DATA}/entries/${entry.name}`)
+  for (const path of savedPaths) fs.write(path, '{"version":1,"key"')
+  fs.reads.length = 0
+
+  // 実行
+  const result = await submit($, 'term-a とは')
+
+  // 検証
+  expect(savedPaths.length).toBeGreaterThan(0)
+  expect(result.context?.[0] ?? '').toContain('Term-A')
+  expect(termReads(fs).length).toBeGreaterThan(0)
+  expect(savedPaths.every((path) => isJson(fs.read(path)))).toBe(true)
 })

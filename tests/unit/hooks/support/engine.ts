@@ -171,6 +171,10 @@ export type WorldOptions = {
   projectRoot?: string
   /** 指定すると、`$.ui.log` の `to: transcript` の呼び出しをこの理由で失敗させる */
   transcriptError?: string
+  /** 指定すると、`find` の `$.process.run` をこの理由で失敗させる（起動できない） */
+  findError?: string
+  /** 指定すると、`$.fs.write` をこの理由で失敗させる */
+  writeError?: string
 }
 
 /** 圧縮の後に残る 1 件のメッセージ（圧縮の結果は 1 件以上のメッセージを持つ決まり） */
@@ -219,12 +223,13 @@ export const installWorld = (on: On, options: WorldOptions): World => {
   })
   // `find` はファイル表から応答し、ほかのコマンドは otherRun か後ろの処理へ渡す
   on('process.run', (_, e, next) => {
-    if (e.argv[0] === 'find') return { value: runOnFiles(fs, e.argv) }
+    if (e.argv[0] === 'find') return options.findError === undefined ? { value: runOnFiles(fs, e.argv) } : { deny: options.findError }
     return world.otherRun === undefined ? next(e) : world.otherRun({ argv: e.argv, timeoutMs: e.init?.timeoutMs })
   })
   // 単語の保存は、ファイル表のプラグインのデータのフォルダへ書き込む
   on('process.hookEnv', () => ({ value: { CLAUDE_PLUGIN_DATA: PLUGIN_DATA } }))
   on('fs.write', (_, e) => {
+    if (options.writeError !== undefined) return { deny: options.writeError }
     fs.write(e.path, e.text)
     return { value: undefined }
   })
