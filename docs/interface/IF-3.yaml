@@ -9,7 +9,7 @@ flows:
     summary: 初めて出た単語の文脈を追加し、記録に入れる
     setup:
       - name: Mock
-        description: テストの `on` で `settings.read`・`fs.stat`・`fs.list`・`fs.read` をメモリのファイル表から応答し、`mock.env` で `HOME` を指定する。`prompt.submit` は届いた `text`・`context` をそのまま返却する。`ui.log` は届いた行を記録する
+        description: テストの `on` で `settings.read`・`fs.stat`・`fs.list`・`fs.read` と、`process.run` の `find`（起点のフォルダの配下の項目の種類・`mtimeMs`・パス。`-H` のとき起点のリンクをたどり、無い起点は 1 行のエラーと終了コード 1）をメモリのファイル表から応答し、`mock.env` で `HOME` を指定する。`prompt.submit` は届いた `text`・`context` をそのまま返却する。`ui.log` は届いた行を記録する
         notes: '-'
       - name: ユーザースコープの settings
         description: '`env.ALIAS_INJECT_CONFIG` が `~/.config/alias-inject/settings.yaml`'
@@ -1402,12 +1402,237 @@ flows:
       - 同じセッションで `origin.kind` が `composer` の「term-a とは」を送信すると、term-a の文脈が追加される（通知で記録されていない）
       - '`ui.log` に `to: "transcript"` の行が届かない'
     test: test_normal_when_task_notification
+  - name: 正常系（変わっていないファイル）
+    summary: 設定ファイル・YAML の更新時刻とフォルダの一覧が変わっていなければ、YAML を参照せずに前に組み立てた単語で照合する
+    setup:
+      - name: Mock
+        description: 正常系と同じ。`fs.list`・`fs.read` の呼ばれたパスを記録する
+      - name: 入力
+        description: 1 回目「term-b とは」、2 回目「term-a とは」
+        notes: 2 回の入力の間にファイルを変えない
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant CC as Claude Code
+        participant IF as prompt.submit
+        participant FS as ファイル・settings
+
+        CC->>IF: term-b とは
+        IF->>FS: 設定ファイル・フォルダの一覧・YAML を参照する
+        IF-->>CC: context に term-b
+        CC->>IF: term-a とは
+        IF->>FS: 設定ファイルの mtimeMs と、find でフォルダの一覧を確認する
+        FS-->>IF: どれも変わっていない
+        IF->>IF: 前に組み立てた単語で照合する
+        IF-->>CC: context に term-a
+      ```
+
+      <!-- /map -->
+    expected:
+      - 2 回目の返る `context` に term-a が含まれる
+      - 2 回目の入力で `fs.list` と `fs.read` が呼ばれていない
+    test: test_normal_when_files_unchanged
+  - name: 正常系（フォルダの削除）
+    summary: 一覧を取ったフォルダが削除されたら、配下の YAML の単語を照合しない
+    setup:
+      - name: Mock
+        description: 正常系と同じ
+      - name: フォルダの削除
+        description: 1 回目の入力の後に、`/repo/knowledge/terms/` をファイル表から削除し、`find` はそのフォルダの 1 行のエラーと終了コード 1 を、`fs.list` と配下の YAML の `fs.stat` はファイルが無い例外を返却する
+      - name: 入力
+        description: 1 回目「term-b とは」、2 回目「Term-A とは」
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant CC as Claude Code
+        participant IF as prompt.submit
+        participant FS as ファイル・settings
+
+        CC->>IF: term-b とは
+        IF->>FS: 設定ファイル・フォルダの一覧・YAML を参照する
+        IF-->>CC: context に term-b
+        CC->>IF: Term-A とは
+        IF->>FS: find でフォルダの一覧を取る
+        FS-->>IF: terms/ は無い
+        IF->>IF: terms/ の配下の単語を除外して照合する
+        IF-->>CC: context を追加しない
+      ```
+
+      <!-- /map -->
+    expected:
+      - 2 回目の返る `context` に term-a が含まれない
+      - 2 回目の入力が例外を投げずに返る
+    test: test_normal_when_folder_removed
+  - name: 正常系（find を起動できない）
+    summary: '`find` を起動できないときは `$.fs.list` でフォルダの一覧を取り、文脈を追加する'
+    setup:
+      - name: Mock
+        description: 正常系と同じ。`process.run` は例外を返却し、`fs.list` の呼ばれたパスを記録する
+      - name: 入力
+        description: 「term-a とは」
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant CC as Claude Code
+        participant IF as prompt.submit
+        participant FS as ファイル・settings
+
+        CC->>IF: term-a とは
+        IF->>FS: find でフォルダの一覧を取る
+        FS-->>IF: 起動できない
+        IF->>FS: fs.list でフォルダの一覧を取り、YAML を参照する
+        IF-->>CC: context に term-a
+      ```
+
+      <!-- /map -->
+    expected:
+      - 返る `context` に term-a が含まれる
+      - '`fs.list` が用語の YAML のフォルダで呼ばれる'
+    test: test_normal_when_find_unavailable
+  - name: 正常系（保存した単語）
+    summary: 新規のセッションの最初の入力で、前のセッションが保存した単語を YAML を参照せずに使用する
+    setup:
+      - name: Mock
+        description: 正常系と同じ。プラグインのデータのフォルダもファイル表に持つ。`fs.read` の呼ばれたパスを記録する
+      - name: 前のセッション
+        description: テストの hooks モジュールと別のモジュールで、参照するリポジトリの行の YAML を読み込み、行ごとの保存をファイル表へ書き込む
+        notes: テストの道具は 1 つのテストの中で hooks モジュールを再度読み込めないため、前のセッションを別のモジュールで作る
+      - name: 入力
+        description: 「term-a とは」
+        notes: 前のセッションの後に設定と YAML を変えない
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant PREV as 前のセッション
+        participant CC as Claude Code
+        participant IF as prompt.submit
+        participant FS as ファイル・settings
+
+        PREV->>FS: YAML を参照し、組み立てた単語をプラグインのデータのフォルダへ保存する
+        CC->>IF: term-a とは
+        IF->>FS: 設定ファイルと find でフォルダの一覧を取る
+        IF->>FS: 保存した単語を参照する
+        FS-->>IF: 元の YAML の mtimeMs と行の値が一致する
+        IF->>IF: 保存した単語で照合する
+        IF-->>CC: context に term-a
+      ```
+
+      <!-- /map -->
+    expected:
+      - 返る `context` に term-a が含まれる
+      - 保存のファイルの `fs.read` が呼ばれ、用語の YAML の `fs.read` が呼ばれていない
+    test: test_normal_when_saved_entries
+  - name: 正常系（保存の後に変えたファイル）
+    summary: 保存の後に変えた YAML だけを参照し、そのほかは保存した単語を使用する
+    setup:
+      - name: Mock
+        description: 正常系（保存した単語）と同じ
+      - name: 前のセッション
+        description: 正常系（保存した単語）と同じ
+      - name: ファイルの書き換え
+        description: 前のセッションの後に、term-a の YAML の `name` を Term-C にして `mtimeMs` を進める
+      - name: 入力
+        description: 「Term-C と term-b」
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant PREV as 前のセッション
+        participant CC as Claude Code
+        participant IF as prompt.submit
+        participant FS as ファイル・settings
+
+        PREV->>FS: YAML を参照し、組み立てた単語を保存する
+        CC->>IF: Term-C と term-b
+        IF->>FS: find でフォルダの一覧を取り、保存した単語を参照する
+        FS-->>IF: term-a の YAML の mtimeMs が保存と違う
+        IF->>FS: term-a の YAML だけを参照する
+        IF-->>CC: context に Term-C と term-b
+      ```
+
+      <!-- /map -->
+    expected:
+      - 返る `context` に Term-C と term-b が含まれる
+      - 用語の YAML の `fs.read` が term-a の YAML だけで呼ばれる
+    test: test_normal_when_file_changed_after_save
+  - name: 異常系（保存を書き込めない）
+    summary: 単語を保存できなくても、組み立てた単語で文脈を追加する
+    setup:
+      - name: Mock
+        description: 正常系と同じ。プラグインのデータのフォルダへの `fs.write` は例外を返却する
+      - name: 入力
+        description: 「term-a とは」
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant CC as Claude Code
+        participant IF as prompt.submit
+        participant FS as ファイル・settings
+
+        CC->>IF: term-a とは
+        IF->>FS: YAML を参照し、組み立てた単語を保存する
+        FS-->>IF: 書き込めない
+        IF->>IF: debug log に出し、組み立てた単語で照合する
+        IF-->>CC: context に term-a
+      ```
+
+      <!-- /map -->
+    expected:
+      - 返る `context` に term-a が含まれる
+      - 入力が例外を投げずに返る
+    test: test_abnormal_when_save_fails
+  - name: 異常系（壊れた保存）
+    summary: 保存を JSON として読み込めないときは、YAML を参照して組み立てた単語で文脈を追加する
+    setup:
+      - name: Mock
+        description: 正常系（保存した単語）と同じ
+      - name: 前のセッション
+        description: 正常系（保存した単語）と同じ
+      - name: 壊れた保存
+        description: 前のセッションの後に、保存のファイルを途中で切れた JSON に書き換える
+      - name: 入力
+        description: 「term-a とは」
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant PREV as 前のセッション
+        participant CC as Claude Code
+        participant IF as prompt.submit
+        participant FS as ファイル・settings
+
+        PREV->>FS: YAML を参照し、組み立てた単語を保存する
+        CC->>IF: term-a とは
+        IF->>FS: 保存した単語を参照する
+        FS-->>IF: JSON として読み込めない
+        IF->>FS: YAML を参照して組み立て、保存を置き換える
+        IF-->>CC: context に term-a
+      ```
+
+      <!-- /map -->
+    expected:
+      - 返る `context` に term-a が含まれる
+      - 用語の YAML の `fs.read` が呼ばれる
+      - 入力の後の保存が JSON として読み込める
+    test: test_abnormal_when_saved_entries_broken
 lead: 入力の文を設定の YAML の単語と照合し、初めて出た単語の引用の文脈を `context` に追加する `prompt.submit` の処理の入出力とフローを定め、入力への引用の文脈の追加を修正するときに参照する。
 idempotent: false
-side_effects: 追加した単語を `$.state` のセッションの記録に入れる。読み込んだ設定と単語の一覧をモジュールの中に持つ。文脈を追加した回は、追加した単語を `$.ui.log` で利用者の画面に 1 行表示する（`show_added` が false のときは表示しない）。ファイルへの書き込みと外への送信はしない
+side_effects: 追加した単語を `$.state` のセッションの記録に入れる。読み込んだ設定と単語の一覧をモジュールの中に持つ。文脈を追加した回は、追加した単語を `$.ui.log` で利用者の画面に 1 行表示する（`show_added` が false のときは表示しない）。組み立てた単語を、元の YAML のパスと `mtimeMs` とともにプラグインのデータのフォルダ（`CLAUDE_PLUGIN_DATA`）へ書き込む（制約『セッションをまたぐ単語』）。そのほかのファイルへの書き込みと外への送信はしない
 callers:
   - LIB-1#
-exclusivity: Claude Code が 1 セッションの `prompt.submit` を順に呼ぶ。メインの会話の記録を `tool.call` と共有するため、記録は [ツールの結果への引用の文脈の追加](id:IF-2) と同じく `$.state.set` の `ifVersion` で書き込み、一致しなかったら再読み込みして記録済みの単語を再除外する（3 回まで）。上限まで一致しなかったら、debug log に出して文脈を追加せずに返却する
+exclusivity: Claude Code が 1 セッションの `prompt.submit` を順に呼ぶ。メインの会話の記録を `tool.call` と共有するため、記録は [ツールの結果への引用の文脈の追加](id:IF-2) と同じく `$.state.set` の `ifVersion` で書き込み、一致しなかったら再読み込みして記録済みの単語を再除外する（3 回まで）。上限まで一致しなかったら、debug log に出して文脈を追加せずに返却する。プラグインのデータのフォルダの単語の保存は同時に動く複数のセッションが共有し、制約『セッションをまたぐ単語』の 1 回の置き換えで書き込む
 request:
   - name: text
     type: string
@@ -1486,7 +1711,7 @@ exceptions:
     notes: '例外を外へ出さず、`$.ui.log(text, { to: "debug" })` で端末の設定のパスと理由を debug log に出し（ファイルの更新時刻が変わるまで 1 回だけ）、配信元で絞らずに照合する。`PROJECT_INDEX_CONFIG` が無く、既定のパスにファイルが無いときはログを出さない。`config` か `scope.read` の型が誤っている `sources` の行は、その行だけを対応づけに使用せず、同じく debug log に出す'
 constraints:
   - item: 処理時間
-    constraint: 入力の送信で増える待ち時間は 200ms まで
+    constraint: 2 回目以降の入力の送信で増える待ち時間は 200ms まで
     decided_by: NFR-1#requirements[入力の送信で増える待ち時間]
     notes: ファイルは更新時刻が変わったときだけ参照し、単語の一覧はモジュールの中に持つ
   - item: 単語の数の上限
@@ -1503,7 +1728,7 @@ constraints:
     constraint: セッション ID（`$.session.id()`）ごとに、出所（`project-index.yaml` の絶対パスか設定ファイルの絶対パス）と行の `id` と文書の `id` の組で記録する。用語のやめた言い方は、その組にやめた言い方の値を加えた組で、用語とは別に記録する
     notes: 同じ文書をエイリアスで入力しても二度目は追加しない。別のリポジトリが同じ行の `id` と文書の `id` を使用しても、それぞれを追加する（`alias_type` が doc の同じ名前の文書は制約『同じ名前の文書』でまとめる）
   - item: 再読み込み
-    constraint: 入力の送信ごとに、照合の前に設定ファイル・project-index の端末の設定・`project-index.yaml`・`paths` に該当する YAML の `mtimeMs` とフォルダの一覧を確認し、変わったものだけ再読み込みする。同じ `project-index.yaml` を `global` と `projects` の両方が指すときは 1 回だけ参照する。読み込んだ設定と単語の一覧は、次の入力の送信まで同じセッションの [ツールの結果への引用の文脈の追加](id:IF-2) と [応答の文への引用の文脈の追加](id:IF-7) が使用する
+    constraint: 入力の送信ごとに、照合の前に設定ファイル・project-index の端末の設定・`project-index.yaml`・`paths` に該当する YAML の `mtimeMs` とフォルダの一覧を確認し、変わったものだけ再読み込みする。フォルダの一覧（項目の種類と `mtimeMs`）は、全ての行の `paths` の起点のフォルダをまとめた `find` の子プロセスで取る（`**` を含む `paths` と含まない `paths` の 2 回まで。回数はフォルダの数によらない）。起動できない・待ちの上限を超えた・無い起点のフォルダ以外で失敗した回の `paths` と、フォルダへのリンクを配下に持つ `paths` は、`$.fs.list` でフォルダをたどって取る。`mtimeMs` が変わっていない YAML は前に組み立てた単語を使用する。一覧を取れないフォルダ（削除・改名した）の配下の YAML の単語は照合から除外する。同じ `project-index.yaml` を `global` と `projects` の両方が指すときは 1 回だけ参照する。読み込んだ設定と単語の一覧は、次の入力の送信まで同じセッションの [ツールの結果への引用の文脈の追加](id:IF-2) と [応答の文への引用の文脈の追加](id:IF-7) が使用する
   - item: 出所
     constraint: '`origin.kind` が `task-notification` の入力には `origins` によらず追加せず、記録にも入れない。それ以外の出所は、`origins` を記載しないときはすべての入力に追加する。記載したときは、`origins` に対応づかない出所の入力には追加しない'
     decided_by: CFG-1#settings[global.origins]
@@ -1540,6 +1765,18 @@ constraints:
   - item: 同じ名前の文書
     constraint: '`alias_type` が doc の文書のうち、照合と照合条件で残った文書を、`name` の値を照合と同じ正規化でそろえた値でまとめる。2 件以上の組は、作業場所の配信元のリポジトリの文書を 1 件、無ければ照合する行の並び（`repositories` の並びの後に設定ファイルの `aliases`）で先の行の文書を 1 件残す。同じ行に 2 件以上あれば文書の並びで先の文書を残す。組の文書が 1 件でも記録済みなら組全体を追加しない。残した文書を追加したときは、組の全ての文書を記録に入れる'
     notes: 単語の数・文字数の上限は残した文書だけで数え、上限で除外した組はどの文書も記録に入れない。doc 以外の種類の文書はまとめない
+  - item: 最初の処理時間
+    constraint: hooks モジュールを読み込んでから最初の入力の送信で増える待ち時間は、最初の入力の送信で増える待ち時間の決定値まで。制約『セッションをまたぐ単語』の保存が使用できない行（保存が無い・壊れた・組み立てた行の値が今の行と違う）を持つ最初の入力の送信は、外部の制約（`HookBudget.ms`、10000ms）まで
+    decided_by: NFR-1#requirements[最初の入力の送信で増える待ち時間]
+    notes: 照合する全ての YAML のフォルダの一覧を取り、制約『セッションをまたぐ単語』で保存した単語に無い YAML だけを参照して単語を組み立てる
+  - item: フォルダの一覧の待ち
+    constraint: '`find` の子プロセスを待つ上限は、フォルダの一覧を取得する子プロセスの待ちの上限の決定値まで'
+    decided_by: NFR-1#requirements[フォルダの一覧を取得する子プロセスの待ちの上限]
+    notes: 上限を超えたら子プロセスを打ち切り、`$.fs.list` でフォルダの一覧を取る
+  - item: セッションをまたぐ単語
+    constraint: 単語は、作業場所によらない行ごと（出所と行の `id` の組ごと）の保存のファイルに、その行の YAML のファイルごとの単語を、元の YAML のパスと `mtimeMs` と組み立てた行の値とともに保存する。入力の送信で YAML を参照して単語を組み立てた行の保存のファイルだけを書き込み、YAML を参照しなかった行と送信は書き込まない。保存のファイルごとに、同じフォルダのセッションごとの一時のファイルへ書き込んでから `$.fs.rename` で 1 回で置き換え、同時に動くほかのセッションに書き込みの途中の内容を参照させない。作業場所の違うセッションは照合に使用する行が違うため、ほかの行の保存を置き換えない。同じ行を同時に書き込んだときは後に置き換えたセッションの内容を残し、元の YAML の `mtimeMs` が一致しないファイルの単語は次の送信で組み立てる。hooks モジュールを読み込んでから最初の入力の送信では、保存した単語のうち、元の YAML の `mtimeMs` がフォルダの一覧と一致し、組み立てた行の値が今の行と一致するものを、YAML を参照せずに使用する。保存が無い・JSON として読み込めない（壊れた）・書き込めないときは、YAML を参照して組み立てて続ける
+    decided_by: NFR-1#requirements[最初の入力の送信で増える待ち時間]
+    notes: 書き込めないことは debug log に出し、利用者の画面には表示しない。保存から使用した単語も、制約『再読み込み』の前に組み立てた単語として扱う
 refs:
   - SC-3#
   - SC-6#
@@ -1558,3 +1795,4 @@ tags:
   - name: action:照合
   - name: tool:claude-code
   - name: tool:project-index
+  - name: action:再読み込み

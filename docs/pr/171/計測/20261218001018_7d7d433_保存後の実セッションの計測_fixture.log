@@ -1,0 +1,140 @@
+計測の条件 fixture
+作業場所 /home/shuhei2441/repo/alias-inject/.claude/worktrees/bug-hooks-mcp-tool-names-and-submit-word-count
+Linux 6.6.87.2-microsoft-standard-WSL2
+2.1.351 (Claude Code)
+負荷平均（前） 12.31 15.06 14.77 5/2169 76782（CPU 8 個）
+負荷平均（後） 11.55 14.45 14.57 14/2391 83435
+session 1 done
+session 1 2026-12-17T15:09:29.067Z [DEBUG] $.fs.read (alias-inject): /home/shuhei2441/.claude/plugins/data/alias-inject-inline/entries/c6430bd8.json failed: ENOENT: no such file or directory, open '/home/shuhei2441/.claude/plugins/data/alias-inject-inline/entries/c6430bd8.json'
+session 1 alias-inject-measure-hQjobu/data/.claude/settings.json
+session 1 alias-inject-measure-hQjobu/data/.claude/settings.local.json
+session 1 alias-inject-measure-hQjobu is one plugin: .claude-plugin at its top marks it
+session 1 alias-inject-measure-hQjobu/hooks/hooks.json
+session 1 alias-inject-measure-hQjobu/data/.claude/settings.json
+session 1 alias-inject-measure-hQjobu/data/.claude/settings.local.json
+session 1 alias-inject-measure-hQjobu/data/.claude/settings.json
+session 1 alias-inject-measure-hQjobu/data/.claude/settings.local.json
+session 1 alias-inject-measure-hQjobu/data/.claude/settings.json
+session 1 alias-inject-measure-hQjobu/data/.claude/settings.local.json
+session 1 alias-inject-measure-hQjobu/data for /tmp/alias-inject-measure-hQjobu/data/.claude to appear
+session 1 alias-inject-measure-hQjobu/data (pid 76952)
+session 1 alias-inject-measure-hQjobu-data that waited for this answer are flushed: the folder is not there yet
+session 1 alias-inject-measure prompt.submit first 560.40ms
+session 1 alias-inject-measure-hQjobu/data (pid 77219)
+session 1 alias-inject-measure prompt.submit warm 39.00ms added=1
+session 1 alias-inject-measure-hQjobu/data (pid 77327)
+session 1 alias-inject-measure prompt.submit warm 40.37ms added=1
+session 1 alias-inject-measure-hQjobu/data (pid 77464)
+session 1 alias-inject-measure prompt.submit warm 52.57ms added=1
+session 1 alias-inject-measure-hQjobu/data (pid 77644)
+session 1 alias-inject-measure prompt.submit warm 62.14ms added=1
+session 2 done
+session 2 alias-inject-measure-hQjobu/data/.claude/settings.json
+session 2 alias-inject-measure-hQjobu/data/.claude/settings.local.json
+session 2 alias-inject-measure-hQjobu is one plugin: .claude-plugin at its top marks it
+session 2 alias-inject-measure-hQjobu/hooks/hooks.json
+session 2 alias-inject-measure-hQjobu/data/.claude/settings.json
+session 2 alias-inject-measure-hQjobu/data/.claude/settings.local.json
+session 2 alias-inject-measure-hQjobu/data/.claude/settings.json
+session 2 alias-inject-measure-hQjobu/data/.claude/settings.local.json
+session 2 alias-inject-measure-hQjobu/data/.claude/settings.json
+session 2 alias-inject-measure-hQjobu/data/.claude/settings.local.json
+session 2 alias-inject-measure-hQjobu/data for /tmp/alias-inject-measure-hQjobu/data/.claude to appear
+session 2 alias-inject-measure-hQjobu/data (pid 77831)
+session 2 alias-inject-measure prompt.submit first 143.43ms
+session 2 alias-inject-measure-hQjobu/data (pid 77936)
+session 2 alias-inject-measure prompt.submit warm 38.55ms added=1
+session 2 alias-inject-measure-hQjobu/data (pid 78012)
+session 2 alias-inject-measure prompt.submit warm 58.73ms added=1
+session 2 alias-inject-measure-hQjobu/data (pid 78142)
+session 2 alias-inject-measure prompt.submit warm 70.01ms added=1
+session 2 alias-inject-measure-hQjobu/data (pid 78286)
+session 2 alias-inject-measure prompt.submit warm 69.32ms added=1
+session 3 done
+session 3 alias-inject-measure-hQjobu/data/.claude/settings.json
+session 3 alias-inject-measure-hQjobu/data/.claude/settings.local.json
+session 3 alias-inject-measure-hQjobu is one plugin: .claude-plugin at its top marks it
+session 3 alias-inject-measure-hQjobu/hooks/hooks.json
+session 3 alias-inject-measure-hQjobu/data/.claude/settings.json
+session 3 alias-inject-measure-hQjobu/data/.claude/settings.local.json
+session 3 alias-inject-measure-hQjobu/data/.claude/settings.json
+session 3 alias-inject-measure-hQjobu/data/.claude/settings.local.json
+session 3 alias-inject-measure-hQjobu/data/.claude/settings.json
+session 3 alias-inject-measure-hQjobu/data/.claude/settings.local.json
+session 3 alias-inject-measure-hQjobu/data for /tmp/alias-inject-measure-hQjobu/data/.claude to appear
+session 3 alias-inject-measure-hQjobu/data (pid 78578)
+session 3 alias-inject-measure prompt.submit first 133.02ms
+session 3 alias-inject-measure-hQjobu/data (pid 78811)
+session 3 alias-inject-measure prompt.submit warm 47.98ms added=1
+session 3 alias-inject-measure-hQjobu/data (pid 79027)
+session 3 alias-inject-measure prompt.submit warm 35.55ms added=1
+session 3 alias-inject-measure-hQjobu/data (pid 79219)
+session 3 alias-inject-measure prompt.submit warm 44.66ms added=1
+session 3 alias-inject-measure-hQjobu/data (pid 79361)
+session 3 alias-inject-measure prompt.submit warm 34.80ms added=1
+session 4 done
+session 4 alias-inject-measure-hQjobu/data/.claude/settings.json
+session 4 alias-inject-measure-hQjobu/data/.claude/settings.local.json
+session 4 alias-inject-measure-hQjobu is one plugin: .claude-plugin at its top marks it
+session 4 alias-inject-measure-hQjobu/hooks/hooks.json
+session 4 alias-inject-measure-hQjobu/data/.claude/settings.json
+session 4 alias-inject-measure-hQjobu/data/.claude/settings.local.json
+session 4 alias-inject-measure-hQjobu/data/.claude/settings.json
+session 4 alias-inject-measure-hQjobu/data/.claude/settings.local.json
+session 4 alias-inject-measure-hQjobu/data/.claude/settings.json
+session 4 alias-inject-measure-hQjobu/data/.claude/settings.local.json
+session 4 alias-inject-measure-hQjobu/data for /tmp/alias-inject-measure-hQjobu/data/.claude to appear
+session 4 alias-inject-measure-hQjobu/data (pid 79642)
+session 4 alias-inject-measure prompt.submit first 84.14ms
+session 4 alias-inject-measure-hQjobu/data (pid 79985)
+session 4 alias-inject-measure prompt.submit warm 41.63ms added=1
+session 4 alias-inject-measure-hQjobu/data (pid 80202)
+session 4 alias-inject-measure prompt.submit warm 50.39ms added=1
+session 4 alias-inject-measure-hQjobu/data (pid 80514)
+session 4 alias-inject-measure prompt.submit warm 38.31ms added=1
+session 4 alias-inject-measure-hQjobu/data (pid 80636)
+session 4 alias-inject-measure prompt.submit warm 34.04ms added=1
+session 5 done
+session 5 alias-inject-measure-hQjobu/data/.claude/settings.json
+session 5 alias-inject-measure-hQjobu/data/.claude/settings.local.json
+session 5 alias-inject-measure-hQjobu is one plugin: .claude-plugin at its top marks it
+session 5 alias-inject-measure-hQjobu/hooks/hooks.json
+session 5 alias-inject-measure-hQjobu/data/.claude/settings.json
+session 5 alias-inject-measure-hQjobu/data/.claude/settings.local.json
+session 5 alias-inject-measure-hQjobu/data/.claude/settings.json
+session 5 alias-inject-measure-hQjobu/data/.claude/settings.local.json
+session 5 alias-inject-measure-hQjobu/data/.claude/settings.json
+session 5 alias-inject-measure-hQjobu/data/.claude/settings.local.json
+session 5 alias-inject-measure-hQjobu/data for /tmp/alias-inject-measure-hQjobu/data/.claude to appear
+session 5 alias-inject-measure-hQjobu/data (pid 80915)
+session 5 alias-inject-measure prompt.submit first 121.61ms
+session 5 alias-inject-measure-hQjobu/data (pid 81606)
+session 5 alias-inject-measure prompt.submit warm 46.57ms added=1
+session 5 alias-inject-measure-hQjobu/data (pid 81803)
+session 5 alias-inject-measure prompt.submit warm 65.68ms added=1
+session 5 alias-inject-measure-hQjobu/data (pid 82143)
+session 5 alias-inject-measure prompt.submit warm 44.92ms added=1
+session 5 alias-inject-measure-hQjobu/data (pid 82293)
+session 5 alias-inject-measure prompt.submit warm 50.16ms added=1
+session 6 done
+session 6 alias-inject-measure-hQjobu/data/.claude/settings.json
+session 6 alias-inject-measure-hQjobu/data/.claude/settings.local.json
+session 6 alias-inject-measure-hQjobu is one plugin: .claude-plugin at its top marks it
+session 6 alias-inject-measure-hQjobu/hooks/hooks.json
+session 6 alias-inject-measure-hQjobu/data/.claude/settings.json
+session 6 alias-inject-measure-hQjobu/data/.claude/settings.local.json
+session 6 alias-inject-measure-hQjobu/data/.claude/settings.json
+session 6 alias-inject-measure-hQjobu/data/.claude/settings.local.json
+session 6 alias-inject-measure-hQjobu/data/.claude/settings.json
+session 6 alias-inject-measure-hQjobu/data/.claude/settings.local.json
+session 6 alias-inject-measure-hQjobu/data for /tmp/alias-inject-measure-hQjobu/data/.claude to appear
+session 6 alias-inject-measure-hQjobu/data (pid 82639)
+session 6 alias-inject-measure prompt.submit first 90.84ms
+session 6 alias-inject-measure-hQjobu/data (pid 82841)
+session 6 alias-inject-measure prompt.submit warm 40.70ms added=1
+session 6 alias-inject-measure-hQjobu/data (pid 82892)
+session 6 alias-inject-measure prompt.submit warm 50.47ms added=1
+session 6 alias-inject-measure-hQjobu/data (pid 83098)
+session 6 alias-inject-measure prompt.submit warm 33.72ms added=1
+session 6 alias-inject-measure-hQjobu/data (pid 83271)
+session 6 alias-inject-measure prompt.submit warm 37.44ms added=1

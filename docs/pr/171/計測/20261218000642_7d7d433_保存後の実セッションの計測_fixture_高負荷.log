@@ -1,0 +1,140 @@
+計測の条件 fixture
+作業場所 /home/shuhei2441/repo/alias-inject/.claude/worktrees/bug-hooks-mcp-tool-names-and-submit-word-count
+Linux 6.6.87.2-microsoft-standard-WSL2
+2.1.351 (Claude Code)
+負荷平均（前） 19.55 18.78 15.60 15/2912 43327（CPU 8 個）
+負荷平均（後） 17.04 18.01 15.49 19/2667 54524
+session 1 done
+session 1 2026-12-17T15:05:50.336Z [DEBUG] $.fs.read (alias-inject): /home/shuhei2441/.claude/plugins/data/alias-inject-inline/entries/363d8103.json failed: ENOENT: no such file or directory, open '/home/shuhei2441/.claude/plugins/data/alias-inject-inline/entries/363d8103.json'
+session 1 alias-inject-measure-9WeyZX/data/.claude/settings.json
+session 1 alias-inject-measure-9WeyZX/data/.claude/settings.local.json
+session 1 alias-inject-measure-9WeyZX is one plugin: .claude-plugin at its top marks it
+session 1 alias-inject-measure-9WeyZX/hooks/hooks.json
+session 1 alias-inject-measure-9WeyZX/data/.claude/settings.json
+session 1 alias-inject-measure-9WeyZX/data/.claude/settings.local.json
+session 1 alias-inject-measure-9WeyZX/data/.claude/settings.json
+session 1 alias-inject-measure-9WeyZX/data/.claude/settings.local.json
+session 1 alias-inject-measure-9WeyZX/data/.claude/settings.json
+session 1 alias-inject-measure-9WeyZX/data/.claude/settings.local.json
+session 1 alias-inject-measure-9WeyZX/data for /tmp/alias-inject-measure-9WeyZX/data/.claude to appear
+session 1 alias-inject-measure-9WeyZX/data (pid 43520)
+session 1 alias-inject-measure-9WeyZX-data that waited for this answer are flushed: the folder is not there yet
+session 1 alias-inject-measure prompt.submit first 869.74ms
+session 1 alias-inject-measure-9WeyZX/data (pid 43902)
+session 1 alias-inject-measure prompt.submit warm 50.81ms added=1
+session 1 alias-inject-measure-9WeyZX/data (pid 44324)
+session 1 alias-inject-measure prompt.submit warm 53.44ms added=1
+session 1 alias-inject-measure-9WeyZX/data (pid 44523)
+session 1 alias-inject-measure prompt.submit warm 50.45ms added=1
+session 1 alias-inject-measure-9WeyZX/data (pid 44740)
+session 1 alias-inject-measure prompt.submit warm 62.71ms added=1
+session 2 done
+session 2 alias-inject-measure-9WeyZX/data/.claude/settings.json
+session 2 alias-inject-measure-9WeyZX/data/.claude/settings.local.json
+session 2 alias-inject-measure-9WeyZX is one plugin: .claude-plugin at its top marks it
+session 2 alias-inject-measure-9WeyZX/hooks/hooks.json
+session 2 alias-inject-measure-9WeyZX/data/.claude/settings.json
+session 2 alias-inject-measure-9WeyZX/data/.claude/settings.local.json
+session 2 alias-inject-measure-9WeyZX/data/.claude/settings.json
+session 2 alias-inject-measure-9WeyZX/data/.claude/settings.local.json
+session 2 alias-inject-measure-9WeyZX/data/.claude/settings.json
+session 2 alias-inject-measure-9WeyZX/data/.claude/settings.local.json
+session 2 alias-inject-measure-9WeyZX/data for /tmp/alias-inject-measure-9WeyZX/data/.claude to appear
+session 2 alias-inject-measure-9WeyZX/data (pid 45449)
+session 2 alias-inject-measure prompt.submit first 82.56ms
+session 2 alias-inject-measure-9WeyZX/data (pid 45750)
+session 2 alias-inject-measure prompt.submit warm 37.99ms added=1
+session 2 alias-inject-measure-9WeyZX/data (pid 45984)
+session 2 alias-inject-measure prompt.submit warm 34.80ms added=1
+session 2 alias-inject-measure-9WeyZX/data (pid 46302)
+session 2 alias-inject-measure prompt.submit warm 55.10ms added=1
+session 2 alias-inject-measure-9WeyZX/data (pid 46489)
+session 2 alias-inject-measure prompt.submit warm 35.63ms added=1
+session 3 done
+session 3 alias-inject-measure-9WeyZX/data/.claude/settings.json
+session 3 alias-inject-measure-9WeyZX/data/.claude/settings.local.json
+session 3 alias-inject-measure-9WeyZX is one plugin: .claude-plugin at its top marks it
+session 3 alias-inject-measure-9WeyZX/hooks/hooks.json
+session 3 alias-inject-measure-9WeyZX/data/.claude/settings.json
+session 3 alias-inject-measure-9WeyZX/data/.claude/settings.local.json
+session 3 alias-inject-measure-9WeyZX/data/.claude/settings.json
+session 3 alias-inject-measure-9WeyZX/data/.claude/settings.local.json
+session 3 alias-inject-measure-9WeyZX/data/.claude/settings.json
+session 3 alias-inject-measure-9WeyZX/data/.claude/settings.local.json
+session 3 alias-inject-measure-9WeyZX/data for /tmp/alias-inject-measure-9WeyZX/data/.claude to appear
+session 3 alias-inject-measure-9WeyZX/data (pid 47164)
+session 3 alias-inject-measure prompt.submit first 109.41ms
+session 3 alias-inject-measure-9WeyZX/data (pid 48302)
+session 3 alias-inject-measure prompt.submit warm 61.24ms added=1
+session 3 alias-inject-measure-9WeyZX/data (pid 48728)
+session 3 alias-inject-measure prompt.submit warm 35.62ms added=1
+session 3 alias-inject-measure-9WeyZX/data (pid 49108)
+session 3 alias-inject-measure prompt.submit warm 37.66ms added=1
+session 3 alias-inject-measure-9WeyZX/data (pid 49335)
+session 3 alias-inject-measure prompt.submit warm 38.18ms added=1
+session 4 done
+session 4 alias-inject-measure-9WeyZX/data/.claude/settings.json
+session 4 alias-inject-measure-9WeyZX/data/.claude/settings.local.json
+session 4 alias-inject-measure-9WeyZX is one plugin: .claude-plugin at its top marks it
+session 4 alias-inject-measure-9WeyZX/hooks/hooks.json
+session 4 alias-inject-measure-9WeyZX/data/.claude/settings.json
+session 4 alias-inject-measure-9WeyZX/data/.claude/settings.local.json
+session 4 alias-inject-measure-9WeyZX/data/.claude/settings.json
+session 4 alias-inject-measure-9WeyZX/data/.claude/settings.local.json
+session 4 alias-inject-measure-9WeyZX/data/.claude/settings.json
+session 4 alias-inject-measure-9WeyZX/data/.claude/settings.local.json
+session 4 alias-inject-measure-9WeyZX/data for /tmp/alias-inject-measure-9WeyZX/data/.claude to appear
+session 4 alias-inject-measure-9WeyZX/data (pid 50116)
+session 4 alias-inject-measure prompt.submit first 103.53ms
+session 4 alias-inject-measure-9WeyZX/data (pid 50633)
+session 4 alias-inject-measure prompt.submit warm 39.40ms added=1
+session 4 alias-inject-measure-9WeyZX/data (pid 51032)
+session 4 alias-inject-measure prompt.submit warm 47.15ms added=1
+session 4 alias-inject-measure-9WeyZX/data (pid 51503)
+session 4 alias-inject-measure prompt.submit warm 53.80ms added=1
+session 4 alias-inject-measure-9WeyZX/data (pid 51901)
+session 4 alias-inject-measure prompt.submit warm 39.88ms added=1
+session 5 done
+session 5 alias-inject-measure-9WeyZX/data/.claude/settings.json
+session 5 alias-inject-measure-9WeyZX/data/.claude/settings.local.json
+session 5 alias-inject-measure-9WeyZX is one plugin: .claude-plugin at its top marks it
+session 5 alias-inject-measure-9WeyZX/hooks/hooks.json
+session 5 alias-inject-measure-9WeyZX/data/.claude/settings.json
+session 5 alias-inject-measure-9WeyZX/data/.claude/settings.local.json
+session 5 alias-inject-measure-9WeyZX/data/.claude/settings.json
+session 5 alias-inject-measure-9WeyZX/data/.claude/settings.local.json
+session 5 alias-inject-measure-9WeyZX/data/.claude/settings.json
+session 5 alias-inject-measure-9WeyZX/data/.claude/settings.local.json
+session 5 alias-inject-measure-9WeyZX/data for /tmp/alias-inject-measure-9WeyZX/data/.claude to appear
+session 5 alias-inject-measure-9WeyZX/data (pid 52328)
+session 5 alias-inject-measure prompt.submit first 356.10ms
+session 5 alias-inject-measure-9WeyZX/data (pid 52627)
+session 5 alias-inject-measure prompt.submit warm 97.59ms added=1
+session 5 alias-inject-measure-9WeyZX/data (pid 52872)
+session 5 alias-inject-measure prompt.submit warm 58.01ms added=1
+session 5 alias-inject-measure-9WeyZX/data (pid 52979)
+session 5 alias-inject-measure prompt.submit warm 46.75ms added=1
+session 5 alias-inject-measure-9WeyZX/data (pid 53032)
+session 5 alias-inject-measure prompt.submit warm 236.13ms added=1
+session 6 done
+session 6 alias-inject-measure-9WeyZX/data/.claude/settings.json
+session 6 alias-inject-measure-9WeyZX/data/.claude/settings.local.json
+session 6 alias-inject-measure-9WeyZX is one plugin: .claude-plugin at its top marks it
+session 6 alias-inject-measure-9WeyZX/hooks/hooks.json
+session 6 alias-inject-measure-9WeyZX/data/.claude/settings.json
+session 6 alias-inject-measure-9WeyZX/data/.claude/settings.local.json
+session 6 alias-inject-measure-9WeyZX/data/.claude/settings.json
+session 6 alias-inject-measure-9WeyZX/data/.claude/settings.local.json
+session 6 alias-inject-measure-9WeyZX/data/.claude/settings.json
+session 6 alias-inject-measure-9WeyZX/data/.claude/settings.local.json
+session 6 alias-inject-measure-9WeyZX/data for /tmp/alias-inject-measure-9WeyZX/data/.claude to appear
+session 6 alias-inject-measure-9WeyZX/data (pid 53438)
+session 6 alias-inject-measure prompt.submit first 202.76ms
+session 6 alias-inject-measure-9WeyZX/data (pid 53834)
+session 6 alias-inject-measure prompt.submit warm 80.56ms added=1
+session 6 alias-inject-measure-9WeyZX/data (pid 54023)
+session 6 alias-inject-measure prompt.submit warm 116.81ms added=1
+session 6 alias-inject-measure-9WeyZX/data (pid 54079)
+session 6 alias-inject-measure prompt.submit warm 57.35ms added=1
+session 6 alias-inject-measure-9WeyZX/data (pid 54155)
+session 6 alias-inject-measure prompt.submit warm 71.64ms added=1

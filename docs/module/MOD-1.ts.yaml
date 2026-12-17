@@ -44,7 +44,7 @@ functions:
       6. 実効の設定の組み立てをする（configPath は設定ファイルのパス、projectRoot は `$.session.root()`、repoRoot は `$.session.repo()?.root ?? $.session.root()`）。設定ファイルの検証と組み立ての warnings を、設定ファイルのパスを添えて debug log に出す
       7. enabled が false、または出所の判定が false なら `next(e)` を返却する
       8. 実効の設定の repositories を順に project-index.yaml の読み込みで参照する。RepositoryError はパスと理由を debug log に出し、そのリポジトリだけを除外する。読み込めたリポジトリの warnings は、`project-index.yaml` のパスを添えて debug log に出す
-      9. 8 のリポジトリの行を repositories の順に並べ、その後ろに実効の設定の aliases の行を並べる。設定ファイルのパスの取得（location は SOURCE_SETTINGS_LOCATION）が null でなければ project-index の端末の設定の読み込みをし、読み込めたら warnings をパスを添えて debug log に出し、配信元での絞り込み（cwd は `$.session.root()`）を適用する。SourceSettingsError は、パス・更新時刻・理由の組ごとに 1 回だけパスと理由を debug log に出し、配信元では絞らない。続けて作業場所での絞り込み（cwd は `$.session.root()`）を適用する。残った各行を並びの位置とともに行の文書の読み込みで参照し、failures は `照合から除外しました（{YAML のパス}）: {理由}` を debug log に出す
+      9. 8 のリポジトリの行を repositories の順に並べ、その後ろに実効の設定の aliases の行を並べる。設定ファイルのパスの取得（location は SOURCE_SETTINGS_LOCATION）が null でなければ project-index の端末の設定の読み込みをし、読み込めたら warnings をパスを添えて debug log に出し、配信元での絞り込み（cwd は `$.session.root()`）を適用する。SourceSettingsError は、パス・更新時刻・理由の組ごとに 1 回だけパスと理由を debug log に出し、配信元では絞らない。続けて作業場所での絞り込み（cwd は `$.session.root()`）を適用する。残った全ての行の `patterns` をまとめて glob の一括の展開をし、各行を並びの位置と展開の結果とともに行の文書の読み込みで参照し、failures は `照合から除外しました（{YAML のパス}）: {理由}` を debug log に出す
       10. 全ての単語を照合し、`e.text` で照合条件での絞り込みを適用する
       11. 10 の単語に同じ名前の文書の組分けを適用し、2 件以上の組の単語の origin で作業場所の配信元の判定（cwd は `$.session.root()`、home は `$.env.get('HOME')`）をする。記録への追加を、recordId を記録の ID（sessionId は `$.session.id()`、agentId は undefined）、select を記録済みのキーでの単語の選択（ownOrigins は判定の結果）にして呼ぶ
       12. 結果が null なら `next(e)` を返却する。それ以外は、追加した単語の表示を実行してから `next({ ...e, context: [...(e.context ?? []), selection.text] })` を返却する
@@ -79,6 +79,7 @@ functions:
       - MOD-21#functions[filterBySource]
       - MOD-9#functions[groupSameName]
       - MOD-21#functions[findOwnOrigins]
+      - MOD-16#functions[expandPatterns]
     unit_tests:
       - name: test_handle_prompt_submit_when_disabled
         case: 正常
@@ -379,14 +380,14 @@ functions:
         case: 正常
         summary: 直前の入力の送信が読み込んだ単語の一覧で照合し、ファイルの一覧を確認しない
         condition: 設定ファイルと term-a の YAML がある。入力「こんにちは」を送信した後に term-c の YAML を追加し、`next` の `text` が「term-a と term-c」の呼び出しをする。続けて入力「次へ」を送信し、同じ呼び出しをもう 1 回する
-        mock: test_handle_tool_call_when_skipped と同じ。`fs.list` の呼ばれた回数を記録する
-        expected: 1 回目の返る `context` が term-a の文脈だけで、1 回目の間に `fs.list` が呼ばれていない。2 回目の返る `context` が term-c の文脈
+        mock: test_handle_tool_call_when_skipped と同じ。フォルダの一覧を取った回数（`process.run` の `find` と `fs.list`）を記録する
+        expected: 1 回目の返る `context` が term-a の文脈だけで、1 回目の間にフォルダの一覧を取っていない。2 回目の返る `context` が term-c の文脈
       - name: test_handle_tool_call_when_not_submitted
         case: 正常
         summary: そのセッションで入力の送信が無ければ読み込み、結果を次の呼び出しで使用する
         condition: 設定ファイルと term-a の YAML がある。入力を送信せず、`next` の `text` が「term-a」の呼び出しと「説明」の呼び出しを続けてする
         mock: test_handle_tool_call_uses_submit_load と同じ
-        expected: 1 回目の返る `context` が term-a の文脈。`fs.list` は 1 回目の間だけ呼ばれ、2 回目の間に呼ばれていない
+        expected: 1 回目の返る `context` が term-a の文脈。フォルダの一覧（`process.run` の `find` と `fs.list`）は 1 回目の間だけ取り、2 回目の間に取っていない
       - name: test_handle_tool_call_when_submit_config_unreadable
         case: 異常
         summary: 直前の入力の送信が設定を読み込めなかったときは、次の入力の送信まで引用の文脈を追加しない
@@ -485,8 +486,8 @@ functions:
         case: 正常
         summary: 直前の入力の送信が読み込んだ単語の一覧で照合し、ファイルの一覧を確認しない
         condition: 設定ファイルと term-a の YAML がある。入力「こんにちは」を送信した後に term-c の YAML を追加し、`answer` が「term-a と term-c」の要求をする。続けて入力「次へ」を送信し、同じ要求をもう 1 回する
-        mock: test_handle_turn_step と同じ。`fs.list` の呼ばれた回数を記録する
-        expected: 1 回目に追加された行の本文に term-a があり term-c が無く、1 回目の間に `fs.list` が呼ばれていない。2 回目に追加された行の本文に term-c がある
+        mock: test_handle_turn_step と同じ。フォルダの一覧を取った回数（`process.run` の `find` と `fs.list`）を記録する
+        expected: 1 回目に追加された行の本文に term-a があり term-c が無く、1 回目の間にフォルダの一覧を取っていない。2 回目に追加された行の本文に term-c がある
   - name: showAdded
     title: 追加した単語の表示
     kind: 関数
@@ -596,6 +597,7 @@ functions:
       - MOD-17#functions[loadAliasEntries]
       - MOD-2#functions[filterByScope]
       - MOD-21#functions[filterBySource]
+      - MOD-16#functions[expandPatterns]
   - name: clearSessionLoads
     title: セッションの読み込みの消去
     kind: 関数

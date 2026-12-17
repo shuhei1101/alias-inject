@@ -23,8 +23,8 @@ constraints:
   - item: 使用する Action
     constraint: '`actions/checkout@v7`・`actions/setup-node@v7`（Node 24）・`actions/upload-artifact@v7`'
   - item: Claude Code
-    constraint: '`npm install -g @anthropic-ai/claude-code@2.1.325`（完全一致で固定）'
-    notes: テスト実行方法の前提（2.1.310 以上）を満たす。ログインと端末の設定は要らない（空の HOME で 206 件 pass・skip 0 件を手元で確認した）
+    constraint: '`npm install -g @anthropic-ai/claude-code@2.1.347`（完全一致で固定）'
+    notes: テスト実行方法の前提（2.1.347 以上）を満たす。テストが `process.hookEnv`・`fs.write`・`fs.rename`・`fs.remove` へ応答を登録し、2.1.325 では hooks モジュールの読み込みが `"process.hookEnv" is not an event` で失敗する。ログインと端末の設定は要らない（空の HOME で 2.1.347 の `claude plugin test .` が全てのテストファイルを読み込むことを手元で確認した）
   - item: 依存
     constraint: '`npm ci` を実行しない'
     notes: '`package.json` の依存は型検査の typescript だけで、テストは node_modules を使用しない（node_modules の無いコピーで 206 件 pass を手元で確認した）'

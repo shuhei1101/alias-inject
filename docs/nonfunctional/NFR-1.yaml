@@ -23,14 +23,14 @@ requirements:
     category: 動作環境
     external_constraint: hooks モジュール（`hooks/hooks.json` の `modules`）は Claude Code の EARLY ACCESS の機能で、バージョンの間で予告なく変わる
     source_kind: 実行基盤の制限
-    source: https://github.com/shuhei1101/alias-inject/pull/6
-    value: 2.1.310 以上
-    rationale: PoC 検証で読み込みとテスト・型の確認を実施した最も古いバージョン。それより前のバージョンは確認していない。新しいバージョンでは保証しない。Claude Code を上げたときに測り方の手順で再確認する
+    source: https://github.com/shuhei1101/alias-inject/pull/171#discussion_r4964130996
+    value: 2.1.347 以上
+    rationale: '単語の保存（IF-3 の制約『セッションをまたぐ単語』）が使用する `$.process.hookEnv`・`$.fs.write`・`$.fs.rename`・`$.fs.remove` を、型の宣言で確認した最も古いバージョン。2.1.325 では `claude plugin test` が `"process.hookEnv" is not an event` でテストを読み込めない（PR #171）。2.1.326〜2.1.346 は確認していない。対応するバージョンを 2.1.347 以上に狭める（ユーザーの回答）。新しいバージョンでは保証しない。Claude Code を上げたときに測り方の手順で再確認する'
     measurement: '`claude --version` のバージョンで、`claude plugin validate`・`claude plugin test`・`claude --plugin-dir {プラグインのフォルダ} -p` が通るかを確認する'
     verification:
       device: Windows 11 の WSL2（Linux）の端末
-      version: Claude Code 2.1.311
-      date: '2026-10-27'
+      version: Claude Code 2.1.347
+      date: '2026-12-18'
       result: 合格
   - id: NFR-3
     name: 入力の送信で増える待ち時間
@@ -39,14 +39,16 @@ requirements:
     external_constraint: 10000ms（`HookBudget.ms`。hooks モジュールの処理を待つ上限で、超えると hook が無かった扱いになる）
     source_kind: 実行基盤の制限
     value: '200'
-    rationale: 'PoC の実測で `prompt.submit` 全体が 20.6〜97.6ms（照合だけなら 単語 2,500 個でも p99.9 1.87ms）。実測の最大の 2 倍の余裕を持ち、体感で待ちを感じない値にする。照合する YAML が大きく増えたときは見直す'
+    rationale: 'PoC の実測で `prompt.submit` 全体が 20.6〜97.6ms（照合だけなら 単語 2,500 個でも p99.9 1.87ms）。実測の最大の 2 倍の余裕を持ち、体感で待ちを感じない値にする。照合する YAML が大きく増えたときは見直す。2 回目以降の入力の送信は、フォルダの一覧を全ての `paths` の起点をまとめた `find` の子プロセス（最大 2 回）で取り、変わっていないファイルの単語を前の読み込みから使用する（IF-3 の制約『再読み込み』）。全てのファイルを読み込む最初の入力の送信は、最初の入力の送信で増える待ち時間で別に定める'
     source: https://github.com/shuhei1101/alias-inject/pull/7#discussion_r4367912268
     unit: ms
-    measurement: 照合する YAML を持つ設定で `prompt.submit` を実行し、処理が始まってから返るまでの時間を測る
+    measurement: 単語 2,500 を持つ用語の YAML（1 単語 1 ファイル）を照合する設定で、実セッション（`claude -p --plugin-dir`）の最初の `prompt.submit` の後に `prompt.submit` を 20 回以上実行し、処理が始まってから返るまでの時間の最大を測る。加えて、利用者の端末の設定（2026-12-16 時点で `paths` が 85、その起点のフォルダが 76）を照合する設定で同じく測る
+    refs:
+      - IF-3#constraints[処理時間]
     verification:
       device: Windows 11 の WSL2（Linux）の端末
-      version: Claude Code 2.1.311
-      date: '2026-10-27'
+      version: Claude Code 2.1.347
+      date: '2026-12-16'
       result: 合格
   - id: NFR-4
     name: 1 回に追加する単語の上限
@@ -142,9 +144,47 @@ requirements:
       version: Claude Code 2.1.347
       date: '2026-12-15'
       result: 合格
+  - id: NFR-11
+    name: 最初の入力の送信で増える待ち時間
+    english_name: added_latency_on_first_submit
+    category: 性能
+    external_constraint: 10000ms（`HookBudget.ms`。hooks モジュールの処理を待つ上限で、超えると hook が無かった扱いになる）
+    source_kind: ユーザー要望
+    value: '1000'
+    unit: ms
+    rationale: 'hooks モジュールを読み込んでから最初の入力の送信は、照合する全ての YAML のフォルダの一覧・参照・単語の組み立てをするため、2 回目以降より長い。単語 2,500 個（1 単語 1 ファイル）では単語の読み込みだけで 3,583ms かかった（PR #167 の実セッションの計測）。最初の 1 回だけの待ちとして、待ったと気付く程度の 1 秒までを許可する（ユーザーの回答）。利用者の端末の設定でも満たす（ユーザーの回答）。利用者の端末の設定では、hooks モジュールの中の YAML の解析だけで 2,141ms かかる（PR #171 の実セッションの計測。同じ YAML の解析は hooks モジュールの外の node で 249ms、JIT を無効にした node --jitless で 2,502ms）ため、セッションごとに全ての YAML を解析すると満たせない。単語の保存が使用できない状態（初めての使用・保存の形式が変わるプラグインの更新の後・行の設定を変えた後のその行）の最初の入力の送信は対象から除外し、外部の制約（10000ms）までとする（ユーザーの回答）'
+    measurement: 次の 2 つの条件で、実セッション（`claude -p --plugin-dir`）を 5 回ずつ起動し、それぞれの最初の `prompt.submit` の処理が始まってから返るまでの時間の最大を測る。(1) 単語 2,500 を持つ用語の YAML（1 単語 1 ファイル）を照合する設定。(2) 利用者の端末の設定（`alias_type` を持つ行 85・YAML 約 1,560 ファイル・合計約 11MB）を、全ての行の範囲を含むフォルダを作業場所にして読み込む設定。どちらも、前のセッションが単語を保存した状態（IF-3 の制約『セッションをまたぐ単語』）で測る
+    overflow: 10000ms を超えると Claude Code が hook が無かった扱いにし、その入力に文脈を追加しない
+    refs:
+      - IF-3#constraints[最初の処理時間]
+    source: https://github.com/shuhei1101/alias-inject/pull/171#discussion_r4963752992
+    verification:
+      device: Windows 11 の WSL2（Linux）の端末
+      version: Claude Code 2.1.351
+      date: '2026-12-18'
+      result: 合格
+  - id: NFR-12
+    name: フォルダの一覧を取得する子プロセスの待ちの上限
+    english_name: folder_listing_timeout
+    category: 性能
+    external_constraint: 制限なし
+    source_kind: 制限なし
+    value: '80'
+    unit: ms
+    rationale: 規約『資源の値の決め方』の下流を待つタイムアウト（p99.9 + p99.9 の 50% の余裕）で導く。WSL2 の Ubuntu 24.04・Claude Code 2.1.347・GNU findutils 4.9.0 で、測り方の 3 つの条件を 3 回ずつ測り（負荷平均 7〜11、CPU 8 個）、p99.9 は単語 2,500 個のフォルダが 24.60〜48.25ms、利用者の端末の設定の浅い起点 74 が 13.34〜36.99ms、深い起点 2 が 8.00〜12.58ms だった。最も大きい p99.9 の 48.25ms × 1.5 = 72.4ms を切り上げて 80ms にする。浅い起点と深い起点の 2 回は並列に呼ぶため、入力の送信で待つのは 1 回分。フックの予算（`HookBudget.ms`）は待ちを数えないため、外側の制約は無い。`$.process.run` の既定（30 秒）は使用せず `timeoutMs` で指定する
+    measurement: "`tool.call` のフックの中から、glob の一括の展開と同じ argv（`find -H -- {起点…} -mindepth 1 [-maxdepth 1] -printf '%y\\t%T@\\t%s\\t%p\\0'`）で、単語 2,500 を持つ用語の YAML（1 単語 1 ファイル）のフォルダ、利用者の端末の設定の `**` を含まない `paths` の起点のフォルダ（`-maxdepth 1`）、`**` を含む `paths` の起点のフォルダ（`-maxdepth` なし）の 3 つの条件を 1000 回ずつ実行し、1 回ごとに起動してから返るまでの時間の p50・p99.9 を測る"
+    overflow: 子プロセスを打ち切り、`$.fs.list` でフォルダの一覧を取る
+    refs:
+      - IF-3#constraints[フォルダの一覧の待ち]
+    verification:
+      device: Windows 11 の WSL2（Linux）の端末
+      version: Claude Code 2.1.347
+      date: '2026-12-16'
+      result: 合格
 lead: 外部の制約から逆算した alias-inject の決定値（決まっていない項目は `未確定`）を定め、上限や待ち時間などの値を決める・変えるときに参照する。
 tags:
   - name: topic:非機能要件
     main: true
   - name: topic:上限
   - name: topic:タイムアウト
+  - name: topic:待ち時間

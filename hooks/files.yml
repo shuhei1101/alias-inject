@@ -102,6 +102,14 @@ files:
   related:
   - to: MOD-21
     type: implements
+- path: lib/saved.ts
+  name: 単語の保存
+  description: 行ごとに解決した YAML の文書を、プラグインのデータのフォルダの保存のファイルへ書き込み・読み込む処理を受け持ち、セッションをまたぐ単語の保存を修正するときに参照する。
+  tags:
+  - topic:キャッシュ
+  related:
+  - to: MOD-22
+    type: implements
 - path: lib/schema.ts
   name: エイリアスの元の行の検証
   description: 同梱したスキーマのオブジェクトでエイリアスの元の行を検証する処理を受け持ち、検証が解釈するキーワードを修正するときに参照する。

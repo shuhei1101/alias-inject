@@ -1,0 +1,41 @@
+計測の条件 real
+作業場所 /home/shuhei2441/repo
+Linux 6.6.87.2-microsoft-standard-WSL2
+2.1.351 (Claude Code)
+負荷平均（前） 15.86 16.10 11.70 14/2322 61246（CPU 8 個）
+負荷平均（後） 16.51 16.23 11.77 6/2363 62167
+alias-inject-measure-J7NMum is one plugin: .claude-plugin at its top marks it
+alias-inject-measure-J7NMum/hooks/hooks.json
+alias-inject-measure-detail find bases=2 4.44ms exit=0 chars=5085 stderr=""
+alias-inject-measure-detail find bases=74 8.74ms exit=0 chars=193846 stderr=""
+alias-inject-measure-detail collectFound patterns=74 found=1589 files=1588 links=0 fallback=0 15.38ms
+alias-inject-measure-detail collectFound patterns=2 found=46 files=46 links=0 fallback=0 0.49ms
+alias-inject-measure-detail fallback patterns=9 3.72ms
+alias-inject-measure-detail loadEntries aliases=85 patterns=85 scope=150.70ms expandPatterns=33.01ms loadAliasEntries=2442.87ms
+alias-inject-measure-detail loadAliasEntries files=1566 chars=11310663 wait=2392.14ms read=135046.51ms convert=2140.83ms build=37.83ms
+alias-inject-measure-files.txt (144945 bytes)
+alias-inject-measure-detail prompt.submit entries=2630.64ms findHits=24.56ms
+alias-inject-measure prompt.submit first 2682.88ms
+alias-inject-measure-detail find bases=2 2.97ms exit=0 chars=5085 stderr=""
+alias-inject-measure-detail find bases=74 5.58ms exit=0 chars=193846 stderr=""
+alias-inject-measure-detail collectFound patterns=74 found=1589 files=1588 links=0 fallback=0 10.73ms
+alias-inject-measure-detail collectFound patterns=2 found=46 files=46 links=0 fallback=0 0.42ms
+alias-inject-measure-detail fallback patterns=9 2.38ms
+alias-inject-measure-detail loadEntries aliases=85 patterns=85 scope=29.77ms expandPatterns=21.76ms loadAliasEntries=2.25ms
+alias-inject-measure-detail loadAliasEntries files=0 chars=0 wait=0.00ms read=0.00ms convert=0.00ms build=0.00ms
+alias-inject-measure-detail prompt.submit entries=53.80ms findHits=24.24ms
+alias-inject-measure prompt.submit warm 81.78ms added=0
+alias-inject-measure-detail find bases=2 2.16ms exit=0 chars=5085 stderr=""
+alias-inject-measure-detail find bases=74 4.72ms exit=0 chars=193846 stderr=""
+alias-inject-measure-detail collectFound patterns=74 found=1589 files=1588 links=0 fallback=0 9.93ms
+alias-inject-measure-detail collectFound patterns=2 found=46 files=46 links=0 fallback=0 0.36ms
+alias-inject-measure-detail fallback patterns=9 2.38ms
+alias-inject-measure-detail loadEntries aliases=85 patterns=85 scope=29.11ms expandPatterns=20.11ms loadAliasEntries=3.07ms
+alias-inject-measure-detail loadAliasEntries files=0 chars=0 wait=0.00ms read=0.00ms convert=0.00ms build=0.00ms
+alias-inject-measure-detail prompt.submit entries=52.35ms findHits=39.96ms
+alias-inject-measure prompt.submit warm 96.20ms added=0
+負荷平均（外の前） 16.51 16.23 11.77 12/2361 62176
+node: parse-outside files=1566 chars=11310663 read=317.59ms parse=249.30ms
+bun: parse-outside files=1566 chars=11310663 read=6.91ms parse=241.63ms
+node --jitless: parse-outside files=1566 chars=11310663 read=249.30ms parse=2501.94ms
+負荷平均（外の後） 15.59 16.04 11.73 6/2360 62585

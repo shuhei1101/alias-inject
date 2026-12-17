@@ -1,0 +1,30 @@
+計測の条件 fixture
+作業場所 /home/shuhei2441/repo
+Linux 6.6.87.2-microsoft-standard-WSL2
+2.1.347 (Claude Code)
+負荷平均（前） 8.99 11.24 12.10 3/1674 16832（CPU 8 個）
+負荷平均（後） 8.22 11.00 12.01 4/1675 19586
+done
+alias-inject-measure-HoJyBv/data/.claude/settings.json
+alias-inject-measure-HoJyBv/data/.claude/settings.local.json
+alias-inject-measure-HoJyBv is one plugin: .claude-plugin at its top marks it
+alias-inject-measure-HoJyBv/hooks/hooks.json
+alias-inject-measure-HoJyBv/data/.claude/settings.json
+alias-inject-measure-HoJyBv/data/.claude/settings.local.json
+alias-inject-measure-HoJyBv/data/.claude/settings.json
+alias-inject-measure-HoJyBv/data/.claude/settings.local.json
+alias-inject-measure-HoJyBv/data/.claude/settings.json
+alias-inject-measure-HoJyBv/data/.claude/settings.local.json
+alias-inject-measure-HoJyBv/data for /tmp/alias-inject-measure-HoJyBv/data/.claude to appear
+alias-inject-measure-HoJyBv/data (pid 17251)
+alias-inject-measure-HoJyBv-data that waited for this answer are flushed: the folder is not there yet
+alias-inject-measure prompt.submit first 495.13ms
+alias-inject-measure-HoJyBv/data (pid 17950)
+alias-inject-measure prompt.submit warm 41.74ms added=1
+alias-inject-measure-HoJyBv/data (pid 18248)
+alias-inject-measure prompt.submit warm 42.37ms added=1
+alias-inject-measure-HoJyBv/data (pid 18769)
+alias-inject-measure prompt.submit warm 38.00ms added=1
+alias-inject-measure-HoJyBv/data (pid 19078)
+alias-inject-measure prompt.submit warm 41.43ms added=1
+exit=0

@@ -1,0 +1,16 @@
+$ /tmp/cc347/node_modules/.bin/claude --version
+2.1.347 (Claude Code)
+$ HOME=/tmp/cc347-home /tmp/cc347/node_modules/.bin/claude plugin validate .
+✔ Validation passed with warnings
+exit=0
+$ claude-balancer exec --client ai-monitor --kind short -- /tmp/cc347/node_modules/.bin/claude -p --model haiku --plugin-dir . "Reply with just: ok"
+ok
+exit=0
+# debug log の alias-inject の行
+48
+2026-12-17T15:26:53.373Z [DEBUG] $.fs.stat (alias-inject): /home/shuhei2441/repo/aituber/.claude/worktrees/develop/dev-docs.yaml failed: ENOENT: no such file or directory, lstat '/home/shuhei2441/repo/aituber/.claude/worktrees/develop/dev-docs.yaml'
+2026-12-17T15:26:53.374Z [DEBUG] [alias-inject] $.ui.log (to debug): alias-inject: project-index.yaml を読み込めません（/home/shuhei2441/repo/aituber/.claude/worktrees/develop/dev-docs.yaml）: alias-inject: $.fs.stat(/home/shuhei2441/repo/aituber/.claude/worktrees/develop/dev-docs.yaml) failed: ENOENT
+2026-12-17T15:26:53.387Z [DEBUG] $.fs.stat (alias-inject): /mnt/c/Users/shuhe/repo/text-factory/.claude/worktrees/develop/dev-docs.yaml failed: ENOENT: no such file or directory, lstat '/mnt/c/Users/shuhe/repo/text-factory/.claude/worktrees/develop/dev-docs.yaml'
+2026-12-17T15:26:53.387Z [DEBUG] [alias-inject] $.ui.log (to debug): alias-inject: project-index.yaml を読み込めません（/mnt/c/Users/shuhe/repo/text-factory/.claude/worktrees/develop/dev-docs.yaml）: alias-inject: $.fs.stat(/mnt/c/Users/shuhe/repo/text-factory/.claude/worktrees/develop/dev-docs.yaml) failed: ENOENT
+2026-12-17T15:26:53.396Z [DEBUG] $.fs.stat (alias-inject): /mnt/c/Users/shuhe/repo/image-factory/.claude/worktrees/develop/dev-docs.yaml failed: ENOENT: no such file or directory, lstat '/mnt/c/Users/shuhe/repo/image-factory/.claude/worktrees/develop/dev-docs.yaml'
+# 単体テストは ランナーの 2.1.347 で 320 件 pass（https://github.com/shuhei1101/alias-inject/actions/runs/50083398685）

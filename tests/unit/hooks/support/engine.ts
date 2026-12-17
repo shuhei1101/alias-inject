@@ -7,6 +7,9 @@ import { MemoryFs } from './memory-fs'
 /** 既定のホーム */
 export const HOME = '/home/u'
 
+/** `installWorld` の `$.process.hookEnv` が返却するプラグインのデータのフォルダ */
+export const PLUGIN_DATA = '/plugin-data'
+
 /** 設定ファイルのパスを指定するユーザースコープの settings */
 export const userSettingsWithConfig = (path: string): Settings => {
   return { env: { ALIAS_INJECT_CONFIG: path } }
@@ -55,12 +58,34 @@ export type FakeEngineOptions = {
   projectRoot?: string
   /** 指定すると `$.state.set` の呼び出しごとに呼ぶ */
   onStateSet?: FakeStateSetHook
+  /** 指定すると `$.process.run` の結果をこの処理で返却する（例外を投げると `$.process.run` も例外）。指定しないと `find` をファイル表から応答する */
+  processRun?: (argv: readonly string[]) => ProcessRunResult
+  /** `$.process.hookEnv` が返却する `CLAUDE_PLUGIN_DATA`。指定しないと `$.process.hookEnv` は例外 */
+  pluginData?: string
+  /** 指定すると `$.fs.write` をこの理由で失敗させる */
+  writeError?: string
 }
 
 export type FakeEngine = {
   $: EngineInterface
   fs: MemoryFs
   logs: LogLine[]
+  /** `$.process.run` に届いた argv と待ちの上限 */
+  runs: ProcessRun[]
+  /** `$.fs.write` に指定されたパス（呼ばれた順） */
+  writes: string[]
+  /** `$.fs.rename` に指定された移動元と移動先（呼ばれた順） */
+  renames: [string, string][]
+  /** `$.process.hookEnv` が呼ばれた回数 */
+  hookEnvCalls: () => number
+}
+
+/** ファイル表の `find` の結果を、`$.process.run` の結果にする。`find` 以外のコマンドは例外 */
+export const runOnFiles = (fs: MemoryFs, argv: readonly string[]): ProcessRunResult => {
+  if (argv[0] !== 'find') throw new Error(`ENOENT: ${argv[0] ?? ''}`)
+  // エンジンと同じく、NUL を含む引数は起動を断る
+  if (argv.some((arg) => arg.includes('\0'))) throw new Error('ERR_INVALID_ARG_VALUE')
+  return { ...fs.find(argv), isStdoutTruncated: false, isStderrTruncated: false }
 }
 
 /** プラグインの `$` の代わりになる、メモリ上の `$`。ライブラリの関数を直接呼ぶ単体テストで使用する */
@@ -68,6 +93,10 @@ export const createFakeEngine = (options: FakeEngineOptions = {}): FakeEngine =>
   const fs = options.fs ?? new MemoryFs()
   const home = options.home ?? HOME
   const logs: LogLine[] = []
+  const runs: ProcessRun[] = []
+  const writes: string[] = []
+  const renames: [string, string][] = []
+  let hookEnvCalls = 0
   const versions = new Map<string, { value: unknown; version: number }>()
   const stateKey = (ref: StateRef): string => `${ref.plugin}\u0000${ref.key}\u0000${ref.id ?? ''}`
 
@@ -80,6 +109,30 @@ export const createFakeEngine = (options: FakeEngineOptions = {}): FakeEngine =>
       read: async (path: string) => fs.read(path),
       stat: async (path: string, opts?: { resolve: boolean }) => fs.stat(path, opts?.resolve ?? false),
       list: async (path: string) => fs.list(path),
+      write: async (path: string, text: string) => {
+        writes.push(path)
+        if (options.writeError !== undefined) throw new Error(options.writeError)
+        fs.write(path, text)
+      },
+      rename: async (from: string, to: string) => {
+        renames.push([from, to])
+        fs.rename(from, to)
+      },
+      remove: async (path: string) => {
+        if (!fs.has(path)) throw new Error(`ENOENT: no such file or directory, unlink '${path}'`)
+        fs.remove(path)
+      },
+    },
+    process: {
+      run: async (argv: readonly string[], init?: { timeoutMs?: number }) => {
+        runs.push({ argv, timeoutMs: init?.timeoutMs })
+        return options.processRun === undefined ? runOnFiles(fs, argv) : options.processRun(argv)
+      },
+      hookEnv: async () => {
+        hookEnvCalls += 1
+        if (options.pluginData === undefined) throw new Error('CLAUDE_PLUGIN_DATA is unavailable')
+        return { CLAUDE_PLUGIN_DATA: options.pluginData }
+      },
     },
     state: {
       get: async (ref: StateRef) => versions.get(stateKey(ref)) ?? { value: undefined, version: 0 },
@@ -104,7 +157,7 @@ export const createFakeEngine = (options: FakeEngineOptions = {}): FakeEngine =>
   }
   // テストで呼ぶ $ の一部だけを実装したテストダブルのため、EngineInterface として扱う
   // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-  return { $: fake as unknown as EngineInterface, fs, logs }
+  return { $: fake as unknown as EngineInterface, fs, logs, runs, writes, renames, hookEnvCalls: () => hookEnvCalls }
 }
 
 export type WorldOptions = {
@@ -118,6 +171,10 @@ export type WorldOptions = {
   projectRoot?: string
   /** 指定すると、`$.ui.log` の `to: transcript` の呼び出しをこの理由で失敗させる */
   transcriptError?: string
+  /** 指定すると、`find` の `$.process.run` をこの理由で失敗させる（起動できない） */
+  findError?: string
+  /** 指定すると、`$.fs.write` をこの理由で失敗させる */
+  writeError?: string
 }
 
 /** 圧縮の後に残る 1 件のメッセージ（圧縮の結果は 1 件以上のメッセージを持つ決まり） */
@@ -130,6 +187,8 @@ export type World = {
   sessionId: string
   /** 圧縮の結果（`session.compact` の一番下の処理が返却する値） */
   compactResult: { messages: (typeof COMPACTED_MESSAGE)[] } | { skip: string }
+  /** 指定すると、`find` 以外の `process.run` をこの処理で応答する（指定しなければ後ろの処理へ渡す） */
+  otherRun: ((e: ProcessRun) => ProcessRunAnswer) | undefined
 }
 
 /** エンジンの代わりに、プラグインが呼ぶ `$` の呼び出しを応答する処理をテストの `on` へ登録する */
@@ -137,7 +196,7 @@ export const installWorld = (on: On, options: WorldOptions): World => {
   const { fs } = options
   // 前のテストのセッションの読み込みを残さない
   clearSessionLoads()
-  const world: World = { logs: [], sessionId: options.sessionId ?? 's1', compactResult: { messages: [COMPACTED_MESSAGE] } }
+  const world: World = { logs: [], sessionId: options.sessionId ?? 's1', compactResult: { messages: [COMPACTED_MESSAGE] }, otherRun: undefined }
 
   mock.env(on, { HOME: options.home ?? HOME, ...options.env })
   on('settings.read', () => ({ value: options.settings }))
@@ -161,6 +220,31 @@ export const installWorld = (on: On, options: WorldOptions): World => {
     } catch (error) {
       return { deny: messageOf(error) }
     }
+  })
+  // `find` はファイル表から応答し、ほかのコマンドは otherRun か後ろの処理へ渡す
+  on('process.run', (_, e, next) => {
+    if (e.argv[0] === 'find') return options.findError === undefined ? { value: runOnFiles(fs, e.argv) } : { deny: options.findError }
+    return world.otherRun === undefined ? next(e) : world.otherRun({ argv: e.argv, timeoutMs: e.init?.timeoutMs })
+  })
+  // 単語の保存は、ファイル表のプラグインのデータのフォルダへ書き込む
+  on('process.hookEnv', () => ({ value: { CLAUDE_PLUGIN_DATA: PLUGIN_DATA } }))
+  on('fs.write', (_, e) => {
+    if (options.writeError !== undefined) return { deny: options.writeError }
+    fs.write(e.path, e.text)
+    return { value: undefined }
+  })
+  on('fs.rename', (_, e) => {
+    try {
+      fs.rename(e.from, e.to)
+      return { value: undefined }
+    } catch (error) {
+      return { deny: messageOf(error) }
+    }
+  })
+  on('fs.remove', (_, e) => {
+    if (!fs.has(e.path)) return { deny: `ENOENT: no such file or directory, unlink '${e.path}'` }
+    fs.remove(e.path)
+    return { value: undefined }
   })
   on('session.id', () => ({ value: world.sessionId }))
   on('session.root', () => ({ value: options.projectRoot ?? '/repo/sample' }))
@@ -237,10 +321,13 @@ export const installToolWorld = (on: On, options?: WorldOptions): ToolWorld => {
     files: fileWorld,
   }
   on('tool.call', () => world.answer)
-  on('process.run', (_, e) => {
-    world.runs.push({ argv: e.argv, timeoutMs: e.init?.timeoutMs })
+  const answer = (run: ProcessRun): ProcessRunAnswer => {
+    world.runs.push(run)
     return world.run
-  })
+  }
+  // ファイル表を登録したときは、`find` 以外のコマンドをファイル表の応答から受け取る
+  if (fileWorld === undefined) on('process.run', (_, e) => answer({ argv: e.argv, timeoutMs: e.init?.timeoutMs }))
+  else fileWorld.otherRun = answer
   if (fileWorld === undefined) {
     on('settings.read', () => ({ value: {} }))
     on('ui.log', (_, e) => {

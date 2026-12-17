@@ -598,11 +598,11 @@ test('test_handle_tool_call_uses_submit_load', async ($, on) => {
   await submit($, 'こんにちは')
   fs.write(TERM_C_PATH, TERM_C_YAML)
   world.answer = { result: 'r', text: 'term-a と term-c' }
-  const listsBefore = fs.lists.length
+  const listsBefore = fs.listings
 
   // 実行
   const first = await callTool($)
-  const listsDuringFirst = fs.lists.length - listsBefore
+  const listsDuringFirst = fs.listings - listsBefore
   await submit($, '次へ')
   const second = await callTool($)
 
@@ -624,7 +624,7 @@ test('test_handle_tool_call_when_not_submitted', async ($, on) => {
 
   // 実行
   const first = await callTool($)
-  const listsAfterFirst = fs.lists.length
+  const listsAfterFirst = fs.listings
   world.answer = { result: 'r', text: '説明' }
   await callTool($)
 
@@ -632,7 +632,7 @@ test('test_handle_tool_call_when_not_submitted', async ($, on) => {
   expect(first.context?.length).toBe(1)
   expect(first.context?.[0]).toContain('Term-A')
   expect(listsAfterFirst).toBeGreaterThan(0)
-  expect(fs.lists.length).toBe(listsAfterFirst)
+  expect(fs.listings).toBe(listsAfterFirst)
 })
 
 // 直前の入力の送信が設定を読み込めなかったときは、次の入力の送信まで引用の文脈を追加しない（異常系）
@@ -706,11 +706,11 @@ test('test_handle_turn_step_uses_submit_load', async ($, on) => {
   await submit($, 'こんにちは')
   fs.write(TERM_C_PATH, TERM_C_YAML)
   world.answer = 'term-a と term-c'
-  const listsBefore = fs.lists.length
+  const listsBefore = fs.listings
 
   // 実行
   await step($)
-  const listsDuringFirst = fs.lists.length - listsBefore
+  const listsDuringFirst = fs.listings - listsBefore
   const firstRows = world.appended().map((row) => JSON.stringify(row.message))
   await submit($, '次へ')
   await step($)

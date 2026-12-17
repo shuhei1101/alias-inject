@@ -1,0 +1,38 @@
+Linux 6.6.87.2-microsoft-standard-WSL2
+2.1.347 (Claude Code)
+負荷平均（前） 5.56 6.69 7.95 20/1690 889（CPU 8 個）
+負荷平均（後） 8.29 7.30 8.13 4/1694 3825
+done
+alias-inject-measure-ixv8vm/data/.claude/settings.json
+alias-inject-measure-ixv8vm/data/.claude/settings.local.json
+alias-inject-measure-ixv8vm is one plugin: .claude-plugin at its top marks it
+alias-inject-measure-ixv8vm/hooks/hooks.json
+alias-inject-measure-ixv8vm/data/.claude/settings.json
+alias-inject-measure-ixv8vm/data/.claude/settings.local.json
+alias-inject-measure-ixv8vm/data/.claude/settings.json
+alias-inject-measure-ixv8vm/data/.claude/settings.local.json
+alias-inject-measure-ixv8vm/data/.claude/settings.json
+alias-inject-measure-ixv8vm/data/.claude/settings.local.json
+alias-inject-measure-ixv8vm/data for /tmp/alias-inject-measure-ixv8vm/data/.claude to appear
+alias-inject-measure-ixv8vm-data that waited for this answer are flushed: the folder is not there yet
+alias-inject-measure prompt.submit first 421.64ms
+alias-inject-measure-ixv8vm/data (pid 2450)
+alias-inject-measure-detail find 7.65ms exit=0 chars=220000 head=f 1797349584.3745762590 /tmp/alias-inject-measure-ixv8vm/data/repo/terms/word-04
+alias-inject-measure-detail expandFiles 150.16ms files=2500 list 238.35ms entries=2500 dirStat 0.47ms
+alias-inject-measure prompt.submit warm 213.81ms added=1
+alias-inject-measure-ixv8vm/data (pid 2689)
+alias-inject-measure-detail find 11.73ms exit=0 chars=220000 head=f 1797349584.3745762590 /tmp/alias-inject-measure-ixv8vm/data/repo/terms/word-04
+alias-inject-measure-detail expandFiles 230.70ms files=2500 list 206.95ms entries=2500 dirStat 1.54ms
+alias-inject-measure prompt.submit warm 165.85ms added=1
+alias-inject-measure-ixv8vm/data (pid 3112)
+alias-inject-measure-detail find 6.63ms exit=0 chars=220000 head=f 1797349584.3745762590 /tmp/alias-inject-measure-ixv8vm/data/repo/terms/word-04
+alias-inject-measure-detail expandFiles 230.92ms files=2500 list 219.57ms entries=2500 dirStat 0.91ms
+alias-inject-measure prompt.submit warm 233.84ms added=1
+alias-inject-measure-ixv8vm/data (pid 3329)
+alias-inject-measure-detail find 6.37ms exit=0 chars=220000 head=f 1797349584.3745762590 /tmp/alias-inject-measure-ixv8vm/data/repo/terms/word-04
+alias-inject-measure-detail expandFiles 183.34ms files=2500 list 58.24ms entries=2500 dirStat 1.07ms
+alias-inject-measure prompt.submit warm 169.05ms added=1
+alias-inject-measure-ixv8vm/data (pid 3571)
+alias-inject-measure-detail find 7.01ms exit=0 chars=220000 head=f 1797349584.3745762590 /tmp/alias-inject-measure-ixv8vm/data/repo/terms/word-04
+alias-inject-measure-detail expandFiles 253.63ms files=2500 list 221.36ms entries=2500 dirStat 0.87ms
+alias-inject-measure prompt.submit warm 219.19ms added=1

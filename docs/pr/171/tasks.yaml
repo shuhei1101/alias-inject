@@ -1,0 +1,106 @@
+tasks:
+  - process: 初期構築
+    status: skipped
+    reason: 既存リポジトリのため対象外
+    updated_by: planner
+    updated_at: '2026-12-15T15:01:36.814250+00:00'
+  - process: リバースエンジニアリング
+    status: skipped
+    reason: 設計書が既にあり、棚卸しは要らない
+    updated_by: planner
+    updated_at: '2026-12-15T15:01:36.814250+00:00'
+  - process: 方針決め
+    status: skipped
+    reason: 方針決めを依頼する Issue ではない
+    updated_by: planner
+    updated_at: '2026-12-15T15:01:36.814250+00:00'
+  - process: PoC 検証
+    status: skipped
+    reason: '未検証の技術機構に依存しない（読み込みの使い回しは PR #167 の SessionLoad と同じ仕組み）'
+    updated_by: planner
+    updated_at: '2026-12-15T15:01:36.814250+00:00'
+  - process: 複合ユースケース設計
+    status: skipped
+    reason: 引用の文脈を追加する振る舞いを変えず、シナリオは変わらない
+    updated_by: planner
+    updated_at: '2026-12-15T15:01:36.814250+00:00'
+  - process: デザインスタイル選定
+    status: skipped
+    reason: 画面を持たない
+    updated_by: planner
+    updated_at: '2026-12-15T15:01:36.814250+00:00'
+  - process: 画面一覧・画面遷移
+    status: skipped
+    reason: 画面を持たない
+    updated_by: planner
+    updated_at: '2026-12-15T15:01:36.814250+00:00'
+  - process: 単一ユースケース設計
+    status: skipped
+    reason: 引用の文脈を追加する振る舞いを変えず、シナリオは変わらない
+    updated_by: planner
+    updated_at: '2026-12-15T15:01:36.814250+00:00'
+  - process: モック作成
+    status: skipped
+    reason: 画面を持たない
+    updated_by: planner
+    updated_at: '2026-12-15T15:01:36.814250+00:00'
+  - process: データ設計
+    status: skipped
+    reason: データを変えない
+    updated_by: planner
+    updated_at: '2026-12-15T15:01:36.814250+00:00'
+  - process: インターフェース定義設計
+    status: done
+    note: NFR-11 の measurement に利用者の端末の設定の条件を加え、単語の保存が使用できない状態を対象から除外した（確認ログの 2・3 行目）。IF-3 に制約『セッションをまたぐ単語』とフロー 4 つを追加した
+    updated_by: planner
+    updated_at: '2026-12-17T14:20:00.953211+00:00'
+  - process: エージェント・MCP サーバー設計
+    status: skipped
+    reason: エージェント・MCP サーバーを持たない
+    updated_by: planner
+    updated_at: '2026-12-15T15:01:36.814250+00:00'
+  - process: エージェントフロー・LLM 呼び出し設計
+    status: skipped
+    reason: LLM を呼び出さない
+    updated_by: planner
+    updated_at: '2026-12-15T15:01:36.814250+00:00'
+  - process: 精度評価設計
+    status: skipped
+    reason: LLM を呼び出さない
+    updated_by: planner
+    updated_at: '2026-12-15T15:01:36.814250+00:00'
+  - process: 部品設計
+    status: skipped
+    reason: 画面を持たない
+    updated_by: planner
+    updated_at: '2026-12-15T15:01:36.814250+00:00'
+  - process: 画面設計
+    status: skipped
+    reason: 画面を持たない
+    updated_by: planner
+    updated_at: '2026-12-15T15:01:36.814250+00:00'
+  - process: モジュール構成設計
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-17T14:43:05.545802+00:00'
+    note: MOD-22（単語の保存）を追加し、MOD-17 をファイルごとの解決（resolveDocuments・assembleEntries）と行の保存を使用する loadAliasEntries にした。LIB-1 に $.fs.write・$.fs.rename・$.fs.remove・$.process.hookEnv を追加した
+  - process: ドキュメント修正
+    status: done
+    note: 更新ドキュメントの NFR-1 は実装の後の再測定で内容が決定するため、実装の工程の関連ドキュメントの修正で修正する
+    updated_by: planner
+    updated_at: '2026-12-15T15:34:58.248009+00:00'
+  - process: 単体テスト作成
+    status: done
+    note: Red（289 pass / 2 fail。2.1.347）。fail は hooks/lib/saved.ts が無いことによる entry.test.ts・saved.test.ts の読み込みの失敗だけ
+    updated_by: planner
+    updated_at: '2026-12-17T15:01:50.125121+00:00'
+  - process: 実装
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-17T15:28:04.217293+00:00'
+    note: hooks/lib/saved.ts を追加し、entry.ts をファイルごとの解決と行の保存を使用する読み込みにした。workflow の Claude Code を 2.1.347 にした。ランナーで 320 件 pass、lint pass。NFR-11・NFR-2 を測り直した
+  - process: 結合テスト作成
+    status: done
+    note: IF-3 のフロー 7 つの結合テストを追加。手元の全件実行で 327 件 pass（ランナーは API の利用上限で起動できなかった）
+    updated_by: planner
+    updated_at: '2026-12-17T15:40:34.283080+00:00'

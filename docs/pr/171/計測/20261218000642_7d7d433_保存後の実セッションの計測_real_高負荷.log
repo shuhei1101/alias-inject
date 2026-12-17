@@ -1,0 +1,115 @@
+計測の条件 real
+作業場所 /home/shuhei2441/repo
+Linux 6.6.87.2-microsoft-standard-WSL2
+2.1.351 (Claude Code)
+負荷平均（前） 19.19 18.85 15.38 11/2425 28724（CPU 8 個）
+負荷平均（後） 18.71 18.60 15.50 11/2950 41825
+session 1 done
+session 1 2026-12-17T15:04:41.261Z [DEBUG] $.fs.stat (alias-inject): /home/shuhei2441/repo/aituber/.claude/worktrees/develop/dev-docs.yaml failed: ENOENT: no such file or directory, lstat '/home/shuhei2441/repo/aituber/.claude/worktrees/develop/dev-docs.yaml'
+session 1 2026-12-17T15:04:41.262Z [DEBUG] [alias-inject] $.ui.log (to debug): alias-inject: project-index.yaml を読み込めません（/home/shuhei2441/repo/aituber/.claude/worktrees/develop/dev-docs.yaml）: alias-inject: $.fs.stat(/home/shuhei2441/repo/aituber/.claude/worktrees/develop/dev-docs.yaml) failed: ENOENT
+session 1 2026-12-17T15:04:41.283Z [DEBUG] $.fs.stat (alias-inject): /mnt/c/Users/shuhe/repo/text-factory/.claude/worktrees/develop/dev-docs.yaml failed: ENOENT: no such file or directory, lstat '/mnt/c/Users/shuhe/repo/text-factory/.claude/worktrees/develop/dev-docs.yaml'
+session 1 2026-12-17T15:04:41.285Z [DEBUG] [alias-inject] $.ui.log (to debug): alias-inject: project-index.yaml を読み込めません（/mnt/c/Users/shuhe/repo/text-factory/.claude/worktrees/develop/dev-docs.yaml）: alias-inject: $.fs.stat(/mnt/c/Users/shuhe/repo/text-factory/.claude/worktrees/develop/dev-docs.yaml) failed: ENOENT
+session 1 2026-12-17T15:04:41.287Z [DEBUG] $.fs.stat (alias-inject): /mnt/c/Users/shuhe/repo/image-factory/.claude/worktrees/develop/dev-docs.yaml failed: ENOENT: no such file or directory, lstat '/mnt/c/Users/shuhe/repo/image-factory/.claude/worktrees/develop/dev-docs.yaml'
+session 1 2026-12-17T15:04:41.287Z [DEBUG] [alias-inject] $.ui.log (to debug): alias-inject: project-index.yaml を読み込めません（/mnt/c/Users/shuhe/repo/image-factory/.claude/worktrees/develop/dev-docs.yaml）: alias-inject: $.fs.stat(/mnt/c/Users/shuhe/repo/image-factory/.claude/worktrees/develop/dev-docs.yaml) failed: ENOENT
+session 1 2026-12-17T15:04:41.288Z [DEBUG] $.fs.stat (alias-inject): /mnt/c/Users/shuhe/repo/sound-factory/.claude/worktrees/develop/dev-docs.yaml failed: ENOENT: no such file or directory, lstat '/mnt/c/Users/shuhe/repo/sound-factory/.claude/worktrees/develop/dev-docs.yaml'
+session 1 2026-12-17T15:04:41.289Z [DEBUG] [alias-inject] $.ui.log (to debug): alias-inject: project-index.yaml を読み込めません（/mnt/c/Users/shuhe/repo/sound-factory/.claude/worktrees/develop/dev-docs.yaml）: alias-inject: $.fs.stat(/mnt/c/Users/shuhe/repo/sound-factory/.claude/worktrees/develop/dev-docs.yaml) failed: ENOENT
+session 1 2026-12-17T15:04:41.290Z [DEBUG] $.fs.stat (alias-inject): /mnt/c/Users/shuhe/repo/video-factory/.claude/worktrees/develop/dev-docs.yaml failed: ENOENT: no such file or directory, lstat '/mnt/c/Users/shuhe/repo/video-factory/.claude/worktrees/develop/dev-docs.yaml'
+session 1 2026-12-17T15:04:41.291Z [DEBUG] [alias-inject] $.ui.log (to debug): alias-inject: project-index.yaml を読み込めません（/mnt/c/Users/shuhe/repo/video-factory/.claude/worktrees/develop/dev-docs.yaml）: alias-inject: $.fs.stat(/mnt/c/Users/shuhe/repo/video-factory/.claude/worktrees/develop/dev-docs.yaml) failed: ENOENT
+session 1 alias-inject-measure-wmAwb5 is one plugin: .claude-plugin at its top marks it
+session 1 alias-inject-measure-wmAwb5/hooks/hooks.json
+session 1 alias-inject-measure prompt.submit first 5309.48ms
+session 1 alias-inject-measure prompt.submit warm 114.93ms added=0
+session 1 alias-inject-measure prompt.submit warm 81.01ms added=0
+session 1 alias-inject-measure prompt.submit warm 109.81ms added=0
+session 1 alias-inject-measure prompt.submit warm 124.70ms added=0
+session 2 done
+session 2 2026-12-17T15:04:54.664Z [DEBUG] $.fs.stat (alias-inject): /home/shuhei2441/repo/aituber/.claude/worktrees/develop/dev-docs.yaml failed: ENOENT: no such file or directory, lstat '/home/shuhei2441/repo/aituber/.claude/worktrees/develop/dev-docs.yaml'
+session 2 2026-12-17T15:04:54.665Z [DEBUG] [alias-inject] $.ui.log (to debug): alias-inject: project-index.yaml を読み込めません（/home/shuhei2441/repo/aituber/.claude/worktrees/develop/dev-docs.yaml）: alias-inject: $.fs.stat(/home/shuhei2441/repo/aituber/.claude/worktrees/develop/dev-docs.yaml) failed: ENOENT
+session 2 2026-12-17T15:04:54.692Z [DEBUG] $.fs.stat (alias-inject): /mnt/c/Users/shuhe/repo/text-factory/.claude/worktrees/develop/dev-docs.yaml failed: ENOENT: no such file or directory, lstat '/mnt/c/Users/shuhe/repo/text-factory/.claude/worktrees/develop/dev-docs.yaml'
+session 2 2026-12-17T15:04:54.695Z [DEBUG] [alias-inject] $.ui.log (to debug): alias-inject: project-index.yaml を読み込めません（/mnt/c/Users/shuhe/repo/text-factory/.claude/worktrees/develop/dev-docs.yaml）: alias-inject: $.fs.stat(/mnt/c/Users/shuhe/repo/text-factory/.claude/worktrees/develop/dev-docs.yaml) failed: ENOENT
+session 2 2026-12-17T15:04:54.697Z [DEBUG] $.fs.stat (alias-inject): /mnt/c/Users/shuhe/repo/image-factory/.claude/worktrees/develop/dev-docs.yaml failed: ENOENT: no such file or directory, lstat '/mnt/c/Users/shuhe/repo/image-factory/.claude/worktrees/develop/dev-docs.yaml'
+session 2 2026-12-17T15:04:54.698Z [DEBUG] [alias-inject] $.ui.log (to debug): alias-inject: project-index.yaml を読み込めません（/mnt/c/Users/shuhe/repo/image-factory/.claude/worktrees/develop/dev-docs.yaml）: alias-inject: $.fs.stat(/mnt/c/Users/shuhe/repo/image-factory/.claude/worktrees/develop/dev-docs.yaml) failed: ENOENT
+session 2 2026-12-17T15:04:54.698Z [DEBUG] $.fs.stat (alias-inject): /mnt/c/Users/shuhe/repo/sound-factory/.claude/worktrees/develop/dev-docs.yaml failed: ENOENT: no such file or directory, lstat '/mnt/c/Users/shuhe/repo/sound-factory/.claude/worktrees/develop/dev-docs.yaml'
+session 2 2026-12-17T15:04:54.699Z [DEBUG] [alias-inject] $.ui.log (to debug): alias-inject: project-index.yaml を読み込めません（/mnt/c/Users/shuhe/repo/sound-factory/.claude/worktrees/develop/dev-docs.yaml）: alias-inject: $.fs.stat(/mnt/c/Users/shuhe/repo/sound-factory/.claude/worktrees/develop/dev-docs.yaml) failed: ENOENT
+session 2 2026-12-17T15:04:54.700Z [DEBUG] $.fs.stat (alias-inject): /mnt/c/Users/shuhe/repo/video-factory/.claude/worktrees/develop/dev-docs.yaml failed: ENOENT: no such file or directory, lstat '/mnt/c/Users/shuhe/repo/video-factory/.claude/worktrees/develop/dev-docs.yaml'
+session 2 2026-12-17T15:04:54.700Z [DEBUG] [alias-inject] $.ui.log (to debug): alias-inject: project-index.yaml を読み込めません（/mnt/c/Users/shuhe/repo/video-factory/.claude/worktrees/develop/dev-docs.yaml）: alias-inject: $.fs.stat(/mnt/c/Users/shuhe/repo/video-factory/.claude/worktrees/develop/dev-docs.yaml) failed: ENOENT
+session 2 alias-inject-measure-wmAwb5 is one plugin: .claude-plugin at its top marks it
+session 2 alias-inject-measure-wmAwb5/hooks/hooks.json
+session 2 alias-inject-measure prompt.submit first 373.58ms
+session 2 alias-inject-measure prompt.submit warm 96.45ms added=0
+session 2 alias-inject-measure prompt.submit warm 93.59ms added=0
+session 2 alias-inject-measure prompt.submit warm 73.71ms added=0
+session 2 alias-inject-measure prompt.submit warm 72.91ms added=0
+session 3 done
+session 3 2026-12-17T15:05:03.057Z [DEBUG] $.fs.stat (alias-inject): /home/shuhei2441/repo/aituber/.claude/worktrees/develop/dev-docs.yaml failed: ENOENT: no such file or directory, lstat '/home/shuhei2441/repo/aituber/.claude/worktrees/develop/dev-docs.yaml'
+session 3 2026-12-17T15:05:03.058Z [DEBUG] [alias-inject] $.ui.log (to debug): alias-inject: project-index.yaml を読み込めません（/home/shuhei2441/repo/aituber/.claude/worktrees/develop/dev-docs.yaml）: alias-inject: $.fs.stat(/home/shuhei2441/repo/aituber/.claude/worktrees/develop/dev-docs.yaml) failed: ENOENT
+session 3 2026-12-17T15:05:03.074Z [DEBUG] $.fs.stat (alias-inject): /mnt/c/Users/shuhe/repo/text-factory/.claude/worktrees/develop/dev-docs.yaml failed: ENOENT: no such file or directory, lstat '/mnt/c/Users/shuhe/repo/text-factory/.claude/worktrees/develop/dev-docs.yaml'
+session 3 2026-12-17T15:05:03.075Z [DEBUG] [alias-inject] $.ui.log (to debug): alias-inject: project-index.yaml を読み込めません（/mnt/c/Users/shuhe/repo/text-factory/.claude/worktrees/develop/dev-docs.yaml）: alias-inject: $.fs.stat(/mnt/c/Users/shuhe/repo/text-factory/.claude/worktrees/develop/dev-docs.yaml) failed: ENOENT
+session 3 2026-12-17T15:05:03.077Z [DEBUG] $.fs.stat (alias-inject): /mnt/c/Users/shuhe/repo/image-factory/.claude/worktrees/develop/dev-docs.yaml failed: ENOENT: no such file or directory, lstat '/mnt/c/Users/shuhe/repo/image-factory/.claude/worktrees/develop/dev-docs.yaml'
+session 3 2026-12-17T15:05:03.077Z [DEBUG] [alias-inject] $.ui.log (to debug): alias-inject: project-index.yaml を読み込めません（/mnt/c/Users/shuhe/repo/image-factory/.claude/worktrees/develop/dev-docs.yaml）: alias-inject: $.fs.stat(/mnt/c/Users/shuhe/repo/image-factory/.claude/worktrees/develop/dev-docs.yaml) failed: ENOENT
+session 3 2026-12-17T15:05:03.081Z [DEBUG] $.fs.stat (alias-inject): /mnt/c/Users/shuhe/repo/sound-factory/.claude/worktrees/develop/dev-docs.yaml failed: ENOENT: no such file or directory, lstat '/mnt/c/Users/shuhe/repo/sound-factory/.claude/worktrees/develop/dev-docs.yaml'
+session 3 2026-12-17T15:05:03.081Z [DEBUG] [alias-inject] $.ui.log (to debug): alias-inject: project-index.yaml を読み込めません（/mnt/c/Users/shuhe/repo/sound-factory/.claude/worktrees/develop/dev-docs.yaml）: alias-inject: $.fs.stat(/mnt/c/Users/shuhe/repo/sound-factory/.claude/worktrees/develop/dev-docs.yaml) failed: ENOENT
+session 3 2026-12-17T15:05:03.083Z [DEBUG] $.fs.stat (alias-inject): /mnt/c/Users/shuhe/repo/video-factory/.claude/worktrees/develop/dev-docs.yaml failed: ENOENT: no such file or directory, lstat '/mnt/c/Users/shuhe/repo/video-factory/.claude/worktrees/develop/dev-docs.yaml'
+session 3 2026-12-17T15:05:03.084Z [DEBUG] [alias-inject] $.ui.log (to debug): alias-inject: project-index.yaml を読み込めません（/mnt/c/Users/shuhe/repo/video-factory/.claude/worktrees/develop/dev-docs.yaml）: alias-inject: $.fs.stat(/mnt/c/Users/shuhe/repo/video-factory/.claude/worktrees/develop/dev-docs.yaml) failed: ENOENT
+session 3 alias-inject-measure-wmAwb5 is one plugin: .claude-plugin at its top marks it
+session 3 alias-inject-measure-wmAwb5/hooks/hooks.json
+session 3 alias-inject-measure prompt.submit first 361.62ms
+session 3 alias-inject-measure prompt.submit warm 151.04ms added=0
+session 3 alias-inject-measure prompt.submit warm 89.10ms added=0
+session 3 alias-inject-measure prompt.submit warm 83.15ms added=0
+session 3 alias-inject-measure prompt.submit warm 84.01ms added=0
+session 4 done
+session 4 2026-12-17T15:05:11.871Z [DEBUG] $.fs.stat (alias-inject): /home/shuhei2441/repo/aituber/.claude/worktrees/develop/dev-docs.yaml failed: ENOENT: no such file or directory, lstat '/home/shuhei2441/repo/aituber/.claude/worktrees/develop/dev-docs.yaml'
+session 4 2026-12-17T15:05:11.872Z [DEBUG] [alias-inject] $.ui.log (to debug): alias-inject: project-index.yaml を読み込めません（/home/shuhei2441/repo/aituber/.claude/worktrees/develop/dev-docs.yaml）: alias-inject: $.fs.stat(/home/shuhei2441/repo/aituber/.claude/worktrees/develop/dev-docs.yaml) failed: ENOENT
+session 4 2026-12-17T15:05:11.904Z [DEBUG] $.fs.stat (alias-inject): /mnt/c/Users/shuhe/repo/text-factory/.claude/worktrees/develop/dev-docs.yaml failed: ENOENT: no such file or directory, lstat '/mnt/c/Users/shuhe/repo/text-factory/.claude/worktrees/develop/dev-docs.yaml'
+session 4 2026-12-17T15:05:11.906Z [DEBUG] [alias-inject] $.ui.log (to debug): alias-inject: project-index.yaml を読み込めません（/mnt/c/Users/shuhe/repo/text-factory/.claude/worktrees/develop/dev-docs.yaml）: alias-inject: $.fs.stat(/mnt/c/Users/shuhe/repo/text-factory/.claude/worktrees/develop/dev-docs.yaml) failed: ENOENT
+session 4 2026-12-17T15:05:11.907Z [DEBUG] $.fs.stat (alias-inject): /mnt/c/Users/shuhe/repo/image-factory/.claude/worktrees/develop/dev-docs.yaml failed: ENOENT: no such file or directory, lstat '/mnt/c/Users/shuhe/repo/image-factory/.claude/worktrees/develop/dev-docs.yaml'
+session 4 2026-12-17T15:05:11.908Z [DEBUG] [alias-inject] $.ui.log (to debug): alias-inject: project-index.yaml を読み込めません（/mnt/c/Users/shuhe/repo/image-factory/.claude/worktrees/develop/dev-docs.yaml）: alias-inject: $.fs.stat(/mnt/c/Users/shuhe/repo/image-factory/.claude/worktrees/develop/dev-docs.yaml) failed: ENOENT
+session 4 2026-12-17T15:05:11.908Z [DEBUG] $.fs.stat (alias-inject): /mnt/c/Users/shuhe/repo/sound-factory/.claude/worktrees/develop/dev-docs.yaml failed: ENOENT: no such file or directory, lstat '/mnt/c/Users/shuhe/repo/sound-factory/.claude/worktrees/develop/dev-docs.yaml'
+session 4 2026-12-17T15:05:11.909Z [DEBUG] [alias-inject] $.ui.log (to debug): alias-inject: project-index.yaml を読み込めません（/mnt/c/Users/shuhe/repo/sound-factory/.claude/worktrees/develop/dev-docs.yaml）: alias-inject: $.fs.stat(/mnt/c/Users/shuhe/repo/sound-factory/.claude/worktrees/develop/dev-docs.yaml) failed: ENOENT
+session 4 2026-12-17T15:05:11.910Z [DEBUG] $.fs.stat (alias-inject): /mnt/c/Users/shuhe/repo/video-factory/.claude/worktrees/develop/dev-docs.yaml failed: ENOENT: no such file or directory, lstat '/mnt/c/Users/shuhe/repo/video-factory/.claude/worktrees/develop/dev-docs.yaml'
+session 4 2026-12-17T15:05:11.910Z [DEBUG] [alias-inject] $.ui.log (to debug): alias-inject: project-index.yaml を読み込めません（/mnt/c/Users/shuhe/repo/video-factory/.claude/worktrees/develop/dev-docs.yaml）: alias-inject: $.fs.stat(/mnt/c/Users/shuhe/repo/video-factory/.claude/worktrees/develop/dev-docs.yaml) failed: ENOENT
+session 4 alias-inject-measure-wmAwb5 is one plugin: .claude-plugin at its top marks it
+session 4 alias-inject-measure-wmAwb5/hooks/hooks.json
+session 4 alias-inject-measure prompt.submit first 435.83ms
+session 4 alias-inject-measure prompt.submit warm 75.13ms added=0
+session 4 alias-inject-measure prompt.submit warm 124.90ms added=0
+session 4 alias-inject-measure prompt.submit warm 90.80ms added=0
+session 4 alias-inject-measure prompt.submit warm 134.74ms added=0
+session 5 done
+session 5 2026-12-17T15:05:20.662Z [DEBUG] $.fs.stat (alias-inject): /home/shuhei2441/repo/aituber/.claude/worktrees/develop/dev-docs.yaml failed: ENOENT: no such file or directory, lstat '/home/shuhei2441/repo/aituber/.claude/worktrees/develop/dev-docs.yaml'
+session 5 2026-12-17T15:05:20.663Z [DEBUG] [alias-inject] $.ui.log (to debug): alias-inject: project-index.yaml を読み込めません（/home/shuhei2441/repo/aituber/.claude/worktrees/develop/dev-docs.yaml）: alias-inject: $.fs.stat(/home/shuhei2441/repo/aituber/.claude/worktrees/develop/dev-docs.yaml) failed: ENOENT
+session 5 2026-12-17T15:05:20.693Z [DEBUG] $.fs.stat (alias-inject): /mnt/c/Users/shuhe/repo/text-factory/.claude/worktrees/develop/dev-docs.yaml failed: ENOENT: no such file or directory, lstat '/mnt/c/Users/shuhe/repo/text-factory/.claude/worktrees/develop/dev-docs.yaml'
+session 5 2026-12-17T15:05:20.695Z [DEBUG] [alias-inject] $.ui.log (to debug): alias-inject: project-index.yaml を読み込めません（/mnt/c/Users/shuhe/repo/text-factory/.claude/worktrees/develop/dev-docs.yaml）: alias-inject: $.fs.stat(/mnt/c/Users/shuhe/repo/text-factory/.claude/worktrees/develop/dev-docs.yaml) failed: ENOENT
+session 5 2026-12-17T15:05:20.697Z [DEBUG] $.fs.stat (alias-inject): /mnt/c/Users/shuhe/repo/image-factory/.claude/worktrees/develop/dev-docs.yaml failed: ENOENT: no such file or directory, lstat '/mnt/c/Users/shuhe/repo/image-factory/.claude/worktrees/develop/dev-docs.yaml'
+session 5 2026-12-17T15:05:20.699Z [DEBUG] [alias-inject] $.ui.log (to debug): alias-inject: project-index.yaml を読み込めません（/mnt/c/Users/shuhe/repo/image-factory/.claude/worktrees/develop/dev-docs.yaml）: alias-inject: $.fs.stat(/mnt/c/Users/shuhe/repo/image-factory/.claude/worktrees/develop/dev-docs.yaml) failed: ENOENT
+session 5 2026-12-17T15:05:20.700Z [DEBUG] $.fs.stat (alias-inject): /mnt/c/Users/shuhe/repo/sound-factory/.claude/worktrees/develop/dev-docs.yaml failed: ENOENT: no such file or directory, lstat '/mnt/c/Users/shuhe/repo/sound-factory/.claude/worktrees/develop/dev-docs.yaml'
+session 5 2026-12-17T15:05:20.700Z [DEBUG] [alias-inject] $.ui.log (to debug): alias-inject: project-index.yaml を読み込めません（/mnt/c/Users/shuhe/repo/sound-factory/.claude/worktrees/develop/dev-docs.yaml）: alias-inject: $.fs.stat(/mnt/c/Users/shuhe/repo/sound-factory/.claude/worktrees/develop/dev-docs.yaml) failed: ENOENT
+session 5 2026-12-17T15:05:20.701Z [DEBUG] $.fs.stat (alias-inject): /mnt/c/Users/shuhe/repo/video-factory/.claude/worktrees/develop/dev-docs.yaml failed: ENOENT: no such file or directory, lstat '/mnt/c/Users/shuhe/repo/video-factory/.claude/worktrees/develop/dev-docs.yaml'
+session 5 2026-12-17T15:05:20.701Z [DEBUG] [alias-inject] $.ui.log (to debug): alias-inject: project-index.yaml を読み込めません（/mnt/c/Users/shuhe/repo/video-factory/.claude/worktrees/develop/dev-docs.yaml）: alias-inject: $.fs.stat(/mnt/c/Users/shuhe/repo/video-factory/.claude/worktrees/develop/dev-docs.yaml) failed: ENOENT
+session 5 alias-inject-measure-wmAwb5 is one plugin: .claude-plugin at its top marks it
+session 5 alias-inject-measure-wmAwb5/hooks/hooks.json
+session 5 alias-inject-measure prompt.submit first 461.14ms
+session 5 alias-inject-measure prompt.submit warm 130.90ms added=0
+session 5 alias-inject-measure prompt.submit warm 301.80ms added=0
+session 5 alias-inject-measure prompt.submit warm 181.94ms added=0
+session 5 alias-inject-measure prompt.submit warm 155.05ms added=0
+session 6 done
+session 6 2026-12-17T15:05:31.846Z [DEBUG] $.fs.stat (alias-inject): /home/shuhei2441/repo/aituber/.claude/worktrees/develop/dev-docs.yaml failed: ENOENT: no such file or directory, lstat '/home/shuhei2441/repo/aituber/.claude/worktrees/develop/dev-docs.yaml'
+session 6 2026-12-17T15:05:31.848Z [DEBUG] [alias-inject] $.ui.log (to debug): alias-inject: project-index.yaml を読み込めません（/home/shuhei2441/repo/aituber/.claude/worktrees/develop/dev-docs.yaml）: alias-inject: $.fs.stat(/home/shuhei2441/repo/aituber/.claude/worktrees/develop/dev-docs.yaml) failed: ENOENT
+session 6 2026-12-17T15:05:31.890Z [DEBUG] $.fs.stat (alias-inject): /mnt/c/Users/shuhe/repo/text-factory/.claude/worktrees/develop/dev-docs.yaml failed: ENOENT: no such file or directory, lstat '/mnt/c/Users/shuhe/repo/text-factory/.claude/worktrees/develop/dev-docs.yaml'
+session 6 2026-12-17T15:05:31.896Z [DEBUG] [alias-inject] $.ui.log (to debug): alias-inject: project-index.yaml を読み込めません（/mnt/c/Users/shuhe/repo/text-factory/.claude/worktrees/develop/dev-docs.yaml）: alias-inject: $.fs.stat(/mnt/c/Users/shuhe/repo/text-factory/.claude/worktrees/develop/dev-docs.yaml) failed: ENOENT
+session 6 2026-12-17T15:05:31.929Z [DEBUG] $.fs.stat (alias-inject): /mnt/c/Users/shuhe/repo/image-factory/.claude/worktrees/develop/dev-docs.yaml failed: ENOENT: no such file or directory, lstat '/mnt/c/Users/shuhe/repo/image-factory/.claude/worktrees/develop/dev-docs.yaml'
+session 6 2026-12-17T15:05:31.948Z [DEBUG] [alias-inject] $.ui.log (to debug): alias-inject: project-index.yaml を読み込めません（/mnt/c/Users/shuhe/repo/image-factory/.claude/worktrees/develop/dev-docs.yaml）: alias-inject: $.fs.stat(/mnt/c/Users/shuhe/repo/image-factory/.claude/worktrees/develop/dev-docs.yaml) failed: ENOENT
+session 6 2026-12-17T15:05:31.962Z [DEBUG] $.fs.stat (alias-inject): /mnt/c/Users/shuhe/repo/sound-factory/.claude/worktrees/develop/dev-docs.yaml failed: ENOENT: no such file or directory, lstat '/mnt/c/Users/shuhe/repo/sound-factory/.claude/worktrees/develop/dev-docs.yaml'
+session 6 2026-12-17T15:05:31.974Z [DEBUG] [alias-inject] $.ui.log (to debug): alias-inject: project-index.yaml を読み込めません（/mnt/c/Users/shuhe/repo/sound-factory/.claude/worktrees/develop/dev-docs.yaml）: alias-inject: $.fs.stat(/mnt/c/Users/shuhe/repo/sound-factory/.claude/worktrees/develop/dev-docs.yaml) failed: ENOENT
+session 6 2026-12-17T15:05:31.979Z [DEBUG] $.fs.stat (alias-inject): /mnt/c/Users/shuhe/repo/video-factory/.claude/worktrees/develop/dev-docs.yaml failed: ENOENT: no such file or directory, lstat '/mnt/c/Users/shuhe/repo/video-factory/.claude/worktrees/develop/dev-docs.yaml'
+session 6 2026-12-17T15:05:31.980Z [DEBUG] [alias-inject] $.ui.log (to debug): alias-inject: project-index.yaml を読み込めません（/mnt/c/Users/shuhe/repo/video-factory/.claude/worktrees/develop/dev-docs.yaml）: alias-inject: $.fs.stat(/mnt/c/Users/shuhe/repo/video-factory/.claude/worktrees/develop/dev-docs.yaml) failed: ENOENT
+session 6 alias-inject-measure-wmAwb5 is one plugin: .claude-plugin at its top marks it
+session 6 alias-inject-measure-wmAwb5/hooks/hooks.json
+session 6 alias-inject-measure prompt.submit first 840.93ms
+session 6 alias-inject-measure prompt.submit warm 271.76ms added=0
+session 6 alias-inject-measure prompt.submit warm 119.65ms added=0
+session 6 alias-inject-measure prompt.submit warm 108.06ms added=0
+session 6 alias-inject-measure prompt.submit warm 82.04ms added=0
+exit=0

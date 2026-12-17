@@ -154,6 +154,14 @@ files:
   related:
   - to: hooks/lib/source.ts
     type: tests
+- path: unit/hooks/lib/saved.test.ts
+  name: 単語の保存の単体テスト
+  description: 行ごとの単語の保存の読み込み・書き込みの単体テストを受け持ち、単語の保存を修正したときのテストを修正するときに参照する。
+  tags:
+  - topic:testing
+  related:
+  - to: hooks/lib/saved.ts
+    type: tests
 - path: unit/hooks/lib/schema.test.ts
   name: エイリアスの元の行の検証の単体テスト
   description: スキーマのオブジェクトでの検証の単体テストを受け持ち、検証が解釈するキーワードを修正したときのテストを修正するときに参照する。

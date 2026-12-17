@@ -1,0 +1,46 @@
+計測の条件 real
+作業場所 /home/shuhei2441/repo
+Linux 6.6.87.2-microsoft-standard-WSL2
+2.1.351 (Claude Code)
+負荷平均（前） 16.27 12.00 8.18 18/2617 84420（CPU 8 個）
+負荷平均（後） 17.30 12.36 8.34 10/2528 86433
+done
+2026-12-17T14:16:07.967Z [DEBUG] $.fs.stat (alias-inject): /home/shuhei2441/repo/aituber/.claude/worktrees/develop/dev-docs.yaml failed: ENOENT: no such file or directory, lstat '/home/shuhei2441/repo/aituber/.claude/worktrees/develop/dev-docs.yaml'
+2026-12-17T14:16:07.967Z [DEBUG] [alias-inject] $.ui.log (to debug): alias-inject: project-index.yaml を読み込めません（/home/shuhei2441/repo/aituber/.claude/worktrees/develop/dev-docs.yaml）: alias-inject: $.fs.stat(/home/shuhei2441/repo/aituber/.claude/worktrees/develop/dev-docs.yaml) failed: ENOENT
+2026-12-17T14:16:08.037Z [DEBUG] $.fs.stat (alias-inject): /mnt/c/Users/shuhe/repo/text-factory/.claude/worktrees/develop/dev-docs.yaml failed: ENOENT: no such file or directory, lstat '/mnt/c/Users/shuhe/repo/text-factory/.claude/worktrees/develop/dev-docs.yaml'
+2026-12-17T14:16:08.039Z [DEBUG] [alias-inject] $.ui.log (to debug): alias-inject: project-index.yaml を読み込めません（/mnt/c/Users/shuhe/repo/text-factory/.claude/worktrees/develop/dev-docs.yaml）: alias-inject: $.fs.stat(/mnt/c/Users/shuhe/repo/text-factory/.claude/worktrees/develop/dev-docs.yaml) failed: ENOENT
+2026-12-17T14:16:08.052Z [DEBUG] $.fs.stat (alias-inject): /mnt/c/Users/shuhe/repo/image-factory/.claude/worktrees/develop/dev-docs.yaml failed: ENOENT: no such file or directory, lstat '/mnt/c/Users/shuhe/repo/image-factory/.claude/worktrees/develop/dev-docs.yaml'
+2026-12-17T14:16:08.052Z [DEBUG] [alias-inject] $.ui.log (to debug): alias-inject: project-index.yaml を読み込めません（/mnt/c/Users/shuhe/repo/image-factory/.claude/worktrees/develop/dev-docs.yaml）: alias-inject: $.fs.stat(/mnt/c/Users/shuhe/repo/image-factory/.claude/worktrees/develop/dev-docs.yaml) failed: ENOENT
+2026-12-17T14:16:08.057Z [DEBUG] $.fs.stat (alias-inject): /mnt/c/Users/shuhe/repo/sound-factory/.claude/worktrees/develop/dev-docs.yaml failed: ENOENT: no such file or directory, lstat '/mnt/c/Users/shuhe/repo/sound-factory/.claude/worktrees/develop/dev-docs.yaml'
+2026-12-17T14:16:08.058Z [DEBUG] [alias-inject] $.ui.log (to debug): alias-inject: project-index.yaml を読み込めません（/mnt/c/Users/shuhe/repo/sound-factory/.claude/worktrees/develop/dev-docs.yaml）: alias-inject: $.fs.stat(/mnt/c/Users/shuhe/repo/sound-factory/.claude/worktrees/develop/dev-docs.yaml) failed: ENOENT
+2026-12-17T14:16:08.061Z [DEBUG] $.fs.stat (alias-inject): /mnt/c/Users/shuhe/repo/video-factory/.claude/worktrees/develop/dev-docs.yaml failed: ENOENT: no such file or directory, lstat '/mnt/c/Users/shuhe/repo/video-factory/.claude/worktrees/develop/dev-docs.yaml'
+2026-12-17T14:16:08.061Z [DEBUG] [alias-inject] $.ui.log (to debug): alias-inject: project-index.yaml を読み込めません（/mnt/c/Users/shuhe/repo/video-factory/.claude/worktrees/develop/dev-docs.yaml）: alias-inject: $.fs.stat(/mnt/c/Users/shuhe/repo/video-factory/.claude/worktrees/develop/dev-docs.yaml) failed: ENOENT
+alias-inject-measure-vbjyTh is one plugin: .claude-plugin at its top marks it
+alias-inject-measure-vbjyTh/hooks/hooks.json
+alias-inject-measure-detail find bases=74 8.57ms exit=0 chars=193605 stderr=""
+alias-inject-measure-detail find bases=2 9.68ms exit=0 chars=5085 stderr=""
+alias-inject-measure-detail collectFound patterns=74 found=1587 files=1586 links=0 fallback=0 11.65ms
+alias-inject-measure-detail collectFound patterns=2 found=46 files=46 links=0 fallback=0 0.48ms
+alias-inject-measure-detail fallback patterns=9 2.90ms
+alias-inject-measure-detail loadEntries aliases=85 patterns=85 scope=208.74ms expandPatterns=27.62ms loadAliasEntries=4044.92ms
+alias-inject-measure-detail loadAliasEntries files=1564 chars=11276672 wait=3939.40ms read=211498.15ms convert=3170.59ms build=62.78ms
+alias-inject-measure-detail prompt.submit entries=4281.54ms findHits=17.83ms
+alias-inject-measure prompt.submit first 4338.80ms
+alias-inject-measure-detail find bases=74 8.26ms exit=0 chars=193605 stderr=""
+alias-inject-measure-detail find bases=2 12.50ms exit=0 chars=5085 stderr=""
+alias-inject-measure-detail collectFound patterns=74 found=1587 files=1586 links=0 fallback=0 73.30ms
+alias-inject-measure-detail collectFound patterns=2 found=46 files=46 links=0 fallback=0 8.45ms
+alias-inject-measure-detail fallback patterns=9 7.99ms
+alias-inject-measure-detail loadEntries aliases=85 patterns=85 scope=52.55ms expandPatterns=113.93ms loadAliasEntries=4.49ms
+alias-inject-measure-detail loadAliasEntries files=0 chars=0 wait=0.00ms read=0.00ms convert=0.00ms build=0.00ms
+alias-inject-measure-detail prompt.submit entries=171.90ms findHits=27.87ms
+alias-inject-measure prompt.submit warm 208.41ms added=0
+alias-inject-measure-detail find bases=2 14.63ms exit=0 chars=5085 stderr=""
+alias-inject-measure-detail find bases=74 14.98ms exit=0 chars=193605 stderr=""
+alias-inject-measure-detail collectFound patterns=74 found=1587 files=1586 links=0 fallback=0 57.44ms
+alias-inject-measure-detail collectFound patterns=2 found=46 files=46 links=0 fallback=0 1.26ms
+alias-inject-measure-detail fallback patterns=9 6.62ms
+alias-inject-measure-detail loadEntries aliases=85 patterns=85 scope=41.59ms expandPatterns=94.19ms loadAliasEntries=15.03ms
+alias-inject-measure-detail loadAliasEntries files=0 chars=0 wait=0.00ms read=0.00ms convert=0.00ms build=0.00ms
+alias-inject-measure-detail prompt.submit entries=150.86ms findHits=32.13ms
+alias-inject-measure prompt.submit warm 186.68ms added=0

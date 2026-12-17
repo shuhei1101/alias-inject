@@ -1,0 +1,25 @@
+confirmations:
+  - topic: NFR-11（最初の入力の送信で増える待ち時間）の決定値
+    decision: 'A: 1,000ms'
+    decided_by: 👍
+    approver: shuhei1101
+    commit: 8e0e2e7
+    thread: https://github.com/shuhei1101/alias-inject/pull/171#discussion_r4931756935
+  - topic: NFR-11（最初の入力の送信で増える待ち時間）を利用者の端末の設定でも満たすか
+    decision: 'A: measurement に利用者の端末の設定の条件を加え、この PR で最初の読み込みを 1,000ms 以下にする'
+    decided_by: 👍
+    approver: shuhei1101
+    commit: a6129dc
+    thread: https://github.com/shuhei1101/alias-inject/pull/171#discussion_r4963477380
+  - topic: NFR-11 を単語の保存が使用できない状態でも満たすか
+    decision: 'A: 行ごとの保存で変わったファイルだけを解析し、保存が使用できない状態の最初の送信は NFR-11 の対象から除外して 10,000ms までとする'
+    decided_by: 👍
+    approver: shuhei1101
+    commit: a6129dc
+    thread: https://github.com/shuhei1101/alias-inject/pull/171#discussion_r4963752992
+  - topic: NFR-2（対応する Claude Code のバージョン）を 2.1.347 以上に狭めるか
+    decision: 'A: NFR-2 を 2.1.347 以上にし、CI（IF-6）・テスト実行方法（TP-1）も 2.1.347 にそろえる'
+    decided_by: 👍
+    approver: shuhei1101
+    commit: a6129dc
+    thread: https://github.com/shuhei1101/alias-inject/pull/171#discussion_r4964130996

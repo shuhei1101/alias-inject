@@ -15,6 +15,15 @@ const caches: { clear: () => void }[] = []
 
 const BOM = '﻿'
 
+/** `$.fs.read`・`$.fs.stat` を同時に呼ぶ数の上限 */
+export const FS_CONCURRENCY = 764
+
+/** フォルダの一覧を取得する `find` の子プロセスの待ちの上限（ミリ秒） */
+export const FIND_TIMEOUT_MS = 80
+
+// `$.fs.list` の 1 項目
+type FsListEntry = Awaited<ReturnType<EngineInterface['fs']['list']>>[number]
+
 /** 作った全ての読み込みのキャッシュを空にする */
 export const clearCache = (): void => {
   for (const cache of caches) cache.clear()
@@ -109,8 +118,28 @@ async function inspect(
   }
 }
 
+/** 要素ごとの非同期の処理を、同時に動かす数を上限までにして実行し、結果を要素の順に返却する */
+export const mapWithLimit = async <T, R>({
+  items,
+  limit,
+  run,
+}: {
+  items: readonly T[]
+  limit: number
+  run: (item: T) => Promise<R>
+}): Promise<R[]> => {
+  const results: R[] = []
+  // 全ての worker が同じ反復子から次の要素を取る
+  const iterator = items.entries()
+  const worker = async (): Promise<void> => {
+    for (const [index, item] of iterator) results[index] = await run(item)
+  }
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker))
+  return results
+}
+
 // 一覧が取れないフォルダは、その枝を空として扱う
-async function listOrEmpty($: EngineInterface, folder: string) {
+async function listOrEmpty($: EngineInterface, folder: string): Promise<FsListEntry[]> {
   try {
     return await $.fs.list(folder)
   } catch {
@@ -166,16 +195,18 @@ async function matchChildren(
   return next
 }
 
+// `*` を含む最初の区切りより前を起点のフォルダ、それ以降を区切りの並びとする
+const splitGlob = (pattern: string): { base: string; segments: string[] } => {
+  const parts = pattern.split('/')
+  const firstStar = parts.findIndex((part) => part.includes('*'))
+  return { base: parts.slice(0, firstStar).join('/') || '/', segments: parts.slice(firstStar) }
+}
+
 /** 絶対パスの glob に該当するファイルを、更新時刻つきでパスの順に返却する */
 export async function expandFiles($: EngineInterface, { pattern }: { pattern: string }): Promise<FileStamp[]> {
   if (!pattern.includes('*')) return await statFile($, pattern)
 
-  // `*` を含む最初の区切りより前を起点のフォルダ、それ以降を区切りの並びとする
-  const parts = pattern.split('/')
-  const firstStar = parts.findIndex((part) => part.includes('*'))
-  const base = parts.slice(0, firstStar).join('/') || '/'
-  const segments = parts.slice(firstStar)
-
+  const { base, segments } = splitGlob(pattern)
   let folders = [base]
   const files = new Map<string, FileStamp>()
   for (const [index, segment] of segments.entries()) {
@@ -191,12 +222,187 @@ export async function expandFiles($: EngineInterface, { pattern }: { pattern: st
   return [...files.values()].sort((a, b) => (a.path < b.path ? -1 : 1))
 }
 
+// 起点のフォルダをまとめて `find` を 1 回呼ぶ単位。`maxDepth` が undefined なら深さを限らない
+type FindGroup = { bases: string[]; maxDepth: number | undefined; patterns: string[] }
+
+// `find` の出力の 1 件
+type FoundEntry = { type: string; mtimeMs: number; path: string }
+
+const FIND_FORMAT = '%y\\t%T@\\t%s\\t%p\\0'
+
+// パスがフォルダの配下にあるか
+const isUnder = (path: string, folder: string): boolean => {
+  return folder === '/' ? path.startsWith('/') && path !== '/' : path.startsWith(`${folder}/`)
+}
+
+// `*` を含む pattern を、`**` を含まない pattern（浅い起点）と含む pattern（深い起点）の 2 つの単位に分ける
+const groupPatterns = (patterns: readonly string[]): FindGroup[] => {
+  const shallow: FindGroup = { bases: [], maxDepth: 0, patterns: [] }
+  const deep: FindGroup = { bases: [], maxDepth: undefined, patterns: [] }
+  for (const pattern of patterns) {
+    const { base, segments } = splitGlob(pattern)
+    const group = segments.includes('**') ? deep : shallow
+    group.patterns.push(pattern)
+    if (!group.bases.includes(base)) group.bases.push(base)
+    if (group === shallow) shallow.maxDepth = Math.max(shallow.maxDepth ?? 0, segments.length)
+  }
+  // 深い起点は、ほかの深い起点の配下にあるものを除く
+  deep.bases = deep.bases.filter((base) => !deep.bases.some((other) => other !== base && isUnder(base, other)))
+  return [shallow, deep].filter((group) => group.bases.length > 0)
+}
+
+// `find` の出力を 1 件ずつに分ける。`%T@` は秒のため 1000 倍し、マイクロ秒で丸める
+const parseFound = (stdout: string): FoundEntry[] => {
+  const found: FoundEntry[] = []
+  for (const record of stdout.split('\0')) {
+    const [type, seconds, , ...rest] = record.split('\t')
+    if (type === undefined || seconds === undefined || rest.length === 0) continue
+    found.push({ type, mtimeMs: Math.round(Number(seconds) * 1_000_000) / 1000, path: rest.join('\t') })
+  }
+  return found
+}
+
+// 出力に配下の項目が無く、`$.fs.stat` が例外になる起点の数
+async function countMissingBases($: EngineInterface, bases: string[], found: FoundEntry[]): Promise<number> {
+  let missing = 0
+  for (const base of bases) {
+    if (found.some((entry) => isUnder(entry.path, base))) continue
+    try {
+      await $.fs.stat(base, { resolve: true })
+    } catch {
+      missing += 1
+    }
+  }
+  return missing
+}
+
+// 1 つの単位で `find` を呼び、受け入れられる出力なら項目を、受け入れられなければ undefined を返却する
+async function runFind($: EngineInterface, group: FindGroup): Promise<FoundEntry[] | undefined> {
+  const depth = group.maxDepth === undefined ? [] : ['-maxdepth', String(group.maxDepth)]
+  const argv = ['find', '-H', '--', ...group.bases, '-mindepth', '1', ...depth, '-printf', FIND_FORMAT]
+  let result: Awaited<ReturnType<EngineInterface['process']['run']>>
+  try {
+    result = await $.process.run(argv, { timeoutMs: FIND_TIMEOUT_MS })
+  } catch {
+    return undefined
+  }
+  if (result.isStdoutTruncated || result.isStderrTruncated) return undefined
+  const found = parseFound(result.stdout)
+  if (result.exitCode === 0) return found
+  if (result.exitCode !== 1) return undefined
+  // 無い起点のフォルダだけが失敗した回は、ほかの起点の出力を使用する
+  const errorLines = result.stderr.split('\n').filter((line) => line.trim() !== '').length
+  return errorLines === (await countMissingBases($, group.bases, found)) ? found : undefined
+}
+
+// 起点のフォルダ → その起点を持つ pattern の並び
+const indexByBase = (patterns: readonly string[]): Map<string, string[]> => {
+  const index = new Map<string, string[]>()
+  for (const pattern of patterns) {
+    const { base } = splitGlob(pattern)
+    index.set(base, [...(index.get(base) ?? []), pattern])
+  }
+  return index
+}
+
+// パスの祖先のフォルダを、近い順に `/` まで並べる
+const ancestorsOf = (path: string): string[] => {
+  const ancestors: string[] = []
+  for (let at = path.lastIndexOf('/'); at > 0; at = path.lastIndexOf('/', at - 1)) ancestors.push(path.slice(0, at))
+  ancestors.push('/')
+  return ancestors
+}
+
+// pattern ごとのファイルの表のうち、起点がパスの祖先にある pattern だけを照合し、該当する pattern にファイルを入れる
+const addMatched = (files: Map<string, Map<string, FileStamp>>, byBase: Map<string, string[]>, stamp: FileStamp): void => {
+  for (const ancestor of ancestorsOf(stamp.path)) {
+    for (const pattern of byBase.get(ancestor) ?? []) {
+      if (matchPathGlob({ pattern, path: stamp.path })) files.get(pattern)?.set(stamp.path, stamp)
+    }
+  }
+}
+
+// リンクの指す先。指す先が無いリンクは undefined
+async function resolveLinks($: EngineInterface, links: FoundEntry[]) {
+  return mapWithLimit({
+    items: links,
+    limit: FS_CONCURRENCY,
+    run: async (link) => {
+      try {
+        return await $.fs.stat(link.path, { resolve: true })
+      } catch {
+        return undefined
+      }
+    },
+  })
+}
+
+// `find` の項目のうち pattern に該当するファイルを files へ入れ、フォルダへのリンクを配下に持つ pattern を返却する
+async function collectFound(
+  $: EngineInterface,
+  { group, found, files }: { group: FindGroup; found: FoundEntry[]; files: Map<string, Map<string, FileStamp>> },
+): Promise<string[]> {
+  const byBase = indexByBase(group.patterns)
+  for (const entry of found) {
+    if (entry.type === 'f') addMatched(files, byBase, { path: entry.path, mtimeMs: entry.mtimeMs })
+  }
+  const links = found.filter((entry) => entry.type === 'l')
+  const targets = await resolveLinks($, links)
+  const fallback = new Set<string>()
+  for (const [index, link] of links.entries()) {
+    const target = targets[index]
+    if (target?.kind === 'file') addMatched(files, byBase, { path: link.path, mtimeMs: target.mtimeMs })
+    if (target?.kind !== 'dir') continue
+    for (const pattern of group.patterns) if (isUnder(link.path, splitGlob(pattern).base)) fallback.add(pattern)
+  }
+  return [...fallback]
+}
+
+/** 絶対パスの glob の並びを、起点のフォルダをまとめた `find` の子プロセスで展開し、pattern ごとに該当するファイルを更新時刻つきで返却する */
+export async function expandPatterns(
+  $: EngineInterface,
+  { patterns }: { patterns: readonly string[] },
+): Promise<Map<string, FileStamp[]>> {
+  const unique = [...new Set(patterns)]
+  const files = new Map(unique.map((pattern) => [pattern, new Map<string, FileStamp>()]))
+  const fallback = unique.filter((pattern) => !pattern.includes('*'))
+
+  const groups = groupPatterns(unique.filter((pattern) => pattern.includes('*')))
+  const results = await Promise.all(groups.map((group) => runFind($, group)))
+  for (const [index, group] of groups.entries()) {
+    const found = results[index]
+    if (found === undefined) fallback.push(...group.patterns)
+    else fallback.push(...(await collectFound($, { group, found, files })))
+  }
+
+  // `find` で取れない pattern は `$.fs.list` でたどる
+  const expanded = await mapWithLimit({
+    items: fallback,
+    limit: FS_CONCURRENCY,
+    run: (pattern) => expandFiles($, { pattern }),
+  })
+  for (const [index, pattern] of fallback.entries()) {
+    const stamps = files.get(pattern)
+    for (const stamp of expanded[index] ?? []) stamps?.set(stamp.path, stamp)
+  }
+  return new Map(
+    [...files].map(([pattern, stamps]) => [pattern, [...stamps.values()].sort((a, b) => (a.path < b.path ? -1 : 1))]),
+  )
+}
+
 /** パス → 更新時刻と変換した値のキャッシュ */
 export type FileCache<T> = Map<string, { mtimeMs: number; value: T }>
 
 /** キャッシュを持つ読み込みが使用する空のキャッシュを、値の型ごとに作る。呼び出し元のモジュールの最上位で 1 度だけ作る */
 export const createFileCache = <T>(): FileCache<T> => {
   const cache: FileCache<T> = new Map()
+  caches.push(cache)
+  return cache
+}
+
+/** 更新時刻を持たない値をキーごとに持つ空のキャッシュを作る。`clearCache` で空に戻る */
+export const createKeyedCache = <T>(): Map<string, T> => {
+  const cache = new Map<string, T>()
   caches.push(cache)
   return cache
 }

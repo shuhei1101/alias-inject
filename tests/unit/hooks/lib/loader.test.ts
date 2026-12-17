@@ -2,8 +2,12 @@ import { expect, test } from 'claude-code/testing'
 import {
   clearCache,
   createFileCache,
+  createKeyedCache,
+  FIND_TIMEOUT_MS,
   expandFiles,
+  expandPatterns,
   expandHome,
+  mapWithLimit,
   matchPathGlob,
   matchSegment,
   parentDir,
@@ -11,7 +15,7 @@ import {
   readCached,
   resolvePath,
 } from '../../../../hooks/lib/loader'
-import { createFakeEngine } from '../support/engine'
+import { createFakeEngine, runOnFiles } from '../support/engine'
 import { MemoryFs } from '../support/memory-fs'
 
 // 先頭の `~/` をホームに展開する（正常系）
@@ -187,6 +191,87 @@ test('test_expand_files_when_symlink', async () => {
   expect(result[0]?.mtimeMs).toBe(fs.mtime('/t/target.yaml'))
 })
 
+// 更新時刻が変わったフォルダは一覧を再取得する（正常系）
+test('test_expand_files_when_folder_changed', async () => {
+  // 準備
+  clearCache()
+  const fs = new MemoryFs({ '/d/term/a.yaml': 'a', '/d/term/b.yaml': 'b' })
+  const { $ } = createFakeEngine({ fs })
+  await expandFiles($, { pattern: '/d/term/*.yaml' })
+
+  // 実行
+  fs.write('/d/term/c.yaml', 'c')
+  const second = await expandFiles($, { pattern: '/d/term/*.yaml' })
+
+  // 検証
+  expect(fs.lists).toEqual(['/d/term', '/d/term'])
+  expect(second.map((file) => file.path)).toEqual(['/d/term/a.yaml', '/d/term/b.yaml', '/d/term/c.yaml'])
+})
+
+// 一覧を取ったフォルダが無くなったら前の一覧を破棄して空を返却する（正常系）
+test('test_expand_files_when_folder_removed', async () => {
+  // 準備
+  clearCache()
+  const fs = new MemoryFs({ '/d/term/a.yaml': 'a', '/d/term/b.yaml': 'b' })
+  const { $ } = createFakeEngine({ fs })
+  await expandFiles($, { pattern: '/d/term/*.yaml' })
+
+  // 実行
+  fs.removeDir('/d/term')
+  const second = await expandFiles($, { pattern: '/d/term/*.yaml' })
+
+  // 検証
+  expect(second).toEqual([])
+})
+
+// `clearCache` で空に戻る（正常系）
+test('test_create_keyed_cache', () => {
+  // 準備
+  const cache = createKeyedCache<number>()
+  cache.set('a', 1)
+
+  // 実行
+  clearCache()
+
+  // 検証
+  expect(cache.size).toBe(0)
+})
+
+// 同時に動かす数が上限を超えず、結果が要素の順に並ぶ（正常系）
+test('test_map_with_limit', async () => {
+  // 準備
+  const items = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+  const resolvers = new Map<number, () => void>()
+  let active = 0
+  let maxActive = 0
+  const run = async (item: number): Promise<number> => {
+    active += 1
+    maxActive = Math.max(maxActive, active)
+    await new Promise<void>((resolve) => resolvers.set(item, resolve))
+    active -= 1
+    return item * 10
+  }
+  const flush = async (): Promise<void> => {
+    for (let i = 0; i < 10; i += 1) await Promise.resolve()
+  }
+
+  // 実行
+  const pending = mapWithLimit({ items, limit: 3, run })
+  for (let done = 0; done < items.length; done += 1) {
+    await flush()
+    // 動いている処理のうち、要素の位置の大きい方から終わらせる
+    const last = Math.max(...resolvers.keys())
+    const resolve = resolvers.get(last)
+    resolvers.delete(last)
+    resolve?.()
+  }
+  const result = await pending
+
+  // 検証
+  expect(maxActive).toBe(3)
+  expect(result).toEqual([0, 10, 20, 30, 40, 50, 60, 70, 80, 90])
+})
+
 // 更新時刻が同じうちは再読み込みしない（正常系）
 test('test_read_cached', async () => {
   // 準備
@@ -337,4 +422,124 @@ test('test_match_path_glob_when_stars', () => {
   // 検証
   expect(single).toEqual([true, false])
   expect(deep).toEqual([true, true, false])
+})
+
+// 浅い起点と深い起点の glob の並びに、テストで使用するファイル表
+const patternsFs = (): MemoryFs => {
+  return new MemoryFs({
+    '/d/term/a.yaml': 'a',
+    '/d/term/c.md': 'c',
+    '/d/cmd/b.yaml': 'b',
+    '/e/x/y/c.yaml': 'c',
+    '/f/one.yaml': 'one',
+  })
+}
+
+const PATTERNS = ['/d/term/*.yaml', '/d/cmd/*.yaml', '/e/**/*.yaml', '/f/one.yaml']
+
+// 4 つの pattern の期待するファイル
+const expectedFiles = (fs: MemoryFs): Map<string, { path: string; mtimeMs: number }[]> => {
+  return new Map([
+    ['/d/term/*.yaml', [{ path: '/d/term/a.yaml', mtimeMs: fs.mtime('/d/term/a.yaml') }]],
+    ['/d/cmd/*.yaml', [{ path: '/d/cmd/b.yaml', mtimeMs: fs.mtime('/d/cmd/b.yaml') }]],
+    ['/e/**/*.yaml', [{ path: '/e/x/y/c.yaml', mtimeMs: fs.mtime('/e/x/y/c.yaml') }]],
+    ['/f/one.yaml', [{ path: '/f/one.yaml', mtimeMs: fs.mtime('/f/one.yaml') }]],
+  ])
+}
+
+const FORMAT = '%y\\t%T@\\t%s\\t%p\\0'
+
+// 浅い起点と深い起点を `find` それぞれ 1 回で展開する（正常系）
+test('test_expand_patterns', async () => {
+  // 準備
+  const fs = patternsFs()
+  const { $, runs } = createFakeEngine({ fs })
+
+  // 実行
+  const result = await expandPatterns($, { patterns: PATTERNS })
+
+  // 検証
+  expect(result).toEqual(expectedFiles(fs))
+  expect(runs).toEqual([
+    {
+      argv: ['find', '-H', '--', '/d/term', '/d/cmd', '-mindepth', '1', '-maxdepth', '1', '-printf', FORMAT],
+      timeoutMs: FIND_TIMEOUT_MS,
+    },
+    { argv: ['find', '-H', '--', '/e', '-mindepth', '1', '-printf', FORMAT], timeoutMs: FIND_TIMEOUT_MS },
+  ])
+  expect(fs.lists).toEqual([])
+})
+
+// 無い起点のフォルダだけが失敗した `find` の出力を使用する（正常系）
+test('test_expand_patterns_when_base_missing', async () => {
+  // 準備
+  const fs = patternsFs()
+  const { $, runs } = createFakeEngine({ fs })
+
+  // 実行
+  const result = await expandPatterns($, { patterns: ['/d/term/*.yaml', '/none/*.yaml'] })
+
+  // 検証
+  expect(result).toEqual(
+    new Map([
+      ['/d/term/*.yaml', [{ path: '/d/term/a.yaml', mtimeMs: fs.mtime('/d/term/a.yaml') }]],
+      ['/none/*.yaml', []],
+    ]),
+  )
+  expect(runs.length).toBe(1)
+  expect(fs.lists).toEqual([])
+})
+
+// `find` で取れない回の pattern は `$.fs.list` でたどる（異常系）
+test('test_expand_patterns_when_find_failed', async () => {
+  // 準備: 例外・無い起点の数より多い行のエラーと終了コード 1・出力が上限で切れた の 3 通り
+  const failures: ((fs: MemoryFs, argv: readonly string[]) => ReturnType<typeof runOnFiles>)[] = [
+    () => {
+      throw new Error('timeout')
+    },
+    (fs, argv) => ({ ...runOnFiles(fs, argv), exitCode: 1, stderr: "find: '/d/term': Permission denied\n" }),
+    (fs, argv) => ({ ...runOnFiles(fs, argv), isStdoutTruncated: true }),
+  ]
+
+  for (const fail of failures) {
+    const fs = patternsFs()
+    const { $ } = createFakeEngine({ fs, processRun: (argv) => fail(fs, argv) })
+
+    // 実行
+    const result = await expandPatterns($, { patterns: PATTERNS })
+
+    // 検証
+    expect(result).toEqual(expectedFiles(fs))
+    expect(fs.lists).toContain('/d/term')
+    expect(fs.lists).toContain('/d/cmd')
+    expect(fs.lists).toContain('/e')
+  }
+})
+
+// リンクは指す先で判定し、フォルダへのリンクを配下に持つ pattern は `$.fs.list` でたどる（正常系）
+test('test_expand_patterns_when_symlink', async () => {
+  // 準備
+  const fs = new MemoryFs({
+    '/t/target.yaml': 'target',
+    '/t/folder/b.yaml': 'b',
+    '/t/gfolder/k.yaml': 'k',
+    '/d/term/keep.md': 'k',
+    '/e/z.md': 'z',
+  })
+  // ファイルへのリンク・指す先の無いリンク・フォルダへのリンク・リンクの起点
+  fs.link('/d/term/l.yaml', '/t/target.yaml')
+  fs.link('/d/term/c.yaml', '/t/none.yaml')
+  fs.link('/e/x', '/t/folder')
+  fs.link('/g', '/t/gfolder')
+  const { $ } = createFakeEngine({ fs })
+
+  // 実行
+  const result = await expandPatterns($, { patterns: ['/d/term/*.yaml', '/e/**/*.yaml', '/g/*.yaml'] })
+
+  // 検証
+  expect(result.get('/d/term/*.yaml')).toEqual([{ path: '/d/term/l.yaml', mtimeMs: fs.mtime('/t/target.yaml') }])
+  expect(result.get('/e/**/*.yaml')?.map((file) => file.path)).toEqual(['/e/x/b.yaml'])
+  expect(result.get('/g/*.yaml')?.map((file) => file.path)).toEqual(['/g/k.yaml'])
+  expect(fs.lists).toContain('/e')
+  expect(fs.lists).not.toContain('/g')
 })

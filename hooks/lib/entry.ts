@@ -3,10 +3,12 @@ import { getColumn, missingKeys, resolveMetadata } from './alias'
 import type { AliasKey, ResolvedAlias } from './alias'
 import { ALIAS_TYPE_DEFINITIONS } from './alias-types'
 import type { AliasType, AliasTypeDefinition } from './alias-types'
-import { type YamlResult, createFileCache, readCached, expandFiles, parseYaml } from './loader'
+import { type FileStamp, type YamlResult, FS_CONCURRENCY, createKeyedCache, mapWithLimit, parseYaml } from './loader'
 import { parseCondition } from './condition'
 import type { Condition } from './condition'
 import { normalize } from './match'
+import { readSavedRow, writeSavedRow } from './saved'
+import type { SavedFile } from './saved'
 
 /** 行が指す YAML の 1 文書。照合する単語と、文脈に並べる列 */
 export type Entry = {
@@ -50,6 +52,16 @@ export type SourceDocument = {
   index: number | null
   /** 文書（ファイルの最上位か `records` の要素のマッピング） */
   value: Record<string, unknown>
+}
+
+/** 1 件の文書の `metadata` を解決した値。JSON にでき、行の保存にそのまま書き込む */
+export type ResolvedDocument = {
+  /** `records` の並びでの位置。ファイルを 1 件の文書にしたときは null */
+  index: number | null
+  /** 解決した値。`name` は空なら補った値。JSON にできない値は除く */
+  values: Partial<Record<AliasKey, unknown>>
+  /** `records` の要素で、行の `body_file` が指す列の値。それ以外は undefined */
+  bodyFile: string | undefined
 }
 
 type Item = Record<string, unknown>
@@ -139,12 +151,24 @@ const avoidEntries = (term: Entry, value: unknown): Entry[] => {
   return entries
 }
 
-type KeptDocument = {
-  itemIndex: number
-  values: Partial<Record<AliasKey, unknown>>
-  path: string
-  bodyFile: string | undefined
-  condition: Condition | undefined
+// JSON にできない値（Date・undefined・関数・有限でない数値）を配下まで除く。除いた値は undefined
+const toJsonValue = (value: unknown): unknown => {
+  if (value === null || typeof value === 'string' || typeof value === 'boolean') return value
+  if (typeof value === 'number') return Number.isFinite(value) ? value : undefined
+  if (Array.isArray(value)) return value.map(toJsonValue).filter((element) => element !== undefined)
+  if (!isItem(value)) return undefined
+  const prototype: unknown = Object.getPrototypeOf(value)
+  if (prototype !== Object.prototype && prototype !== null) return undefined
+  return jsonEntries(value)
+}
+
+// マッピングの値から JSON にできない値を除く
+const jsonEntries = (value: Record<string, unknown>): Record<string, unknown> => {
+  const entries = Object.entries(value).flatMap(([name, element]) => {
+    const converted = toJsonValue(element)
+    return converted === undefined ? [] : [[name, converted] as const]
+  })
+  return Object.fromEntries(entries)
 }
 
 // name が空なら、ファイルの文書はファイル名、records の要素は body_file の列のファイル名、それも空なら id を使用する
@@ -157,8 +181,7 @@ const fallbackName = (document: SourceDocument, bodyFile: string | undefined, id
 const resolveDocument = (
   document: SourceDocument,
   alias: ResolvedAlias,
-  itemIndex: number,
-): { ok: true; kept: KeptDocument } | { ok: false; failure: LoadedEntries['failures'][number] } => {
+): { ok: true; resolved: ResolvedDocument } | { ok: false; failure: LoadedEntries['failures'][number] } => {
   const values = resolveMetadata(alias.metadata, document.value)
   const bodyFile =
     document.index === null || alias.body_file === undefined
@@ -175,31 +198,51 @@ const resolveDocument = (
   if (missing.length > 0) {
     return { ok: false, failure: { path: document.path, reason: `${label}${missing.join('、')} が空です` } }
   }
-  if (values.inject_when === undefined || values.inject_when === null) {
-    return { ok: true, kept: { itemIndex, values, path: document.path, bodyFile, condition: undefined } }
+  if (values.inject_when !== undefined && values.inject_when !== null) {
+    const parsed = parseCondition(values.inject_when)
+    if (!parsed.ok) {
+      return { ok: false, failure: { path: document.path, reason: `${label}${parsed.path}: ${parsed.reason}` } }
+    }
   }
-  const parsed = parseCondition(values.inject_when)
-  if (!parsed.ok) {
-    return { ok: false, failure: { path: document.path, reason: `${label}${parsed.path}: ${parsed.reason}` } }
-  }
-  return { ok: true, kept: { itemIndex, values, path: document.path, bodyFile, condition: parsed.condition } }
+  return { ok: true, resolved: { index: document.index, values: jsonEntries(values), bodyFile } }
 }
 
-/** 1 つの行の全ての文書から `metadata` の値を解決し、照合する単語と文脈に並べる列を持つ単語を作る。必須の値が空の文書と照合条件が誤っている文書は除外する */
-export const buildEntries = (documents: SourceDocument[], alias: ResolvedAlias, aliasIndex: number): LoadedEntries => {
+/** 1 つの YAML の文書から `metadata` の値を解決し、必須の値が空の文書と照合条件が誤っている文書を除外する */
+export const resolveDocuments = (
+  documents: SourceDocument[],
+  alias: ResolvedAlias,
+): { documents: ResolvedDocument[]; failures: LoadedEntries['failures'] } => {
+  const resolved: ResolvedDocument[] = []
   const failures: LoadedEntries['failures'] = []
-  const kept: KeptDocument[] = []
-  for (const [itemIndex, document] of documents.entries()) {
-    const resolved = resolveDocument(document, alias, itemIndex)
-    if (resolved.ok) kept.push(resolved.kept)
-    else failures.push(resolved.failure)
+  for (const document of documents) {
+    const result = resolveDocument(document, alias)
+    if (result.ok) resolved.push(result.resolved)
+    else failures.push(result.failure)
   }
+  return { documents: resolved, failures }
+}
+
+// 解決済みの照合条件。resolveDocuments で検査済みのため、誤っていれば undefined
+const conditionOf = (value: unknown): Condition | undefined => {
+  if (value === undefined || value === null) return undefined
+  const parsed = parseCondition(value)
+  return parsed.ok ? parsed.condition : undefined
+}
+
+/** 1 つの行の全ての YAML の解決した文書から、照合する単語と文脈に並べる列を持つ単語を作る */
+export const assembleEntries = (
+  files: { path: string; documents: ResolvedDocument[] }[],
+  alias: ResolvedAlias,
+  aliasIndex: number,
+): Entry[] => {
+  const kept = files.flatMap(({ path, documents }) => documents.map((document) => ({ path, document })))
 
   // 関連する文書の名前を取得するため、この行の残った文書の ID から単語を取得する表を作る
   const wordOfId = new Map<string, string>()
-  for (const { values } of kept) wordOfId.set(String(values.id), textOf(values.name) ?? '')
+  for (const { document } of kept) wordOfId.set(String(document.values.id), textOf(document.values.name) ?? '')
 
-  const entries = kept.flatMap(({ itemIndex, values, path, bodyFile, condition }) => {
+  return kept.flatMap(({ path, document }, itemIndex) => {
+    const { values, bodyFile } = document
     const entry: Entry = {
       aliasIndex,
       itemIndex,
@@ -212,12 +255,25 @@ export const buildEntries = (documents: SourceDocument[], alias: ResolvedAlias, 
       fields: buildFields(alias.alias_type, values, wordOfId),
       path,
       bodyFile,
-      condition,
+      condition: conditionOf(values.inject_when),
       avoid: undefined,
     }
     return alias.alias_type === 'term' ? [entry, ...avoidEntries(entry, values.avoid)] : [entry]
   })
-  return { entries, failures }
+}
+
+/** 1 つの行の全ての文書から `metadata` の値を解決し、照合する単語と文脈に並べる列を持つ単語を作る。必須の値が空の文書と照合条件が誤っている文書は除外する */
+export const buildEntries = (documents: SourceDocument[], alias: ResolvedAlias, aliasIndex: number): LoadedEntries => {
+  const byPath = new Map<string, SourceDocument[]>()
+  for (const document of documents) byPath.set(document.path, [...(byPath.get(document.path) ?? []), document])
+  const files: { path: string; documents: ResolvedDocument[] }[] = []
+  const failures: LoadedEntries['failures'] = []
+  for (const [path, group] of byPath) {
+    const resolved = resolveDocuments(group, alias)
+    files.push({ path, documents: resolved.documents })
+    failures.push(...resolved.failures)
+  }
+  return { entries: assembleEntries(files, alias, aliasIndex), failures }
 }
 
 // 読み込んだ YAML を文書に分ける。書式の誤りと records の配列が無い YAML は、その YAML だけを除外する理由を返却する
@@ -235,33 +291,111 @@ const documentsOf = (
   }
 }
 
-// 行が指す YAML の読み込み
-const yamlCache = createFileCache<YamlResult>()
+// 1 つの YAML の本文を、パース・文書の取り出し・文書の解決で保存の値にする
+const resolveFile = (text: string, file: FileStamp, alias: ResolvedAlias): SavedFile => {
+  const extracted = documentsOf(parseYaml(text), file.path, alias.records)
+  if (!extracted.ok) return { mtimeMs: file.mtimeMs, documents: [], failures: [{ path: file.path, reason: extracted.reason }] }
+  return { mtimeMs: file.mtimeMs, ...resolveDocuments(extracted.documents, alias) }
+}
 
-/** 行の `patterns` に該当する YAML を更新時刻が変わったものだけ再読み込みし、単語の一覧を返却する */
-export async function loadAliasEntries($: EngineInterface, alias: ResolvedAlias, aliasIndex: number): Promise<LoadedEntries> {
-  const stamps = new Map<string, { path: string; mtimeMs: number }>()
+// 行ごとに解決した文書。キーは行の origin・id とパス、row は行の値（alias を JSON にした文字列）
+const resolvedCache = createKeyedCache<{ row: string; file: SavedFile }>()
+
+// 行の保存を読み込んだ行。キーは行の origin と id、値は読み込んだときの行の値
+const savedRowsRead = createKeyedCache<string>()
+
+// 行ごとに組み立てた単語。キーは行の origin と id、signature は行の値・位置・ファイルのパスと更新時刻
+const entriesCache = createKeyedCache<{ signature: string; loaded: LoadedEntries }>()
+
+// 解決した文書のキャッシュから、行の値と更新時刻が一致するものを返却する
+const cachedFile = (key: string, row: string, file: FileStamp): SavedFile | undefined => {
+  const cached = resolvedCache.get(`${key}\u0000${file.path}`)
+  return cached?.row === row && cached.file.mtimeMs === file.mtimeMs ? cached.file : undefined
+}
+
+// 行の保存をこの行の値でまだ読み込んでいなければ読み込み、更新時刻が一致するファイルを解決した文書のキャッシュへ入れる
+async function useSavedRow(
+  $: EngineInterface,
+  { key, row, files }: { key: string; row: string; files: FileStamp[] },
+): Promise<void> {
+  if (savedRowsRead.get(key) === row) return
+  savedRowsRead.set(key, row)
+  const saved = await readSavedRow($, { key, signature: row })
+  for (const file of files) {
+    const savedFile = saved.get(file.path)
+    if (savedFile?.mtimeMs === file.mtimeMs) resolvedCache.set(`${key}\u0000${file.path}`, { row, file: savedFile })
+  }
+}
+
+// 1 ファイルの読み込みと解決。`$.fs.read` の例外は理由にする
+async function readFile(
+  $: EngineInterface,
+  file: FileStamp,
+  alias: ResolvedAlias,
+): Promise<{ ok: true; saved: SavedFile } | { ok: false; reason: string }> {
+  try {
+    return { ok: true, saved: resolveFile(await $.fs.read(file.path), file, alias) }
+  } catch (error) {
+    return { ok: false, reason: error instanceof Error ? error.message : String(error) }
+  }
+}
+
+// 行のファイルの解決した文書を、キャッシュ・行の保存・YAML の参照の順に取り、YAML を参照したら行の保存を書き込む
+async function resolveRowFiles(
+  $: EngineInterface,
+  { alias, key, row, files }: { alias: ResolvedAlias; key: string; row: string; files: FileStamp[] },
+): Promise<{ resolved: Map<string, SavedFile>; readFailures: Map<string, string> }> {
+  if (files.some((file) => cachedFile(key, row, file) === undefined)) await useSavedRow($, { key, row, files })
+  const missing = files.filter((file) => cachedFile(key, row, file) === undefined)
+  const reads = await mapWithLimit({ items: missing, limit: FS_CONCURRENCY, run: (file) => readFile($, file, alias) })
+  const readFailures = new Map<string, string>()
+  for (const [index, file] of missing.entries()) {
+    const read = reads[index]
+    if (read?.ok === true) resolvedCache.set(`${key}\u0000${file.path}`, { row, file: read.saved })
+    else readFailures.set(file.path, read?.ok === false ? read.reason : '読み込めません')
+  }
+
+  const resolved = new Map<string, SavedFile>()
+  for (const file of files) {
+    const savedFile = cachedFile(key, row, file)
+    if (savedFile !== undefined) resolved.set(file.path, savedFile)
+  }
+  if (readFailures.size < missing.length) await writeSavedRow($, { key, signature: row, files: resolved })
+  return { resolved, readFailures }
+}
+
+/** 行の `patterns` に該当する YAML を、モジュールの中の解決した文書と行の保存に無いものだけ参照し、単語の一覧を返却する */
+export async function loadAliasEntries(
+  $: EngineInterface,
+  alias: ResolvedAlias,
+  aliasIndex: number,
+  listed: Map<string, FileStamp[]>,
+): Promise<LoadedEntries> {
+  const stamps = new Map<string, FileStamp>()
   for (const pattern of alias.patterns) {
-    for (const stamp of await expandFiles($, { pattern })) stamps.set(stamp.path, stamp)
+    for (const stamp of listed.get(pattern) ?? []) stamps.set(stamp.path, stamp)
   }
   const files = [...stamps.values()].sort((a, b) => (a.path < b.path ? -1 : 1))
 
-  const documents: SourceDocument[] = []
-  const failures: LoadedEntries['failures'] = []
-  for (const file of files) {
-    // 読み込めない・書式の誤った YAML だけを除外して続ける
-    let result: YamlResult
-    try {
-      result = await readCached($, { cache: yamlCache, file, convert: parseYaml })
-    } catch (error) {
-      failures.push({ path: file.path, reason: error instanceof Error ? error.message : String(error) })
-      continue
-    }
-    const read = documentsOf(result, file.path, alias.records)
-    if (read.ok) documents.push(...read.documents)
-    else failures.push({ path: file.path, reason: read.reason })
-  }
+  const key = `${alias.origin}\u0000${alias.id}`
+  const row = JSON.stringify(alias)
+  const signature = JSON.stringify({ alias, aliasIndex, files })
+  const cached = entriesCache.get(key)
+  if (cached?.signature === signature) return cached.loaded
 
-  const built = buildEntries(documents, alias, aliasIndex)
-  return { entries: built.entries, failures: [...failures, ...built.failures] }
+  const { resolved, readFailures } = await resolveRowFiles($, { alias, key, row, files })
+  const failures = files.flatMap((file) => {
+    const reason = readFailures.get(file.path)
+    return reason === undefined ? (resolved.get(file.path)?.failures ?? []) : [{ path: file.path, reason }]
+  })
+  const entries = assembleEntries(
+    [...resolved].map(([path, savedFile]) => ({ path, documents: savedFile.documents })),
+    alias,
+    aliasIndex,
+  )
+  const loaded = { entries, failures }
+  // 読み込めなかったファイルは次の入力の送信で読み直すため、組み立てた単語を残さない
+  if (readFailures.size > 0) entriesCache.delete(key)
+  else entriesCache.set(key, { signature, loaded })
+  return loaded
 }

@@ -581,11 +581,11 @@ describe('ツールの結果への引用の文脈の追加', () => {
     await submit($, 'こんにちは')
     fs.write(`${TERMS_DIR}/term-c.yaml`, termYaml({ id: 'term-c', name: 'Term-C' }))
     world.answer = { result: 'r', text: 'term-a と term-c', context: ['other'] }
-    const listsBeforeFirst = fs.lists.length
+    const listsBeforeFirst = fs.listings
 
     // 実行
     const first = await callTool($, readInput())
-    const listsInFirst = fs.lists.length - listsBeforeFirst
+    const listsInFirst = fs.listings - listsBeforeFirst
     await submit($, '次へ')
     const second = await callTool($, readInput())
 
