@@ -1879,3 +1879,4 @@ tags:
   - name: tool:claude-code
   - name: tool:project-index
   - name: action:再読み込み
+  - name: topic:記録
