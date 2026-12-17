@@ -17,3 +17,9 @@ confirmations:
     approver: shuhei1101
     commit: a6129dc
     thread: https://github.com/shuhei1101/alias-inject/pull/171#discussion_r4963752992
+  - topic: NFR-2（対応する Claude Code のバージョン）を 2.1.347 以上に狭めるか
+    decision: 'A: NFR-2 を 2.1.347 以上にし、CI（IF-6）・テスト実行方法（TP-1）も 2.1.347 にそろえる'
+    decided_by: 👍
+    approver: shuhei1101
+    commit: a6129dc
+    thread: https://github.com/shuhei1101/alias-inject/pull/171#discussion_r4964130996
