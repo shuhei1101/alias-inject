@@ -106,7 +106,7 @@ scenarios:
       - 拒まれた入力の後に、利用者の画面に表示の行が出ていない
       - 2 回目の入力でモデルに届いた文脈に、term-a の単語・`id`・`description` が並んでいる
       - 利用者の画面の表示の行は、2 回目の入力の後の term-a の 1 行だけ
-    test: test_abnormal_when_prompt_blocked
+    test: test_error_when_prompt_blocked
   - name: 正常シナリオ（上限を超える）
     setup:
       - name: Mock
