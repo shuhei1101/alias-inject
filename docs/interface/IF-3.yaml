@@ -1500,23 +1500,23 @@ flows:
     setup:
       - name: Mock
         description: 正常系と同じ。プラグインのデータのフォルダもファイル表に持つ。`fs.read` の呼ばれたパスを記録する
+      - name: 前のセッション
+        description: テストの hooks モジュールと別のモジュールで、参照するリポジトリの行の YAML を読み込み、行ごとの保存をファイル表へ書き込む
+        notes: テストの道具は 1 つのテストの中で hooks モジュールを再度読み込めないため、前のセッションを別のモジュールで作る
       - name: 入力
-        description: 1 回目「term-b とは」、hooks モジュールの中の単語を空にして（新規のセッション）「term-a とは」
-        notes: 2 回の入力の間に設定と YAML を変えない
+        description: 「term-a とは」
+        notes: 前のセッションの後に設定と YAML を変えない
     flow: |-
       <!-- map -->
 
       ```mermaid
       sequenceDiagram
+        participant PREV as 前のセッション
         participant CC as Claude Code
         participant IF as prompt.submit
         participant FS as ファイル・settings
 
-        CC->>IF: term-b とは
-        IF->>FS: 設定ファイル・フォルダの一覧・YAML を参照する
-        IF->>FS: 組み立てた単語をプラグインのデータのフォルダへ保存する
-        IF-->>CC: context に term-b
-        Note over IF: 新規のセッション（hooks モジュールの中の単語が空）
+        PREV->>FS: YAML を参照し、組み立てた単語をプラグインのデータのフォルダへ保存する
         CC->>IF: term-a とは
         IF->>FS: 設定ファイルと find でフォルダの一覧を取る
         IF->>FS: 保存した単語を参照する
@@ -1527,42 +1527,42 @@ flows:
 
       <!-- /map -->
     expected:
-      - 2 回目の返る `context` に term-a が含まれる
-      - 2 回目の入力で用語の YAML の `fs.read` が呼ばれていない
+      - 返る `context` に term-a が含まれる
+      - 保存のファイルの `fs.read` が呼ばれ、用語の YAML の `fs.read` が呼ばれていない
     test: test_normal_when_saved_entries
   - name: 正常系（保存の後に変えたファイル）
     summary: 保存の後に変えた YAML だけを参照し、そのほかは保存した単語を使用する
     setup:
       - name: Mock
         description: 正常系（保存した単語）と同じ
+      - name: 前のセッション
+        description: 正常系（保存した単語）と同じ
       - name: ファイルの書き換え
-        description: 1 回目の入力の後に、term-a の YAML の `name` を Term-C にして `mtimeMs` を進める
+        description: 前のセッションの後に、term-a の YAML の `name` を Term-C にして `mtimeMs` を進める
       - name: 入力
-        description: 1 回目「term-b とは」、hooks モジュールの中の単語を空にして「Term-C と term-b」
+        description: 「Term-C と term-b」
     flow: |-
       <!-- map -->
 
       ```mermaid
       sequenceDiagram
+        participant PREV as 前のセッション
         participant CC as Claude Code
         participant IF as prompt.submit
         participant FS as ファイル・settings
 
-        CC->>IF: term-b とは
-        IF->>FS: YAML を参照し、組み立てた単語を保存する
-        IF-->>CC: context に term-b
-        Note over IF: 新規のセッション
+        PREV->>FS: YAML を参照し、組み立てた単語を保存する
         CC->>IF: Term-C と term-b
         IF->>FS: find でフォルダの一覧を取り、保存した単語を参照する
         FS-->>IF: term-a の YAML の mtimeMs が保存と違う
         IF->>FS: term-a の YAML だけを参照する
-        IF-->>CC: context に Term-C（term-b は記録済み）
+        IF-->>CC: context に Term-C と term-b
       ```
 
       <!-- /map -->
     expected:
-      - 2 回目の返る `context` に Term-C が含まれる
-      - 2 回目の入力で用語の YAML の `fs.read` が term-a の YAML だけで呼ばれる
+      - 返る `context` に Term-C と term-b が含まれる
+      - 用語の YAML の `fs.read` が term-a の YAML だけで呼ばれる
     test: test_normal_when_file_changed_after_save
   - name: 異常系（保存を書き込めない）
     summary: 単語を保存できなくても、組み立てた単語で文脈を追加する
@@ -1597,23 +1597,23 @@ flows:
     setup:
       - name: Mock
         description: 正常系（保存した単語）と同じ
+      - name: 前のセッション
+        description: 正常系（保存した単語）と同じ
       - name: 壊れた保存
-        description: 1 回目の入力の後に、保存のファイルを途中で切れた JSON に書き換える
+        description: 前のセッションの後に、保存のファイルを途中で切れた JSON に書き換える
       - name: 入力
-        description: 1 回目「term-b とは」、hooks モジュールの中の単語を空にして「term-a とは」
+        description: 「term-a とは」
     flow: |-
       <!-- map -->
 
       ```mermaid
       sequenceDiagram
+        participant PREV as 前のセッション
         participant CC as Claude Code
         participant IF as prompt.submit
         participant FS as ファイル・settings
 
-        CC->>IF: term-b とは
-        IF->>FS: YAML を参照し、組み立てた単語を保存する
-        IF-->>CC: context に term-b
-        Note over IF: 新規のセッション
+        PREV->>FS: YAML を参照し、組み立てた単語を保存する
         CC->>IF: term-a とは
         IF->>FS: 保存した単語を参照する
         FS-->>IF: JSON として読み込めない
@@ -1623,9 +1623,9 @@ flows:
 
       <!-- /map -->
     expected:
-      - 2 回目の返る `context` に term-a が含まれる
-      - 2 回目の入力が例外を投げずに返る
-      - 2 回目の入力の後の保存が JSON として読み込める
+      - 返る `context` に term-a が含まれる
+      - 用語の YAML の `fs.read` が呼ばれる
+      - 入力の後の保存が JSON として読み込める
     test: test_abnormal_when_saved_entries_broken
 lead: 入力の文を設定の YAML の単語と照合し、初めて出た単語の引用の文脈を `context` に追加する `prompt.submit` の処理の入出力とフローを定め、入力への引用の文脈の追加を修正するときに参照する。
 idempotent: false
