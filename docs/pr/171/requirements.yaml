@@ -18,5 +18,7 @@ docs:
   - page: docs/nonfunctional/NFR-1.yaml
     new: false
     change: NFR-3 の measurement に照合する単語の数とファイルの構成を記載し、測り直した verification と、結果に応じて決定値・rationale を更新する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-17T15:42:41.345320+00:00'
 scope_out: []
