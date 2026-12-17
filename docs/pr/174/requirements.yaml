@@ -2,7 +2,7 @@ use_cases:
   - kind: single
     scenario: docs/scenario/SC-3.yaml
     impact: changed
-    detail: 入力に初めて出た単語の文脈がその入力と同じターンでモデルに届くことと、利用者の画面の表示の行が単語だけを , でつないだ書式になる
+    detail: 入力に初めて出た単語の文脈がその入力と同じターンでモデルに届くこと、入らなかった入力の後の入力で文脈が追加されることと、利用者の画面の表示の行が単語だけを , でつないだ書式になる
     depends_on: []
   - kind: single
     scenario: docs/scenario/SC-2.yaml
@@ -23,8 +23,10 @@ docs:
     updated_at: '2026-12-17T15:58:26.649602+00:00'
   - page: docs/library/LIB-1.yaml
     new: false
-    change: prompt.submit の context がモデルに届く条件を、特定した原因と確認した Claude Code のバージョンに合わせて修正する
-    status: todo
+    change: prompt.submit の next が返却する入った入力と drop を戻り値に記載し、Claude Code 2.1.351 で文脈が届くことを確認した記録を verification に追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-17T16:19:18.360431+00:00'
   - page: docs/guide/設定ファイル.md
     new: false
     change: show_added の行の説明を、単語を選んだ順に , でつないで表示する書式（id を含めない）に修正する

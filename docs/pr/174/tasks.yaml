@@ -50,8 +50,10 @@ tasks:
     updated_at: '2026-12-17T16:03:05.948732+00:00'
     note: CFG-1 の global.show_added の説明
   - process: インターフェース定義設計
-    status: todo
+    status: done
     note: IF-3 の文脈の返却の方法（原因の特定）、IF-2・IF-3・IF-7 の表示の行の例
+    updated_by: planner
+    updated_at: '2026-12-17T16:19:20.042705+00:00'
   - process: エージェント・MCP サーバー設計
     status: skipped
     reason: エージェント・MCP サーバーを持たない
