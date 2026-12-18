@@ -25,7 +25,7 @@ import type { Entry } from './lib/entry'
 import { createFileCache, expandPatterns, parseYaml, readCached } from './lib/loader'
 import { findHits, sortByCount } from './lib/match'
 import type { Hit } from './lib/match'
-import { addRecorded, clearRecorded, recordIdOf } from './lib/record'
+import { addRecorded, clearRecorded, readRecorded, recordIdOf } from './lib/record'
 import { RepositoryError, loadRepositoryAliases } from './lib/repository'
 import { loadAliasSchema, loadSettingsSchema } from './lib/schema'
 import { SOURCE_SETTINGS_LOCATION, SourceSettingsError, filterBySource, findOwnOrigins, loadSourceSettings } from './lib/source'
@@ -239,23 +239,48 @@ async function findOwnOriginsOfGroups($: EngineInterface, hits: Hit[], { home, c
   return findOwnOrigins($, { origins, cwd, home })
 }
 
-// 該当した単語から、その会話で初めて出た単語を選んで記録に追加する。追加する単語が無ければ null
-async function addSelected(
+type SelectInput = { settings: Settings; home: string; projectRoot: string }
+
+// 記録済みのキーを受けて、該当した単語からその会話で初めて出た単語を選ぶ処理
+async function selectorOf(
   $: EngineInterface,
   hits: Hit[],
-  { settings, home, projectRoot }: { settings: Settings; home: string; projectRoot: string },
-  recordId: string,
-): Promise<Selection | null> {
+  { settings, home, projectRoot }: SelectInput,
+): Promise<(recorded: ReadonlySet<string>) => Selection | null> {
   const limits = {
     heading: settings.heading,
     maxItems: settings.max_items,
     maxChars: settings.max_chars,
   }
   const ownOrigins = await findOwnOriginsOfGroups($, hits, { home, cwd: projectRoot })
-  return addRecorded($, {
-    recordId,
-    select: (recorded) => selectEntries(hits, recorded, { limits, ownOrigins }),
-  })
+  return (recorded) => selectEntries(hits, recorded, { limits, ownOrigins })
+}
+
+// 該当した単語から、その会話で初めて出た単語を選んで記録に追加する。追加する単語が無ければ null
+async function addSelected($: EngineInterface, hits: Hit[], loaded: SelectInput, recordId: string): Promise<Selection | null> {
+  return addRecorded($, { recordId, select: await selectorOf($, hits, loaded) })
+}
+
+// 該当した単語から、その会話で初めて出た単語を選ぶ。記録には書き込まない。選ぶ単語が無ければ null
+async function selectUnrecorded($: EngineInterface, hits: Hit[], loaded: SelectInput, recordId: string): Promise<Selection | null> {
+  const { keys } = await readRecorded($, recordId)
+  return (await selectorOf($, hits, loaded))(keys)
+}
+
+// 入った入力の context に追加した文脈があったときだけ、選んだ単語を記録に入れて表示する。記録や表示に失敗しても入った入力は止めない
+async function recordEntered(
+  $: EngineInterface,
+  { result, selection, settings, recordId }: { result: PromptSubmitResult; selection: Selection; settings: Settings; recordId: string },
+): Promise<void> {
+  if (result.drop !== undefined || !(result.context ?? []).includes(selection.text)) return
+  try {
+    // 文脈は入っているため、記録済みのキーによらず選んだ単語を加える
+    await addRecorded($, { recordId, select: () => selection })
+  } catch (error) {
+    logDebug($, `追加した単語を記録できません: ${describe(error)}`)
+    return
+  }
+  showAdded($, selection, settings)
 }
 
 // 記録に追加できた単語を、利用者の画面に 1 行表示する。表示に失敗しても入力・ツールの結果・応答は止めない
@@ -279,6 +304,7 @@ export async function handlePromptSubmit(
 
   let selection: Selection | null
   let settings: Settings
+  let recordId: string
   try {
     // 読み込みはセッションの要素を置き換えて登録し、次の入力の送信までツールの呼び出しと応答の照合が使用する
     const sessionId = await $.session.id()
@@ -289,19 +315,20 @@ export async function handlePromptSubmit(
     if (!settings.enabled || !isOriginAllowed(settings.origins, e.origin.kind)) return next(e)
 
     const hits = filterByCondition(findHits(e.text, await loadSessionEntries($, load, loaded), settings.exclude), e.text)
-    const recordId = recordIdOf({
+    recordId = recordIdOf({
       sessionId,
       agentId: undefined,
     })
-    selection = await addSelected($, hits, loaded, recordId)
+    selection = await selectUnrecorded($, hits, loaded, recordId)
   } catch (error) {
     // 想定しない例外でも入力の送信は止めない
     logDebug($, `文脈を追加できません: ${describe(error)}`)
     return next(e)
   }
   if (selection === null) return next(e)
-  showAdded($, selection, settings)
-  return next({ ...e, context: [...(e.context ?? []), selection.text] })
+  const result = await next({ ...e, context: [...(e.context ?? []), selection.text] })
+  await recordEntered($, { result, selection, settings, recordId })
+  return result
 }
 
 /** メインの会話が圧縮された後に、そのセッションの記録を消去する */

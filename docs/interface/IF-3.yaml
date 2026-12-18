@@ -51,9 +51,11 @@ flows:
         IF->>ST: セッションの記録を参照する
         ST-->>IF: 記録なし
         IF->>IF: 正規化して照合し term-a がヒットする
+        IF->>CC: next（text はそのまま、context に term-a の文脈）
+        CC-->>IF: 入った入力（context に term-a の文脈）
         IF->>ST: term-a を記録に入れる
         IF->>CC: $.ui.log（transcript）で追加した term-a を 1 行表示する
-        IF-->>CC: text はそのまま、context に term-a の文脈
+        IF-->>CC: 入った入力
       ```
 
       <!-- /map -->
@@ -63,9 +65,84 @@ flows:
       - 返る `context` に term-b と doc-z が含まれない
       - '`/repo/knowledge/docs/` の YAML に `fs.read` が呼ばれていない'
       - 同じセッションで続けて「term-a とは」を送信すると、返る `context` が空
-      - '`ui.log` に `to: "transcript"` で `Term-A（term-a）` の 1 行が届き、term-b と doc-z を含まない'
+      - '`ui.log` に `to: "transcript"` で `Term-A` の 1 行が届き、term-b と doc-z を含まない'
       - '続けて「term-a とは」を送信したときは、`to: "transcript"` の行が増えない'
     test: test_normal
+  - name: 異常系（入力が入らなかった）
+    summary: 文脈を付けた入力が入らなかった回は記録にも表示にも入れず、次に同じ単語を含む入力で文脈を追加する
+    setup:
+      - name: Mock
+        description: '正常系と同じ。ただし 1 回目の `prompt.submit` は `{ drop: "stopped" }` を返却する'
+        notes: Claude Code が入力を入れずに返却した回（他のフックの拒否・停止・上限）にあたる
+      - name: 入力
+        description: 1 回目・2 回目とも「term-a とは」
+        notes: '-'
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant CC as Claude Code
+        participant IF as prompt.submit
+        participant ST as $.state
+
+        CC->>IF: term-a とは（1 回目）
+        IF->>ST: セッションの記録を参照する
+        ST-->>IF: 記録なし
+        IF->>CC: next（context に term-a の文脈）
+        CC-->>IF: drop
+        IF-->>CC: drop をそのまま返却する
+        CC->>IF: term-a とは（2 回目）
+        IF->>ST: セッションの記録を参照する
+        ST-->>IF: 記録なし
+        IF->>CC: next（context に term-a の文脈）
+        CC-->>IF: 入った入力（context に term-a の文脈）
+        IF->>ST: term-a を記録に入れる
+        IF->>CC: $.ui.log（transcript）で term-a を 1 行表示する
+      ```
+
+      <!-- /map -->
+    expected:
+      - 1 回目の返却が `drop` で、セッションの記録に term-a が無い
+      - '1 回目の後に `ui.log` に `to: "transcript"` の行が届いていない'
+      - 2 回目の返る `context` に term-a の文脈があり、記録に term-a が入る
+      - '`to: "transcript"` の行が 2 回目の後に 1 行だけ届いている'
+    test: test_abnormal_when_prompt_dropped
+  - name: 異常系（文脈が入らなかった）
+    summary: 入った入力の `context` に追加した文脈が無い回は記録にも表示にも入れず、次に同じ単語を含む入力で文脈を追加する
+    setup:
+      - name: Mock
+        description: 正常系と同じ。ただし 1 回目の `prompt.submit` は届いた `text` だけを返却し、`context` を返却しない
+        notes: 下のフックか Claude Code が文脈を入れずに入力を入れた回にあたる
+      - name: 入力
+        description: 1 回目・2 回目とも「term-a とは」
+        notes: '-'
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant CC as Claude Code
+        participant IF as prompt.submit
+        participant ST as $.state
+
+        CC->>IF: term-a とは（1 回目）
+        IF->>CC: next（context に term-a の文脈）
+        CC-->>IF: 入った入力（context なし）
+        IF-->>CC: 入った入力をそのまま返却する
+        CC->>IF: term-a とは（2 回目）
+        IF->>CC: next（context に term-a の文脈）
+        CC-->>IF: 入った入力（context に term-a の文脈）
+        IF->>ST: term-a を記録に入れる
+        IF->>CC: $.ui.log（transcript）で term-a を 1 行表示する
+      ```
+
+      <!-- /map -->
+    expected:
+      - 1 回目の後のセッションの記録に term-a が無い
+      - '1 回目の後に `ui.log` に `to: "transcript"` の行が届いていない'
+      - 2 回目の返る `context` に term-a の文脈があり、記録に term-a が入る
+    test: test_abnormal_when_context_not_entered
   - name: 正常系（上限を超える）
     summary: 入力に先に出た単語から max_items 単語だけを追加し、除外された単語は記録しない
     setup:
@@ -1201,7 +1278,7 @@ flows:
       <!-- /map -->
     expected:
       - 1 回目の返る `context` の `## 文書` に DOC-B と DOC-AC-A が 1 行ずつ並び、DOC-A・DOC-C・DOC-AC-C が無い
-      - '1 回目の `to: "transcript"` の行が `Doc-Same（DOC-B）、doc-ac（DOC-AC-A）`'
+      - '1 回目の `to: "transcript"` の行が `Doc-Same, doc-ac`'
       - 2 回目と 3 回目の返る `context` が受け取ったまま
     test: test_normal_when_same_name_documents
   - name: 正常系（既定の場所の project-index の端末の設定）
@@ -1629,10 +1706,10 @@ flows:
     test: test_abnormal_when_saved_entries_broken
 lead: 入力の文を設定の YAML の単語と照合し、初めて出た単語の引用の文脈を `context` に追加する `prompt.submit` の処理の入出力とフローを定め、入力への引用の文脈の追加を修正するときに参照する。
 idempotent: false
-side_effects: 追加した単語を `$.state` のセッションの記録に入れる。読み込んだ設定と単語の一覧をモジュールの中に持つ。文脈を追加した回は、追加した単語を `$.ui.log` で利用者の画面に 1 行表示する（`show_added` が false のときは表示しない）。組み立てた単語を、元の YAML のパスと `mtimeMs` とともにプラグインのデータのフォルダ（`CLAUDE_PLUGIN_DATA`）へ書き込む（制約『セッションをまたぐ単語』）。そのほかのファイルへの書き込みと外への送信はしない
+side_effects: 文脈を付けた入力が入り、入った入力の `context` に追加した文脈があったときだけ、追加した単語を `$.state` のセッションの記録に入れる。読み込んだ設定と単語の一覧をモジュールの中に持つ。記録に入れた回は、記録に入れた単語を選んだ順に `, ` でつないで `$.ui.log` で利用者の画面に 1 行表示する（`show_added` が false のときは表示しない）。組み立てた単語を、元の YAML のパスと `mtimeMs` とともにプラグインのデータのフォルダ（`CLAUDE_PLUGIN_DATA`）へ書き込む（制約『セッションをまたぐ単語』）。そのほかのファイルへの書き込みと外への送信はしない
 callers:
   - LIB-1#
-exclusivity: Claude Code が 1 セッションの `prompt.submit` を順に呼ぶ。メインの会話の記録を `tool.call` と共有するため、記録は [ツールの結果への引用の文脈の追加](id:IF-2) と同じく `$.state.set` の `ifVersion` で書き込み、一致しなかったら再読み込みして記録済みの単語を再除外する（3 回まで）。上限まで一致しなかったら、debug log に出して文脈を追加せずに返却する。プラグインのデータのフォルダの単語の保存は同時に動く複数のセッションが共有し、制約『セッションをまたぐ単語』の 1 回の置き換えで書き込む
+exclusivity: Claude Code が 1 セッションの `prompt.submit` を順に呼ぶ。メインの会話の記録を `tool.call` と共有するため、記録は [ツールの結果への引用の文脈の追加](id:IF-2) と同じく `$.state.set` の `ifVersion` で書き込む。`prompt.submit` は文脈を付けた入力が入った後に書き込むため、一致しなかったら再読み込みして、記録済みの単語に今回の単語を加えて書き込み直す（3 回まで。文脈は入っているので単語を再除外しない）。上限まで一致しなかったら、debug log に出して記録と表示をせずに入った入力を返却する（次に同じ単語を含む入力で文脈がもう一度追加される）。プラグインのデータのフォルダの単語の保存は同時に動く複数のセッションが共有し、制約『セッションをまたぐ単語』の 1 回の置き換えで書き込む
 request:
   - name: text
     type: string
@@ -1703,6 +1780,9 @@ exceptions:
   - name: なし（照合条件が誤っている文書）
     condition: '文書の `inject_when` の値が制約『照合条件』に合わない（例: 知らないキー・空の束・4 レイヤー以上の入れ子・`text` 以外の `field`・`contains`・`not_contains` 以外の `op`・空の `values`・文字列でない `values` の要素・`any`・`all` 以外の `match`・真偽値でない `case_sensitive`）'
     notes: '例外を外へ出さず、`$.ui.log(text, { to: "debug" })` で YAML のパス・文書の `id`・誤りの箇所（`inject_when` からのパス）と理由を debug log に出し、その文書だけを照合から除外する'
+  - name: なし（入力か文脈が入らなかった）
+    condition: '`next` が `drop` を返却したか、例外を投げたか、返却した `context` に追加した文脈が無い'
+    notes: 単語を記録に入れず、表示もしない。`drop` と入った入力はそのまま返却し、例外はそのまま外へ出す（Claude Code が入力の扱いを決める）
   - name: なし（表示に失敗する）
     condition: '追加した単語を表示する `$.ui.log(text, { to: "transcript" })` が失敗した'
     notes: 'テストの道具では Claude Code が失敗を受け止めて自身の debug log に `$.ui.log dropped` を出し、プラグインへ例外を返さない（LIB-1 の `$.ui.log`）。例外が返ったときは、例外を外へ出さず `$.ui.log(text, { to: "debug" })` で理由を debug log に出す。どちらも文脈を追加して返却し、記録は戻さない'
@@ -1714,6 +1794,9 @@ constraints:
     constraint: 2 回目以降の入力の送信で増える待ち時間は 200ms まで
     decided_by: NFR-1#requirements[入力の送信で増える待ち時間]
     notes: ファイルは更新時刻が変わったときだけ参照し、単語の一覧はモジュールの中に持つ
+  - item: 記録と表示の時期
+    constraint: 照合の結果の単語をセッションの記録と照らして選び、選んだ単語の文脈を `context` の末尾に追加して `next` へ引き渡す。`next` が入った入力を返却し、その `context` に追加した文脈があったときだけ、選んだ単語を記録に入れて表示する。`drop`・例外・追加した文脈の無い `context` の回は記録にも表示にも入れない
+    notes: 入らなかった入力で単語を記録に入れると、同じセッションでその単語の文脈を二度と追加しなくなるため。Claude Code の型の `PromptSubmitResult` は、`next` が入力の入った後（実行中のターンの後ろへ並んだ後を含む）に入った入力を返却し、`next` の後に追加した文脈は入らないと定める。実行中のターンの後ろへ並んだ入力は、並んだ時点で記録する。入る前に取り下げられた回は、そのセッションで同じ単語を追加しない
   - item: 単語の数の上限
     constraint: '`max_items` 単語まで（既定 20）。入力に最初に出た位置の早い単語から順に選び、同じ位置なら長い単語を先にする'
     decided_by: CFG-1#settings[global.max_items]
@@ -1749,7 +1832,7 @@ constraints:
     constraint: ユーザースコープの settings の `env.ALIAS_INJECT_CONFIG`、環境変数 `ALIAS_INJECT_CONFIG`、`${XDG_CONFIG_HOME:-~/.config}/alias-inject/settings.yaml` の順に、最初に値があるものを使用する。`XDG_CONFIG_HOME` が空のときは `~/.config`
     notes: '`ALIAS_INJECT_CONFIG` が指すファイルを読み込めないときも既定のパスへ切り替えない。入力の送信ごとに再決定するので、settings と既定のパスの変更は次の入力から有効になる'
   - item: 表示
-    constraint: '引用の文脈に単語を 1 つ以上追加した回だけ、記録の書き込みが確定した後の最終的に追加した単語を、選んだ順に `{単語}（{id}）` の書式で「、」でつないだ 1 行を `$.ui.log(text, { to: "transcript" })` で表示する（画面では Claude Code が行の頭に `● alias-inject: ` を付ける）。単語は文脈の箇条書きと同じ値（文書の `name`、用語のやめた言い方はその値）にする。記録済み（競合して再除外した単語を含む）・単語の数と文字数の上限・照合条件で追加しなかった単語は表示しない。`show_added` が false のときは表示しない'
+    constraint: '引用の文脈に単語を 1 つ以上追加した回だけ、記録の書き込みが確定した後の最終的に追加した単語を、選んだ順に `, ` でつないだ 1 行を `$.ui.log(text, { to: "transcript" })` で表示する（画面では Claude Code が行の頭に `● alias-inject: ` を付ける）。単語は文脈の箇条書きと同じ値（文書の `name`、用語のやめた言い方はその値）にし、同じ値の単語は最初の 1 つだけを並べる。記録済み（競合して再除外した単語を含む）・単語の数と文字数の上限・照合条件で追加しなかった単語は表示しない。`show_added` が false のときは表示しない'
     decided_by: CFG-1#settings[global.show_added]
     notes: 'Claude Code が行の先頭にプラグインの名前を付けるため、文面にプラグインの名前を入れない。表示した行は会話の記録に `type: system`・`subtype: informational` で残り、モデルの入力には入らない。単語の数は `max_items` で上限があるため、全てを 1 行に並べる'
   - item: project-index の端末の設定のパス
@@ -1796,3 +1879,4 @@ tags:
   - name: tool:claude-code
   - name: tool:project-index
   - name: action:再読み込み
+  - name: topic:記録

@@ -81,7 +81,7 @@ flows:
       - 上へ送信されたチャンクと返る結果が `next(e)` のものと同じ
       - '`mock.session` の追加された行が 1 行で、`message.type` が `user`、本文が `# この発言に出る用語`・`## 用語`・term-a の単語 `Term-A` を含む'
       - 同じセッションで `prompt.submit` に「term-a とは」を送信すると、返る `context` が空
-      - '`ui.log` に `to: "transcript"` で `Term-A（term-a）` の 1 行が届く'
+      - '`ui.log` に `to: "transcript"` で `Term-A` の 1 行が届く'
     test: test_normal
   - name: 正常系（記録済みの単語だけ）
     summary: 記録済みの単語だけがヒットしたときは行を追加しない

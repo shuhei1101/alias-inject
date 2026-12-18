@@ -1,0 +1,37 @@
+# 1. 起動に 25 秒かかる stdio の MCP サーバー（--mcp-config）を置き、起動の 4 秒後に送信（2.1.351）
+2026-12-17T16:24:13.733Z [DEBUG] hooks module alias-inject@inline prompt.submit settled in 483.4ms (worker hop, next() included)
+2026-12-17T16:24:34.872Z [DEBUG] MCP server "slow": Successfully connected (transport: stdio) in 24915ms
+  system informational 2026-12-17T16:24:13.666Z alias-inject: 直コミット方式（direct-commit）、直コミット（direct-
+  user  2026-12-17T16:24:13.249Z 直コミットとは何ですか。このメッセージと一緒に「この発言に出る用語」という見出しの文脈が届いていれば
+  attachment hook_additional_context 2026-12-17T16:24:13.724Z 
+  system informational 2026-12-17T16:24:17.906Z alias-inject: 配信元（source）、配信元（source）、種類（kind）、文書（
+  system stop_hook_summary 2026-12-17T16:24:17.967Z 
+  system turn_duration 2026-12-17T16:24:17.969Z 
+  （ここから同じセッションを --resume で再開した別のプロセス。記録はプロセスをまたがず、直コミット方式に文脈がもう一度付いた）
+  system informational 2026-12-17T16:26:48.462Z alias-inject: 直コミット方式（direct-commit）、直コミット（direct-
+  user  2026-12-17T16:26:48.144Z 直コミット方式について一言で。ツールは使わないで
+  attachment hook_additional_context 2026-12-17T16:26:48.575Z 
+  system informational 2026-12-17T16:26:49.485Z alias-inject: 文書（document）、検査（validator）
+  system stop_hook_summary 2026-12-17T16:26:49.540Z 
+  system turn_duration 2026-12-17T16:26:49.542Z 
+
+# 2. 同じ条件を 2.1.348 で実行
+2026-12-17T16:25:23.778Z [DEBUG] hooks module alias-inject@inline prompt.submit settled in 454.7ms (worker hop, next() included)
+2026-12-17T16:25:45.380Z [DEBUG] MCP server "slow": Successfully connected (transport: stdio) in 24936ms
+  画面: モデルが文脈の見出しの下の行（## 用語）を引用した
+
+# 3. UserPromptSubmit のフックで 1 回目（BLOCK を含む）を拒み、同じ単語の入力を送信し直す（2.1.351、develop の実装）
+2026-12-17T16:27:29.623Z [DEBUG] hooks module alias-inject@inline prompt.submit settled in 382.1ms (worker hop, next() included)
+2026-12-17T16:27:44.536Z [DEBUG] hooks module alias-inject@inline prompt.submit settled in 173.2ms (worker hop, next() included)
+  system informational 2026-12-17T16:27:29.607Z alias-inject: 直コミット方式（direct-commit）、直コミット（direct-
+  system informational 2026-12-17T16:27:29.622Z UserPromptSubmit operation blocked by hook: [/tmp/
+  user  2026-12-17T16:27:44.363Z 直コミットとは何ですか。このメッセージと一緒に「この発言に出る用語」という見出しの文脈が届いていれば
+  system informational 2026-12-17T16:27:47.431Z alias-inject: ビュー（view）、配信元（source）、配信元（source）
+  system stop_hook_summary 2026-12-17T16:27:47.487Z 
+  system turn_duration 2026-12-17T16:27:47.488Z 
+  画面: 2 回目の入力に対してモデルが NONE と回答した（文脈が届いていない）
+  history.jsonl: 拒まれた 1 回目は行を持たず、入った 2 回目の 1 行だけが増えた
+
+# 4. 実行中のターンに入力を並べて取り下げる（2.1.351）
+  Esc でターンを止めると、並んだ入力はそのまま入った。並べた直後に上キーを押しても、並んだ入力は先にツールの区切りで入っていた
+  prompt.submit の回数: 7

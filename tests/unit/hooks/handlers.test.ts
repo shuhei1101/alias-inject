@@ -793,8 +793,104 @@ test('test_handle_prompt_submit_shows_added', async ($, on) => {
   await submit($, 'term-a とは')
 
   // 検証
-  expect(first).toEqual(['Term-A（term-a）'])
+  expect(first).toEqual(['Term-A'])
   expect(transcriptLines(world.logs)).toEqual(first)
+})
+
+// next が drop を返却した回は記録にも表示にも入れず、次の入力で文脈を追加する（異常系）
+test('test_handle_prompt_submit_when_dropped', async ($, on) => {
+  // 準備
+  const world = installWorld(on, { fs: makeFs(), settings: SETTINGS })
+  // 1 回目の入力だけ、Claude Code が入力を入れずに返却する
+  world.submitAnswer = () => {
+    world.submitAnswer = undefined
+    return { drop: 'stopped' }
+  }
+
+  // 実行
+  const first = await submit($, 'term-a とは')
+  const firstLines = transcriptLines(world.logs)
+  const second = await submit($, 'term-a とは')
+  const third = await submit($, 'term-a とは')
+
+  // 検証
+  expect(first.drop).toBe('stopped')
+  expect(firstLines).toEqual([])
+  expect(second.context?.[0]).toContain('Term-A')
+  expect(transcriptLines(world.logs)).toEqual(['Term-A'])
+  // 2 回目で記録に入ったため、3 回目は追加しない
+  expect(third.context).toBeUndefined()
+})
+
+// next の結果の context に追加した文脈が無い回は記録にも表示にも入れない（異常系）
+test('test_handle_prompt_submit_when_context_not_entered', async ($, on) => {
+  // 準備
+  const world = installWorld(on, { fs: makeFs(), settings: SETTINGS })
+  // 1 回目の入力だけ、文脈を入れずに入力を入れる
+  world.submitAnswer = (e) => {
+    world.submitAnswer = undefined
+    return { text: e.text }
+  }
+
+  // 実行
+  await submit($, 'term-a とは')
+  const firstLines = transcriptLines(world.logs)
+  const second = await submit($, 'term-a とは')
+  const third = await submit($, 'term-a とは')
+
+  // 検証
+  expect(firstLines).toEqual([])
+  expect(second.context?.[0]).toContain('Term-A')
+  expect(third.context).toBeUndefined()
+})
+
+// next の後の記録の書き込みで ifVersion が一致しなかったら、再読み込みして今回のキーを加えて書き込み直す（正常系）
+test('test_handle_prompt_submit_when_record_conflicted', async ($, on) => {
+  // 準備
+  const world = installWorld(on, { fs: makeFs(), settings: SETTINGS })
+  const written: unknown[] = []
+  let interrupted = false
+  // 1 回目の ifVersion 付きの書き込みは、同じ記録へ別のキーを書き込んで version を進め、一致しなかったと返却する
+  on('state.set', async (_, e, next) => {
+    if (e.ifVersion !== undefined && !interrupted) {
+      interrupted = true
+      const other = await next({ ...e, value: ['other-key'] })
+      const version = 'value' in other ? (other.value?.version ?? e.ifVersion + 1) : e.ifVersion + 1
+      return { value: { isSet: false, version } }
+    }
+    written.push(e.value)
+    return next(e)
+  })
+
+  // 実行
+  const first = await submit($, 'term-a とは')
+  const second = await submit($, 'term-a とは')
+
+  // 検証
+  expect(first.context?.[0]).toContain('Term-A')
+  expect(transcriptLines(world.logs)).toEqual(['Term-A'])
+  const last = written.at(-1)
+  expect(Array.isArray(last) && last.includes('other-key')).toBe(true)
+  expect(second.context).toBeUndefined()
+})
+
+// next の後の記録の書き込みが上限まで一致しなかったら、表示せずに next の結果を返却する（異常系）
+test('test_handle_prompt_submit_when_record_conflicts_exhausted', async ($, on) => {
+  // 準備
+  const world = installWorld(on, { fs: makeFs(), settings: SETTINGS })
+  // ifVersion を付けた書き込みには常に一致しなかったと返却する
+  on('state.set', (_, e, next) => {
+    if (e.ifVersion !== undefined) return { value: { isSet: false, version: e.ifVersion + 1 } }
+    return next(e)
+  })
+
+  // 実行
+  const result = await submit($, 'term-a とは')
+
+  // 検証
+  expect(result.context?.[0]).toContain('Term-A')
+  expect(transcriptLines(world.logs)).toEqual([])
+  expect(world.logs.filter((line) => line.to === 'debug').length).toBeGreaterThan(0)
 })
 
 // show_added が false のときは表示せずに文脈を追加する（正常系）
@@ -824,7 +920,7 @@ test('test_handle_tool_call_shows_added', async ($, on) => {
   const referenceOnly = await callTool($, { tool: 'Read', tool_use_id: 't1', file_path: '/repo/sample/other.md' })
 
   // 検証
-  expect(quoted).toEqual(['Term-A（term-a）'])
+  expect(quoted).toEqual(['Term-A'])
   expect(referenceOnly.context).toEqual([VALUE_A_LINE])
   expect(transcriptLines(world.logs)).toEqual(quoted)
 })
@@ -841,7 +937,7 @@ test('test_handle_turn_step_shows_added', async ($, on) => {
   await step($)
 
   // 検証
-  expect(first).toEqual(['Term-A（term-a）'])
+  expect(first).toEqual(['Term-A'])
   expect(transcriptLines(world.files.logs)).toEqual(first)
 })
 

@@ -321,7 +321,7 @@ settings:
     file: ~/.config/alias-inject/settings.yaml
     type: boolean
     default: 'true'
-    description: 入力・ツールの結果・応答の文で引用の文脈を追加したとき、追加した単語と `id` を利用者の画面に 1 行表示するか。false のときは表示せず、文脈の追加だけをする
+    description: 入力・ツールの結果・応答の文で引用の文脈を追加したとき、追加した単語を選んだ順に `, ` でつないで利用者の画面に 1 行表示するか。false のときは表示せず、文脈の追加だけをする
     allowed: true / false。それ以外の値は既定を使用する
     reload: immediate
     refs:

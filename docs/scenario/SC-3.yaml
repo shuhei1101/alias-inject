@@ -31,7 +31,7 @@ scenarios:
         P->>P: 入力と単語を正規化して照合し term-a がヒットする
         P->>P: term-a をセッションの記録に入れる
         P->>CC: 入力の文はそのままに、term-a の文脈を context に追加
-        P->>CC: 追加した term-a の単語と id を表示する行を出す
+        P->>CC: 追加した term-a の単語を表示する行を出す
         CC->>U: 画面に行を表示する
         CC->>M: 入力と文脈を送信
       ```
@@ -42,7 +42,7 @@ scenarios:
       - term-b の文脈は追加されていない
       - '`alias_type` を持たない行の doc-z の文脈は追加されていない'
       - 入力の文は送信したとおりのまま届いている
-      - 利用者の画面に、追加した term-a の単語と `id` を示す行が 1 行表示されている（term-b・doc-z は表示されていない）
+      - 利用者の画面に、追加した term-a の単語だけを示す行が 1 行表示されている（`id` を含まない。term-b・doc-z は表示されていない）
       - 表示した行は、モデルに届いた入力の文と文脈に入っていない
     test: test_normal
   - name: 正常シナリオ（記録済みの単語だけ）
@@ -73,6 +73,40 @@ scenarios:
       - 入力の文は送信したとおりのまま届いている
       - 利用者の画面に表示の行が出ていない
     test: test_normal_when_only_recorded_terms
+  - name: 異常シナリオ（入力が入らなかった）
+    setup:
+      - name: Mock
+        description: 正常シナリオと同じ。`CLAUDE_CONFIG_DIR` の settings.json に、`BLOCK` を含む入力を拒む `UserPromptSubmit` のフックを配置する
+        notes: 文脈を付けた入力が Claude Code に入らなかった回にあたる
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant CC as Claude Code
+        participant P as alias-inject
+        participant M as モデル
+        U->>CC: term-a と BLOCK を含む入力を送信
+        CC->>P: prompt.submit
+        P->>CC: term-a の文脈を context に追加
+        CC-->>P: フックが拒み、入力は入らない
+        P->>P: term-a を記録に入れず、表示の行も出さない
+        U->>CC: term-a を含む入力を送信
+        CC->>P: prompt.submit
+        P->>CC: term-a の文脈を context に追加
+        CC-->>P: 入力が文脈とともに入る
+        P->>P: term-a を記録に入れる
+        P->>CC: 追加した term-a の単語を表示する行を出す
+        CC->>M: 入力と文脈を送信
+      ```
+
+      <!-- /map -->
+    expected:
+      - 拒まれた入力の後に、利用者の画面に表示の行が出ていない
+      - 2 回目の入力でモデルに届いた文脈に、term-a の単語・`id`・`description` が並んでいる
+      - 利用者の画面の表示の行は、2 回目の入力の後の term-a の 1 行だけ
+    test: test_error_when_prompt_blocked
   - name: 正常シナリオ（上限を超える）
     setup:
       - name: Mock
@@ -740,6 +774,7 @@ scenarios:
       - term-a と term-n の文脈は追加されている
       - term-r の文脈は追加されていない（`scope.write` が作業場所に該当しても除外される）
       - 入力の文は送信したとおりのまま届いている
+      - 利用者の画面の表示の行は term-a と term-n の単語だけを選んだ順に `, ` でつないだ 1 行
     test: test_normal_when_source_scoped
   - name: 正常シナリオ（同じ名前の文書）
     setup:

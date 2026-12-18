@@ -336,10 +336,10 @@ test('test_render_added_line', () => {
   const line = renderAddedLine([termA, docX])
 
   // 検証
-  expect(line).toBe('Term-A（term-a）、doc-x（doc-x）')
+  expect(line).toBe('Term-A, doc-x')
 })
 
-// 用語のやめた言い方はやめた言い方の値と用語の id で並べる（正常系）
+// 用語のやめた言い方はやめた言い方の値で並べる（正常系）
 test('test_render_added_line_when_avoid', () => {
   // 準備
   const oldA = { ...makeEntry('term-a', { type: 'avoid', avoid: '旧エー' }), word: '旧エー' }
@@ -348,5 +348,19 @@ test('test_render_added_line_when_avoid', () => {
   const line = renderAddedLine([oldA])
 
   // 検証
-  expect(line).toBe('旧エー（term-a）')
+  expect(line).toBe('旧エー')
+})
+
+// 同じ値の単語は最初の 1 つだけを並べる（正常系）
+test('test_render_added_line_when_same_word', () => {
+  // 準備
+  const docA = { ...makeEntry('doc-a', { type: 'doc' }), word: '配信元' }
+  const docC = { ...makeEntry('doc-c', { type: 'doc' }), word: '文書' }
+  const docB = { ...makeEntry('doc-b', { type: 'doc' }), word: '配信元' }
+
+  // 実行
+  const line = renderAddedLine([docA, docC, docB])
+
+  // 検証
+  expect(line).toBe('配信元, 文書')
 })

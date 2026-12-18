@@ -49,7 +49,7 @@ describe('応答の文への引用の文脈の追加', () => {
     expect(text).toContain('## 用語')
     expect(text).toContain('Term-A')
     expect(after.context ?? []).toEqual([])
-    expect(transcriptLines(world.files.logs)).toEqual(['Term-A（term-a）'])
+    expect(transcriptLines(world.files.logs)).toEqual(['Term-A'])
   })
 
   // 記録済みの単語だけがヒットしたときは行を追加しない（正常系）
@@ -85,7 +85,7 @@ describe('応答の文への引用の文脈の追加', () => {
     expect(rows.length).toBe(1)
     expect(rows[0]?.agentId).toBe('agent-1')
     expect(after.context?.[0]).toContain('Term-A')
-    expect(transcriptLines(world.files.logs).filter((line) => line.includes('（term-a）')).length).toBe(2)
+    expect(transcriptLines(world.files.logs).filter((line) => line.split(', ').includes('Term-A')).length).toBe(2)
   })
 
   // 見える文の無い応答は照合しない（正常系）
