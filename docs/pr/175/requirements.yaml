@@ -21,23 +21,37 @@ docs:
   - page: docs/library/LIB-6.yaml
     new: false
     change: 設定の catalogs に configs.strictTypeChecked を追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-18T03:33:06.392026+00:00'
   - page: docs/library/LIB-5.yaml
     new: false
     change: コマンドの catalogs に --suppress-all・--prune-suppressions を追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-18T03:33:06.392026+00:00'
   - page: docs/library/LIB-3.yaml
     new: false
     change: tsconfig.json に記載する 9 個の設定を記載する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-18T03:33:06.392026+00:00'
   - page: docs/layout/LAY-1.yaml
     new: false
     change: リポジトリの直下の eslint-suppressions.json の行を追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-18T03:33:06.392026+00:00'
   - page: files.yml
     new: false
     change: eslint-suppressions.json の行を追加し、tsconfig.json・eslint.config.js・package.json の行の概要文が中身と合わなくなったら修正する
     status: todo
+  - page: docs/library/LIB-8.yaml
+    new: true
+    change: 理由の無い抑止のコメントを止める @eslint-community/eslint-plugin-eslint-comments の外部ライブラリの設計書を新規作成する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-18T03:33:06.392026+00:00'
 scope_out:
   - item: Python の型検査（basedpyright のベースライン・ruff の per-file-ignores・テストの関数と fixture の引数の型）
     reason: develop に Python のコードと pyproject.toml が無く、対象が無い

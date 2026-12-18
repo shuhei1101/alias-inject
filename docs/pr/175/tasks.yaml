@@ -80,7 +80,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-18T03:17:15.381023+00:00'
   - process: モジュール構成設計
-    status: todo
+    status: done
+    note: ライブラリ選定で @eslint-community/eslint-plugin-eslint-comments を採用し LIB-8 を新設。LIB-3（tsconfig の 9 個の設定）・LIB-5（--suppress-all・--prune-suppressions）・LIB-6（configs.strictTypeChecked）・LAY-1（eslint-suppressions.json）を修正。MOD の設計書は振る舞いを変えないため変えない
+    updated_by: planner
+    updated_at: '2026-12-18T03:33:00.691641+00:00'
   - process: ドキュメント修正
     status: todo
   - process: 単体テスト作成
