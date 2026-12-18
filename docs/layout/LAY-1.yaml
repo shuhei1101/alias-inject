@@ -624,7 +624,7 @@ entries:
       - config
     generated_from:
       path: eslint.config.js
-      command: CMD-1#categories[静的検査]
+      command: CMD-1#categories[ビルド・生成]
       tracked: '`eslint .` が実行時に参照し、記録より違反が増えた・減ったことを検出する'
 gitignore:
   - pattern: docs/generated/

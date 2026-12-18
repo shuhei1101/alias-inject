@@ -16,7 +16,7 @@ docs:
     status: todo
   - page: docs/dev-command/CMD-1.yaml
     new: false
-    change: 違反が減ったときに抑止の一覧を更新するコマンド（eslint --prune-suppressions の script）を記載する
+    change: ビルド・生成の分類に、抑止の一覧（eslint-suppressions.json）を記録・更新するコマンド（eslint --suppress-all .・eslint --prune-suppressions . の script）を記載する
     status: todo
   - page: docs/library/LIB-6.yaml
     new: false
