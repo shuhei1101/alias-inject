@@ -51,8 +51,11 @@ export const SCOPE_KEYS_MATCH: SameKeys<keyof ScopeValues, keyof ScopeSchema> = 
 
 type ListKey = 'repositories' | 'aliases' | 'exclude' | 'exclude_tools'
 
-/** 検証を通った `projects` の 1 要素。並びのキーは記載しないとき []、他のキーは記載しないとき・誤った値のとき undefined */
-export type ProjectConfig = Partial<ScopeValues> & Pick<ScopeValues, ListKey> & { match: string }
+/** `global` と `projects` の要素の共通のキーを検証した値。並びのキーは記載しないとき []、他のキーは記載しないとき・誤った値のとき undefined */
+export type ScopeOverrides = { [K in Exclude<keyof ScopeValues, ListKey>]: ScopeValues[K] | undefined } & Pick<ScopeValues, ListKey>
+
+/** 検証を通った `projects` の 1 要素 */
+export type ProjectConfig = ScopeOverrides & { match: string }
 
 /** 検証して既定値を適用した設定ファイルの内容 */
 export type Config = ScopeValues & {
@@ -121,7 +124,7 @@ async function readEnvValue($: EngineInterface, envName: ConfigEnvName): Promise
 /** ユーザースコープの settings の `env` の値、同じ名前の環境変数、既定のパスの順に設定ファイルのパスを決め、`~` を展開した絶対パスを返却する */
 export async function readConfigPath($: EngineInterface, { location }: { location: ConfigLocation }): Promise<string | null> {
   const settings: unknown = await $.settings.read({ source: 'user' })
-  const env = isRecord(settings) ? settings.env : undefined
+  const env = isRecord(settings) ? settings['env'] : undefined
   const fromSettings = isRecord(env) ? env[location.envName] : undefined
   const home = await $.env.get('HOME')
   if (home === undefined) throw new Error('環境変数 HOME がありません')
@@ -196,7 +199,7 @@ const scalarOf = <T>(
     if (reasons.length > 0) warnings.push(`${reasons.join('、')}。${IGNORED}`)
     else if (guard(raw)) return raw
   }
-  return useDefaults && guard(schema.default) ? schema.default : undefined
+  return useDefaults && guard(schema['default']) ? schema['default'] : undefined
 }
 
 // 並びのキーの要素。並びでない値は理由を残し、誤った値と記載しなかった値は undefined にする
@@ -218,7 +221,7 @@ const filteredOf = (context: ScopeContext, key: keyof ScopeValues): unknown[] | 
   const { root, path, properties, warnings } = context
   const filtered = filterItems({
     root,
-    schema: asJson(properties[key]).items,
+    schema: asJson(properties[key])['items'],
     items,
     path: `${path}.${key}`,
   })
@@ -234,7 +237,7 @@ const aliasesOf = (context: ScopeContext): AliasConfig[] => {
   const parsed = parseAliases({
     items,
     root,
-    schema: asJson(root.$defs).alias,
+    schema: asJson(root['$defs'])['alias'],
     path: `${path}.aliases`,
   })
   warnings.push(...parsed.warnings)
@@ -244,7 +247,7 @@ const aliasesOf = (context: ScopeContext): AliasConfig[] => {
 // `repositories` の要素を検証し、相対パスの基準を添えて残す
 const repositoriesOf = (context: ScopeContext, baseDir: RepositoryConfig['baseDir']): RepositoryConfig[] => {
   return (filteredOf(context, 'repositories') ?? []).flatMap((item) =>
-    isRecord(item) && typeof item.config === 'string' ? [{ config: item.config, baseDir }] : [],
+    isRecord(item) && typeof item['config'] === 'string' ? [{ config: item['config'], baseDir }] : [],
   )
 }
 
@@ -270,10 +273,10 @@ export const parseScope = ({
   baseDir: 'config' | 'project'
   useDefaults: boolean
 }): {
-  values: Partial<ScopeValues> & Pick<ScopeValues, ListKey>
+  values: ScopeOverrides
   warnings: string[]
 } => {
-  const properties = asJson(asJson(asJson(root.$defs).scope).properties)
+  const properties = asJson(asJson(asJson(root['$defs'])['scope'])['properties'])
   const warnings: string[] = []
   const context: ScopeContext = {
     value,
@@ -301,7 +304,7 @@ export const parseScope = ({
 }
 
 // `global` の値は記載しなかったキーもスキーマの `default` を持つ。`default` の欠けたスキーマは例外にする
-const completeScope = (values: Partial<ScopeValues> & Pick<ScopeValues, ListKey>): ScopeValues => {
+const completeScope = (values: ScopeOverrides): ScopeValues => {
   const { enabled, origins, max_items, max_chars, heading, show_added, exclude_common_words } = values
   if (
     enabled === undefined ||
@@ -330,7 +333,7 @@ const completeScope = (values: Partial<ScopeValues> & Pick<ScopeValues, ListKey>
 export const parseConfig = (value: unknown, schema: Json): Config => {
   if (!isRecord(value)) throw new ConfigError('設定ファイルの最上位がマッピングではありません')
   const global = parseScope({
-    value: isRecord(value.global) ? value.global : {},
+    value: isRecord(value['global']) ? value['global'] : {},
     root: schema,
     path: 'global',
     baseDir: 'config',
@@ -339,16 +342,16 @@ export const parseConfig = (value: unknown, schema: Json): Config => {
   const warnings = [...global.warnings]
 
   let items: unknown[] = []
-  if (value.projects !== undefined) {
-    if (Array.isArray(value.projects)) items = value.projects
+  if (value['projects'] !== undefined) {
+    if (Array.isArray(value['projects'])) items = value['projects']
     else {
-      const reasons = validateSchema({ root: schema, schema: { type: 'array' }, value: value.projects, path: 'projects' })
+      const reasons = validateSchema({ root: schema, schema: { type: 'array' }, value: value['projects'], path: 'projects' })
       warnings.push(`${reasons.join('、')}。${IGNORED}`)
     }
   }
   const filtered = filterItems({
     root: schema,
-    schema: asJson(schema.$defs).project_key,
+    schema: asJson(schema['$defs'])['project_key'],
     items,
     path: 'projects',
     skipDisabled: false,
@@ -360,7 +363,7 @@ export const parseConfig = (value: unknown, schema: Json): Config => {
     const scope = parseScope({ value: raw, root: schema, path: `projects[${index}]`, baseDir: 'project', useDefaults: false })
     warnings.push(...scope.warnings)
     // `match` はスキーマの検証で必須の文字列
-    return typeof raw.match === 'string' ? [{ ...scope.values, match: raw.match }] : []
+    return typeof raw['match'] === 'string' ? [{ ...scope.values, match: raw['match'] }] : []
   })
 
   return { ...completeScope(global.values), projects, warnings }

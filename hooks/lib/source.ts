@@ -56,8 +56,8 @@ const configsOf = (value: unknown): string[] | undefined => {
 const readPatternsOf = (scope: unknown): string[] | undefined => {
   if (scope === undefined || scope === null) return []
   if (!isRecord(scope)) return undefined
-  if (scope.read === undefined || scope.read === null) return []
-  return isStringArray(scope.read) ? scope.read : undefined
+  if (scope['read'] === undefined || scope['read'] === null) return []
+  return isStringArray(scope['read']) ? scope['read'] : undefined
 }
 
 /** project-index の端末の設定の文字列から、`sources` の各行の `config` と `scope.read` を取り出す */
@@ -69,18 +69,18 @@ export const parseSourceSettings = ({ text, path, home }: { text: string; path: 
   const { value } = parsed
   if (value === null) return { sources: [], warnings: [] }
   if (!isRecord(value)) throw new SourceSettingsError(path, '最上位がマッピングではありません', undefined)
-  if (value.sources === undefined) return { sources: [], warnings: [] }
-  if (!Array.isArray(value.sources)) throw new SourceSettingsError(path, 'sources が並びではありません', undefined)
+  if (value['sources'] === undefined) return { sources: [], warnings: [] }
+  if (!Array.isArray(value['sources'])) throw new SourceSettingsError(path, 'sources が並びではありません', undefined)
 
   const sources: SourceRow[] = []
   const warnings: string[] = []
-  for (const [index, row] of value.sources.entries()) {
-    const configs = configsOf(isRecord(row) ? row.config : undefined)
+  for (const [index, row] of value['sources'].entries()) {
+    const configs = configsOf(isRecord(row) ? row['config'] : undefined)
     if (configs === undefined) {
       warnings.push(`sources[${index}]: config が文字列でも文字列の並びでもありません`)
       continue
     }
-    const readPatterns = readPatternsOf(isRecord(row) ? row.scope : undefined)
+    const readPatterns = readPatternsOf(isRecord(row) ? row['scope'] : undefined)
     if (readPatterns === undefined) {
       warnings.push(`sources[${index}]: scope.read が文字列の並びではありません`)
       continue

@@ -107,7 +107,7 @@ export const parseDocuments = (
 const relatedText = (value: unknown, wordOfId: Map<string, string>): string | undefined => {
   if (!Array.isArray(value)) return undefined
   const texts = value
-    .map((element) => (isItem(element) ? textOf(element.to) : undefined))
+    .map((element) => (isItem(element) ? textOf(element['to']) : undefined))
     .filter((to): to is string => to !== undefined)
     .map((to) => {
       const name = wordOfId.get(to)
