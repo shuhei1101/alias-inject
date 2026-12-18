@@ -1054,3 +1054,15 @@ files:
   tags:
   - topic:pr
   - pr:175
+- path: 175/要件.mark.md
+  name: 'PR #175 要件'
+  description: 'PR #175「tsconfig と typescript-eslint を規約の厳しい設定にそろえ、ESLint の既存の違反を抑止の一覧に記録する」の要件（対象ごとの終了の条件・理由の無い抑止を止める方法の論点）を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:175
+- path: 175/プラグイン.mark.md
+  name: 'PR #175 プラグインの計画書'
+  description: 'PR #175「tsconfig と typescript-eslint を規約の厳しい設定にそろえ、ESLint の既存の違反を抑止の一覧に記録する」のプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:175
