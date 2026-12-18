@@ -31,6 +31,17 @@ catalogs:
       - name: eslint .
         kind: コマンド
         purpose: '`eslint.config.js` の対象のファイルを検査し、違反があれば終了コード 1 で終える'
+      - name: eslint --suppress-all .
+        kind: コマンド
+        purpose: 今ある違反を全てリポジトリの直下の `eslint-suppressions.json` に規則ごとの件数で記録する
+        description: '`eslint .` は直下の `eslint-suppressions.json` を自動で参照し、記録した件数までの違反を報告しない。記録より違反が減ると `There are suppressions left that do not occur anymore` で終了コード 2 で終える。'
+        verification_state: verified
+        verified_at: '2026-12-18T12:40:00+09:00'
+      - name: eslint --prune-suppressions .
+        kind: コマンド
+        purpose: 発生しなくなった違反を `eslint-suppressions.json` から削除する
+        verification_state: verified
+        verified_at: '2026-12-18T12:40:00+09:00'
   - name: 規則
     version: 10.16.0
     entries:

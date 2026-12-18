@@ -617,6 +617,15 @@ entries:
     contents: ESLint の規則の設定
     content_types:
       - config
+  - type: file
+    name: eslint-suppressions.json
+    contents: ESLint の既存の違反を規則ごとの件数で記録した抑止の一覧
+    content_types:
+      - config
+    generated_from:
+      path: eslint.config.js
+      command: CMD-1#categories[静的検査]
+      tracked: '`eslint .` が実行時に参照し、記録より違反が増えた・減ったことを検出する'
 gitignore:
   - pattern: docs/generated/
     reason: 生成物（AI Monitor の設計書の生成が書き出す Markdown）

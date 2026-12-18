@@ -14,6 +14,68 @@ catalogs:
       - name: tsc -p tsconfig.json --noEmit
         kind: コマンド
         purpose: 出力せずに `tsconfig.json` の対象の型を確認する（`npm run typecheck`）
+  - name: 設定
+    version: 5.9.3
+    entries:
+      - name: compilerOptions
+        kind: 設定
+        purpose: '`tsconfig.json` に型検査の厳しい設定を記載する'
+        description: 継承元の設定を `extends` で継いだうえで、次の設定を `tsconfig.json` 自身に `true` で記載する。
+        params:
+          - name: strict
+            type: boolean
+            required: false
+            default: 'false'
+            description: 厳密な型検査の一式を有効にする
+            verification_state: docs_only
+          - name: noUncheckedIndexedAccess
+            type: boolean
+            required: false
+            default: 'false'
+            description: インデックスの参照の型に `undefined` を含める
+            verification_state: docs_only
+          - name: exactOptionalPropertyTypes
+            type: boolean
+            required: false
+            default: 'false'
+            description: 省略可能なキーへ `undefined` を明示して代入することを禁じる
+            verification_state: docs_only
+          - name: noImplicitOverride
+            type: boolean
+            required: false
+            default: 'false'
+            description: 親のメンバーを上書きするときに `override` を求める
+            verification_state: docs_only
+          - name: noPropertyAccessFromIndexSignature
+            type: boolean
+            required: false
+            default: 'false'
+            description: インデックスシグネチャのキーを `.` で参照することを禁じ、ブラケットの参照を求める
+            verification_state: docs_only
+          - name: noUnusedLocals
+            type: boolean
+            required: false
+            default: 'false'
+            description: 使用しない局所変数を報告する
+            verification_state: docs_only
+          - name: noUnusedParameters
+            type: boolean
+            required: false
+            default: 'false'
+            description: 使用しない引数を報告する
+            verification_state: docs_only
+          - name: noFallthroughCasesInSwitch
+            type: boolean
+            required: false
+            default: 'false'
+            description: '`switch` の `case` の落ち抜けを報告する'
+            verification_state: docs_only
+          - name: forceConsistentCasingInFileNames
+            type: boolean
+            required: false
+            default: 'true'
+            description: import のパスとファイル名の大文字・小文字の食い違いを報告する
+            verification_state: docs_only
 lead: 型の確認に使用する TypeScript のコンパイラの使用範囲を定め、型の確認のコマンドや設定を修正するときに参照する。
 purl: pkg:npm/typescript@5.9.3
 dependency_scope: 開発のみ

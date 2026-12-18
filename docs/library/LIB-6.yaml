@@ -33,6 +33,12 @@ catalogs:
         kind: 設定
         purpose: '`tsconfig.json` から型情報を取り、型情報を使用する規則を動かす'
         description: '型情報は `tsconfig.json` と、それが extends する設定ファイルから取る。extends 先が無いと解析エラーで止まり、`include` に含まれないファイルは型情報を取れない。'
+      - name: configs.strictTypeChecked
+        kind: 設定
+        purpose: parser と plugin を登録し、型情報つきの厳しい推奨の規則（`no-unsafe-*`・`no-explicit-any`・`ban-ts-comment` など）を有効にする
+        description: flat config の要素の `extends` に指定する。型情報を使用する規則を含むため、`parserOptions.projectService` と組み合わせる。
+        verification_state: verified
+        verified_at: '2026-12-18T12:40:00+09:00'
   - name: 規則
     version: 8.75.0
     entries:
