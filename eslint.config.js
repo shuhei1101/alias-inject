@@ -1,3 +1,4 @@
+import eslintComments from '@eslint-community/eslint-plugin-eslint-comments/configs'
 import { defineConfig } from 'eslint/config'
 import sonarjs from 'eslint-plugin-sonarjs'
 import tseslint from 'typescript-eslint'
@@ -11,7 +12,7 @@ export default defineConfig([
   { ignores: ['hooks/vendor/**', 'eslint.config.js', 'scripts/**', 'node_modules/**', '.claude/**', '.claude-plugin/**'] },
   {
     files: ['hooks/**/*.{ts,tsx}', 'tests/**/*.{ts,tsx}'],
-    extends: [tseslint.configs.base],
+    extends: [tseslint.configs.strictTypeChecked, eslintComments.recommended],
     languageOptions: {
       parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
     },
@@ -27,6 +28,10 @@ export default defineConfig([
       '@typescript-eslint/consistent-type-definitions': ['error', 'type'],
       '@typescript-eslint/consistent-type-imports': 'error',
       'sonarjs/cognitive-complexity': ['error', 15],
+      '@eslint-community/eslint-comments/require-description': [
+        'error',
+        { ignore: ['eslint-enable', 'eslint-env', 'exported', 'global', 'globals'] },
+      ],
     },
   },
   {
