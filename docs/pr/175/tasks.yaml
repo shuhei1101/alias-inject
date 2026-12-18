@@ -85,7 +85,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-18T03:33:00.691641+00:00'
   - process: ドキュメント修正
-    status: todo
+    status: done
+    note: TP-1 の lint の層（TL-6）の説明に抑止の一覧と eslint-plugin-eslint-comments を記載した。CMD-1（script の名前と動作の確認）と files.yml（eslint-suppressions.json の行）は実装で内容が定まるため、実装の工程の関連ドキュメントの修正で修正する
+    updated_by: planner
+    updated_at: '2026-12-18T03:39:23.054620+00:00'
   - process: 単体テスト作成
     status: todo
   - process: 実装
