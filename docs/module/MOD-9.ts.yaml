@@ -221,7 +221,8 @@ functions:
       description: '`{word}, {word}…`。画面では Claude Code が行の頭に `● alias-inject: ` を付ける'
     process: |-
       1. 単語ごとに word を取り出す（用語のやめた言い方の単語は word がやめた言い方の値）
-      2. 選んだ順に `, ` でつないで返却する
+      2. 同じ値の word は最初の 1 つだけを残す
+      3. 選んだ順に `, ` でつないで返却する
     unit_tests:
       - name: test_render_added_line
         case: 正常
@@ -235,6 +236,12 @@ functions:
         condition: word が `旧エー`、id が term-a、avoid が `旧エー` の単語 1 つ
         mock: なし
         expected: '`旧エー`'
+      - name: test_render_added_line_when_same_word
+        case: 正常
+        summary: 同じ値の単語は最初の 1 つだけを並べる
+        condition: word が `配信元` の単語 2 つ（id が doc-a と doc-b）を、word が `文書` の単語（id doc-c）を挟んで指定する
+        mock: なし
+        expected: '`配信元, 文書`'
   - name: groupSameName
     title: 同じ名前の文書の組分け
     kind: 関数

@@ -350,3 +350,17 @@ test('test_render_added_line_when_avoid', () => {
   // 検証
   expect(line).toBe('旧エー')
 })
+
+// 同じ値の単語は最初の 1 つだけを並べる（正常系）
+test('test_render_added_line_when_same_word', () => {
+  // 準備
+  const docA = { ...makeEntry('doc-a', { type: 'doc' }), word: '配信元' }
+  const docC = { ...makeEntry('doc-c', { type: 'doc' }), word: '文書' }
+  const docB = { ...makeEntry('doc-b', { type: 'doc' }), word: '配信元' }
+
+  // 実行
+  const line = renderAddedLine([docA, docC, docB])
+
+  // 検証
+  expect(line).toBe('配信元, 文書')
+})
