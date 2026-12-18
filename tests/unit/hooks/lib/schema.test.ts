@@ -46,7 +46,7 @@ test('test_load_alias_schema', () => {
   const schema = loadAliasSchema()
 
   // 検証
-  expect(schema.items).toEqual({ $ref: '#/$defs/alias' })
+  expect(schema['items']).toEqual({ $ref: '#/$defs/alias' })
 })
 
 // リポジトリのスキーマは例外にならない（正常系）
@@ -215,9 +215,9 @@ test('test_load_settings_schema', () => {
   const schema = loadSettingsSchema()
 
   // 検証
-  expect(schema.properties).toHaveProperty('global')
-  expect(schema.properties).toHaveProperty('projects')
-  for (const name of ['scope', 'project_key', 'repository', 'alias']) expect(schema.$defs).toHaveProperty(name)
+  expect(schema['properties']).toHaveProperty('global')
+  expect(schema['properties']).toHaveProperty('projects')
+  for (const name of ['scope', 'project_key', 'repository', 'alias']) expect(schema['$defs']).toHaveProperty(name)
 })
 
 // スキーマに合う要素を位置つきで残し、`enabled: false` の要素は飛ばす（正常系）

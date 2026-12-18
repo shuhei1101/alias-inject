@@ -53,7 +53,7 @@ export type FakeEngineOptions = {
   settings?: unknown
   home?: string
   /** `$.env.get` が返却する `HOME` のほかの環境変数 */
-  env?: Record<string, string>
+  env?: Record<string, string> | undefined
   sessionId?: string
   projectRoot?: string
   /** 指定すると `$.state.set` の呼び出しごとに呼ぶ */
@@ -155,8 +155,7 @@ export const createFakeEngine = (options: FakeEngineOptions = {}): FakeEngine =>
     },
     ui: { log: (text: string, opts?: { to?: string }) => void logs.push({ text, to: opts?.to ?? 'transcript' }) },
   }
-  // テストで呼ぶ $ の一部だけを実装したテストダブルのため、EngineInterface として扱う
-  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- テストで呼ぶ $ の一部だけを実装したテストダブルのため、EngineInterface として扱う
   return { $: fake as unknown as EngineInterface, fs, logs, runs, writes, renames, hookEnvCalls: () => hookEnvCalls }
 }
 
@@ -258,7 +257,7 @@ export const installWorld = (on: On, options: WorldOptions): World => {
   })
 
   // 一番下の処理は、届いた入力をそのまま返却する
-  on('prompt.submit', (_, e) => world.submitAnswer?.(e) ?? { text: e.text, context: e.context })
+  on('prompt.submit', (_, e) => world.submitAnswer?.(e) ?? { text: e.text, ...(e.context === undefined ? {} : { context: e.context }) })
   on('session.compact', () => world.compactResult)
   on('session.end', (_, e) => ({ sessionId: e.sessionId }))
   return world

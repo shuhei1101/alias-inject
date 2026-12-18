@@ -8,7 +8,7 @@ const HEADING = 'この発言に出る用語'
 // テスト用の単語。説明を指定すると description の列を持つ
 const makeEntry = (
   id: string,
-  options: { origin?: string; aliasId?: string; type?: Entry['type']; description?: string; avoid?: string } = {},
+  options: { origin?: string; aliasId?: string; type?: Entry['type']; description?: string | undefined; avoid?: string } = {},
 ): Entry => {
   return {
     aliasIndex: 0,
