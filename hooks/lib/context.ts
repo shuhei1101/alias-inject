@@ -99,5 +99,5 @@ export const selectEntries = (
 
 /** 追加した単語を、利用者の画面に表示する 1 行にする */
 export const renderAddedLine = (entries: Entry[]): string => {
-  return entries.map((entry) => entry.word).join(', ')
+  return [...new Set(entries.map((entry) => entry.word))].join(', ')
 }

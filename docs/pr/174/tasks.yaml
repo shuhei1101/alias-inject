@@ -50,10 +50,10 @@ tasks:
     updated_at: '2026-12-17T16:03:05.948732+00:00'
     note: CFG-1 の global.show_added の説明
   - process: インターフェース定義設計
-    status: todo
+    status: done
     note: IF-3 の文脈の返却の方法（原因の特定）、IF-2・IF-3・IF-7 の表示の行の例。確認ログの決着で IF-3 の制約『表示』に同じ単語を 1 回にまとめる決まりを追加する
     updated_by: planner
-    updated_at: '2026-12-18T03:00:46.439119+00:00'
+    updated_at: '2026-12-18T03:02:54.117782+00:00'
   - process: エージェント・MCP サーバー設計
     status: skipped
     reason: エージェント・MCP サーバーを持たない
@@ -80,19 +80,19 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-17T15:54:51.159184+00:00'
   - process: モジュール構成設計
-    status: todo
+    status: done
     note: MOD-1 の handlePromptSubmit、MOD-9 の renderAddedLine（確認ログの決着で同じ単語を 1 回にまとめる）
     updated_by: planner
-    updated_at: '2026-12-18T03:00:46.439119+00:00'
+    updated_at: '2026-12-18T03:02:54.117782+00:00'
   - process: ドキュメント修正
-    status: todo
-    note: コアコンセプト『引用の文脈』の表示の行の例
+    status: done
+    note: コアコンセプト『引用の文脈』の表示の行の例と、同じ単語を 1 回だけ表示すること
     updated_by: planner
-    updated_at: '2026-12-18T03:00:46.439119+00:00'
+    updated_at: '2026-12-18T03:02:54.117782+00:00'
   - process: 単体テスト作成
-    status: todo
+    status: done
     updated_by: planner
-    updated_at: '2026-12-18T03:00:46.439119+00:00'
+    updated_at: '2026-12-18T03:02:54.117782+00:00'
   - process: 実装
     status: todo
     updated_by: planner
