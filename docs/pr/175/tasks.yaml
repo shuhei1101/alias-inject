@@ -95,7 +95,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-18T03:45:29.848768+00:00'
   - process: 実装
-    status: todo
+    status: done
+    note: tsconfig.json に 9 個の設定を記載し hooks の tsc の違反 109 件（TS4111 108 件・config.ts の ScopeOverrides）を修正。eslint.config.js を strictTypeChecked・eslint-comments にし、既存の違反 55 件を eslint-suppressions.json に記録。lint:prune の script を追加。ランナーで 334 pass、lint の層は終了コード 0
+    updated_by: planner
+    updated_at: '2026-12-18T03:56:49.365073+00:00'
   - process: 結合テスト作成
     status: skipped
     reason: フックの入出力を変えず、既存の結合テストの全件の pass で回帰を確認する
