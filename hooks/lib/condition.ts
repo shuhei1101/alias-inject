@@ -36,7 +36,7 @@ const parseBundle = (value: Record<string, unknown>, path: string, depth: number
   if (depth + 1 > MAX_CONDITION_DEPTH) return failure(path, `入れ子が ${MAX_CONDITION_DEPTH} レイヤーを超えています`)
 
   if ('not' in value) {
-    const inner = parseNode(value.not, `${path}.not`, depth + 1)
+    const inner = parseNode(value['not'], `${path}.not`, depth + 1)
     return inner.ok ? { ok: true, condition: { not: inner.condition } } : inner
   }
   const key = 'and' in value ? 'and' : 'or'
@@ -60,17 +60,17 @@ const parseBundle = (value: Record<string, unknown>, path: string, depth: number
 const parseTerm = (value: Record<string, unknown>, path: string): ParseResult => {
   const unknownKey = Object.keys(value).find((key) => !TERM_KEYS.includes(key))
   if (unknownKey !== undefined) return failure(`${path}.${unknownKey}`, `${unknownKey} は記載できません`)
-  if (value.field !== 'text') return failure(`${path}.field`, 'field は text だけを記載できます')
-  if (value.op !== 'contains' && value.op !== 'not_contains') {
+  if (value['field'] !== 'text') return failure(`${path}.field`, 'field は text だけを記載できます')
+  if (value['op'] !== 'contains' && value['op'] !== 'not_contains') {
     return failure(`${path}.op`, 'op は contains・not_contains だけを記載できます')
   }
-  const values = value.values
+  const values = value['values']
   if (!isStringArray(values) || values.length === 0 || values.includes('')) {
     return failure(`${path}.values`, 'values は 1 つ以上の空でない文字列の並びで記載します')
   }
-  const match = value.match ?? 'any'
+  const match = value['match'] ?? 'any'
   if (match !== 'any' && match !== 'all') return failure(`${path}.match`, 'match は any・all だけを記載できます')
-  const caseSensitive = value.case_sensitive ?? false
+  const caseSensitive = value['case_sensitive'] ?? false
   if (typeof caseSensitive !== 'boolean')
     return failure(`${path}.case_sensitive`, 'case_sensitive は真偽値で記載します')
 
@@ -79,7 +79,7 @@ const parseTerm = (value: Record<string, unknown>, path: string): ParseResult =>
   if (strings.includes('')) return failure(`${path}.values`, 'values は 1 つ以上の空でない文字列の並びで記載します')
   return {
     ok: true,
-    condition: { op: value.op, values: strings, match, caseSensitive },
+    condition: { op: value['op'], values: strings, match, caseSensitive },
   }
 }
 

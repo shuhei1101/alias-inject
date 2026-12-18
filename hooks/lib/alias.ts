@@ -69,25 +69,25 @@ const optionalString = (value: unknown): string | undefined => {
 const toAliasConfig = (value: unknown): AliasConfig | undefined => {
   if (
     !isRecord(value) ||
-    typeof value.id !== 'string' ||
-    !isStringArray(value.paths) ||
-    !isAliasType(value.alias_type)
+    typeof value['id'] !== 'string' ||
+    !isStringArray(value['paths']) ||
+    !isAliasType(value['alias_type'])
   ) {
     return undefined
   }
-  const written = isRecord(value.metadata) ? value.metadata : {}
+  const written = isRecord(value['metadata']) ? value['metadata'] : {}
   const metadata: AliasMetadata = {}
   for (const key of ALIAS_KEYS) {
     const column = written[key]
     if (typeof column === 'string') metadata[key] = column
   }
-  const scope = isRecord(value.scope) && isStringArray(value.scope.cwd) ? { cwd: value.scope.cwd } : undefined
+  const scope = isRecord(value['scope']) && isStringArray(value['scope']['cwd']) ? { cwd: value['scope']['cwd'] } : undefined
   return {
-    id: value.id,
-    paths: value.paths,
-    alias_type: value.alias_type,
-    records: optionalString(value.records),
-    body_file: optionalString(value.body_file),
+    id: value['id'],
+    paths: value['paths'],
+    alias_type: value['alias_type'],
+    records: optionalString(value['records']),
+    body_file: optionalString(value['body_file']),
     metadata,
     scope,
   }
@@ -114,7 +114,7 @@ export const parseAliases = ({
   const precheck = aliasTypeOnly
     ? (item: unknown) => {
         if (isRecord(item) && 'alias_type' in item) return null
-        if (isRecord(item) && isRecord(item.metadata) && 'alias_type' in item.metadata) {
+        if (isRecord(item) && isRecord(item['metadata']) && 'alias_type' in item['metadata']) {
           return '旧構造の行です。metadata.alias_type を行の alias_type へ移してください'
         }
         return 'skip'

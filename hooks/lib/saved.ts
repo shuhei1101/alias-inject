@@ -56,7 +56,7 @@ export async function pluginDataDir($: EngineInterface): Promise<string | undefi
   if (cached !== undefined) return cached
   let reason: string
   try {
-    const dataDir = (await $.process.hookEnv()).CLAUDE_PLUGIN_DATA
+    const dataDir = (await $.process.hookEnv())['CLAUDE_PLUGIN_DATA']
     if (dataDir !== undefined && dataDir !== '') {
       dataDirCache.set(DATA_DIR_KEY, dataDir)
       return dataDir
@@ -73,10 +73,10 @@ export async function pluginDataDir($: EngineInterface): Promise<string | undefi
 const isSavedRow = (value: unknown): value is SavedRow => {
   return (
     isRecord(value) &&
-    typeof value.version === 'number' &&
-    typeof value.key === 'string' &&
-    typeof value.signature === 'string' &&
-    isRecord(value.files)
+    typeof value['version'] === 'number' &&
+    typeof value['key'] === 'string' &&
+    typeof value['signature'] === 'string' &&
+    isRecord(value['files'])
   )
 }
 

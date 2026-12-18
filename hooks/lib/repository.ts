@@ -45,9 +45,9 @@ export const parseRepository = ({
   if (value === null) return { aliases: [], warnings: [] }
   if (!isRecord(value)) throw new RepositoryError(path, '最上位がマッピングではありません')
   if (!Object.prototype.hasOwnProperty.call(value, 'documents')) return { aliases: [], warnings: [] }
-  if (!Array.isArray(value.documents)) throw new RepositoryError(path, 'documents が並びではありません')
+  if (!Array.isArray(value['documents'])) throw new RepositoryError(path, 'documents が並びではありません')
 
-  const parsedAliases = parseAliases({ items: value.documents, root: schema, schema: schema.items, path: 'documents', aliasTypeOnly: true })
+  const parsedAliases = parseAliases({ items: value['documents'], root: schema, schema: schema['items'], path: 'documents', aliasTypeOnly: true })
   const deduped = dedupeAliases(parsedAliases.aliases)
   const baseDir = parentDir(path)
   return {

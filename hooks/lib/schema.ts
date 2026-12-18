@@ -45,7 +45,7 @@ const hasOwn = (value: object, key: string): boolean => {
 const resolveRef = (root: Json, ref: string): unknown => {
   if (!ref.startsWith(DEFS_REF_PREFIX)) return undefined
   const name = ref.slice(DEFS_REF_PREFIX.length)
-  const defs = root.$defs
+  const defs = root['$defs']
   return isRecord(defs) && hasOwn(defs, name) ? defs[name] : undefined
 }
 
@@ -77,7 +77,7 @@ const walkKeywords = (root: Json, schema: unknown, pointer: string): void => {
   )
   if (unknownKey !== undefined) throw new SchemaError(`${pointer}/${unknownKey}: 解釈しないキーワード ${unknownKey} です`)
 
-  const ref = schema.$ref
+  const ref = schema['$ref']
   if (ref !== undefined && (typeof ref !== 'string' || resolveRef(root, ref) === undefined)) {
     throw new SchemaError(`${pointer}/$ref: ${String(ref)} が指す $defs の要素がありません`)
   }
@@ -86,8 +86,8 @@ const walkKeywords = (root: Json, schema: unknown, pointer: string): void => {
   for (const key of ['items', 'if', 'then']) {
     if (schema[key] !== undefined) walkKeywords(root, schema[key], `${pointer}/${key}`)
   }
-  if (isRecord(schema.additionalProperties)) {
-    walkKeywords(root, schema.additionalProperties, `${pointer}/additionalProperties`)
+  if (isRecord(schema['additionalProperties'])) {
+    walkKeywords(root, schema['additionalProperties'], `${pointer}/additionalProperties`)
   }
   walkLists(root, schema, pointer)
 }
@@ -154,11 +154,11 @@ const validateChild = ({ root }: Target, child: unknown, value: unknown, path: s
 // `enum`・`const` の検証
 const validateValue = ({ schema, value, path }: Target): string[] => {
   const reasons: string[] = []
-  if (Array.isArray(schema.enum) && !schema.enum.some((candidate) => deepEqual(candidate, value))) {
-    reasons.push(`${path}: ${schema.enum.map((candidate) => JSON.stringify(candidate)).join('・')} のどれかではありません`)
+  if (Array.isArray(schema['enum']) && !schema['enum'].some((candidate) => deepEqual(candidate, value))) {
+    reasons.push(`${path}: ${schema['enum'].map((candidate) => JSON.stringify(candidate)).join('・')} のどれかではありません`)
   }
-  if (hasOwn(schema, 'const') && !deepEqual(schema.const, value)) {
-    reasons.push(`${path}: ${JSON.stringify(schema.const)} ではありません`)
+  if (hasOwn(schema, 'const') && !deepEqual(schema['const'], value)) {
+    reasons.push(`${path}: ${JSON.stringify(schema['const'])} ではありません`)
   }
   return reasons
 }
@@ -166,16 +166,16 @@ const validateValue = ({ schema, value, path }: Target): string[] => {
 // マッピングの `required`・`properties`・`additionalProperties` の検証
 const validateObject = (target: Target, value: Json): string[] => {
   const { schema, path } = target
-  const required = Array.isArray(schema.required) ? schema.required : []
+  const required = Array.isArray(schema['required']) ? schema['required'] : []
   const reasons = required
     .filter((key) => typeof key === 'string' && !hasOwn(value, key))
     .map((key) => `${path}.${String(key)}: 必須のキーがありません`)
-  const properties = isRecord(schema.properties) ? schema.properties : {}
+  const properties = isRecord(schema['properties']) ? schema['properties'] : {}
   for (const [key, child] of Object.entries(properties)) {
     if (hasOwn(value, key)) reasons.push(...validateChild(target, child, value[key], `${path}.${key}`))
   }
   // `properties` に無いキーは、false なら記載できないキー、スキーマならそのスキーマで検証する
-  const additional = schema.additionalProperties
+  const additional = schema['additionalProperties']
   for (const key of Object.keys(value).filter((key) => !hasOwn(properties, key))) {
     if (additional === false) reasons.push(`${path}.${key}: 記載できないキーです`)
     else if (isRecord(additional)) reasons.push(...validateChild(target, additional, value[key], `${path}.${key}`))
@@ -187,12 +187,12 @@ const validateObject = (target: Target, value: Json): string[] => {
 const validateArray = (target: Target, value: unknown[]): string[] => {
   const { schema, path } = target
   const reasons: string[] = []
-  if (typeof schema.minItems === 'number' && value.length < schema.minItems) {
-    reasons.push(`${path}: 要素が ${schema.minItems} 件以上必要です`)
+  if (typeof schema['minItems'] === 'number' && value.length < schema['minItems']) {
+    reasons.push(`${path}: 要素が ${schema['minItems']} 件以上必要です`)
   }
-  if (schema.items !== undefined) {
+  if (schema['items'] !== undefined) {
     for (const [index, item] of value.entries()) {
-      reasons.push(...validateChild(target, schema.items, item, `${path}[${index}]`))
+      reasons.push(...validateChild(target, schema['items'], item, `${path}[${index}]`))
     }
   }
   return reasons
@@ -200,11 +200,11 @@ const validateArray = (target: Target, value: unknown[]): string[] => {
 
 // 文字列の `minLength` と数値の `minimum` の検証
 const validateScalar = ({ schema, value, path }: Target): string[] => {
-  if (typeof value === 'string' && typeof schema.minLength === 'number' && [...value].length < schema.minLength) {
-    return [`${path}: ${schema.minLength} 文字以上必要です`]
+  if (typeof value === 'string' && typeof schema['minLength'] === 'number' && [...value].length < schema['minLength']) {
+    return [`${path}: ${schema['minLength']} 文字以上必要です`]
   }
-  if (typeof value === 'number' && typeof schema.minimum === 'number' && value < schema.minimum) {
-    return [`${path}: ${schema.minimum} 以上が必要です`]
+  if (typeof value === 'number' && typeof schema['minimum'] === 'number' && value < schema['minimum']) {
+    return [`${path}: ${schema['minimum']} 以上が必要です`]
   }
   return []
 }
@@ -213,25 +213,25 @@ const validateScalar = ({ schema, value, path }: Target): string[] => {
 const validateCombinators = (target: Target): string[] => {
   const { schema, value, path } = target
   const reasons: string[] = []
-  if (Array.isArray(schema.allOf)) {
-    for (const child of schema.allOf) reasons.push(...validateChild(target, child, value, path))
+  if (Array.isArray(schema['allOf'])) {
+    for (const child of schema['allOf']) reasons.push(...validateChild(target, child, value, path))
   }
   // どれか 1 つの要素に合えば理由を加えず、どれにも合わないときは全ての要素の理由を加える
-  if (Array.isArray(schema.anyOf)) {
-    const results = schema.anyOf.map((child) => validateChild(target, child, value, path))
+  if (Array.isArray(schema['anyOf'])) {
+    const results = schema['anyOf'].map((child) => validateChild(target, child, value, path))
     if (!results.some((result) => result.length === 0)) reasons.push(...results.flat())
   }
   // `if` に合うときだけ `then` を適用する
-  if (schema.if !== undefined && schema.then !== undefined && validateChild(target, schema.if, value, path).length === 0) {
-    reasons.push(...validateChild(target, schema.then, value, path))
+  if (schema['if'] !== undefined && schema['then'] !== undefined && validateChild(target, schema['if'], value, path).length === 0) {
+    reasons.push(...validateChild(target, schema['then'], value, path))
   }
   return reasons
 }
 
 // `type` に合わないときの理由。合うときは undefined
 const typeMismatch = ({ schema, value, path }: Target): string | undefined => {
-  if (schema.type === undefined) return undefined
-  const types = Array.isArray(schema.type) ? schema.type : [schema.type]
+  if (schema['type'] === undefined) return undefined
+  const types = Array.isArray(schema['type']) ? schema['type'] : [schema['type']]
   if (types.some((type) => typeof type === 'string' && matchesType(type, value))) return undefined
   return `${path}: 型が ${types.join(' か ')} ではありません`
 }
@@ -252,9 +252,9 @@ export const validateSchema = ({
   const target: Target = { root, schema, value, path }
   const reasons: string[] = []
 
-  if (typeof schema.$ref === 'string') {
-    const resolved = resolveRef(root, schema.$ref)
-    if (resolved === undefined) throw new SchemaError(`${path}: ${schema.$ref} が指す $defs の要素がありません`)
+  if (typeof schema['$ref'] === 'string') {
+    const resolved = resolveRef(root, schema['$ref'])
+    if (resolved === undefined) throw new SchemaError(`${path}: ${schema['$ref']} が指す $defs の要素がありません`)
     reasons.push(...validateChild(target, resolved, value, path))
   }
 
@@ -296,7 +296,7 @@ export const filterItems = ({
     if (checked === 'skip') continue
     let reasons: string[]
     if (checked !== null) reasons = [checked]
-    else if (skipDisabled && isRecord(item) && item.enabled === false) continue
+    else if (skipDisabled && isRecord(item) && item['enabled'] === false) continue
     else
       reasons = validateSchema({
         root,
@@ -309,7 +309,7 @@ export const filterItems = ({
       kept.push({ value: item, index })
       continue
     }
-    const id = isRecord(item) && typeof item.id === 'string' && item.id !== '' ? `（id: ${item.id}）` : ''
+    const id = isRecord(item) && typeof item['id'] === 'string' && item['id'] !== '' ? `（id: ${item['id']}）` : ''
     warnings.push(`${path}[${index}]${id}: ${reasons.join('、')}`)
   }
   return { items: kept, warnings }

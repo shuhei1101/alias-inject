@@ -145,6 +145,18 @@ files:
     type: see_also
   - to: LIB-6
     type: see_also
+  - to: LIB-8
+    type: see_also
+- path: eslint-suppressions.json
+  name: ESLint の既存の違反の抑止の一覧
+  description: ESLint の既存の違反を規則ごとの件数で記録した抑止の一覧を受け持ち、違反が減ったときや規則を追加したときに参照する。
+  tags:
+  - tool:eslint
+  - topic:lint
+  - topic:抑止
+  related:
+  - to: LIB-5
+    type: see_also
 - path: mdmark.config.yaml
   name: mdmark の図の部品の設定
   description: 文書の図で使用するノードの種類と線の見た目を受け持ち、mdmark の図の表し方を修正するときに参照する。
@@ -216,7 +228,7 @@ files:
   - topic:設定の移し替え
 - path: tsconfig.json
   name: プラグインの型の確認の設定
-  description: Claude Code が書き出す型の設定を継いでプラグインのコードの型を確認する設定を受け持ち、型の確認の対象を修正するときに参照する。
+  description: Claude Code が書き出す型の設定を継ぎ、型検査の厳しい設定を加えてプラグインのコードの型を確認する設定を受け持ち、型の確認の対象や型検査の設定を修正するときに参照する。
   tags:
   - tool:typescript
 - path: types/index.d.ts

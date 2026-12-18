@@ -14,3 +14,5 @@ items:
     summary: ESLint で TypeScript を型情報つきで検査する parser と規則
   - page: LIB-7.yaml
     summary: 関数の cognitive complexity を測る ESLint のプラグイン
+  - page: LIB-8.yaml
+    summary: ESLint のディレクティブのコメントを検査する ESLint のプラグイン
