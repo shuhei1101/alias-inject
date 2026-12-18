@@ -76,6 +76,8 @@ catalogs:
             default: 'true'
             description: import のパスとファイル名の大文字・小文字の食い違いを報告する
             verification_state: docs_only
+        verification_state: verified
+        verified_at: '2026-12-18T13:00:00+09:00'
 lead: 型の確認に使用する TypeScript のコンパイラの使用範囲を定め、型の確認のコマンドや設定を修正するときに参照する。
 purl: pkg:npm/typescript@5.9.3
 dependency_scope: 開発のみ

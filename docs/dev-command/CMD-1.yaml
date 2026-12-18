@@ -69,10 +69,16 @@ categories:
       ```bash
       node scripts/gen-schemas.mjs
       ```
+
+      2. ESLint の違反が減って `npm run lint` が `There are suppressions left that do not occur anymore` で失敗した場合に、`eslint-suppressions.json` から発生しなくなった違反を削除する
+
+      ```bash
+      npm run lint:prune
+      ```
     verification:
       state: 済
-      date: '2026-12-08'
-      detail: '作業 PR #154 の worktree で実行し、書き出した 2 つのファイルが `node scripts/gen-schemas.mjs --check` と一致することを確認した'
+      date: '2026-12-18'
+      detail: '作業 PR #154 の worktree で `node scripts/gen-schemas.mjs` を実行し、書き出した 2 つのファイルが `node scripts/gen-schemas.mjs --check` と一致することを確認した（2026-12-08）。作業 PR #175 の worktree で `npm run lint:prune` が終了コード 0 で通り、違反が減っていない状態では `eslint-suppressions.json` を変えないことを確認した。違反が減った場合に `--prune-suppressions` が記録を減らすことは LIB-5 の確認の記録のとおり（2026-12-18）'
   - name: 取り込み前の検査
     commands: 未確定
   - name: 管理作業
