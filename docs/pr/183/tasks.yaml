@@ -96,7 +96,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-22T05:09:54.802750+00:00'
   - process: 実装
-    status: todo
+    status: done
+    note: 手順書の変換・スキーマの照合・配信の設定・反映作業のスクリプト
+    updated_by: planner
+    updated_at: '2026-12-22T05:22:47.122547+00:00'
   - process: 結合テスト作成
     status: skipped
     reason: インターフェース定義を変えず、追加・変更するスクリプトは単体テストと lint で確認する
