@@ -170,3 +170,9 @@ scope_out:
   - item: MCP サーバーとスキルの設計書の作成
     reason: スキルの変更は参照先のパスのみで、設計書の作成は要望に含まれない
     plan: '#142'
+  - item: '手順書の本文にある id: のリンクを、dev-docs の画面で押せるようにすること'
+    reason: 変換スクリプトを使用する全ての文書で起きる dev-docs の不具合で、要望に含まれない
+    plan: shuhei1101/dev-docs#472
+  - item: テンプレート『プロジェクト README』の記述例と knowledge の README が、使い方をフォルダで指すこと
+    reason: 別のリポジトリの文書で、要望に含まれない。project-index.yaml に github.repository を持つ配信元では、dev-docs の ece6749（shuhei1101/dev-docs#453）以降 GitHub のフォルダが開くことを knowledge の画面で確認した
+    plan: none
