@@ -8,12 +8,12 @@
 
 [Issue #182](https://github.com/shuhei1101/alias-inject/issues/182) の要望。
 [Issue #180](https://github.com/shuhei1101/alias-inject/issues/180)（[PR #181](https://github.com/shuhei1101/alias-inject/pull/181)）が「はじめに」タブに README を並べた際に、残りの規約との差を別の Issue に分けた。
-公開サイト（GitHub Pages）は同じ `docs/guide/` の Markdown をビルドしているため、手順書を YAML にすると今の方式では表示できない。
+公開サイト（GitHub Pages）は同じ `docs/guide/` の Markdown をビルドしているため、手順書を YAML にする変更に合わせて停止する。
 
 ## 計画書
 
 | ファイル | 中身 |
 | --- | --- |
 | [要件](./要件.mark.md) | 要望の整理・公開サイトの扱い・変更箇所の由来 |
-| [プラグイン](./プラグイン.mark.md) | 設定の設計書・手順書の変換・公開サイトの配信の計画書 |
-| [反映作業](./反映作業/index.yaml) | GitHub Pages の配信元の切り替え・配信の workflow の確認・リポジトリの説明文の更新 |
+| [プラグイン](./プラグイン.mark.md) | 設定の設計書・手順書の変換・公開サイトの停止の計画書 |
+| [反映作業](./反映作業/index.yaml) | GitHub Pages の配信の停止・リポジトリの説明文の更新 |

@@ -48,8 +48,11 @@ tasks:
     status: todo
     note: 設定の設計書 CFG-1 への記述の移動と、スキーマのバージョンの更新
   - process: インターフェース定義設計
-    status: todo
+    status: skipped
     note: 公開サイトの配信の workflow
+    reason: 公開サイトを停止するため配信の workflow を作らず、フックの入出力も変わらない
+    updated_by: planner
+    updated_at: '2026-12-22T04:41:15.590330+00:00'
   - process: エージェント・MCP サーバー設計
     status: skipped
     reason: エージェントと MCP サーバーを持たない
@@ -77,7 +80,7 @@ tasks:
     updated_at: '2026-12-22T04:18:17.721158+00:00'
   - process: モジュール構成設計
     status: todo
-    note: 手順書の変換と公開サイトのスクリプト、MOD-4 の照合
+    note: 手順書の変換のスクリプトと、MOD-4 の照合
   - process: ドキュメント修正
     status: todo
   - process: 単体テスト作成
@@ -85,4 +88,7 @@ tasks:
   - process: 実装
     status: todo
   - process: 結合テスト作成
-    status: todo
+    status: skipped
+    reason: インターフェース定義を変えず、追加・変更するスクリプトは単体テストと lint で確認する
+    updated_by: planner
+    updated_at: '2026-12-22T04:41:15.590330+00:00'

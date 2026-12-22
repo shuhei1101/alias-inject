@@ -24,7 +24,7 @@ docs:
     status: todo
   - page: files.yml
     new: false
-    change: README.md の行の概要文と公開範囲を修正し、削除する公開サイトのテーマの行を除き、追加するスクリプト・workflow の行を追加する
+    change: README.md の行の概要文を修正し、削除する公開サイトの設定とテーマの行を除き、追加するスクリプトの行を追加する
     status: todo
   - page: docs/index.yaml
     new: false
@@ -32,7 +32,7 @@ docs:
     status: todo
   - page: docs/README.md
     new: false
-    change: docs/index.yaml から再生成する
+    change: 公開サイトのために生成した目次のため、種類のフォルダの README.md とともに削除する。docs/index.yaml が同じ一覧を持つ
     status: todo
   - page: docs/guide/index.yaml
     new: false
@@ -72,15 +72,11 @@ docs:
     status: todo
   - page: docs/architecture/ARCH-1.yaml
     new: false
-    change: エイリアスの元の行のスキーマのバージョンと取り込み方をリポジトリ構成の補足へ移し、外部システムに GitHub Pages の行を追加し、GitHub Actions の行の目的に公開サイトの配信を追加する
+    change: エイリアスの元の行のスキーマのバージョンと取り込み方を、リポジトリ構成の補足へ移す
     status: todo
   - page: docs/layout/LAY-1.yaml
     new: false
-    change: docs/guide/ の機能のフォルダと追加するスクリプト・workflow を追加し、公開サイトのテーマを除く
-    status: todo
-  - page: docs/dev-command/CMD-1.yaml
-    new: false
-    change: 公開サイトの HTML を手元で作るコマンドを追加する
+    change: docs/guide/ の機能のフォルダと追加するスクリプトを追加し、公開サイトの設定とテーマを除く
     status: todo
   - page: docs/test-procedure/TP-1.yaml
     new: false
@@ -90,29 +86,17 @@ docs:
     new: false
     change: 移し替えの手順の参照先を、移した先の手順書のパスにする
     status: todo
-  - page: docs/library/LIB-4.yaml
-    new: false
-    change: GitHub Actions の使用先に、公開サイトの配信の workflow を追加する
-    status: todo
-  - page: docs/library/LIB-183-1.yaml
+  - page: docs/guide/導入/index.yaml
     new: true
-    change: mdmark の設計書を作る
+    change: 手順書の行を持つ目次を作る
     status: todo
-  - page: docs/library/LIB-183-2.yaml
+  - page: docs/guide/引用の文脈/index.yaml
     new: true
-    change: actions/configure-pages の設計書を作る
+    change: 手順書の行を持つ目次を作る
     status: todo
-  - page: docs/library/LIB-183-3.yaml
+  - page: docs/guide/変数参照の値/index.yaml
     new: true
-    change: actions/upload-pages-artifact の設計書を作る
-    status: todo
-  - page: docs/library/LIB-183-4.yaml
-    new: true
-    change: actions/deploy-pages の設計書を作る
-    status: todo
-  - page: docs/library/index.yaml
-    new: false
-    change: 追加する外部ライブラリの設計書の行を追加する
+    change: 手順書の行を持つ目次を作る
     status: todo
 scope_out:
   - item: LICENSE の追加と README の「ライセンス」セクション

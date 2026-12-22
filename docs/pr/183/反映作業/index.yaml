@@ -1,5 +1,5 @@
-GitHub Pages の配信元の切り替え:
-  説明: GitHub Pages の配信元を develop の `docs/` のビルドから GitHub Actions に切り替える。マージの後に切り替えると、除外の設定が無い `docs/` がビルドされて内部の文書が公開サイトに出るため、マージの前に実施する（claude-balancer の作業 PR 425 と同じ時期）。切り替えの後に今のページが表示され続けることは記録で確認できていないため、確認スクリプトで公開中のページの応答を確認し、開けなければ切り戻す
+GitHub Pages の配信の停止:
+  説明: GitHub Pages のサイトを GitHub の API で削除し、公開サイト（https://shuhei1101.github.io/alias-inject/）の配信を停止する。マージの後に停止すると、除外の設定が無い `docs/` がビルドされて内部の文書が公開サイトに出るため、マージの前に実施する。切り戻しでは、配信元を develop の `docs/` にしてサイトを再作成する
   タグ: [公開サイト, 設定の変更]
   実行者: planner
   時期: マージの前
@@ -10,22 +10,8 @@ GitHub Pages の配信元の切り替え:
   確認: null
   切り戻し: null
   失敗時: 既定の対処を 1 回、2 回連続で失敗したら依頼元へ返す
-  確認方法: 'GitHub の API `repos/shuhei1101/alias-inject/pages` の `build_type` が `workflow` を返し、切り替えの前に 200 を返す https://shuhei1101.github.io/alias-inject/guide/ が、切り替えの後も 200 を返す'
+  確認方法: 'GitHub の API `repos/shuhei1101/alias-inject/pages` が 404 を返す'
   状態: todo
-公開サイトの配信の確認:
-  説明: マージの push で起動した公開サイトの配信の workflow の完了を待ち、公開サイトの中身を確認する。`workflow_dispatch` は develop にある workflow のみを起動できるため、マージの後に実施する
-  タグ: [公開サイト, テスト]
-  実行者: planner
-  時期: マージの後
-  回数: 1 回限り
-  可逆: true
-  疎通確認: null
-  実行: null
-  確認: null
-  切り戻し: null
-  失敗時: 既定の対処を 1 回、2 回連続で失敗したら依頼元へ返す
-  確認方法: 'develop への push で起動した配信の workflow の直近の実行の結論が `success` で、https://shuhei1101.github.io/alias-inject/ が 200 を返し、HTML に手順書「alias-inject を導入する」の見出しがある'
-  状態: skipped
 リポジトリの説明文の更新:
   説明: GitHub のリポジトリの説明文を、書き換えた README の一言と同じ文言にする
   タグ: [設定の変更]
