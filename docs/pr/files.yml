@@ -1144,3 +1144,9 @@ files:
   tags:
   - topic:pr
   - pr:186
+- path: 190/README.md
+  name: 'PR #190 目次と概要'
+  description: 'PR #190「フォルダ構成の設計書に欠けたエントリを追加し、設計書検証の違反を解消する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:190
