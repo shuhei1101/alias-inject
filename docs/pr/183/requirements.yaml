@@ -20,11 +20,11 @@ docs:
     status: todo
   - page: project-index.yaml
     new: false
-    change: guide の行と手順書の変換を追加し、スキーマの ref を design-schemas/v14.1.0 にそろえ、nav の「はじめに」「使い方」「リファレンス」を規約に合わせる。「使い方」は 導入 → 引用の文脈 → 変数参照の値 の順の group に page を手順の順で並べ、末尾に auto を配置する
+    change: 'guide の行と手順書の変換を追加し、スキーマの ref を design-schemas/v14.1.0 にそろえ、nav の「はじめに」「使い方」「リファレンス」を規約に合わせる。「使い方」は 導入 → 引用の文脈 → 変数参照の値 の順の group に page を手順の順で並べ、末尾に auto を配置する。「設計書」の config にも title: 設定 を指定し、モジュール構成に MOD-183-1 を並べる'
     status: todo
   - page: files.yml
     new: false
-    change: README.md の行の概要文を修正し、削除する公開サイトの設定とテーマの行を除き、追加するスクリプトの行を追加する
+    change: README.md の行の概要文を修正し、削除する公開サイトの設定・テーマと目次の README.md（docs/ の直下と種類のフォルダ）の行を除き、追加するスクリプトの行を追加する
     status: todo
   - page: docs/index.yaml
     new: false
@@ -78,12 +78,16 @@ docs:
     updated_at: '2026-12-22T04:44:17.609237+00:00'
   - page: docs/layout/LAY-1.yaml
     new: false
-    change: docs/guide/ の機能のフォルダと追加するスクリプトを追加し、公開サイトの設定とテーマを除く
-    status: todo
+    change: docs/guide/ の機能のフォルダと追加するスクリプト・テストを追加し、公開サイトの設定・テーマと目次の README.md を除く
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T04:54:00.647002+00:00'
   - page: docs/test-procedure/TP-1.yaml
     new: false
     change: スクリプトの単体テストのコマンドを追加し、lint の説明からガイドの表の照合を除く
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T04:54:00.647002+00:00'
   - page: skills/global-setup/SKILL.md
     new: false
     change: 移し替えの手順の参照先を、移した先の手順書のパスにする
@@ -99,6 +103,10 @@ docs:
   - page: docs/guide/変数参照の値/index.yaml
     new: true
     change: 手順書の行を持つ目次を作る
+    status: todo
+  - page: tests/files.yml
+    new: false
+    change: 追加するスクリプトの単体テストの行を追加する
     status: todo
 scope_out:
   - item: LICENSE の追加と README の「ライセンス」セクション
