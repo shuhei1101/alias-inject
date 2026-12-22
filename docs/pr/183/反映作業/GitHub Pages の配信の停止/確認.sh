@@ -1,34 +1,22 @@
 #!/bin/sh
 set -eu
 
-REPO=shuhei1101/alias-inject
+. "$(dirname "$0")/common.sh"
 
-# gh api を実行する。通信エラーと HTTP 5xx は、5 秒おきに 3 回まで実行する
-call() {
-  n=1
-  while :; do
-    if out=$(gh api "$@" 2>&1); then return 0; fi
-    case "$out" in *"HTTP 4"*) return 1 ;; esac
-    if [ $n -ge 3 ]; then return 1; fi
-    n=$((n + 1))
-    sleep 5
-  done
+# Pages の配信元（{ブランチ} {フォルダ}）。サイトが無ければ「無し」
+observe() {
+  if request "repos/$REPO/pages" --jq '.source.branch + " " + .source.path'; then
+    STATE=$BODY
+  elif [ "$STATUS" = 404 ]; then
+    STATE=無し
+  else
+    return 1
+  fi
 }
 
-fail() {
-  echo "$1: failed"
-  echo "$2"
-  echo "$out"
+read_with_retry "Pages の設定" observe
+if [ "$STATE" != "無し" ]; then
+  echo "Pages の設定（$STATE）: failed"
   exit 1
-}
-
-# Pages の設定（{ブランチ} {フォルダ}）。サイトが無ければ「無し」
-read_pages() {
-  if call "repos/$REPO/pages" --jq '.source.branch + " " + .source.path'; then return 0; fi
-  case "$out" in *"HTTP 404"*) out=無し; return 0 ;; esac
-  return 1
-}
-
-read_pages || fail "Pages の設定" "gh api repos/$REPO/pages"
-[ "$out" = "無し" ] || fail "Pages の設定（$out）" "gh api repos/$REPO/pages"
-echo "Pages の設定（$out）: ok"
+fi
+echo "Pages の設定（$STATE）: ok"

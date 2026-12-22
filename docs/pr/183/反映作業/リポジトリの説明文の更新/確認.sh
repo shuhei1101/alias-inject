@@ -1,28 +1,19 @@
 #!/bin/sh
 set -eu
 
-REPO=shuhei1101/alias-inject
+. "$(dirname "$0")/common.sh"
 
-# gh api を実行する。通信エラーと HTTP 5xx は、5 秒おきに 3 回まで実行する
-call() {
-  n=1
-  while :; do
-    if out=$(gh api "$@" 2>&1); then return 0; fi
-    case "$out" in *"HTTP 4"*) return 1 ;; esac
-    if [ $n -ge 3 ]; then return 1; fi
-    n=$((n + 1))
-    sleep 5
-  done
+NEW='会話に出た用語や文書の別名の説明を Claude Code のモデルへ自動で追加し、毎回説明する手間を無くすプラグイン。'
+
+# リポジトリの説明文
+observe() {
+  request "repos/$REPO" --jq '.description // ""' || return 1
+  STATE=$BODY
 }
 
-fail() {
-  echo "$1: failed"
-  echo "$2"
-  echo "$out"
+read_with_retry "説明文" observe
+if [ "$STATE" != "$NEW" ] || ! grep -qxF "$NEW" README.md; then
+  echo "説明文（$STATE）: failed"
   exit 1
-}
-
-desired=$(sed -n '3p' README.md)
-call "repos/$REPO" --jq '.description // ""' || fail "説明文" "gh api repos/$REPO --jq .description"
-[ "$out" = "$desired" ] || fail "説明文" "gh api repos/$REPO --jq .description"
-echo "説明文（$out）: ok"
+fi
+echo "説明文（$STATE）: ok"
