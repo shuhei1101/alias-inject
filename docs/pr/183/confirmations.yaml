@@ -5,3 +5,9 @@ confirmations:
     approver: shuhei1101
     commit:
     thread: https://github.com/shuhei1101/alias-inject/pull/183#discussion_r5011771722
+  - topic: 開発ドキュメントのタブとサイドバーの並び
+    decision: 作業ブランチの配信の設定の画面で進める（推奨案 A）
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit: 68227f2b8ac7aaece2938bb5280441602bf03f20
+    thread: https://github.com/shuhei1101/alias-inject/pull/183#discussion_r5012372751
