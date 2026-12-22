@@ -1174,3 +1174,9 @@ files:
   tags:
   - topic:pr
   - pr:190
+- path: 192/README.md
+  name: 'PR #192 目次と概要'
+  description: 'PR #192「テスト実行方法の `run_runner` で、`gh run watch` が途中で停止しても実行の終了まで待機を再開してから結果を取得する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:192
