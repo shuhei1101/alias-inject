@@ -1108,3 +1108,9 @@ files:
   tags:
   - topic:pr
   - pr:181
+- path: 183/README.md
+  name: 'PR #183 目次と概要'
+  description: 'PR #183「使い方を機能ごとの手順書に、リファレンスを設計書に置き換え、README をテンプレートの構成に合わせる」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:183
