@@ -226,3 +226,12 @@ files:
 checkpoint:
   commit: f1236a5205fd824f8a32788b1fdb0ffb1f46d074
   reviewed: []
+- path: unit/scripts/guide-markdown.test.mjs
+  name: 手順書の変換の単体テスト
+  description: 手順書の変換の単体テストを受け持ち、手順書を Markdown にする変換を修正した際のテストを修正する場合に参照する。
+  tags:
+  - topic:testing
+  - topic:手順
+  related:
+  - to: scripts/guide-markdown.mjs
+    type: tests
