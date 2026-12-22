@@ -1,0 +1,10 @@
+docs:
+  - page: docs/layout/LAY-1.yaml
+    new: false
+    change: リポジトリ直下の files.yml・mdmark.config.yaml、hooks/files.yml、tests/files.yml、PR ドキュメントの 計測/・調査/ のエントリと、反映作業の 対象一覧.tsv の naming を追加する
+    status: todo
+scope_out:
+  - item: 'マージ済みの作業 PR の記録（計測/・調査/ のファイルと、PR #114 の 対象一覧.tsv）の改名・移動・削除'
+    reason: 過去の記録を変えず、LAY-1 を実体に合わせる
+    plan: none
+use_cases: []
