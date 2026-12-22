@@ -2,7 +2,7 @@
 
 会話に出た用語や文書の別名の説明を Claude Code のモデルへ自動で追加し、毎回説明する手間を無くすプラグイン。
 
-[使い方](./docs/guide/index.yaml) ・ [導入](./docs/guide/導入/guide-setup-install.yaml) ・ [変更履歴](./docs/guide/変更履歴.md)
+[使い方](./docs/guide/導入/guide-setup-install.yaml) ・ [導入](./docs/guide/導入/guide-setup-install.yaml) ・ [変更履歴](./docs/guide/変更履歴.md)
 
 ```mermaid
 flowchart LR
@@ -56,6 +56,6 @@ claude "/alias-inject:global-setup"  # 質問に回答して設定ファイル�
 
 | タブ | 内容 |
 | --- | --- |
-| [使い方](./docs/guide/index.yaml) | 機能ごとの手順書 |
+| [使い方](./docs/guide/導入/guide-setup-install.yaml) | 機能ごとの手順書 |
 | [設計書](./docs/architecture/ARCH-1.yaml) | アーキテクチャ図・シナリオ・インターフェース定義などの設計書 |
 | [リファレンス](./docs/config/CFG-1.yaml) | 設定ファイルのキー・既定値・記載例 |
