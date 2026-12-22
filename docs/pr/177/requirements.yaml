@@ -21,3 +21,6 @@ scope_out:
   - item: project-index.yaml の nav に、MOD-18〜MOD-22 と LIB-5〜LIB-8 の設計書を並べる
     reason: 管理用の YAML の行の欠けとは別の成果物で、要望に含まれない
     plan: '#178'
+  - item: knowledge の規約『ドキュメント管理』の files-yaml-01 と、project-index の「載せるファイルの判定」の矛盾の解消
+    reason: 2 つの資料が、生成物・ロック・ベンダーのコードを記載するかで矛盾している。別のリポジトリの規約で、要望に含まれない
+    plan: shuhei1101/knowledge#719
