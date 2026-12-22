@@ -85,8 +85,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-22T03:06:30.386312+00:00'
   - process: ドキュメント修正
-    status: todo
+    status: done
     note: project-index.yaml の nav に欠けている設計書と auto を追加し、dev-docs の画面でサイドバーを確認する
+    updated_by: planner
+    updated_at: '2026-12-22T03:14:34.308950+00:00'
   - process: 単体テスト作成
     status: skipped
     reason: コードは変わらない
