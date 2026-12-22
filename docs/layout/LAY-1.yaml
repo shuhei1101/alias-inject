@@ -442,6 +442,7 @@ entries:
                       - pr_doc
                     naming:
                       - '{stage}.py'
+                      - '{stage}.sh'
                       - common.py
                       - dry-run.log
               - type: folder
