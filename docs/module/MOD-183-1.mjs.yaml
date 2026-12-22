@@ -1,0 +1,273 @@
+id: MOD-183-1
+visibility: internal
+title: プラグイン / 手順書の変換 / guide-markdown.mjs
+lead: 手順書の YAML 1 件を、テンプレートのセクション順の Markdown にするスクリプトを受け持ち、開発ドキュメントの画面での手順書の表示を修正するときに参照する。
+classes:
+  - name: GuideDocumentError
+    title: 手順書の入力の誤り
+    container: scripts/guide-markdown.mjs
+    usecase: 共通
+    role: 例外
+    summary: 手順書の YAML が、Markdown にできる構造でないことを表す例外
+    kind: クラス
+    inherits: '`Error`'
+functions:
+  - name: main
+    title: 手順書の変換
+    kind: 関数
+    container: scripts/guide-markdown.mjs
+    usecase: 共通
+    role: CLI
+    summary: 標準入力の手順書の YAML を Markdown にして標準出力へ出す
+    scope: public
+    is_async: true
+    side_effects: 標準出力へ Markdown、誤りの場合は標準エラーへ理由を出す
+    args_example: |-
+      ```bash
+      node scripts/guide-markdown.mjs < docs/guide/導入/guide-setup-install.yaml
+      ```
+    returns:
+      type: '`Promise<number>`'
+      description: '終了コード。`0`: 変換した。`2`: 入力の誤り（YAML として読み込めない・手順書の構造でない）'
+    process: |-
+      1. 作業ディレクトリの `hooks/vendor/js-yaml.mjs` を動的に import する
+      2. 標準入力の全体を `load` で読み込む（最上位がマッピングでなければ [手順書の入力の誤り](#classes[GuideDocumentError])）
+      3. [手順書の描画](#functions[renderGuide]) の戻り値を標準出力へ出し、`0` を返却する
+      4. js-yaml の `YAMLException` と [手順書の入力の誤り](#classes[GuideDocumentError]) は、標準エラーへ理由を出して `2` を返却する。それ以外の例外は捕捉しない
+    callees:
+      - MOD-183-1#functions[renderGuide]
+    unit_tests:
+      - name: test_main
+        case: 正常
+        summary: 標準入力の手順書を Markdown にする
+        condition: リポジトリの直下を作業ディレクトリにした子プロセスへ、手順書の YAML を標準入力で指定する
+        mock: なし
+        expected: 終了コードが `0` で、標準出力が `renderGuide` の戻り値と一致する
+      - name: test_main_when_script_outside_repository
+        case: 正常
+        summary: リポジトリの外へ取り出したスクリプトでも変換する
+        condition: スクリプトのみを一時フォルダへコピーし、リポジトリの直下を作業ディレクトリにして実行する
+        mock: なし
+        expected: 終了コードが `0` で、標準出力が `renderGuide` の戻り値と一致する
+      - name: test_main_when_invalid_yaml
+        case: 異常
+        summary: YAML として読み込めない入力を誤りにする
+        condition: 閉じていない括弧を持つ文字列を標準入力で指定する
+        mock: なし
+        expected: 終了コードが `2` で、標準出力は空で、標準エラーに理由が出る
+      - name: test_main_when_not_mapping
+        case: 異常
+        summary: 最上位が配列の入力を誤りにする
+        condition: 配列の YAML を標準入力で指定する
+        mock: なし
+        expected: 終了コードが `2` で、標準出力は空で、標準エラーに理由が出る
+  - name: renderGuide
+    title: 手順書の描画
+    kind: 関数
+    container: scripts/guide-markdown.mjs
+    usecase: 共通
+    role: 変換
+    summary: 手順書の文書を、タイトル・冒頭リード・仕組み・前提・手順・Tips・トラブルシューティング・関連の並びの Markdown にする
+    scope: public
+    is_async: false
+    args:
+      - name: document
+        type: '`Record<string, unknown>`'
+        required: true
+        passing: positional
+        description: 手順書の YAML を読み込んだ値
+    returns:
+      type: '`string`'
+      description: Markdown の本文（末尾は改行 1 つ）
+    exceptions:
+      - name: GuideDocumentError
+        condition: '`name`・`lead`・`mechanism.diagram`・`steps` のどれかが無い、または `steps` が 0 件'
+        message: 無いキーの名前
+    process: |-
+      1. `# {name}` と `lead` を並べる
+      2. `mechanism` の `diagram` を、[セクションの見出し](#constants[SECTION_TITLES]) の下に配置し、`body` があれば続ける
+      3. `prerequisites` を [表の描画](#functions[renderTable]) で表にする
+      4. `steps` を [手順の描画](#functions[renderSteps]) で番号付きリストにする
+      5. `tips` の要素ごとに、`### {title}` と `body` を並べる
+      6. `troubleshooting` を [表の描画](#functions[renderTable]) で表にする
+      7. `related` の要素ごとに、`- [{to}](id:{to}): {when}` の行を並べる（`when` が無ければ `: {when}` を省く）
+      8. 無いキーと 0 件の配列は、見出しも出さない。`id`・`tags`・`visibility` などのメタデータは出さない
+    callees:
+      - MOD-183-1#functions[renderSteps]
+      - MOD-183-1#functions[renderTable]
+    unit_tests:
+      - name: test_render_guide_when_all_keys
+        case: 正常
+        summary: 全てのセクションをテンプレートの順に並べる
+        condition: 全てのキーを、テンプレートと違う並びで持つ手順書を指定する
+        mock: なし
+        expected: 見出しが `仕組み`・`前提`・`手順`・`Tips`・`トラブルシューティング`・`関連` の順に並び、最初の見出しの前に `lead` がある
+      - name: test_render_guide_when_required_only
+        case: 正常
+        summary: 無いキーと 0 件の配列の見出しを出さない
+        condition: 必須のキーと、0 件の `tips` のみを持つ手順書を指定する
+        mock: なし
+        expected: 見出しが `仕組み`・`手順` のみになる
+      - name: test_render_guide_when_metadata
+        case: 正常
+        summary: メタデータを出さない
+        condition: '`id`・`tags`・`visibility`・`last_reviewed` を持つ手順書を指定する'
+        mock: なし
+        expected: 戻り値に ID・タグ・日付の値が無い
+      - name: test_render_guide_when_missing_key
+        case: 異常
+        summary: 必須のキーが無い手順書を誤りにする
+        condition: '`name`・`lead`・`mechanism`・`steps` を 1 つずつ除いた手順書と、`steps` が 0 件の手順書を指定する'
+        mock: なし
+        exception: 必須のキーが無い
+        expected: '`GuideDocumentError` を送出し、文言に無いキーの名前がある'
+  - name: renderSteps
+    title: 手順の描画
+    kind: 関数
+    container: scripts/guide-markdown.mjs
+    usecase: 共通
+    role: 変換
+    summary: 手順を、配列の順に番号を振った番号付きリストにする
+    scope: public
+    is_async: false
+    args:
+      - name: steps
+        type: '`{ body: string }[]`'
+        required: true
+        passing: positional
+        description: 手順書の `steps`
+    returns:
+      type: '`string`'
+      description: mdmark の `steps` の範囲で包んだ番号付きリストの Markdown
+    exceptions:
+      - name: GuideDocumentError
+        condition: '`body` が無い要素がある'
+        message: 手順の番号
+    process: |-
+      1. 要素ごとに `{番号}. ` を付け、`body` の 2 行目以降を番号の幅のみ字下げする（空行は字下げしない）
+      2. 要素の間に空行を 1 つ入れてつなぎ、`<!-- steps -->` と `<!-- /steps -->` で包む
+    unit_tests:
+      - name: test_render_steps_when_code_block
+        case: 正常
+        summary: コードブロックを含む手順を番号の中に入れる
+        condition: 2 行目以降にコードブロックを持つ手順と、1 行の手順を指定する
+        mock: なし
+        expected: '`1. `・`2. ` の項目になり、コードブロックの行が 3 文字字下げされ、空行は空のまま残る'
+      - name: test_render_steps_when_ten_steps
+        case: 正常
+        summary: 番号の桁に合わせて字下げする
+        condition: 複数行の手順を 10 件指定する
+        mock: なし
+        expected: 10 件目の 2 行目が 4 文字字下げされる
+      - name: test_render_steps_when_missing_body
+        case: 異常
+        summary: 本文の無い手順を誤りにする
+        condition: 2 件目が `body` を持たない手順を指定する
+        mock: なし
+        exception: '`body` が無い'
+        expected: '`GuideDocumentError` を送出し、文言に手順の番号 `2` がある'
+  - name: renderTable
+    title: 表の描画
+    kind: 関数
+    container: scripts/guide-markdown.mjs
+    usecase: 共通
+    role: 変換
+    summary: マッピングの並びを、指定した列の mdmark の表にする
+    scope: public
+    is_async: false
+    args:
+      - name: rows
+        type: '`Record<string, string>[]`'
+        required: true
+        passing: positional
+        description: 表の行にする値の並び
+      - name: columns
+        type: '`Record<string, string>`'
+        required: true
+        passing: positional
+        description: 値のキーから列名への対応。並びが列の並びになる
+    returns:
+      type: '`string`'
+      description: '`<!-- table: {"kind": "data"} -->` で包んだ表'
+    process: |-
+      1. 列名の行と区切りの行を作る
+      2. 行ごとに `columns` のキーの値をセルにする。値が無いセルは `-` にする
+      3. セルの末尾の改行を除き、`|` は `\|` に、残る改行は `<br>` に置き換える
+    unit_tests:
+      - name: test_render_table_when_missing_value
+        case: 正常
+        summary: 指定した列の並びで表にする
+        condition: キーの並びが `columns` と異なる行と、キーが欠けた行を指定する
+        mock: なし
+        expected: 列が `columns` の並びになり、欠けたセルが `-` になる
+      - name: test_render_table_when_special_characters
+        case: 正常
+        summary: セルの `|` と改行を置き換える
+        condition: '`|` と、途中と末尾の改行を含む値を指定する'
+        mock: なし
+        expected: '`|` が `\|`、途中の改行が `<br>` になり、末尾の改行は無くなる'
+constants:
+  - name: SECTION_TITLES
+    title: セクションの見出し
+    container: scripts/guide-markdown.mjs
+    usecase: 共通
+    role: 対応表
+    summary: 手順書のキーと、セクションの見出しの対応
+    entries:
+      - key: mechanism
+        value: '`仕組み`'
+      - key: prerequisites
+        value: '`前提`'
+      - key: steps
+        value: '`手順`'
+      - key: tips
+        value: '`Tips`'
+      - key: troubleshooting
+        value: '`トラブルシューティング`'
+      - key: related
+        value: '`関連`'
+  - name: PREREQUISITE_COLUMNS
+    title: 前提の列
+    container: scripts/guide-markdown.mjs
+    usecase: 共通
+    role: 対応表
+    summary: 前提の表のキーと列名の対応
+    entries:
+      - key: item
+        value: '`項目`'
+      - key: description
+        value: '`説明`'
+  - name: TROUBLESHOOTING_COLUMNS
+    title: トラブルシューティングの列
+    container: scripts/guide-markdown.mjs
+    usecase: 共通
+    role: 対応表
+    summary: トラブルシューティングの表のキーと列名の対応
+    entries:
+      - key: problem
+        value: '`問題`'
+      - key: solution
+        value: '`対処`'
+notes:
+  登録: '`project-index.yaml` の `converters` に `run: [node, scripts/guide-markdown.mjs]` で登録し、種類 `guide` の行の `converter` で指す。'
+  js-yaml の読み込み: |-
+    project-index は、リビジョンを指定した変換で `scripts/` のみを一時フォルダへ取り出し、作業ディレクトリを配信元のフォルダにして実行する。
+    スクリプトからの相対パスでは `hooks/vendor/` を参照できないため、作業ディレクトリから読み込む。
+  テスト: |-
+    `claude plugin test` の環境は `node:fs` を import できないため、`node --test` で実行する。`claude plugin test` が読み込まない `*.test.mjs` の名前にする。
+    ファイルを import した場合は `main` を実行せず、直接起動した場合のみ実行する。
+  再利用と新規作成の判定: |
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `main`・`renderGuide`・`renderSteps` | 手順書・変換・Markdown・render・convert | このリポジトリには無し。knowledge の `scripts/knowledge_markdown.py` と claude-balancer の `scripts/guide_markdown.py` に同じ役割の関数がある | 別に新規作成する。どちらも別のリポジトリの Python のスクリプトで、このリポジトリから参照できない |
+    | `renderTable` | 表・table・tableRows | [引用の種類の一致の確認](id:MOD-4#functions[checkAliasTypes]) が使用する `tableRows`（Markdown の表の読み取り） | 別に新規作成する。読み取りと書き出しで、入力と出力が逆になる |
+    | `GuideDocumentError` | 誤り・Error・例外 | 無し | 別に新規作成する |
+    | `SECTION_TITLES`・`PREREQUISITE_COLUMNS`・`TROUBLESHOOTING_COLUMNS` | 見出し・列名 | [引用の種類の定義](id:MOD-13)（引用の文脈の見出し） | 別に新規作成する。見出しの対象が異なる |
+tags:
+  - name: topic:手順
+    main: true
+  - name: topic:スクリプト
+  - name: topic:モジュール
+  - name: action:変換
+  - name: tool:javascript
+  - name: tool:mdmark

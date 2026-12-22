@@ -1,7 +1,7 @@
 id: MOD-4
 visibility: internal
 title: プラグイン / スキーマの生成 / gen-schemas.mjs
-lead: '`schemas/` のスキーマから同梱するスキーマのオブジェクトを生成し、引用の種類の定義とスキーマ・設計書・ガイドの表の一致を確認するスクリプトを受け持ち、スキーマや引用の種類を書き換えた後に再生成するときに参照する。'
+lead: '`schemas/` のスキーマから同梱するスキーマのオブジェクトを生成し、引用の種類の定義とスキーマ・設計書の表の一致を確認するスクリプトを受け持ち、スキーマや引用の種類を書き換えた後に再生成するときに参照する。'
 functions:
   - name: generateSchemas
     title: 同梱のスキーマの生成
@@ -40,7 +40,7 @@ functions:
     kind: 関数
     container: scripts/gen-schemas.mjs
     usecase: 共通
-    summary: 引用の種類ごとの定義を、スキーマの `alias_type` の列挙・設定の設計書の表・ガイドの表と比べる
+    summary: 引用の種類ごとの定義を、スキーマの `alias_type` の列挙・設定の設計書の表と比べる
     scope: internal
     is_async: true
     args:
@@ -56,9 +56,8 @@ functions:
       1. `hooks/lib/alias-types.ts` を Node の型の除去で import し、ALIAS_TYPE_DEFINITIONS を取る
       2. aliasSchema の `$defs.alias.properties.alias_type.enum` を定義の種類の並びと比べる
       3. `docs/config/CFG-1.yaml` の `notes.引用の種類ごとの定義` の表の行を、種類・見出し・必須のキー・並べるキー・インラインコードの列で定義と比べる
-      4. `docs/guide/設定ファイル.md` の `## alias_type ごとに追加する列` の表を alias_type・セクションの見出し・追加する列の列で、`docs/guide/エイリアスのスキーマ.md` の `## alias_type ごとの metadata のキー` の表を alias_type・必須のキーの列で定義と比べる
-      5. 表のセルは、バッククォートで囲んだキーを並びの順に取り出して比べる。必須のキーの列は `と、` の前を requiredKeys、後を oneOrMoreKeys と比べ、`-` は空の並びにする。表の行の並びも定義の種類の並びと比べる
-      6. 食い違った箇所ごとに `{ファイル}: {種類} の {列} が hooks/lib/alias-types.ts と一致しません`（並びの食い違いは `{ファイル}: 種類の並びが hooks/lib/alias-types.ts と一致しません`）を返却する並びに入れる
+      4. 表のセルは、バッククォートで囲んだキーを並びの順に取り出して比べる。必須のキーの列は `と、` の前を requiredKeys、後を oneOrMoreKeys と比べ、`-` は空の並びにする。表の行の並びも定義の種類の並びと比べる
+      5. 食い違った箇所ごとに `{ファイル}: {種類} の {列} が hooks/lib/alias-types.ts と一致しません`（並びの食い違いは `{ファイル}: 種類の並びが hooks/lib/alias-types.ts と一致しません`）を返却する並びに入れる
   - name: checkSettingsKeys
     title: 設定ファイルのキーの一致の確認
     kind: 関数
