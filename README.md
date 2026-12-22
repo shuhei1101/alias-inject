@@ -59,3 +59,7 @@ claude "/alias-inject:global-setup"  # 質問に回答して設定ファイル�
 | [使い方](./docs/guide/導入/guide-setup-install.yaml) | 機能ごとの手順書 |
 | [設計書](./docs/architecture/ARCH-1.yaml) | アーキテクチャ図・シナリオ・インターフェース定義などの設計書 |
 | [リファレンス](./docs/config/CFG-1.yaml) | 設定ファイルのキー・既定値・記載例 |
+
+## ライセンス
+
+[MIT](./LICENSE)

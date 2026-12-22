@@ -7,7 +7,7 @@ version:
   latest: 5.5.0
   checked_on: '2026-10-25'
   source: hooks/vendor/js-yaml.mjs
-  pinning: npm の tarball から取り出した `dist/js-yaml.mjs` と `dist/js-yaml.d.ts` をそのまま同梱して固定する
+  pinning: npm の tarball から取り出した `dist/js-yaml.mjs`・`dist/js-yaml.d.ts`・`LICENSE` をそのまま同梱して固定する（`LICENSE` のファイル名は `js-yaml.LICENSE` にする）
 catalogs:
   - name: API
     version: 5.5.0
@@ -55,7 +55,7 @@ used_in:
   - scripts/gen-schemas.mjs
   - scripts/guide-markdown.mjs
 upstream: nodeca/js-yaml
-license: MIT。同梱する `dist/js-yaml.mjs` の先頭の `@license MIT` のコメントを残す
+license: MIT。同梱する `dist/js-yaml.mjs` の先頭の `@license MIT` のコメントを残し、著作権表示と許諾文を持つ `LICENSE` を `hooks/vendor/js-yaml.LICENSE` として同梱する
 official_url: https://github.com/nodeca/js-yaml
 docs_url: https://nodeca.github.io/js-yaml/doc/
 verification:
@@ -69,11 +69,13 @@ selection:
 install: |-
   ```bash
   npm pack js-yaml@5.5.0
-  tar -xzf js-yaml-5.5.0.tgz package/dist/js-yaml.mjs package/dist/js-yaml.d.ts
+  tar -xzf js-yaml-5.5.0.tgz package/dist/js-yaml.mjs package/dist/js-yaml.d.ts package/LICENSE
   cp package/dist/js-yaml.mjs package/dist/js-yaml.d.ts hooks/vendor/
+  cp package/LICENSE hooks/vendor/js-yaml.LICENSE
   ```
 tags:
   - name: tool:js-yaml
     main: true
   - name: action:パース
   - name: topic:ライブラリ
+  - name: topic:ライセンス

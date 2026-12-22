@@ -158,6 +158,12 @@ files:
   related:
   - to: MOD-7
     type: implements
+- path: vendor/js-yaml.LICENSE
+  name: 同梱した js-yaml のライセンス
+  description: 同梱した js-yaml の著作権表示と MIT License の許諾文を受け持ち、js-yaml のバージョンを上げる際や再配布の条件を確認する際に参照する。
+  tags:
+  - tool:js-yaml
+  - topic:ライセンス
 - path: vendor/js-yaml.d.mts
   name: 同梱した js-yaml の ES モジュールの型の再輸出
   description: 同梱した js-yaml の型の宣言を ES モジュールから参照させる再輸出を受け持ち、js-yaml の版を上げるときに参照する。

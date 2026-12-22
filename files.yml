@@ -25,10 +25,15 @@ files:
 - path: CLAUDE.md
   name: Claude Code への作業の指示
   description: リポジトリの概要とドキュメントの場所・索引の引き方を受け持ち、Claude Code が着手前に読む指示を修正するときに参照する。
+- path: LICENSE
+  name: リポジトリのライセンス
+  description: alias-inject の利用条件である MIT License の全文を受け持ち、プラグインの利用・再配布の条件を確認する際に参照する。
+  tags:
+  - topic:ライセンス
 - path: README.md
   id: repository-readme
   name: リポジトリの紹介
-  description: プラグインの概要・主な機能・仕組み・導入のコマンドと、手順書・設計書への入口を受け持ち、alias-inject が用途に合うかを確認する際や入口の紹介を修正する際に参照する。
+  description: プラグインの概要・主な機能・仕組み・導入のコマンド・ライセンスと、手順書・設計書への入口を受け持ち、alias-inject が用途に合うかを確認する際や入口の紹介を修正する際に参照する。
 - path: ai-monitor-version.ini
   name: 追従している AI Monitor の版
   description: このリポジトリが追従している AI Monitor の配布物の版を受け持ち、AI Monitor の版上げに追従するときに参照する。
