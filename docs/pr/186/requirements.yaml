@@ -1,0 +1,41 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-5.yaml
+    impact: run_only
+    detail: プラグインの定義とパッケージの定義にライセンス名を追加するため、導入したプラグインで端末のセットアップが完了し、引用の文脈が追加されることを保つ
+    depends_on: []
+docs:
+  - page: LICENSE
+    new: true
+    change: ユーザーが決めた種類のライセンスの全文を記載する
+    status: todo
+  - page: README.md
+    new: false
+    change: 末尾に「ライセンス」セクション（ライセンス名と LICENSE へのリンク）を追加する
+    status: todo
+  - page: files.yml
+    new: false
+    change: LICENSE の行を追加し、README.md の行の概要文にライセンスを追加する
+    status: todo
+  - page: hooks/files.yml
+    new: false
+    change: vendor/js-yaml.LICENSE の行を追加する
+    status: todo
+  - page: docs/layout/LAY-1.yaml
+    new: false
+    change: リポジトリ直下の LICENSE と、hooks/vendor/ の js-yaml.LICENSE のエントリを追加する
+    status: todo
+  - page: docs/library/LIB-2.yaml
+    new: false
+    change: license に同梱する許諾文のファイルを追加し、install のコマンドで package/LICENSE もコピーする
+    status: todo
+scope_out:
+  - item: docs/_theme/assets/vendor/mermaid.min.js のライセンス表記
+    reason: 'PR #183 が docs/_theme/ を削除し、base ブランチに対象のファイルが無い'
+    plan: none
+  - item: .claude-plugin/marketplace.json への license の記載
+    reason: マーケットプレイスが指すプラグインの plugin.json に記載するため、同じ値を重ねて持たない
+    plan: none
+  - item: 開発でのみ使用する npm パッケージ（LIB-3・LIB-5〜LIB-8）のライセンス表記
+    reason: リポジトリに同梱せず npm ci で取得するため、再配布の条件が適用されない
+    plan: none
