@@ -1,0 +1,7 @@
+docs:
+  - page: docs/test-procedure/TP-1.yaml
+    new: false
+    change: TL-1・TL-2 の run_runner を、実行の status が completed になるまで上限つきで待機を再開し、ログ取得を再試行し、終了コードを実行の conclusion で決めるコマンドにする
+    status: todo
+use_cases: []
+scope_out: []
