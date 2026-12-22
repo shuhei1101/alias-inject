@@ -62,6 +62,8 @@ steps:
       mkdir -p ~/.config/alias-inject/bk
       cp ~/.config/alias-inject/settings.yaml ~/.config/alias-inject/bk/settings.yaml
       ```
+
+      環境変数 `ALIAS_INJECT_CONFIG` で設定ファイルの場所を指定している場合は、この手順書の `~/.config/alias-inject/settings.yaml` をその場所に読み替える。
   - body: 設定ファイルの `global.aliases` と `projects[].aliases` の要素を、Tips の対応表のとおり今の構造に書き換える。
   - body: 参照するリポジトリの `project-index.yaml` で、`documents` の `metadata.alias_type` を持つ行を、同じ対応表のとおり書き換える。
   - body: '`project-index.yaml` にトップレベルの `aliases` がある場合は、要素を同じ対応表のとおり `documents` の行に移し、トップレベルの `aliases` を削除する。'

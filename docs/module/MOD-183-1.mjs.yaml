@@ -271,3 +271,5 @@ tags:
   - name: action:変換
   - name: tool:javascript
   - name: tool:mdmark
+test_files:
+  - tests/unit/scripts/guide-markdown.test.mjs
