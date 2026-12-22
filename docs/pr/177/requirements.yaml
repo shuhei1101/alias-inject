@@ -2,11 +2,15 @@ docs:
   - page: hooks/files.yml
     new: false
     change: lib/alias-types.ts（MOD-18 を implements で指す）と lib/settings-schema.ts（MOD-19 を implements で指す）の行を追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T02:47:17.744237+00:00'
   - page: tests/files.yml
     new: false
     change: integration/hooks/turn-step.test.ts（hooks/register.tsx を tests、IF-7 を see_also で指す）の行を追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T02:47:17.744237+00:00'
 use_cases:
   - kind: composite
     scenario: docs/scenario/SC-1.yaml
