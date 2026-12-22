@@ -1,0 +1,2 @@
+$ PYTHONPATH=src uv run --frozen python -m ai_monitor.design_docs validate --root {alias-inject の worktree の直下}
+終了コード: 0
