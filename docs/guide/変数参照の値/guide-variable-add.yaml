@@ -36,11 +36,11 @@ mechanism:
       admin([文書の管理者])
 
       user -->|文書の参照を依頼する| cc
+      user -->|値を設定する| env
       cc -->|参照する| doc
       cc -->|本文を渡す| plugin
-      plugin -->|同じ名前の値を取得する| env
+      env -->|同じ名前の値| plugin
       plugin -->|本文の後に値を追加する| model
-      user -->|値を設定する| env
       doc ---|記載する| admin
     ```
 

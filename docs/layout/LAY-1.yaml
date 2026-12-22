@@ -444,6 +444,7 @@ entries:
                       - '{stage}.py'
                       - '{stage}.sh'
                       - common.py
+                      - common.sh
                       - dry-run.log
               - type: folder
                 name: 画面

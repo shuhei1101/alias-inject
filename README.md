@@ -37,13 +37,11 @@ flowchart LR
 
   user -->|入力する| cc
   cc -->|文を渡す| plugin
-  plugin -->|参照する| settings
-  settings -->|場所を指す| repo
-  settings -->|場所を指す| terms
-  plugin -->|単語を照合する| terms
-  cc -->|入力する| model
-  plugin -->|説明を追加する| model
-  terms ---|用語を追加・修正する| admin
+  settings -->|用語の場所| plugin
+  repo -->|単語と説明| plugin
+  terms -->|単語と説明| plugin
+  plugin -->|文に説明を追加する| model
+  admin ---|用語を追加・修正する| terms
 ```
 
 ## 導入

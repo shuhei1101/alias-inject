@@ -40,11 +40,10 @@ mechanism:
       user -->|用語を登録する| terms
       user -->|用語を含む文を入力する| cc
       cc -->|文を渡す| plugin
-      plugin -->|照合する行を参照する| settings
-      plugin -->|単語を照合する| terms
-      cc -->|入力する| model
-      plugin -->|説明を追加する| model
-      terms ---|用語を追加・修正する| admin
+      settings -->|照合する行| plugin
+      terms -->|照合する単語と説明| plugin
+      plugin -->|文に説明を追加する| model
+      admin ---|用語を追加・修正する| terms
     ```
 
     <!-- /map -->
