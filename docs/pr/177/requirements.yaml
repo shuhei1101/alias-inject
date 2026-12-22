@@ -1,0 +1,19 @@
+docs:
+  - page: hooks/files.yml
+    new: false
+    change: lib/alias-types.ts（MOD-18 を implements で指す）と lib/settings-schema.ts（MOD-19 を implements で指す）の行を追加する
+    status: todo
+  - page: tests/files.yml
+    new: false
+    change: integration/hooks/turn-step.test.ts（hooks/register.tsx を tests、IF-7 を see_also で指す）の行を追加する
+    status: todo
+use_cases:
+  - kind: composite
+    scenario: docs/scenario/SC-1.yaml
+    impact: none
+    detail: 文書の索引の行のみを追加し、引用の文脈を追加する振る舞いは変わらない
+    depends_on: []
+scope_out:
+  - item: project-index.yaml の nav に、MOD-18〜MOD-22 と LIB-5〜LIB-8 の設計書を並べる
+    reason: 管理用の YAML の行の欠けとは別の成果物で、要望に含まれない
+    plan: '#178'
