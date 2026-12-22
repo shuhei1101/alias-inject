@@ -1,0 +1,80 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/shuhei1101/knowledge/design-schemas/v14.1.0/schemas/guide.schema.yaml
+id: guide-setup-settings
+kind: guide
+name: 設定ファイルを作成する
+description: スキル global-setup で端末の設定ファイルを作成し、引用の文脈が追加されることを確認する手順を示し、導入の後や端末の移行の後に照合する用語を指定する際に参照する。
+tags:
+  - name: scope:使い方
+  - name: topic:設定ファイル
+    main: true
+  - name: topic:セットアップ手順
+  - name: topic:スキル
+  - name: topic:端末
+  - name: tool:claude-code
+  - name: action:作成
+status: current
+visibility: public
+rev: 1
+last_reviewed: '2026-12-22'
+lead: |-
+  Claude Code のスキルで、照合する用語の場所を指定した設定ファイルを作成します。
+  スキルは最後に、用語の説明がモデルに追加されることも確認します。
+mechanism:
+  diagram: |-
+    <!-- map: {"title": "設定ファイルの作成で関わるもの"} -->
+
+    ```mermaid
+    flowchart LR
+      user([利用者])
+
+      subgraph pc[利用者の端末]
+        cc[Claude Code<br>スキル global-setup]
+        settings[(設定ファイル<br>settings.yaml)]
+        plugin[プラグイン alias-inject]
+        repo[(参照するリポジトリ<br>project-index.yaml)]
+        terms[(用語集の YAML)]
+      end
+
+      admin([用語の管理者])
+
+      user -->|スキルを実行し、質問に回答する| cc
+      cc -->|作成する| settings
+      plugin -->|参照する| settings
+      settings -->|場所を指す| repo
+      settings -->|場所を指す| terms
+      terms ---|用語を追加・修正する| admin
+    ```
+
+    <!-- /map -->
+  body: |-
+    - 設定ファイルの既定のパスは `~/.config/alias-inject/settings.yaml`
+    - 旧構造の設定ファイルがある場合は、新規作成せずに今の構造へ移す
+prerequisites:
+  - item: alias-inject
+    description: プラグインを入れてある（[alias-inject を導入する](id:guide-setup-install)）
+  - item: 照合する用語
+    description: '`alias_type` を持つ行がある `project-index.yaml` か、用語を並べた YAML がある（[用語・エイリアスを登録する](id:guide-context-register)）'
+steps:
+  - body: |-
+      Claude Code のセッションで、スキルを実行する。
+
+      ```text
+      /alias-inject:global-setup
+      ```
+  - body: 設定ファイルの場所の質問に回答する。推奨の選択肢は既定のパスになる。
+  - body: 参照するリポジトリの `project-index.yaml` のパスと、用語集の YAML のパスを回答する。
+  - body: スキルの結果に、作成した設定ファイルのパスと、引用の文脈が追加されたことが表示されるのを確認する。
+tips:
+  - title: 再実行する場面
+    body: |-
+      プラグインの再インストールの後と、端末を移行した後に、同じスキルを再実行できます。
+      今の構造の設定ファイルがある場合は、書き換えずに動作のみを確認します。
+  - title: 設定のキーを確認する
+    body: キーの一覧・既定値・記載例は、[設定](id:CFG-1) を参照してください。
+  - title: 参照するリポジトリを追加する
+    body: 設定ファイルの `global.repositories` に、`config` で `project-index.yaml` のパスを持つ行を追加してください。
+troubleshooting:
+  - problem: スキルが、引用の文脈が追加されなかったと表示して止まる
+    solution: 設定ファイルか用語の YAML に誤りがある。表示された理由の行と修正方法に従って修正し、スキルを再実行する
+  - problem: 理由の行が無いまま止まる
+    solution: 'プラグインが有効でない。`claude plugin list` で `Status: enabled` になっているかを確認する'

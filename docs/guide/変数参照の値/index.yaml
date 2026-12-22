@@ -1,0 +1,4 @@
+summary: 参照した本文の変数参照への環境変数の値の追加
+items:
+  - page: guide-variable-add.yaml
+    summary: 文書に `!{名前}` を記載し、同じ名前の環境変数の値がモデルに追加されるようにする

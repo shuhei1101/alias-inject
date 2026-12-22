@@ -8,7 +8,7 @@
 ## ドキュメント
 
 実体は [docs/](./docs/) の種類のフォルダにあり、設計書の Schema は `project-index.yaml` の各行が参照する knowledge の `schemas/design/` にある。
-公開ドキュメントは [guide](./docs/guide/)。
+使い方の手順書は [guide](./docs/guide/) の機能ごとのフォルダ、設定のキーは [設定の設計書](./docs/config/CFG-1.yaml) にある。
 
 着手前に索引を作成して参照する。
 

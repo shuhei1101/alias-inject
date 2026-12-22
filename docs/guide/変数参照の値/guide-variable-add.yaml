@@ -1,0 +1,99 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/shuhei1101/knowledge/design-schemas/v14.1.0/schemas/guide.schema.yaml
+id: guide-variable-add
+kind: guide
+name: 変数参照の値を追加する
+description: 本文に記載した変数参照に、同じ名前の環境変数の値が文脈として追加されるようにする手順と追加の上限を示し、手順書などに環境ごとに変わる値を記載する際に参照する。
+tags:
+  - name: scope:使い方
+  - name: topic:変数参照
+    main: true
+  - name: topic:環境変数
+  - name: topic:上限
+  - name: tool:claude-code
+  - name: action:追加
+status: current
+visibility: public
+rev: 1
+last_reviewed: '2026-12-22'
+lead: |-
+  文書に `!{名前}` と記載し、Claude Code が文書を参照したときに、同じ名前の環境変数の値がモデルへ追加されるようにします。
+mechanism:
+  diagram: |-
+    <!-- map: {"title": "変数参照の値の追加で関わるもの"} -->
+
+    ```mermaid
+    flowchart LR
+      user([利用者])
+
+      subgraph pc[利用者の端末]
+        doc[(文書<br>変数参照を含む本文)]
+        env[(環境変数)]
+        cc[Claude Code]
+        plugin[プラグイン alias-inject]
+      end
+
+      model[モデル]
+      admin([文書の管理者])
+
+      user -->|値を設定する| env
+      user -->|文書の参照を依頼する| cc
+      cc -->|参照する| doc
+      cc -->|ツールの結果| plugin
+      plugin -->|同じ名前の値を取得する| env
+      plugin -->|変数参照の値| cc
+      cc -->|本文と値| model
+      doc ---|変数参照を記載する| admin
+    ```
+
+    <!-- /map -->
+  body: |-
+    - Read・Bash・MCP のツールの結果の本文が対象で、本文は置き換えずに、値の行を後ろに追加する
+    - 値は、Claude Code を起動した環境の環境変数から取得する
+    - 設定ファイルは要らない
+
+    > [!WARNING]
+    > 本文に名前が記載された環境変数の値は、モデルに渡ります。
+    > 秘密の値の名前を記載したファイルを参照させないでください。
+prerequisites:
+  - item: alias-inject
+    description: プラグインを入れてある（[alias-inject を導入する](id:guide-setup-install)）
+steps:
+  - body: |-
+      文書に、環境変数の名前を `!{名前}` で記載する。名前は英字か `_` で始め、英数字と `_` を続ける。
+
+      ```markdown
+      手順書は !{DOCS_ROOT}/guide/ にある。
+      ```
+  - body: |-
+      環境変数を設定してから、Claude Code を起動する。
+
+      ```bash
+      export DOCS_ROOT=~/repo/sample/docs
+      claude
+      ```
+  - body: 文書の参照を Claude Code に依頼し、`DOCS_ROOT` の値を質問する。設定した値が回答されることを確認する。
+tips:
+  - title: 追加される行の書式
+    body: |-
+      名前ごとに 1 行で追加します。同じ名前が何度出ても 1 行です。
+
+      ```text
+      変数参照の値: !{DOCS_ROOT} = /home/user/repo/sample/docs
+      変数参照の値: !{DOCS_PORT} は環境変数が設定されていない
+      ```
+  - title: 追加する量の上限
+    body: |-
+      <!-- table: {"kind": "data"} -->
+
+      | 項目 | 上限 | 超えた場合 |
+      | --- | --- | --- |
+      | 1 回に値を追加する名前 | 50 個 | 本文に出た順に 50 個まで追加し、残りの件数を 1 行で示す |
+      | 1 つの値の長さ | 1,000 文字 | 先頭のみを追加し、全体の文字数を示す |
+      | 値を取得する待ち時間 | 20 ms | 値を追加せずに、ツールの結果をそのまま返却する |
+
+      <!-- /table -->
+troubleshooting:
+  - problem: 「環境変数が設定されていない」と回答される
+    solution: Claude Code を起動した後に環境変数を設定している。設定してから Claude Code を起動し直す
+  - problem: 値の行が追加されない
+    solution: ツールの結果がエラーか、名前に使用できない文字がある。名前を英数字と `_` のみにし、文書を参照できることを確認する

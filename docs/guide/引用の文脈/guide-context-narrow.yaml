@@ -1,0 +1,117 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/shuhei1101/knowledge/design-schemas/v14.1.0/schemas/guide.schema.yaml
+id: guide-context-narrow
+kind: guide
+name: 照合する単語と作業場所を絞る
+description: 照合しない単語・行を使用する作業場所・本文の照合条件を設定し、関係の無い説明が追加されないようにする手順を示し、不要な引用の文脈が追加される際に参照する。
+tags:
+  - name: scope:使い方
+  - name: topic:照合
+    main: true
+  - name: topic:条件
+  - name: topic:作業場所
+  - name: topic:配信元
+  - name: topic:引用の文脈
+  - name: action:除外
+status: current
+visibility: public
+rev: 1
+last_reviewed: '2026-12-22'
+lead: |-
+  関係の無い説明が会話に追加されないように、照合する単語・作業場所・本文の条件を絞ります。
+mechanism:
+  diagram: |-
+    <!-- map: {"title": "絞り込みで関わるもの"} -->
+
+    ```mermaid
+    flowchart LR
+      user([利用者])
+
+      subgraph pc[利用者の端末]
+        settings[(設定ファイル・<br>project-index.yaml)]
+        terms[(用語の YAML)]
+        plugin[プラグイン alias-inject]
+        cc[Claude Code]
+      end
+
+      admin([用語の管理者])
+
+      user -->|照合しない単語・作業場所を設定する| settings
+      user -->|照合条件を記載する| terms
+      plugin -->|作業場所で行を選ぶ| settings
+      plugin -->|単語と照合条件で文書を選ぶ| terms
+      plugin -->|残った単語の説明を追加する| cc
+      terms ---|用語を管理する| admin
+    ```
+
+    <!-- /map -->
+  body: |-
+    | 絞る方法 | 絞る単位 | 記載する場所 |
+    | --- | --- | --- |
+    | `exclude` | 単語 | 設定ファイル |
+    | `scope.cwd` | 行 | 設定ファイルの `aliases`・`project-index.yaml` の `documents` |
+    | `inject_when` | 文書 | 用語の YAML |
+prerequisites:
+  - item: 用語
+    description: 登録してある（[用語・エイリアスを登録する](id:guide-context-register)）
+steps:
+  - body: |-
+      どの会話でも照合しない単語は、設定ファイルの `exclude` に追加する。
+
+      ```yaml
+      global:
+        exclude: [それ]
+      ```
+  - body: |-
+      特定の作業場所のみで使用する行には、`scope.cwd` を追加する。
+
+      ```yaml
+      global:
+        aliases:
+          - id: talk-terms
+            paths: [~/repo/tmp/talk/terms.yaml]
+            alias_type: term
+            records: terms
+            scope:
+              cwd: [~/repo/tmp/talk/**, ~/repo/aituber/**]
+      ```
+
+      `/**` で終わる glob はフォルダとその配下、`/**` を付けないパスはそのフォルダのみに該当する。
+  - body: |-
+      本文の内容で絞る文書には、`inject_when` を追加する。
+
+      ```yaml
+      id: react-core-folder-structure
+      name: フォルダ構成
+      description: React のフォルダ構成の決まり
+      inject_when:
+        and:
+          - field: text
+            op: contains
+            values: [React, tsx]
+          - field: text
+            op: not_contains
+            values: [Python]
+      ```
+
+      この例は、本文が `React` か `tsx` を含み、`Python` を含まない場合のみ追加する。
+  - body: 新規の会話で絞った単語を入力し、条件に該当しない場合は `alias-inject:` の行に表示されず、該当する場合は表示されることを確認する。
+tips:
+  - title: 照合条件の構造を確認する
+    body: 条件を `and`・`or`・`not` で組み合わせる構造は、[入力への引用の文脈の追加の「照合条件」](id:IF-3#constraints[照合条件]) を参照してください。
+  - title: プロジェクトごとに設定を変える
+    body: |-
+      設定ファイルの `projects` に、`match` で絶対パスかプロジェクト名を指定した要素を追加してください。
+      `exclude`・`aliases` などは `global` の後ろに追加し、`max_items` などは置き換えます。
+  - title: 照合しないツールを指定する
+    body: 設定の `exclude_tools` に、`Bash` や `mcp__{サーバー}__{ツール}` のような名前を追加してください。引数と結果の両方を照合しなくなります。
+  - title: 配信元の設定で絞る
+    body: |-
+      project-index の端末の設定に登録したリポジトリの行は、その配信元の `scope.read` に該当する作業場所でのみ照合します。
+      設定ファイルの `aliases` の行には適用しません。
+troubleshooting:
+  - problem: '`scope.cwd` を追加した行の単語が、どの作業場所でも追加されない'
+    solution: 並びが空か、文字列でない値がある行は照合から除外される。glob の文字列を 1 つ以上並べる
+  - problem: worktree のセッションで、`scope.cwd` を持つ行が使用されない
+    solution: 作業場所は worktree のパスで判定する。本体のフォルダの配下に worktree がある場合は、glob を `/**` で終える
+  - problem: 登録したリポジトリの単語が、別のプロジェクトで追加されない
+    solution: project-index の端末の設定の `scope.read` に、そのプロジェクトのパスが無い。使用する作業場所を追加する

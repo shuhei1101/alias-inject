@@ -1,0 +1,182 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/shuhei1101/knowledge/design-schemas/v14.1.0/schemas/guide.schema.yaml
+id: guide-setup-migrate-settings
+kind: guide
+name: 設定を今の構造へ移す
+description: 端末の設定と project-index.yaml を、旧構造から行の alias_type と列名の metadata の構造へ移す手順と対応を示し、旧構造の設定を使用している際に参照する。
+aliases:
+  - 設定の移し替え
+tags:
+  - name: scope:使い方
+  - name: topic:設定の移し替え
+    main: true
+  - name: topic:設定ファイル
+  - name: topic:エイリアス
+  - name: topic:メタデータ
+  - name: tool:project-index
+  - name: action:移行
+status: current
+visibility: public
+rev: 1
+last_reviewed: '2026-12-22'
+lead: |-
+  旧構造の設定ファイルと `project-index.yaml` を、行の `alias_type` と列名の `metadata` を持つ今の構造へ移します。
+mechanism:
+  diagram: |-
+    <!-- map: {"title": "移し替えで関わるもの"} -->
+
+    ```mermaid
+    flowchart LR
+      user([利用者])
+
+      subgraph pc[利用者の端末]
+        settings[(設定ファイル<br>settings.yaml)]
+        backup[(バックアップ)]
+        repo[(参照するリポジトリ<br>project-index.yaml)]
+        plugin[プラグイン alias-inject]
+        log[(Claude Code の<br>debug log)]
+      end
+
+      admin([リポジトリの管理者])
+
+      user -->|コピーする| backup
+      user -->|今の構造に書き換える| settings
+      user -->|今の構造に書き換える| repo
+      plugin -->|今の構造の行のみを参照する| settings
+      plugin -->|今の構造の行のみを参照する| repo
+      plugin -->|除外した行の理由を出す| log
+      repo ---|行を管理する| admin
+    ```
+
+    <!-- /map -->
+  body: |-
+    - 移すまでは、旧構造の行が照合から除外され、理由が debug log に出る
+    - `project-index.yaml` のトップレベルの `aliases` も参照しない
+prerequisites:
+  - item: 旧構造の設定
+    description: '`type`・`fields` を持つ行か、行の `alias_type` を持たず `metadata.alias_type` を持つ行がある'
+steps:
+  - body: |-
+      設定ファイルのバックアップをコピーする。
+
+      ```bash
+      mkdir -p ~/.config/alias-inject/bk
+      cp ~/.config/alias-inject/settings.yaml ~/.config/alias-inject/bk/settings.yaml
+      ```
+  - body: 設定ファイルの `global.aliases` と `projects[].aliases` の要素を、Tips の対応表のとおり今の構造に書き換える。
+  - body: 参照するリポジトリの `project-index.yaml` で、`documents` の `metadata.alias_type` を持つ行を、同じ対応表のとおり書き換える。
+  - body: '`project-index.yaml` にトップレベルの `aliases` がある場合は、要素を同じ対応表のとおり `documents` の行に移し、トップレベルの `aliases` を削除する。'
+  - body: '`paths` が指す YAML の最上位が並びの場合は、並びを 1 つのキーの下に移し、その行の `records` にキーの名前を指定する。1 件ずつ別のファイルにする場合は、`records` を指定しない。'
+  - body: |-
+      debug log を出して、用語を含む文を入力する。
+
+      ```bash
+      claude -p --debug-file /tmp/alias-inject.log "{用語}の説明を 1 文で回答してください"
+      grep 'alias-inject:' /tmp/alias-inject.log
+      ```
+
+      回答に用語の説明が反映され、行を除外した理由が出ていないことを確認する。
+tips:
+  - title: スキルで設定ファイルを移す
+    body: |-
+      `/alias-inject:global-setup` を実行すると、設定ファイルの旧構造の行を見つけて、この手順で移します。
+      `project-index.yaml` の行は、手動で書き換えてください。
+  - title: '`metadata.alias_type` の構造からの対応'
+    body: |-
+      <!-- table: {"kind": "data"} -->
+
+      | 旧構造 | 今の構造 |
+      | --- | --- |
+      | `id`・`enabled`・`paths`・`records` | そのまま |
+      | `metadata.alias_type`。`{type: custom, value: 値}` | 行の `alias_type`。値 |
+      | `metadata.alias_type`。`{type: ref, field: 列の名前}` | 文書ごとに種類を変えられない。種類ごとに行を分け、それぞれの行の `alias_type` に種類を指定する |
+      | `metadata` の他のキー。`{type: ref, field: 列の名前}` | 同じキーに列の名前の文字列。列の名前がキーと同じ場合は記載を省く |
+      | `metadata` の他のキー。`{type: custom, value: 値}` | 行で固定できない。値を YAML の列に記載し、同じキーにその列の名前の文字列を指定する |
+
+      <!-- /table -->
+  - title: '`type`・`fields` の構造からの対応'
+    body: |-
+      <!-- table: {"kind": "data"} -->
+
+      | 旧構造 | 今の構造 |
+      | --- | --- |
+      | `id`・`enabled`・`paths` | そのまま |
+      | `type` | 行の `alias_type`。`type` の値 |
+      | `fields.title` の列 | `metadata.name`。列の名前の文字列 |
+      | `fields.match` の最初の列（`fields.title` が無い場合） | `metadata.name`。列の名前の文字列 |
+      | `fields.match` の列のうち `metadata.name` にしなかった列 | `metadata.aliases`。列の名前の文字列 |
+      | `fields` の `id`・`description`・`related`・`avoid`・`command`・`cwd`・`url`・`skill`・`tool`・`path`・`port`・`replacement` | 同じ名前の `metadata` のキー。列の名前の文字列 |
+
+      <!-- /table -->
+
+      - `metadata` に記載しないキーは、同じ名前の列から取る
+      - 入れ子の列は `meta.summary` のように `.` でつなぐ
+      - 照合する単語は `name` と `aliases` の 2 つの列に限る。`metadata.aliases` にする列が 2 つ以上ある場合は、YAML の値を 1 つの列にまとめる
+  - title: 移し替えの例
+    body: |-
+      `type`・`fields` の構造は、次のように記載していました。
+
+      ```yaml
+      global:
+        aliases:
+          - id: terms
+            type: term
+            paths:
+              - terms/*.yaml
+            fields:
+              id: id
+              match:
+                - title
+                - aliases
+              description: description
+              related: related
+      ```
+
+      `metadata.alias_type` の構造は、次のように記載していました。
+
+      ```yaml
+      global:
+        aliases:
+          - id: terms
+            paths:
+              - terms/*.yaml
+            metadata:
+              alias_type:
+                type: custom
+                value: term
+              name:
+                type: ref
+                field: title
+      ```
+
+      今の構造では、どちらも次のように記載します。
+
+      ```yaml
+      global:
+        aliases:
+          - id: terms
+            paths:
+              - terms/*.yaml
+            alias_type: term
+            metadata:
+              name: title
+      ```
+
+      `project-index.yaml` では、同じ内容を `documents` の行にします。
+
+      ```yaml
+      documents:
+        - id: terms
+          paths:
+            - terms/*.yaml
+          alias_type: term
+          metadata:
+            name: title
+      ```
+  - title: 元に戻す方法
+    body: |-
+      ```bash
+      cp ~/.config/alias-inject/bk/settings.yaml ~/.config/alias-inject/settings.yaml
+      ```
+troubleshooting:
+  - problem: debug log に、`metadata.alias_type` の移し替えが要る旨の理由が出る
+    solution: 旧構造の行が残っている。理由に出たファイルと `id` の行を書き換える

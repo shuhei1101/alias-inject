@@ -1,0 +1,6 @@
+summary: 用語・エイリアスの登録と、照合する単語・作業場所の絞り込み
+items:
+  - page: guide-context-register.yaml
+    summary: 用語や文書の別名を YAML に登録し、説明がモデルに追加されることを確認する
+  - page: guide-context-narrow.yaml
+    summary: 照合しない単語・行を使用する作業場所・本文の照合条件を設定する

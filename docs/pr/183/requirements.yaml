@@ -13,11 +13,15 @@ docs:
   - page: README.md
     new: false
     change: テンプレート『プロジェクト README』の書式（一言・リンクの行・利用の流れの図・主な機能・仕組み・導入・ドキュメント）で全文を書き換える
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T05:04:44.964629+00:00'
   - page: CLAUDE.md
     new: false
     change: 公開ドキュメントのリンクの説明を、機能ごとの手順書に合わせる
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T05:04:44.964629+00:00'
   - page: project-index.yaml
     new: false
     change: 'guide の行と手順書の変換を追加し、スキーマの ref を design-schemas/v14.1.0 にそろえ、nav の「はじめに」「使い方」「リファレンス」を規約に合わせる。「使い方」は 導入 → 引用の文脈 → 変数参照の値 の順の group に page を手順の順で並べ、末尾に auto を配置する。「設計書」の config にも title: 設定 を指定し、モジュール構成に MOD-183-1 を並べる'
@@ -29,47 +33,69 @@ docs:
   - page: docs/index.yaml
     new: false
     change: guide/ の行の概要を機能ごとの手順書に合わせる
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T05:04:44.964629+00:00'
   - page: docs/README.md
     new: false
     change: 公開サイトのために生成した目次のため、種類のフォルダの README.md とともに削除する。docs/index.yaml が同じ一覧を持つ
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T05:04:44.964629+00:00'
   - page: docs/guide/index.yaml
     new: false
     change: 機能のフォルダと変更履歴の行にする
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T05:04:44.964629+00:00'
   - page: docs/guide/files.yml
     new: false
     change: 手順書と設計書へ移して削除する Markdown の行を削除し、変更履歴の行のみを残す
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T05:04:44.964629+00:00'
   - page: docs/guide/導入/guide-setup-install.yaml
     new: true
     change: alias-inject を導入する手順書を作る
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T05:04:44.964629+00:00'
   - page: docs/guide/導入/guide-setup-settings.yaml
     new: true
     change: スキルで設定ファイルを作成する手順書を作る
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T05:04:44.964629+00:00'
   - page: docs/guide/導入/guide-setup-settings-manual.yaml
     new: true
     change: 設定ファイルを手動で作成する手順書を作る
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T05:04:44.964629+00:00'
   - page: docs/guide/導入/guide-setup-migrate-settings.yaml
     new: true
     change: 旧構造の設定を今の構造へ移す手順書を作る
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T05:04:44.964629+00:00'
   - page: docs/guide/引用の文脈/guide-context-register.yaml
     new: true
     change: 用語・エイリアスを登録する手順書を、引用の文脈の仕組みと登録の判定の参照先を含めて作る
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T05:04:44.964629+00:00'
   - page: docs/guide/引用の文脈/guide-context-narrow.yaml
     new: true
     change: 照合する単語と作業場所を絞る手順書を作る
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T05:04:44.964629+00:00'
   - page: docs/guide/変数参照の値/guide-variable-add.yaml
     new: true
     change: 変数参照の値を追加する手順書を作る
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T05:04:44.964629+00:00'
   - page: docs/architecture/ARCH-1.yaml
     new: false
     change: エイリアスの元の行のスキーマのバージョンと取り込み方を、リポジトリ構成の補足へ移す
@@ -91,23 +117,37 @@ docs:
   - page: skills/global-setup/SKILL.md
     new: false
     change: 移し替えの手順の参照先を、移した先の手順書のパスにする
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T05:04:44.964629+00:00'
   - page: docs/guide/導入/index.yaml
     new: true
     change: 手順書の行を持つ目次を作る
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T05:04:44.964629+00:00'
   - page: docs/guide/引用の文脈/index.yaml
     new: true
     change: 手順書の行を持つ目次を作る
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T05:04:44.964629+00:00'
   - page: docs/guide/変数参照の値/index.yaml
     new: true
     change: 手順書の行を持つ目次を作る
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T05:04:44.964629+00:00'
   - page: tests/files.yml
     new: false
     change: 追加するスクリプトの単体テストの行を追加する
     status: todo
+  - page: docs/library/LIB-2.yaml
+    new: false
+    change: js-yaml の使用箇所に、スクリプト 2 件を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T05:04:47.906751+00:00'
 scope_out:
   - item: LICENSE の追加と README の「ライセンス」セクション
     reason: テンプレートは公開するリポジトリに求めるが、要望は必須セクションのみで、ライセンスの種類はユーザーが決める必要がある

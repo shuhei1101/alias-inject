@@ -52,6 +52,8 @@ dependency_scope: 必須
 adoption: 採用
 used_in:
   - hooks/vendor/js-yaml.mjs
+  - scripts/gen-schemas.mjs
+  - scripts/guide-markdown.mjs
 upstream: nodeca/js-yaml
 license: MIT。同梱する `dist/js-yaml.mjs` の先頭の `@license MIT` のコメントを残す
 official_url: https://github.com/nodeca/js-yaml
