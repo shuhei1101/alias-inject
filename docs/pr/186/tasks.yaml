@@ -85,16 +85,20 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-22T06:41:38.284678+00:00'
   - process: ドキュメント修正
-    status: todo
-    note: LICENSE・README.md・LAY-1・LIB-2・files.yml・hooks/files.yml。ライセンスの種類をユーザーに確認してから着手する
+    status: done
+    note: LICENSE・README.md・LAY-1・LIB-2・files.yml・hooks/files.yml
+    updated_by: planner
+    updated_at: '2026-12-22T07:16:09.625481+00:00'
   - process: 単体テスト作成
     status: skipped
     reason: コードを変えない。マニフェストは claude plugin validate で確認する
     updated_by: planner
     updated_at: '2026-12-22T06:41:38.284678+00:00'
   - process: 実装
-    status: todo
+    status: done
     note: package.json・package-lock.json・.claude-plugin/plugin.json への license の記載と、hooks/vendor/js-yaml.LICENSE の追加。振る舞いを変えない変更
+    updated_by: planner
+    updated_at: '2026-12-22T07:16:09.625481+00:00'
   - process: 結合テスト作成
     status: skipped
     reason: インターフェース定義とコードを変えない
