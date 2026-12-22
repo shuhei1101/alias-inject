@@ -1,0 +1,15 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-3.yaml
+    impact: none
+    detail: 参照するリポジトリの project-index.yaml から documents の行のみを取り出すため、nav を変えても照合する単語は変わらない
+    depends_on: []
+docs:
+  - page: project-index.yaml
+    new: false
+    change: nav のタブ「設計書」に MOD-18〜MOD-22 と LIB-5〜LIB-8 の page を追加し、シナリオ・インターフェース定義・モジュール構成・外部ライブラリの各グループの末尾に auto を配置する
+    status: todo
+scope_out:
+  - item: 「はじめに」タブの先頭への README.md の追加
+    reason: 要望は「設計書」タブの設計書の欠けで、「はじめに」タブを含まない
+    plan: '#180'
