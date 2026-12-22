@@ -8,11 +8,15 @@ docs:
   - page: project-index.yaml
     new: false
     change: '設計書 10 行（architecture・interface・scenario・test_procedure・module・library・config・dev_command・nonfunctional・layout）の metadata に tags: tags[].name と main_tags: tags[main].name を追加する'
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T07:47:34.845867+00:00'
   - page: docs/pr/files.yml
     new: false
     change: 'PR #189 の README.md と 要件.mark.md の行を追加する'
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T07:47:34.845867+00:00'
 scope_out:
   - item: MCP サーバー・スキルなど、新規追加する設計書の種類の行へのタグの取り出し方の指定
     reason: 種類の行がまだ無く、行を追加する作業で同時に指定する
