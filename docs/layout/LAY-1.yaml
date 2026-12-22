@@ -161,6 +161,11 @@ entries:
             contents: js-yaml の著作権表示と MIT License の許諾文
             content_types:
               - vendor
+      - type: file
+        name: files.yml
+        contents: '`hooks/` 配下にあるファイルの管理用 YAML'
+        content_types:
+          - index
   - type: folder
     name: skills
     contents: 配布するスキル
@@ -275,6 +280,11 @@ entries:
                     contents: 結合テストのフィクスチャ
                     content_types:
                       - test_support
+      - type: file
+        name: files.yml
+        contents: '`tests/` 配下にあるファイルの管理用 YAML'
+        content_types:
+          - index
   - type: folder
     name: types
     contents: 型の宣言
@@ -454,6 +464,7 @@ entries:
                       - common.py
                       - common.sh
                       - dry-run.log
+                      - 対象一覧.tsv
               - type: folder
                 name: 画面
                 contents: 作業 PR で撮った画面の画像
@@ -468,6 +479,25 @@ entries:
                   - pr_doc
                 naming:
                   - '{scene}_{viewport}.png'
+              - type: folder
+                name: 計測
+                contents: 性能計測のログと、計測に使用したスクリプト
+                content_types:
+                  - pr_doc
+                naming:
+                  - '{datetime}_{sha}_{kind}.log'
+                  - '{script}.mjs'
+                  - '{script}.py'
+                  - '{script}.sh'
+                  - '{script}.ts'
+                  - '{script}.tsx'
+              - type: folder
+                name: 調査
+                contents: 不具合の再現と、修正後の確認を記録したログ
+                content_types:
+                  - pr_doc
+                naming:
+                  - '{datetime}_{sha}_{kind}.log'
           - type: file
             name: files.yml
             contents: PR ドキュメントの Markdown の管理用の YAML
@@ -566,6 +596,16 @@ entries:
     contents: リポジトリに適用する MIT License の全文
     content_types:
       - license
+  - type: file
+    name: files.yml
+    contents: リポジトリ直下・設定・スキーマ・スクリプト・スキル・型の宣言を対象にする管理用 YAML
+    content_types:
+      - index
+  - type: file
+    name: mdmark.config.yaml
+    contents: mdmark の設定（採用バージョンと、図に使用するノード・線の種類）
+    content_types:
+      - config
 gitignore:
   - pattern: docs/generated/
     reason: 生成物（AI Monitor の設計書の生成が書き出す Markdown）
@@ -586,5 +626,5 @@ refs:
     when: 同梱する js-yaml のファイルを変える際に、採用しているバージョンと入れ方を確認する。
 notes:
   中身の種類の付け方: |-
-    `docs/` と種類のフォルダの `index.yaml`・`files.yml` は目次のため、フォルダの中身の種類の判定から除外し、フォルダには設計書・ページの役割を付ける。
+    `docs/`・種類のフォルダ・`hooks/`・`tests/` の `index.yaml`・`files.yml` は目次のため、フォルダの中身の種類の判定から除外し、フォルダには目次を除いた直下のファイルの役割を付ける。
     種類のフォルダの設計書は ID で名前が決まるため、`naming` で記載し、`children` に列挙しない。
