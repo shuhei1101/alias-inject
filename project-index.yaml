@@ -216,6 +216,8 @@ nav:
   tabs:
     - title: はじめに
       items:
+        - page: repo/repository-readme
+          title: 概要
         - page: docs/コアコンセプト-引用の文脈.md
           title: 引用の文脈
         - page: docs/コアコンセプト-変数参照の値.md

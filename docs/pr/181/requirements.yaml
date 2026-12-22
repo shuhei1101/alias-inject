@@ -1,0 +1,20 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-3.yaml
+    impact: none
+    detail: 参照するリポジトリの project-index.yaml から documents の行のみを取り出すため、nav を変えても照合する単語は変わらない
+    depends_on: []
+docs:
+  - page: project-index.yaml
+    new: false
+    change: nav のタブ「はじめに」の先頭に、リポジトリ直下の README.md の page をページ名「概要」で追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T03:49:08.434166+00:00'
+scope_out:
+  - item: docs/guide/ のフォルダ分け、「使い方」「リファレンス」タブの構成、「はじめに」タブに残るコアコンセプト 2 件（引用の文脈・変数参照の値）の配置
+    reason: 規約『開発ドキュメントのナビゲーション』の guide-01・tab-01 と食い違うが、要望は「はじめに」タブへの README.md の追加のみで、これらを含まない
+    plan: '#182'
+  - item: README.md の中身をテンプレート『プロジェクト README』に合わせる修正
+    reason: 要望は README.md を並べることのみで、中身の修正を含まない。テンプレートが求める手順書へのリンクは、手順書の構成と合わせて決める
+    plan: '#182'
