@@ -106,6 +106,8 @@ documents:
       name: title
       description: lead
       visibility: visibility
+      tags: tags[].name
+      main_tags: tags[main].name
   - id: interface
     title: インターフェース定義
     paths: ["docs/interface/*.yaml"]
@@ -118,6 +120,8 @@ documents:
       name: title
       description: lead
       visibility: visibility
+      tags: tags[].name
+      main_tags: tags[main].name
   - id: scenario
     title: シナリオ
     paths: ["docs/scenario/*.yaml"]
@@ -130,6 +134,8 @@ documents:
       name: title
       description: lead
       visibility: visibility
+      tags: tags[].name
+      main_tags: tags[main].name
   - id: test_procedure
     title: テスト実行方法
     paths: ["docs/test-procedure/*.yaml"]
@@ -142,6 +148,8 @@ documents:
       name: title
       description: lead
       visibility: visibility
+      tags: tags[].name
+      main_tags: tags[main].name
   - id: module
     title: モジュール構成
     paths: ["docs/module/*.yaml"]
@@ -154,6 +162,8 @@ documents:
       name: title
       description: lead
       visibility: visibility
+      tags: tags[].name
+      main_tags: tags[main].name
   - id: library
     title: 外部ライブラリ
     paths: ["docs/library/*.yaml"]
@@ -166,6 +176,8 @@ documents:
       name: title
       description: lead
       visibility: visibility
+      tags: tags[].name
+      main_tags: tags[main].name
   - id: config
     title: 設定
     paths: ["docs/config/*.yaml"]
@@ -178,6 +190,8 @@ documents:
       name: title
       description: lead
       visibility: visibility
+      tags: tags[].name
+      main_tags: tags[main].name
   - id: dev_command
     title: 開発コマンド
     paths: ["docs/dev-command/*.yaml"]
@@ -190,6 +204,8 @@ documents:
       name: title
       description: lead
       visibility: visibility
+      tags: tags[].name
+      main_tags: tags[main].name
   - id: nonfunctional
     title: 非機能要件
     paths: ["docs/nonfunctional/*.yaml"]
@@ -202,6 +218,8 @@ documents:
       name: title
       description: lead
       visibility: visibility
+      tags: tags[].name
+      main_tags: tags[main].name
   - id: layout
     title: フォルダ構成
     paths: ["docs/layout/*.yaml"]
@@ -214,6 +232,8 @@ documents:
       name: title
       description: lead
       visibility: visibility
+      tags: tags[].name
+      main_tags: tags[main].name
   - id: index
     title: 目次
     paths:

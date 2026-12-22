@@ -1,0 +1,23 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-6.yaml
+    impact: none
+    detail: 参照するリポジトリの配信元の設定から照合に使用する行のみを読み込む。変更する設計書の行は照合に使用しないため、読み込む単語は変わらない
+    depends_on: []
+docs:
+  - page: project-index.yaml
+    new: false
+    change: '設計書 10 行（architecture・interface・scenario・test_procedure・module・library・config・dev_command・nonfunctional・layout）の metadata に tags: tags[].name と main_tags: tags[main].name を追加する'
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T07:47:34.845867+00:00'
+  - page: docs/pr/files.yml
+    new: false
+    change: 'PR #189 の README.md と 要件.mark.md の行を追加する'
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T07:47:34.845867+00:00'
+scope_out:
+  - item: MCP サーバー・スキルなど、新規追加する設計書の種類の行へのタグの取り出し方の指定
+    reason: 種類の行がまだ無く、行を追加する作業で同時に指定する
+    plan: '#142'
