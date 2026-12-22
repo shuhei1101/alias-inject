@@ -39,7 +39,7 @@ mechanism:
       user -->|値を設定する| env
       cc -->|参照する| doc
       cc -->|本文を渡す| plugin
-      env -->|同じ名前の値| plugin
+      env -->|同じ名前の値を渡す| plugin
       plugin -->|本文の後に値を追加する| model
       doc ---|記載する| admin
     ```

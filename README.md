@@ -25,23 +25,21 @@ flowchart LR
   user([利用者])
 
   subgraph pc[利用者の端末]
+    terms[(用語の YAML)]
+    settings[(設定ファイル・<br>project-index.yaml)]
     cc[Claude Code]
     plugin[プラグイン alias-inject]
-    settings[(設定ファイル)]
-    repo[(参照するリポジトリ<br>project-index.yaml)]
-    terms[(用語の YAML)]
   end
 
-  model[モデル]
   admin([用語の管理者])
+  model[モデル]
 
+  terms ---|用語を追加・修正する| admin
+  terms -->|単語と説明を渡す| plugin
+  settings -->|照合する行を指す| plugin
   user -->|入力する| cc
   cc -->|文を渡す| plugin
-  settings -->|用語の場所| plugin
-  repo -->|単語と説明| plugin
-  terms -->|単語と説明| plugin
   plugin -->|文に説明を追加する| model
-  admin ---|用語を追加・修正する| terms
 ```
 
 ## 導入

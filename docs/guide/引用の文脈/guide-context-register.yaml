@@ -28,22 +28,22 @@ mechanism:
       user([利用者])
 
       subgraph pc[利用者の端末]
+        terms[(用語の YAML)]
+        settings[(設定ファイル・<br>project-index.yaml)]
         cc[Claude Code]
         plugin[プラグイン alias-inject]
-        settings[(設定ファイル・<br>project-index.yaml)]
-        terms[(用語の YAML)]
       end
 
-      model[モデル]
       admin([用語の管理者])
+      model[モデル]
 
       user -->|用語を登録する| terms
+      terms ---|用語を追加・修正する| admin
+      terms -->|単語と説明を渡す| plugin
+      settings -->|照合する行を指す| plugin
       user -->|用語を含む文を入力する| cc
       cc -->|文を渡す| plugin
-      settings -->|照合する行| plugin
-      terms -->|照合する単語と説明| plugin
       plugin -->|文に説明を追加する| model
-      admin ---|用語を追加・修正する| terms
     ```
 
     <!-- /map -->
