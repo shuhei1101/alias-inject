@@ -339,6 +339,7 @@ nav:
         - page: dev_command
         - page: test_procedure
         - page: layout
+          title: フォルダ構成
     - title: リファレンス
       items:
         - page: config/CFG-1

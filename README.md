@@ -36,13 +36,13 @@ flowchart LR
   admin([用語の管理者])
 
   user -->|入力する| cc
-  cc -->|入力・ツールの結果・応答の文| plugin
+  cc -->|文を渡す| plugin
   plugin -->|参照する| settings
   settings -->|場所を指す| repo
   settings -->|場所を指す| terms
   plugin -->|単語を照合する| terms
-  plugin -->|該当した単語の説明| cc
-  cc -->|入力と説明| model
+  cc -->|入力する| model
+  plugin -->|説明を追加する| model
   terms ---|用語を追加・修正する| admin
 ```
 

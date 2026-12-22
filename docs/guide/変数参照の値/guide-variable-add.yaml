@@ -35,14 +35,13 @@ mechanism:
       model[モデル]
       admin([文書の管理者])
 
-      user -->|値を設定する| env
       user -->|文書の参照を依頼する| cc
       cc -->|参照する| doc
-      cc -->|ツールの結果| plugin
+      cc -->|本文を渡す| plugin
       plugin -->|同じ名前の値を取得する| env
-      plugin -->|変数参照の値| cc
-      cc -->|本文と値| model
-      doc ---|変数参照を記載する| admin
+      plugin -->|本文の後に値を追加する| model
+      user -->|値を設定する| env
+      doc ---|記載する| admin
     ```
 
     <!-- /map -->
