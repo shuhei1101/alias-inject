@@ -318,7 +318,9 @@ functions:
       8. `r.text` が文字列で、`r.text` の変数参照の名前の検出が空でなければ、`$.process.run(['env', '-0'], { timeoutMs: VARIABLE_REFERENCE_TIMEOUT_MS })` を呼ぶ。`exitCode` が 0 なら env の出力の分割と値の行の組み立てをする。`exitCode` が 0 以外なら終了コードを、例外（起動できない・待ちの上限の超過を含む）なら理由を debug log に出し、値の行を追加しない
       9. 引用の文脈も値の行も無ければ `r` を返却する。あれば `{ ...r, context: [...(r.context ?? []), 引用の文脈, 値の行] }` を返却する（無い方は並べない）
     refs:
-      - IF-5#
+      - to: IF-5
+        type: references
+        when: ツールの呼び出しの処理を変える際に、変数参照の値の追加の入出力を確認する。
     callees:
       - MOD-10#functions[findHits]
       - MOD-11#functions[filterByCondition]

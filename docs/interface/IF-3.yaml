@@ -1861,9 +1861,15 @@ constraints:
     decided_by: NFR-1#requirements[最初の入力の送信で増える待ち時間]
     notes: 書き込めないことは debug log に出し、利用者の画面には表示しない。保存から使用した単語も、制約『再読み込み』の前に組み立てた単語として扱う
 refs:
-  - SC-3#
-  - SC-6#
-  - CFG-1#
+  - to: SC-3
+    type: references
+    when: 入力への追加の振る舞いを変える際に、利用者から見た流れを確認する。
+  - to: SC-6
+    type: references
+    when: 再読み込みの振る舞いを変える際に、書き換えが反映される流れを確認する。
+  - to: CFG-1
+    type: references
+    when: 設定のキーの扱いを変える際に、キーの型・既定値・欠落時の挙動を確認する。
 test_file: tests/integration/hooks/prompt-submit.test.ts
 tags:
   - name: topic:引用の文脈

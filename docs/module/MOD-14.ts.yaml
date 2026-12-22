@@ -12,7 +12,10 @@ constants:
     summary: '`ifVersion` を付けた記録の書き込みを試す回数'
     value: '3'
     refs:
-      - IF-2#constraints[記録の書き込みの再試行]
+      - to: IF-2
+        item: constraints[記録の書き込みの再試行]
+        type: references
+        when: 再試行の回数を変える際に、書き込みが競合した場合の扱いを確認する。
 functions:
   - name: recordIdOf
     title: 記録の ID

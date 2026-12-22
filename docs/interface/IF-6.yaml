@@ -148,8 +148,14 @@ flows:
       - step「テストの全件を回す」の結論が `skipped`
       - 成果物 `test-log` が無く、step「ログを成果物に上げる」に `test.log` が無い旨の警告が出る
 refs:
-  - TP-1#
-  - LIB-4#
-  - LIB-1#
+  - to: TP-1
+    type: references
+    when: workflow のテストの実行を変える際に、全件実行のコマンドと前提を確認する。
+  - to: LIB-4
+    type: references
+    when: workflow の構文や使用する Action を変える際に、GitHub Actions の使用範囲を確認する。
+  - to: LIB-1
+    type: references
+    when: Claude Code のバージョンを変える際に、採用しているバージョンを確認する。
 notes:
   確認方法: '結合テストのファイルは持たない（GitHub Actions の上でしか step の成否と成果物を確認できない）。`workflow_dispatch` は develop にある workflow だけを起動できるため、フローは develop へ入った後の作業 PR で workflow を起動して確認する'

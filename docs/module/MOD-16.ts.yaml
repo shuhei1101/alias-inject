@@ -371,7 +371,10 @@ functions:
     callees:
       - MOD-16#functions[matchSegment]
     refs:
-      - IF-3#constraints[作業場所の絞り]
+      - to: IF-3
+        item: constraints[作業場所の絞り]
+        type: references
+        when: glob の判定を変える際に、作業場所の glob の書式を確認する。
     unit_tests:
       - name: test_match_path_glob_when_descendants
         case: 正常
@@ -488,7 +491,10 @@ functions:
       1. `limit` 個までの処理を始め、1 つ終わるごとに次の要素の処理を始める
       2. 結果を要素の位置に入れ、全て終わったら返却する。`run` が例外になったらその例外で終える（要素ごとの失敗は `run` の中で結果にする）
     refs:
-      - IF-3#constraints[最初の処理時間]
+      - to: IF-3
+        item: constraints[最初の処理時間]
+        type: references
+        when: 同時に実行する数を変える際に、最初の処理時間の上限を確認する。
     unit_tests:
       - name: test_map_with_limit
         case: 正常
@@ -535,8 +541,14 @@ functions:
       - MOD-16#functions[matchPathGlob]
       - MOD-16#functions[mapWithLimit]
     refs:
-      - IF-3#constraints[再読み込み]
-      - IF-3#constraints[フォルダの一覧の待ち]
+      - to: IF-3
+        item: constraints[再読み込み]
+        type: references
+        when: フォルダの一覧の取得方法を変える際に、一覧を取る条件を確認する。
+      - to: IF-3
+        item: constraints[フォルダの一覧の待ち]
+        type: references
+        when: 待ちの上限を変える際に、上限を超えた場合の扱いを確認する。
     unit_tests:
       - name: test_expand_patterns
         case: 正常
@@ -595,7 +607,10 @@ constants:
     summary: '`$.fs.read`・`$.fs.stat` を同時に呼ぶ数の上限'
     value: '764'
     refs:
-      - IF-3#constraints[最初の処理時間]
+      - to: IF-3
+        item: constraints[最初の処理時間]
+        type: references
+        when: 同時に実行する数を変える際に、最初の処理時間の上限を確認する。
   - name: FIND_TIMEOUT_MS
     title: フォルダの一覧の待ちの上限
     container: hooks/lib/loader.ts
@@ -603,5 +618,11 @@ constants:
     summary: glob の一括の展開が起動する `find` の子プロセスを待つ上限（ms）
     value: '80'
     refs:
-      - NFR-1#requirements[フォルダの一覧を取得する子プロセスの待ちの上限]
-      - IF-3#constraints[フォルダの一覧の待ち]
+      - to: NFR-1
+        item: requirements[フォルダの一覧を取得する子プロセスの待ちの上限]
+        type: references
+        when: 待ちの上限を変える際に、決定値と根拠を確認する。
+      - to: IF-3
+        item: constraints[フォルダの一覧の待ち]
+        type: references
+        when: 待ちの上限を変える際に、上限を超えた場合の扱いを確認する。

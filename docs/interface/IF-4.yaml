@@ -116,8 +116,12 @@ constraints:
     constraint: 制限なし
     notes: '`$.state` への書き込み 1 回だけ'
 refs:
-  - SC-4#
-  - IF-3#
+  - to: SC-4
+    type: references
+    when: 記録の消去の振る舞いを変える際に、利用者から見た流れを確認する。
+  - to: IF-3
+    type: references
+    when: 消去する記録の単位を変える際に、記録する側の制約を確認する。
 test_file: tests/integration/hooks/session-compact.test.ts
 tags:
   - name: topic:記録

@@ -634,9 +634,16 @@ gitignore:
   - pattern: .claude-plugin/types/
     reason: '`claude --plugin-dir {worktree}` が書き出す型の宣言'
 refs:
-  - ARCH-1#
-  - CMD-1#categories[ビルド・生成]
-  - LIB-2#
+  - to: ARCH-1
+    type: references
+    when: サブシステムのフォルダを追加する際に、サブシステムの範囲を確認する。
+  - to: CMD-1
+    item: categories[ビルド・生成]
+    type: references
+    when: 生成物のフォルダを変える際に、生成するコマンドを確認する。
+  - to: LIB-2
+    type: references
+    when: 同梱する js-yaml のファイルを変える際に、採用しているバージョンと入れ方を確認する。
 notes:
   中身の種類の付け方: |-
     `docs/` と種類のフォルダの `index.yaml`・`README.md`・`files.yml` は目次のため、フォルダの中身の種類の判定から除外し、フォルダには設計書・ページの役割を付ける。
