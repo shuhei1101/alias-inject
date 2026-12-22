@@ -1,0 +1,7 @@
+confirmations:
+  - topic: リポジトリに適用するライセンス種類
+    decision: MIT License。著作権表示は Copyright (c) 2026 shuhei1101（推奨案 A）
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit:
+    thread: https://github.com/shuhei1101/alias-inject/pull/186#discussion_r5012853339

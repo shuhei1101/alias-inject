@@ -63,6 +63,9 @@ content_types:
   - name: ci
     group: role
     summary: GitHub Actions の workflow
+  - name: license
+    group: role
+    summary: リポジトリに適用するライセンスの全文
 entries:
   - type: folder
     name: .claude-plugin
@@ -151,6 +154,11 @@ entries:
           - type: file
             name: js-yaml.d.mts
             contents: js-yaml の ES モジュールの型の宣言
+            content_types:
+              - vendor
+          - type: file
+            name: js-yaml.LICENSE
+            contents: js-yaml の著作権表示と MIT License の許諾文
             content_types:
               - vendor
   - type: folder
@@ -553,6 +561,11 @@ entries:
       path: eslint.config.js
       command: CMD-1#categories[ビルド・生成]
       tracked: '`eslint .` が実行時に参照し、記録より違反が増えた・減ったことを検出する'
+  - type: file
+    name: LICENSE
+    contents: リポジトリに適用する MIT License の全文
+    content_types:
+      - license
 gitignore:
   - pattern: docs/generated/
     reason: 生成物（AI Monitor の設計書の生成が書き出す Markdown）
