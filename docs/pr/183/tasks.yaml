@@ -35,8 +35,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-22T04:18:17.721158+00:00'
   - process: 単一ユースケース設計
-    status: todo
+    status: done
     note: SC-5 の移し替えの手順書の名前
+    updated_by: planner
+    updated_at: '2026-12-22T04:21:48.499132+00:00'
   - process: モック作成
     status: skipped
     reason: 文書の並びは規約とテンプレートで決まり、見た目を決める余地が無い
