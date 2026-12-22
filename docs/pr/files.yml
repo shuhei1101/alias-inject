@@ -1084,3 +1084,9 @@ files:
   tags:
   - topic:pr
   - pr:177
+- path: 179/README.md
+  name: 'PR #179 目次と概要'
+  description: 'PR #179「開発ドキュメントのサイドバーに、欠けている MOD-18〜MOD-22 と LIB-5〜LIB-8 を並べる」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:179
