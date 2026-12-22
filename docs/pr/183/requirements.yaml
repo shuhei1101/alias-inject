@@ -163,7 +163,7 @@ scope_out:
     plan: '#80'
   - item: knowledge の規約 2 件（dev-document-management・dev-filter-condition）にある『エイリアスのスキーマ』へのリンクの修正
     reason: 別のリポジトリの文書で、移した先の設計書のパスはこの作業 PR で決まる
-    plan: to_file
+    plan: shuhei1101/knowledge#731
   - item: 変更履歴を docs/changelog.yaml の YAML に移すこと
     reason: 規約の tab-01 は変更履歴の形式と配置先を定めておらず、AI Monitor のリリースのフェーズが docs/guide/変更履歴.md へ追記する
     plan: none
