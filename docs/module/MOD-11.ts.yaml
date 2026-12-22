@@ -39,7 +39,10 @@ constants:
     summary: 最上位の束を 1 レイヤーとした束の入れ子の上限
     value: '3'
     refs:
-      - IF-3#constraints[照合条件]
+      - to: IF-3
+        item: constraints[照合条件]
+        type: references
+        when: 入れ子の上限を変える際に、照合条件の構造の決まりを確認する。
 functions:
   - name: parseCondition
     title: 照合条件の検査
@@ -76,7 +79,10 @@ functions:
       - MOD-20#functions[isRecord]
       - MOD-20#functions[isStringArray]
     refs:
-      - IF-3#constraints[照合条件]
+      - to: IF-3
+        item: constraints[照合条件]
+        type: references
+        when: 照合条件の解析を変える際に、条件と束のキーの決まりを確認する。
     unit_tests:
       - name: test_parse_condition
         case: 正常

@@ -398,7 +398,9 @@ constraints:
     constraint: '[ツールの結果への引用の文脈の追加](id:IF-2) の制約『再読み込み』と同じ。同じセッションで直前の `prompt.submit` が読み込んだ設定と単語の一覧で照合し、ファイルの更新時刻とフォルダの一覧を確認しない'
     notes: 設定と YAML の変更は次の入力の送信から反映する
 refs:
-  - SC-8#
+  - to: SC-8
+    type: references
+    when: 応答の文への追加の振る舞いを変える際に、利用者から見た流れを確認する。
 tags:
   - name: topic:引用の文脈
     main: true

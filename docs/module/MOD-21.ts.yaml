@@ -12,8 +12,14 @@ constants:
     summary: project-index の端末の設定のパスを決める環境変数の名前と、既定のパスの `XDG_CONFIG_HOME` からの相対パス
     value: "{ envName: 'PROJECT_INDEX_CONFIG', file: 'project-index/settings.yaml' }"
     refs:
-      - IF-3#constraints[project-index の端末の設定のパス]
-      - CFG-1#settings[env.PROJECT_INDEX_CONFIG]
+      - to: IF-3
+        item: constraints[project-index の端末の設定のパス]
+        type: references
+        when: パスの決め方を変える際に、パスを決める順を確認する。
+      - to: CFG-1
+        item: settings[env.PROJECT_INDEX_CONFIG]
+        type: references
+        when: 環境変数の名前を変える際に、設定のキーの定義を確認する。
 data_models:
   - name: SourceRow
     title: 配信元の行

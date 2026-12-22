@@ -26,7 +26,10 @@ functions:
       1. `e` のキーのうち `tool`・`tool_use_id`・`agentId`・`requestMeta` を除いた値を辿る
       2. 文字列は集め、並びは要素を、オブジェクトは値を同じように辿る。それ以外の値は飛ばす
     refs:
-      - IF-2#request[e.{引数}]
+      - to: IF-2
+        item: request[e.{引数}]
+        type: references
+        when: 文字列を集める引数を変える際に、ツールの引数の構造を確認する。
     unit_tests:
       - name: test_collect_argument_strings
         case: 正常
@@ -101,7 +104,10 @@ functions:
       2. `e.tool` が `mcp__` で始まるなら、引数の文字列の収集に entry.id がある単語を除外する
       3. それ以外のツール（Bash など）は hits をそのまま返却する
     refs:
-      - IF-2#constraints[参照している文書そのもの]
+      - to: IF-2
+        item: constraints[参照している文書そのもの]
+        type: references
+        when: 除外の条件を変える際に、除外する文書の決まりを確認する。
     callees:
       - MOD-5#functions[documentPathOf]
       - MOD-5#functions[collectArgumentStrings]
@@ -154,7 +160,10 @@ functions:
 
       辿り方は引数の文字列の収集と共有する内部の関数に配置する
     refs:
-      - IF-2#constraints[照合する本文]
+      - to: IF-2
+        item: constraints[照合する本文]
+        type: references
+        when: 引数のつなぎ方を変える際に、照合する本文の決まりを確認する。
     unit_tests:
       - name: test_join_argument_text
         case: 正常

@@ -283,7 +283,10 @@ functions:
     callees:
       - MOD-16#functions[matchPathGlob]
     refs:
-      - IF-3#constraints[作業場所の絞り]
+      - to: IF-3
+        item: constraints[作業場所の絞り]
+        type: references
+        when: 作業場所の判定を変える際に、glob の書式と基準のフォルダを確認する。
     unit_tests:
       - name: test_filter_by_scope
         case: 正常

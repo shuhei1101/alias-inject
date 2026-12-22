@@ -28,111 +28,10 @@ files:
 - path: README.md
   id: repository-readme
   name: リポジトリの紹介
-  description: プラグインが追加する文脈の概要と公開ドキュメントの URL を受け持ち、リポジトリの入口の紹介を修正するときに参照する。
-- path: ai-monitor-theme.yaml
-  name: 公開ドキュメントのテーマの取り込みの記録
-  description: AI Monitor から写した公開ドキュメントのテーマの取り込み方と版を受け持ち、テーマを更新するときに参照する。
+  description: プラグインの概要・主な機能・仕組み・導入のコマンドと、手順書・設計書への入口を受け持ち、alias-inject が用途に合うかを確認する際や入口の紹介を修正する際に参照する。
 - path: ai-monitor-version.ini
   name: 追従している AI Monitor の版
   description: このリポジトリが追従している AI Monitor の配布物の版を受け持ち、AI Monitor の版上げに追従するときに参照する。
-- path: docs/README.md
-  name: ドキュメント全体の目次
-  description: 公開ドキュメントと設計書のフォルダの一覧を受け持ち、docs/index.yaml から生成した目次を GitHub で開くときに参照する。
-  tags:
-  - topic:目次
-- path: docs/_config.yml
-  name: GitHub Pages の Jekyll の設定
-  description: 公開サイトのタイトルとビルドから除外するフォルダを受け持ち、公開する文書の範囲を修正するときに参照する。
-- path: docs/_theme/_data/nav.project.yml
-  name: 公開サイトの上タブとページの分類
-  description: 公開ドキュメントの分類から書き出した上タブとページの対応を受け持ち、公開サイトのタブの並びを確かめるときに参照する。
-  tags:
-  - topic:ナビゲーション
-- path: docs/_theme/_data/nav.yml
-  name: 公開サイトの上タブの並び
-  description: 公開サイトの上タブの並びと実体を持たないタブの行き先を受け持ち、上タブを追加・修正するときに参照する。
-  tags:
-  - topic:ナビゲーション
-- path: docs/_theme/_includes/sidebar-source.html
-  name: 公開サイトのサイドバーの部品
-  description: 公開サイトのサイドバーに並べる項目の組み立てを受け持ち、サイドバーの表示を修正するときに参照する。
-  tags:
-  - topic:ナビゲーション
-- path: docs/_theme/_includes/tab-link.html
-  name: 公開サイトの上タブのリンクの部品
-  description: 公開サイトの上タブのリンク先の組み立てを受け持ち、上タブのリンクを修正するときに参照する。
-  tags:
-  - topic:ナビゲーション
-- path: docs/_theme/_layouts/default.html
-  name: 公開サイトの共通レイアウト
-  description: 公開サイトのページの骨格と読み込むスクリプト・スタイルを受け持ち、ページの共通の構成を修正するときに参照する。
-- path: docs/_theme/assets/app.js
-  name: 公開サイトの画面の動き
-  description: 公開サイトのパンくず・コードのコピー・目次・検索などの画面の動きを受け持ち、公開サイトの操作を修正するときに参照する。
-- path: docs/_theme/assets/style.css
-  name: 公開サイトのスタイル
-  description: 公開サイトの配色・余白・部品の見た目を受け持ち、公開サイトの見た目を修正するときに参照する。
-- path: docs/_theme/assets/vendor/mermaid.min.js
-  name: 公開サイトが同梱する Mermaid
-  description: 公開サイトで図を描く Mermaid の同梱のコピーを受け持ち、Mermaid の版を上げるときに参照する。
-  tags:
-  - tool:mermaid
-- path: docs/_theme/llms.txt
-  name: LLM 向けのページの一覧
-  description: 全ての目次の表から LLM 向けのページの一覧を書き出す Jekyll のテンプレートを受け持ち、llms.txt の書き出し方を修正するときに参照する。
-- path: docs/_theme/search.json
-  name: 公開サイトの検索の索引
-  description: 全てのページの見出しから公開サイトの検索の索引を書き出す Jekyll のテンプレートを受け持ち、検索の項目を修正するときに参照する。
-- path: docs/architecture/README.md
-  name: アーキテクチャ図の目次
-  description: システム全体の構成（Claude Code・hooks モジュール・設定ファイル・照合に使用する YAML の関係）を定めるアーキテクチャ図の文書の一覧を受け持ち、docs/architecture/index.yaml から生成した目次を GitHub で開くときに参照する。
-  tags:
-  - topic:目次
-- path: docs/config/README.md
-  name: 設定の目次
-  description: 設定と環境変数のキーの定義を定める設定の文書の一覧を受け持ち、docs/config/index.yaml から生成した目次を GitHub で開くときに参照する。
-  tags:
-  - topic:目次
-- path: docs/dev-command/README.md
-  name: 開発コマンドの目次
-  description: 開発で使用するコマンドの分類ごとの前提・順序を定める開発コマンドの文書の一覧を受け持ち、docs/dev-command/index.yaml から生成した目次を GitHub で開くときに参照する。
-  tags:
-  - topic:目次
-- path: docs/interface/README.md
-  name: インターフェース定義の目次
-  description: サブシステムの外部インターフェースと処理フローを定めるインターフェース定義の文書の一覧を受け持ち、docs/interface/index.yaml から生成した目次を GitHub で開くときに参照する。
-  tags:
-  - topic:目次
-- path: docs/layout/README.md
-  name: フォルダ構成の目次
-  description: リポジトリの直下からのフォルダとファイルの構成を定めるフォルダ構成の文書の一覧を受け持ち、docs/layout/index.yaml から生成した目次を GitHub で開くときに参照する。
-  tags:
-  - topic:目次
-- path: docs/library/README.md
-  name: 外部ライブラリの目次
-  description: 採用済みの外部ライブラリと外部ツールを定める外部ライブラリの文書の一覧を受け持ち、docs/library/index.yaml から生成した目次を GitHub で開くときに参照する。
-  tags:
-  - topic:目次
-- path: docs/module/README.md
-  name: モジュール構成の目次
-  description: クラス・関数・関数型を定めるモジュール構成の文書の一覧を受け持ち、docs/module/index.yaml から生成した目次を GitHub で開くときに参照する。
-  tags:
-  - topic:目次
-- path: docs/nonfunctional/README.md
-  name: 非機能要件の目次
-  description: 外部の制約から逆算した決定値を定める非機能要件の文書の一覧を受け持ち、docs/nonfunctional/index.yaml から生成した目次を GitHub で開くときに参照する。
-  tags:
-  - topic:目次
-- path: docs/scenario/README.md
-  name: シナリオの目次
-  description: 単一・複合ユースケースの業務フローを定めるシナリオの文書の一覧を受け持ち、docs/scenario/index.yaml から生成した目次を GitHub で開くときに参照する。
-  tags:
-  - topic:目次
-- path: docs/test-procedure/README.md
-  name: テスト実行方法の目次
-  description: テストの起動コマンドと前提条件を定めるテスト実行方法の文書の一覧を受け持ち、docs/test-procedure/index.yaml から生成した目次を GitHub で開くときに参照する。
-  tags:
-  - topic:目次
 - path: eslint.config.js
   name: ESLint の規則の設定
   description: hooks と tests の TypeScript を検査する ESLint の規則と型情報の設定を受け持ち、lint の規則や対象のファイルを修正するときに参照する。
@@ -208,12 +107,21 @@ files:
   - topic:スキーマ
 - path: scripts/gen-schemas.mjs
   name: スキーマのオブジェクトの生成のスクリプト
-  description: エイリアスの元の行と設定ファイルのスキーマから同梱するスキーマのオブジェクトを生成し、引用の種類の定義とスキーマ・設計書・ガイドの表の一致を確認する処理を受け持ち、スキーマや引用の種類を書き換えた後に生成し直すときに参照する。
+  description: エイリアスの元の行と設定ファイルのスキーマから同梱するスキーマのオブジェクトを生成し、引用の種類の定義とスキーマ・設計書の表の一致を確認する処理を受け持ち、スキーマや引用の種類を書き換えた後に生成し直すときに参照する。
   tags:
   - topic:エイリアス
   - topic:設定ファイル
   related:
   - to: MOD-4
+    type: implements
+- path: scripts/guide-markdown.mjs
+  name: 手順書の変換のスクリプト
+  description: 手順書の YAML を開発ドキュメントの画面に表示する Markdown にする処理を受け持ち、手順書の表示を修正する際に参照する。
+  tags:
+  - topic:手順
+  - action:変換
+  related:
+  - to: MOD-183-1
     type: implements
 - path: settings.sample.yaml
   name: 設定ファイルのサンプル

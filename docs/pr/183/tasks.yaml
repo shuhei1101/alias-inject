@@ -1,0 +1,107 @@
+tasks:
+  - process: 初期構築
+    status: skipped
+    reason: 既存リポジトリのため対象外
+    updated_by: planner
+    updated_at: '2026-12-22T04:18:17.721158+00:00'
+  - process: リバースエンジニアリング
+    status: skipped
+    reason: 棚卸しの依頼ではない
+    updated_by: planner
+    updated_at: '2026-12-22T04:18:17.721158+00:00'
+  - process: 方針決め
+    status: skipped
+    reason: 方針決めの依頼ではない
+    updated_by: planner
+    updated_at: '2026-12-22T04:18:17.721158+00:00'
+  - process: PoC 検証
+    status: skipped
+    reason: 手順書の変換と公開サイトの配信は knowledge・dev-docs で稼働中の方式で、未検証の技術機構に依存しない
+    updated_by: planner
+    updated_at: '2026-12-22T04:18:17.721158+00:00'
+  - process: 複合ユースケース設計
+    status: skipped
+    reason: 業務フローは変わらない
+    updated_by: planner
+    updated_at: '2026-12-22T04:18:17.721158+00:00'
+  - process: デザインスタイル選定
+    status: skipped
+    reason: alias-inject は画面を持たず、公開サイトは mdmark の既定の見た目を使用する
+    updated_by: planner
+    updated_at: '2026-12-22T04:18:17.721158+00:00'
+  - process: 画面一覧・画面遷移
+    status: skipped
+    reason: alias-inject は画面を持たず、タブとサイドバーの並びは規約で決まる
+    updated_by: planner
+    updated_at: '2026-12-22T04:18:17.721158+00:00'
+  - process: 単一ユースケース設計
+    status: done
+    note: SC-5 の移し替えの手順書の名前
+    updated_by: planner
+    updated_at: '2026-12-22T04:21:48.499132+00:00'
+  - process: モック作成
+    status: skipped
+    reason: 文書の並びは規約とテンプレートで決まり、見た目を決める余地が無い
+    updated_by: planner
+    updated_at: '2026-12-22T04:18:17.721158+00:00'
+  - process: データ設計
+    status: done
+    note: 設定の設計書 CFG-1 への記述の移動と、スキーマのバージョンの更新
+    updated_by: planner
+    updated_at: '2026-12-22T04:44:16.814763+00:00'
+  - process: インターフェース定義設計
+    status: skipped
+    note: 公開サイトの配信の workflow
+    reason: 公開サイトを停止するため配信の workflow を作らず、フックの入出力も変わらない
+    updated_by: planner
+    updated_at: '2026-12-22T04:41:15.590330+00:00'
+  - process: エージェント・MCP サーバー設計
+    status: skipped
+    reason: エージェントと MCP サーバーを持たない
+    updated_by: planner
+    updated_at: '2026-12-22T04:18:17.721158+00:00'
+  - process: エージェントフロー・LLM 呼び出し設計
+    status: skipped
+    reason: スキルの変更は参照先のパスのみで、手順と LLM の呼び出しを変えない
+    updated_by: planner
+    updated_at: '2026-12-22T04:18:17.721158+00:00'
+  - process: 精度評価設計
+    status: skipped
+    reason: LLM・意思決定モデルを使用するノードを変えない
+    updated_by: planner
+    updated_at: '2026-12-22T04:18:17.721158+00:00'
+  - process: 部品設計
+    status: skipped
+    reason: 画面の部品を持たない
+    updated_by: planner
+    updated_at: '2026-12-22T04:18:17.721158+00:00'
+  - process: 画面設計
+    status: skipped
+    reason: alias-inject の画面に及ばない
+    updated_by: planner
+    updated_at: '2026-12-22T04:18:17.721158+00:00'
+  - process: モジュール構成設計
+    status: done
+    note: 手順書の変換のスクリプトと、MOD-4 の照合
+    updated_by: planner
+    updated_at: '2026-12-22T04:54:03.436535+00:00'
+  - process: ドキュメント修正
+    status: done
+    note: project-index.yaml・files.yml・tests/files.yml は、変換のスクリプトと合わせて実装の工程で修正する
+    updated_by: planner
+    updated_at: '2026-12-22T05:04:47.129096+00:00'
+  - process: 単体テスト作成
+    status: done
+    note: 手順書の変換のスクリプトの 13 件
+    updated_by: planner
+    updated_at: '2026-12-22T05:09:54.802750+00:00'
+  - process: 実装
+    status: done
+    note: 手順書の変換・スキーマの照合・配信の設定・反映作業のスクリプト
+    updated_by: planner
+    updated_at: '2026-12-22T05:22:47.122547+00:00'
+  - process: 結合テスト作成
+    status: skipped
+    reason: インターフェース定義を変えず、追加・変更するスクリプトは単体テストと lint で確認する
+    updated_by: planner
+    updated_at: '2026-12-22T04:41:15.590330+00:00'

@@ -69,7 +69,7 @@ function same(a, b) {
   return a.length === b.length && a.every((item, index) => item === b[index])
 }
 
-/** 引用の種類ごとの定義を、スキーマの `alias_type` の列挙・設定の設計書の表・ガイドの表と比べ、食い違いの文言を返却する */
+/** 引用の種類ごとの定義を、スキーマの `alias_type` の列挙・設定の設計書の表と比べ、食い違いの文言を返却する */
 async function checkAliasTypes(aliasSchema) {
   const { ALIAS_TYPE_DEFINITIONS } = await import(join(ROOT, ALIAS_TYPES_PATH))
   const types = Object.keys(ALIAS_TYPE_DEFINITIONS)
@@ -104,17 +104,6 @@ async function checkAliasTypes(aliasSchema) {
     if (!same(codesOf(row[3]), definition.contextKeys)) mismatch(configFile, type, '並べるキー')
     if (!same(codesOf(row[4]), definition.codeKeys)) mismatch(configFile, type, 'インラインコード')
   })
-
-  const settingsGuide = 'docs/guide/設定ファイル.md'
-  const settingsRows = tableRows(readFileSync(join(ROOT, settingsGuide), 'utf8'), '## alias_type ごとに追加する列')
-  checkTable(settingsGuide, settingsRows, (type, row, definition) => {
-    if (typeOf(row[1]) !== definition.heading) mismatch(settingsGuide, type, 'セクションの見出し')
-    if (!same(codesOf(row[2]), definition.contextKeys)) mismatch(settingsGuide, type, '追加する列')
-  })
-
-  const schemaGuide = 'docs/guide/エイリアスのスキーマ.md'
-  const schemaRows = tableRows(readFileSync(join(ROOT, schemaGuide), 'utf8'), '## alias_type ごとの metadata のキー')
-  checkTable(schemaGuide, schemaRows, (type, row) => checkRequired(schemaGuide, type, row[1]))
 
   return problems
 }

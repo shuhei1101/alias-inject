@@ -12,7 +12,10 @@ constants:
     summary: '`env -0` の子プロセスを待つ上限（ms）'
     value: '20'
     refs:
-      - NFR-1#requirements[変数参照の値を取得する子プロセスの待ちの上限]
+      - to: NFR-1
+        item: requirements[変数参照の値を取得する子プロセスの待ちの上限]
+        type: references
+        when: 待ちの上限を変える際に、決定値と根拠を確認する。
   - name: MAX_VARIABLE_REFERENCES
     title: 名前の数の上限
     container: hooks/lib/variable.ts
@@ -20,7 +23,10 @@ constants:
     summary: 1 回に値の行を作る名前の数の上限
     value: '50'
     refs:
-      - NFR-1#requirements[1 回に値を追加する変数参照の名前の上限]
+      - to: NFR-1
+        item: requirements[1 回に値を追加する変数参照の名前の上限]
+        type: references
+        when: 名前の上限を変える際に、決定値と根拠を確認する。
   - name: MAX_VARIABLE_REFERENCE_VALUE_CHARS
     title: 値の長さの上限
     container: hooks/lib/variable.ts
@@ -28,7 +34,10 @@ constants:
     summary: 1 つの値を記載する文字数の上限
     value: '1000'
     refs:
-      - NFR-1#requirements[変数参照の値の長さの上限]
+      - to: NFR-1
+        item: requirements[変数参照の値の長さの上限]
+        type: references
+        when: 値の長さの上限を変える際に、決定値と根拠を確認する。
 functions:
   - name: findReferenceNames
     title: 変数参照の名前の検出

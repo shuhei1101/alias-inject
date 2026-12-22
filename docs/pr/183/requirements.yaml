@@ -1,0 +1,178 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-5.yaml
+    impact: changed
+    detail: 旧構造の設定を移すときに利用者へ示す手順書の名前が変わる。操作の流れは変わらない
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-3.yaml
+    impact: none
+    detail: 参照するリポジトリの配信元の設定からエイリアスの行のみを取り出すため、使い方の文書の行を追加しても照合する単語は変わらない
+    depends_on: []
+docs:
+  - page: README.md
+    new: false
+    change: テンプレート『プロジェクト README』の書式（一言・リンクの行・利用の流れの図・主な機能・仕組み・導入・ドキュメント）で全文を書き換える
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T05:04:44.964629+00:00'
+  - page: CLAUDE.md
+    new: false
+    change: 公開ドキュメントのリンクの説明を、機能ごとの手順書に合わせる
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T05:04:44.964629+00:00'
+  - page: project-index.yaml
+    new: false
+    change: 'guide の行と手順書の変換を追加し、スキーマの ref を design-schemas/v14.1.0 にそろえ、nav の「はじめに」「使い方」「リファレンス」を規約に合わせる。「使い方」は 導入 → 引用の文脈 → 変数参照の値 の順の group に page を手順の順で並べ、末尾に auto を配置する。「設計書」の config にも title: 設定 を指定し、モジュール構成に MOD-183-1 を並べる'
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T05:11:20.701504+00:00'
+  - page: files.yml
+    new: false
+    change: README.md の行の概要文を修正し、削除する公開サイトの設定・テーマと目次の README.md（docs/ の直下と種類のフォルダ）の行を除き、追加するスクリプトの行を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T05:11:20.701504+00:00'
+  - page: docs/index.yaml
+    new: false
+    change: guide/ の行の概要を機能ごとの手順書に合わせる
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T05:04:44.964629+00:00'
+  - page: docs/README.md
+    new: false
+    change: 公開サイトのために生成した目次のため、種類のフォルダの README.md とともに削除する。docs/index.yaml が同じ一覧を持つ
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T05:04:44.964629+00:00'
+  - page: docs/guide/index.yaml
+    new: false
+    change: 機能のフォルダと変更履歴の行にする
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T05:04:44.964629+00:00'
+  - page: docs/guide/files.yml
+    new: false
+    change: 手順書と設計書へ移して削除する Markdown の行を削除し、変更履歴の行のみを残す
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T05:04:44.964629+00:00'
+  - page: docs/guide/導入/guide-setup-install.yaml
+    new: true
+    change: alias-inject を導入する手順書を作る
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T05:04:44.964629+00:00'
+  - page: docs/guide/導入/guide-setup-settings.yaml
+    new: true
+    change: スキルで設定ファイルを作成する手順書を作る
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T05:04:44.964629+00:00'
+  - page: docs/guide/導入/guide-setup-settings-manual.yaml
+    new: true
+    change: 設定ファイルを手動で作成する手順書を作る
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T05:04:44.964629+00:00'
+  - page: docs/guide/導入/guide-setup-migrate-settings.yaml
+    new: true
+    change: 旧構造の設定を今の構造へ移す手順書を作る
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T05:04:44.964629+00:00'
+  - page: docs/guide/引用の文脈/guide-context-register.yaml
+    new: true
+    change: 用語・エイリアスを登録する手順書を、引用の文脈の仕組みと登録の判定の参照先を含めて作る
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T05:04:44.964629+00:00'
+  - page: docs/guide/引用の文脈/guide-context-narrow.yaml
+    new: true
+    change: 照合する単語と作業場所を絞る手順書を作る
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T05:04:44.964629+00:00'
+  - page: docs/guide/変数参照の値/guide-variable-add.yaml
+    new: true
+    change: 変数参照の値を追加する手順書を作る
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T05:04:44.964629+00:00'
+  - page: docs/architecture/ARCH-1.yaml
+    new: false
+    change: エイリアスの元の行のスキーマのバージョンと取り込み方を、リポジトリ構成の補足へ移す
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T04:44:17.609237+00:00'
+  - page: docs/layout/LAY-1.yaml
+    new: false
+    change: docs/guide/ の機能のフォルダと追加するスクリプト・テストを追加し、公開サイトの設定・テーマと目次の README.md を除く
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T04:54:00.647002+00:00'
+  - page: docs/test-procedure/TP-1.yaml
+    new: false
+    change: スクリプトの単体テストのコマンドを追加し、lint の説明からガイドの表の照合を除く
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T04:54:00.647002+00:00'
+  - page: skills/global-setup/SKILL.md
+    new: false
+    change: 移し替えの手順の参照先を、移した先の手順書のパスにする
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T05:04:44.964629+00:00'
+  - page: docs/guide/導入/index.yaml
+    new: true
+    change: 手順書の行を持つ目次を作る
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T05:04:44.964629+00:00'
+  - page: docs/guide/引用の文脈/index.yaml
+    new: true
+    change: 手順書の行を持つ目次を作る
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T05:04:44.964629+00:00'
+  - page: docs/guide/変数参照の値/index.yaml
+    new: true
+    change: 手順書の行を持つ目次を作る
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T05:04:44.964629+00:00'
+  - page: tests/files.yml
+    new: false
+    change: 追加するスクリプトの単体テストの行を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T05:11:20.701504+00:00'
+  - page: docs/library/LIB-2.yaml
+    new: false
+    change: js-yaml の使用箇所に、スクリプト 2 件を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T05:04:47.906751+00:00'
+scope_out:
+  - item: LICENSE の追加と README の「ライセンス」セクション
+    reason: テンプレートは公開するリポジトリに求めるが、要望は必須セクションのみで、ライセンスの種類はユーザーが決める必要がある
+    plan: '#184'
+  - item: セットアップの手順が取得する settings.sample.yaml の URL を develop から master に戻すこと
+    reason: v1.0.0 で実施する作業で、要望に含まれない。手順書へ移すときは今の URL のまま記載する
+    plan: '#80'
+  - item: knowledge の規約 2 件（dev-document-management・dev-filter-condition）にある『エイリアスのスキーマ』へのリンクの修正
+    reason: 別のリポジトリの文書で、移した先の設計書のパスはこの作業 PR で決まる
+    plan: shuhei1101/knowledge#731
+  - item: 変更履歴を docs/changelog.yaml の YAML に移すこと
+    reason: 規約の tab-01 は変更履歴の形式と配置先を定めておらず、AI Monitor のリリースのフェーズが docs/guide/変更履歴.md へ追記する
+    plan: none
+  - item: MCP サーバーとスキルの設計書の作成
+    reason: スキルの変更は参照先のパスのみで、設計書の作成は要望に含まれない
+    plan: '#142'
+  - item: '手順書の本文にある id: のリンクを、dev-docs の画面で押せるようにすること'
+    reason: 変換スクリプトを使用する全ての文書で起きる dev-docs の不具合で、要望に含まれない
+    plan: shuhei1101/dev-docs#472
+  - item: テンプレート『プロジェクト README』の記述例と knowledge の README が、使い方をフォルダで指すこと
+    reason: 別のリポジトリの文書で、要望に含まれない。project-index.yaml に github.repository を持つ配信元では、dev-docs の ece6749（shuhei1101/dev-docs#453）以降 GitHub のフォルダが開くことを knowledge の画面で確認した
+    plan: none

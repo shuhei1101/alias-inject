@@ -1,0 +1,5 @@
+前提確認: ok
+--- repos/shuhei1101/alias-inject description
+-入力の語（用語・文書のエイリアス・コマンド・URL）を設定の YAML と照合し、引用の文脈として Claude Code に足すプラグイン
++会話に出た用語や文書の別名の説明を Claude Code のモデルへ自動で追加し、毎回説明する手間を無くすプラグイン。
+説明文の書き換え: changed

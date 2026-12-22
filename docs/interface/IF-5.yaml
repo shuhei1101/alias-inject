@@ -323,7 +323,9 @@ constraints:
     constraint: 設定ファイルのキーを追加しない。設定ファイルが無くても動く
     notes: 止める・出所で絞る設定は要望に含まれない
 refs:
-  - SC-7#
+  - to: SC-7
+    type: references
+    when: 変数参照の値の追加の振る舞いを変える際に、利用者から見た流れを確認する。
 test_file: tests/integration/hooks/tool-call.test.ts
 tags:
   - name: topic:変数参照

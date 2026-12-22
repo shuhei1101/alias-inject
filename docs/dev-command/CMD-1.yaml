@@ -58,10 +58,15 @@ categories:
     commands: 未確定
   - name: テスト
     refs:
-      - TP-1#
+      - to: TP-1
+        type: references
+        when: テストを実行する際に、層ごとの前提とコマンドを確認する。
   - name: 静的検査
     refs:
-      - TP-1#layers[lint]
+      - to: TP-1
+        item: layers[lint]
+        type: references
+        when: 静的検査を実行する際に、lint の前提とコマンドを確認する。
   - name: ビルド・生成
     commands: |-
       1. `schemas/aliases.schema.yaml`・`schemas/settings.schema.yaml` を書き換えた後に、hooks モジュールが import する `hooks/lib/aliases-schema.ts`・`hooks/lib/settings-schema.ts` を再生成する

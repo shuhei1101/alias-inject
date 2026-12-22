@@ -574,7 +574,10 @@ constants:
     summary: alias-inject の設定ファイルのパスを決める環境変数の名前と既定のパス
     value: "{ envName: 'ALIAS_INJECT_CONFIG', file: 'alias-inject/settings.yaml' }"
     refs:
-      - CFG-1#settings[env.ALIAS_INJECT_CONFIG]
+      - to: CFG-1
+        item: settings[env.ALIAS_INJECT_CONFIG]
+        type: references
+        when: パスの決め方を変える際に、設定のキーの定義を確認する。
   - name: COMMON_WORDS
     title: 一般の単語の既定の一覧
     container: hooks/lib/config.ts
@@ -582,5 +585,11 @@ constants:
     summary: exclude_common_words が true のとき照合しない、用語や文書の名前になりやすい一般の単語（正規化前）
     value: "['タブ', 'キー', 'スキーマ', 'バージョン', 'プレビュー', 'tab', 'key', 'schema', 'version', 'preview']"
     refs:
-      - CFG-1#settings[global.exclude_common_words]
-      - IF-3#constraints[照合]
+      - to: CFG-1
+        item: settings[global.exclude_common_words]
+        type: references
+        when: 一覧の単語を変える際に、設定の説明に並ぶ単語を確認する。
+      - to: IF-3
+        item: constraints[照合]
+        type: references
+        when: 一覧の単語を変える際に、照合の正規化と除外の条件を確認する。

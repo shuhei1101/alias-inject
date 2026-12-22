@@ -22,4 +22,4 @@ items:
   - page: layout/
     summary: リポジトリの直下からの全てのフォルダとファイルを入れ子で記載するフォルダ構成
   - page: guide/
-    summary: alias-inject の使用方法（はじめに・使い方・リファレンス）
+    summary: 変更履歴と、機能ごとの手順書

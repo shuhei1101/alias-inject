@@ -47,13 +47,10 @@ content_types:
     summary: 設計書
   - name: guide
     group: role
-    summary: 公開ドキュメントのページ
+    summary: README・変更履歴と、機能ごとの手順書
   - name: index
     group: role
     summary: フォルダの目次と管理用の YAML
-  - name: theme
-    group: role
-    summary: ドキュメントサイトの共通レイアウト
   - name: pr_doc
     group: role
     summary: PR ドキュメント
@@ -205,6 +202,11 @@ entries:
         contents: '`schemas/` のスキーマから `hooks/lib/aliases-schema.ts`・`hooks/lib/settings-schema.ts` を書き出し、`--check` で一致と引用の種類の定義の一致を確認するスクリプト'
         content_types:
           - script
+      - type: file
+        name: guide-markdown.mjs
+        contents: 手順書の YAML を Markdown にするスクリプト（project-index の変換）
+        content_types:
+          - script
   - type: folder
     name: tests
     contents: テストコード
@@ -235,6 +237,13 @@ entries:
                   - test_support
                 naming:
                   - '{tool}.ts'
+          - type: folder
+            name: scripts
+            contents: '`scripts/` のスクリプトの単体テスト'
+            content_types:
+              - test
+            naming:
+              - '{script}.test.mjs'
       - type: folder
         name: integration
         contents: 結合テスト
@@ -271,25 +280,13 @@ entries:
           - type_def
   - type: folder
     name: docs
-    contents: 設計書・公開ドキュメント・PR ドキュメント
-    content_types:
-      - config
+    contents: 設計書・手順書・PR ドキュメント
     children:
-      - type: file
-        name: README.md
-        contents: ドキュメント全体の入口
-        content_types:
-          - index
       - type: file
         name: index.yaml
         contents: ドキュメント全体の目次
         content_types:
           - index
-      - type: file
-        name: _config.yml
-        contents: GitHub Pages の Jekyll の設定
-        content_types:
-          - config
       - type: folder
         name: architecture
         contents: アーキテクチャ図
@@ -298,7 +295,6 @@ entries:
         naming:
           - ARCH-{n}.yaml
           - index.yaml
-          - README.md
       - type: folder
         name: nonfunctional
         contents: 非機能要件
@@ -307,7 +303,6 @@ entries:
         naming:
           - NFR-{n}.yaml
           - index.yaml
-          - README.md
       - type: folder
         name: scenario
         contents: 単一 / 複合ユースケースのシナリオ
@@ -316,7 +311,6 @@ entries:
         naming:
           - SC-{n}.yaml
           - index.yaml
-          - README.md
       - type: folder
         name: interface
         contents: インターフェース定義
@@ -325,7 +319,6 @@ entries:
         naming:
           - IF-{n}.yaml
           - index.yaml
-          - README.md
       - type: folder
         name: module
         contents: モジュール構成
@@ -334,7 +327,6 @@ entries:
         naming:
           - MOD-{n}.{lang}.yaml
           - index.yaml
-          - README.md
       - type: folder
         name: config
         contents: 設定と環境変数のキー定義
@@ -343,7 +335,6 @@ entries:
         naming:
           - CFG-{n}.yaml
           - index.yaml
-          - README.md
       - type: folder
         name: test-procedure
         contents: テスト実行方法
@@ -352,7 +343,6 @@ entries:
         naming:
           - TP-{n}.yaml
           - index.yaml
-          - README.md
       - type: folder
         name: dev-command
         contents: 開発コマンド
@@ -361,7 +351,6 @@ entries:
         naming:
           - CMD-{n}.yaml
           - index.yaml
-          - README.md
       - type: folder
         name: library
         contents: 外部ライブラリ
@@ -370,7 +359,6 @@ entries:
         naming:
           - LIB-{n}.yaml
           - index.yaml
-          - README.md
       - type: folder
         name: layout
         contents: フォルダ構成
@@ -379,17 +367,35 @@ entries:
         naming:
           - LAY-{n}.yaml
           - index.yaml
-          - README.md
       - type: folder
         name: guide
-        contents: 公開ドキュメント（はじめに・使い方・リファレンス）と、その管理用の YAML
+        contents: 変更履歴・機能ごとの手順書と、その管理用の YAML
         content_types:
           - guide
-        naming:
-          - '{page}.md'
-          - files.yml
-          - index.yaml
-          - README.md
+        children:
+          - type: file
+            name: 変更履歴.md
+            contents: バージョンごとに入った PR の一覧
+            content_types:
+              - guide
+          - type: file
+            name: files.yml
+            contents: 変更履歴の管理用の YAML
+            content_types:
+              - index
+          - type: file
+            name: index.yaml
+            contents: 変更履歴と機能のフォルダの目次
+            content_types:
+              - index
+          - type: folder
+            name: '{feature}'
+            contents: 1 つの機能の手順書
+            content_types:
+              - guide
+            naming:
+              - guide-{slug}.yaml
+              - index.yaml
       - type: folder
         name: pr
         contents: PR ごとの PR ドキュメント
@@ -436,7 +442,9 @@ entries:
                       - pr_doc
                     naming:
                       - '{stage}.py'
+                      - '{stage}.sh'
                       - common.py
+                      - common.sh
                       - dry-run.log
               - type: folder
                 name: 画面
@@ -461,85 +469,9 @@ entries:
           - files.yml
         content_types:
           - index
-      - type: folder
-        name: _theme
-        contents: ドキュメントサイトの共通レイアウト
-        content_types:
-          - theme
-        generated_from:
-          source: shuhei1101/ai-monitor@v0.3.0:docs/_theme/
-          tracked: GitHub Pages が `docs/` からサイトを組み立てるときに読み込む
-        children:
-          - type: file
-            name: llms.txt
-            contents: LLM 向けのページの一覧のテンプレート
-            content_types:
-              - theme
-          - type: file
-            name: search.json
-            contents: サイト内検索の索引のテンプレート
-            content_types:
-              - theme
-          - type: folder
-            name: _data
-            contents: 上タブの並び
-            content_types:
-              - theme
-            children:
-              - type: file
-                name: nav.yml
-                contents: 上タブの並びと、実体を持たないタブの行き先
-                content_types:
-                  - theme
-              - type: file
-                name: nav.project.yml
-                contents: '`docs/guide/` の文書の分類から AI Monitor の publish が書き出す上タブ'
-                content_types:
-                  - theme
-          - type: folder
-            name: _includes
-            contents: レイアウトが埋め込む部品
-            content_types:
-              - theme
-            naming:
-              - '{part}.html'
-          - type: folder
-            name: _layouts
-            contents: ページのレイアウト
-            content_types:
-              - theme
-            naming:
-              - '{layout}.html'
-          - type: folder
-            name: assets
-            contents: レイアウトが読み込むスクリプト・スタイル
-            content_types:
-              - theme
-            children:
-              - type: file
-                name: app.js
-                contents: レイアウトのスクリプト
-                content_types:
-                  - theme
-              - type: file
-                name: style.css
-                contents: レイアウトのスタイル
-                content_types:
-                  - theme
-              - type: folder
-                name: vendor
-                contents: 同梱する外部ライブラリ mermaid
-                content_types:
-                  - vendor
-                children:
-                  - type: file
-                    name: mermaid.min.js
-                    contents: mermaid の本体
-                    content_types:
-                      - vendor
   - type: file
     name: README.md
-    contents: プラグインの概要と、公開ドキュメントへの入口
+    contents: プラグインの概要・導入と、手順書・設計書への入口
     content_types:
       - guide
   - type: file
@@ -575,11 +507,6 @@ entries:
   - type: file
     name: settings.sample.yaml
     contents: 利用者がコピーして使用する設定ファイルの見本
-    content_types:
-      - config
-  - type: file
-    name: ai-monitor-theme.yaml
-    contents: '`docs/_theme/` を複製した AI Monitor のバージョンと複製の方法'
     content_types:
       - config
   - type: file
@@ -634,10 +561,17 @@ gitignore:
   - pattern: .claude-plugin/types/
     reason: '`claude --plugin-dir {worktree}` が書き出す型の宣言'
 refs:
-  - ARCH-1#
-  - CMD-1#categories[ビルド・生成]
-  - LIB-2#
+  - to: ARCH-1
+    type: references
+    when: サブシステムのフォルダを追加する際に、サブシステムの範囲を確認する。
+  - to: CMD-1
+    item: categories[ビルド・生成]
+    type: references
+    when: 生成物のフォルダを変える際に、生成するコマンドを確認する。
+  - to: LIB-2
+    type: references
+    when: 同梱する js-yaml のファイルを変える際に、採用しているバージョンと入れ方を確認する。
 notes:
   中身の種類の付け方: |-
-    `docs/` と種類のフォルダの `index.yaml`・`README.md`・`files.yml` は目次のため、フォルダの中身の種類の判定から除外し、フォルダには設計書・ページの役割を付ける。
+    `docs/` と種類のフォルダの `index.yaml`・`files.yml` は目次のため、フォルダの中身の種類の判定から除外し、フォルダには設計書・ページの役割を付ける。
     種類のフォルダの設計書は ID で名前が決まるため、`naming` で記載し、`children` に列挙しない。

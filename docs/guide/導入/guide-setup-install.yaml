@@ -1,0 +1,93 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/shuhei1101/knowledge/design-schemas/v14.1.0/schemas/guide.schema.yaml
+id: guide-setup-install
+kind: guide
+name: alias-inject を導入する
+description: 前提条件と、マーケットプレイスからユーザースコープで alias-inject のプラグインを入れて有効になったことを確認する手順を示し、alias-inject を初めて導入する際に参照する。
+tags:
+  - name: scope:使い方
+  - name: topic:セットアップ手順
+    main: true
+  - name: topic:プラグイン
+  - name: topic:マーケットプレイス
+  - name: tool:claude-code
+  - name: action:導入
+status: current
+visibility: public
+rev: 1
+last_reviewed: '2026-12-22'
+lead: |-
+  Claude Code に alias-inject のプラグインを入れ、全てのプロジェクトで使用できるようにします。
+mechanism:
+  diagram: |-
+    <!-- map: {"title": "導入で関わるもの"} -->
+
+    ```mermaid
+    flowchart LR
+      user([利用者])
+
+      subgraph pc[利用者の端末]
+        cc[Claude Code]
+        plugin[プラグイン alias-inject]
+      end
+
+      github[(GitHub<br>alias-inject のリポジトリ)]
+      admin([alias-inject の管理者])
+
+      user -->|マーケットプレイスを登録し、プラグインを入れる| cc
+      cc -->|プラグインを取得する| github
+      cc -->|読み込む| plugin
+      github ---|プラグインを更新する| admin
+    ```
+
+    <!-- /map -->
+  body: |-
+    - プラグインを入れたのみでは何も追加しない。照合する用語は設定ファイルで指定する
+    - 変数参照の値の追加は、設定ファイルが無くても動く
+prerequisites:
+  - item: OS
+    description: Linux（WSL2 を含む）
+  - item: Claude Code
+    description: CLI のバージョン 2.1.310 以上が端末に入っている
+steps:
+  - body: |-
+      マーケットプレイスを登録する。
+
+      ```bash
+      claude plugin marketplace add shuhei1101/alias-inject
+      ```
+  - body: |-
+      ユーザースコープでプラグインを入れる。
+
+      ```bash
+      claude plugin install alias-inject@alias-inject --scope user
+      ```
+  - body: |-
+      プラグインが有効になったことを確認する。
+
+      ```bash
+      claude plugin list
+      ```
+
+      `alias-inject@alias-inject` が `Scope: user`・`Status: enabled` で表示される。
+tips:
+  - title: 続けて設定するもの
+    body: |-
+      | 目的 | 手順書 |
+      | --- | --- |
+      | 照合する用語を指定した設定ファイルを作成する | [設定ファイルを作成する](id:guide-setup-settings) |
+      | 参照した本文の `!{名前}` に、環境変数の値を追加する | [変数参照の値を追加する](id:guide-variable-add) |
+  - title: 動作を確認しているバージョン
+    body: |-
+      動作を確認しているのは、前提の OS と Claude Code のバージョンのみです。
+      新しいバージョンでの動作は保証していません。
+  - title: プラグインを削除する
+    body: |-
+      ```bash
+      claude plugin uninstall alias-inject@alias-inject --scope user
+      claude plugin marketplace remove alias-inject
+      ```
+
+      設定ファイルは残ります。
+troubleshooting:
+  - problem: '`alias-inject@alias-inject` が見つからず、インストールが失敗する'
+    solution: マーケットプレイスが登録されていない。手順 1 を実行してから入れ直す

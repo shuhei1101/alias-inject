@@ -4,19 +4,20 @@ title: "テスト実行方法"
 layers:
   - id: TL-1
     name: 単体テスト（バック）
-    description: '`claude plugin test` で実行する。`claude-code/testing` の `test` が hooks モジュールを読み込んだ環境で実行する。'
+    description: '`claude plugin test` で実行する。`claude-code/testing` の `test` が hooks モジュールを読み込んだ環境で実行する。`scripts/` のスクリプトの単体テスト（`tests/unit/scripts/`）は、この環境が `node:fs` を import できないため、Node.js のテストランナー（`node --test`）で実行する。ファイル名は、`claude plugin test` が読み込まない `*.test.mjs` にする。ランナーの全件実行でも、スクリプトの単体テストは手元で実行する。'
     prerequisites:
       - Claude Code 2.1.347 以上（`claude` が PATH にある）
       - '`hooks/hooks.json` が `modules` で入口を指している（無いと `no hooks module to load` で失敗する）'
       - ランナーの全件実行は、`gh` 2.87.0 以上（`gh workflow run` が作った実行の URL を出す）がログイン済みで、今のブランチを push 済みで、`.github/workflows/test.yml` が develop にある（無ければ `run_all` で回す）
+      - Node.js 24 以上（スクリプトの単体テスト）
     run_all: |-
       ```bash
-      claude plugin test .
+      (rc=0; claude plugin test . || rc=1; node --test 'tests/unit/scripts/**/*.test.mjs' || rc=1; exit $rc)
       ```
     location: runner
     run_runner: |-
       ```bash
-      run_url=$(gh workflow run test.yml --ref "$(git branch --show-current)" | grep -o 'https://[^ ]*/actions/runs/[0-9]*') && run_id=${run_url##*/} && (n=0; until gh api "repos/{owner}/{repo}/actions/runs/$run_id?exclude_pull_requests=true" > /dev/null 2>&1; do n=$((n+1)); if [ $n -ge 10 ]; then echo "実行 $run_id を 10 秒参照できません" >&2; exit 1; fi; sleep 1; done) && (rc=0; gh run watch "$run_id" --exit-status > /dev/null || rc=1; gh run view "$run_id" --log; exit $rc)
+      node --test 'tests/unit/scripts/**/*.test.mjs' && run_url=$(gh workflow run test.yml --ref "$(git branch --show-current)" | grep -o 'https://[^ ]*/actions/runs/[0-9]*') && run_id=${run_url##*/} && (n=0; until gh api "repos/{owner}/{repo}/actions/runs/$run_id?exclude_pull_requests=true" > /dev/null 2>&1; do n=$((n+1)); if [ $n -ge 10 ]; then echo "実行 $run_id を 10 秒参照できません" >&2; exit 1; fi; sleep 1; done) && (rc=0; gh run watch "$run_id" --exit-status > /dev/null || rc=1; gh run view "$run_id" --log; exit $rc)
       ```
   - id: TL-2
     name: 結合テスト（バック）
@@ -46,7 +47,7 @@ layers:
     run_all: 未確定
   - id: TL-6
     name: lint
-    description: TypeScript の型検査（`npm run typecheck`）と、ESLint（typescript-eslint・eslint-plugin-sonarjs・eslint-plugin-eslint-comments）による `hooks/`・`tests/` の規則の検査（`npm run lint`。直下の `eslint-suppressions.json` に記録した既存の違反は報告せず、記録に無い違反と、記録より違反が減ったままの抑止の一覧で失敗する）と、プラグイン・ hooks モジュールの定義の検証（`claude plugin validate .`）と、同梱のスキーマが `schemas/aliases.schema.yaml`・`schemas/settings.schema.yaml` と一致し、引用の種類の定義がスキーマ・設計書・ガイドの表と一致するかの確認（`node scripts/gen-schemas.mjs --check`）と、GitHub Actions の workflow の検査（`actionlint`）を回す。formatter の設定はプロジェクトに無い。
+    description: TypeScript の型検査（`npm run typecheck`）と、ESLint（typescript-eslint・eslint-plugin-sonarjs・eslint-plugin-eslint-comments）による `hooks/`・`tests/` の規則の検査（`npm run lint`。直下の `eslint-suppressions.json` に記録した既存の違反は報告せず、記録に無い違反と、記録より違反が減ったままの抑止の一覧で失敗する）と、プラグイン・ hooks モジュールの定義の検証（`claude plugin validate .`）と、同梱のスキーマが `schemas/aliases.schema.yaml`・`schemas/settings.schema.yaml` と一致し、引用の種類の定義がスキーマ・設計書の表と一致するかの確認（`node scripts/gen-schemas.mjs --check`）と、GitHub Actions の workflow の検査（`actionlint`）を回す。formatter の設定はプロジェクトに無い。
     prerequisites:
       - '`npm ci` 済みで、`package.json` の script `typecheck`・`lint` と `tsconfig.json`・`eslint.config.js`・リポジトリ直下の `eslint-suppressions.json` がある'
       - '`.claude-plugin/types/` が書き出されている（信頼済みのフォルダから `claude --plugin-dir {worktree}` の対話のセッションを 1 度起動すると書き出される）'

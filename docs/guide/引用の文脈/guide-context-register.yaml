@@ -1,0 +1,124 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/shuhei1101/knowledge/design-schemas/v14.1.0/schemas/guide.schema.yaml
+id: guide-context-register
+kind: guide
+name: 用語・エイリアスを登録する
+description: 用語や文書の別名を YAML に記載して照合の対象に追加し、説明がモデルに追加されることを確認する手順と照合の仕組みを示し、用語・エイリアスを登録する際に参照する。
+tags:
+  - name: scope:使い方
+  - name: topic:引用の文脈
+    main: true
+  - name: topic:用語
+  - name: topic:エイリアス
+  - name: topic:照合
+  - name: topic:上限
+  - name: tool:project-index
+  - name: action:登録
+status: current
+visibility: public
+rev: 1
+last_reviewed: '2026-12-22'
+lead: |-
+  用語や文書の別名を YAML に登録し、会話に出たときに説明がモデルへ自動で追加されるようにします。
+mechanism:
+  diagram: |-
+    <!-- map: {"title": "引用の文脈の追加で関わるもの"} -->
+
+    ```mermaid
+    flowchart LR
+      user([利用者])
+
+      subgraph pc[利用者の端末]
+        terms[(用語の YAML)]
+        settings[(設定ファイル・<br>project-index.yaml)]
+        cc[Claude Code]
+        plugin[プラグイン alias-inject]
+      end
+
+      admin([用語の管理者])
+      model[モデル]
+
+      user -->|用語を登録する| terms
+      terms ---|用語を追加・修正する| admin
+      terms -->|単語と説明を渡す| plugin
+      settings -->|照合する行を指す| plugin
+      user -->|用語を含む文を入力する| cc
+      cc -->|文を渡す| plugin
+      plugin -->|文に説明を追加する| model
+    ```
+
+    <!-- /map -->
+  body: |-
+    - 入力・ツールの引数と結果・モデルの応答の文を照合し、該当した単語の説明を引用の文脈としてモデルにのみ追加する。元の文は変えない
+    - 照合する単語は、用語の `name` と `aliases`。全角と半角・英字の大文字と小文字の違いは区別しない
+    - 追加した単語は、`alias-inject: 単一ユースケース, セットアップ` のように画面へ 1 行で表示する
+prerequisites:
+  - item: 設定ファイル
+    description: 作成してある（[設定ファイルを作成する](id:guide-setup-settings)）
+steps:
+  - body: |-
+      登録する単語を決める。
+
+      文書の別名は knowledge の判定フローチャート [エイリアスの登録](https://github.com/shuhei1101/knowledge/blob/develop/docs/flowchart/flowchart-alias-registration.yaml)、照合する単語は [名前とエイリアスの照合](https://github.com/shuhei1101/knowledge/blob/develop/docs/flowchart/flowchart-alias-match-condition.yaml) で判定する。
+  - body: |-
+      単語を YAML に記載する。1 つのファイルに複数を記載する場合は、1 つのキーの下に並べる。
+
+      ```yaml
+      terms:
+        - id: term-single-usecase
+          name: 単一ユースケース
+          aliases: [単一UC]
+          description: 1 つの操作を始めから終わりまで記載するシナリオの単位
+      ```
+  - body: |-
+      YAML を指す行を追加する。端末のみで使用する場合は設定ファイルの `global.aliases`、リポジトリで共有する場合は `project-index.yaml` の `documents` に記載する。
+
+      ```yaml
+      global:
+        aliases:
+          - id: terms
+            paths: [~/notes/terms.yaml]
+            alias_type: term
+            records: terms
+      ```
+  - body: 新規のリポジトリの `project-index.yaml` に記載した場合は、設定ファイルの `global.repositories` に `config` の行を追加する。
+  - body: Claude Code で登録した単語を含む文を入力し、画面に `alias-inject:` で始まる行と単語が表示されることを確認する。
+tips:
+  - title: 用語以外を登録する
+    body: |-
+      行の `alias_type` を変えると、文書・コマンド・URL・スキル・ツール・パス・環境・使用しない単語も登録できます。
+      種類ごとの必須のキーは、[設定の「引用の種類ごとの定義」](id:CFG-1#notes[引用の種類ごとの定義]) を参照してください。
+  - title: やめた言い方を案内する
+    body: |-
+      用語の `avoid` に、やめた言い方を記載してください。
+      本文に出ると、正しい単語が「使用しない単語」としてモデルに追加されます。
+  - title: 照合しない対象
+    body: |-
+      <!-- table: {"kind": "data"} -->
+
+      | 対象 | 照合しないもの |
+      | --- | --- |
+      | 入力 | スラッシュコマンドの行・バックグラウンドの通知・設定の `origins` に無い出所の入力 |
+      | ツールの引数と結果 | Write・Edit、設定の `exclude_tools` に挙げたツール、エラーの結果、他のフックが拒んだ呼び出し |
+      | ツールの結果 | 参照している文書そのものの単語 |
+      | 応答の文 | ツールのみを呼んだ応答など、見える文が無い応答 |
+
+      <!-- /table -->
+  - title: 同じ単語が再び追加される条件
+    body: |-
+      追加した単語は、同じ会話では 1 回のみ追加します。
+      会話の圧縮か `/clear` の後は、次に出たときにもう一度追加します。
+      `claude --resume` で戻った会話では、追加済みのままです。
+  - title: 1 回に追加する量の上限
+    body: |-
+      既定では、1 回に 20 単語・4,000 文字まで追加します。
+      上限で追加されなかった単語は、次に出たときに追加の対象になります。
+      上限は、設定の `max_items`・`max_chars` で変えられます。
+  - title: 画面に表示しない
+    body: 設定の `show_added` を `false` にしてください。説明の追加は続きます。
+troubleshooting:
+  - problem: 登録した単語を入力しても、説明が追加されない
+    solution: 必須のキーの値が空か、行がスキーマに合わない。`claude --debug-file {ファイル}` で起動し、`alias-inject:` で始まる行の理由を確認する
+  - problem: 「スキーマ」「キー」などの単語が追加されない
+    solution: 一般の単語の既定の一覧で除外されている。用語として照合するプロジェクトでは、設定の `exclude_common_words` を `false` にする
+  - problem: 同じ名前の文書が 1 件しか追加されない
+    solution: '`alias_type` が `doc` の文書は、同じ名前を 1 件にまとめる。作業中のリポジトリの文書を優先する'

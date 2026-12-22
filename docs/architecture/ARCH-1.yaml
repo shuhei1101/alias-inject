@@ -81,7 +81,10 @@ repository:
     - name: shuhei1101/alias-inject
   notes: |-
     リポジトリ自身をマーケットプレイスにして配る。
-    mdmark・dev-docs は、リリースのタグを指定して `schemas/aliases.schema.yaml`（エイリアスの元の行のスキーマ）を取り込む。
+    mdmark・dev-docs は、リリースのタグを指定して `schemas/aliases.schema.yaml`（エイリアスの元の行のスキーマ）のみを取り込み、取り込んだタグを記録する。alias-inject のコードには依存しない。
+    スキーマのバージョンはリリースのタグ（`v{バージョン}`）で、スキーマのファイルに独自のバージョンは無い。
+    スキーマのルートは行の並びで、行の定義は `$defs` にある。取り込む側は、エイリアスの元の行を並べるキーからルートを `$ref` で指し、行の `id` が一意かを確認する。
+    スキーマの変更は、alias-inject に Issue を起票して実施する。
     プラグイン自身も、設定ファイルの `aliases` の行と、参照する `project-index.yaml` の `documents` のうち `alias_type` を持つ行を検証する。検証に使用するのは、`schemas/aliases.schema.yaml` から生成して同梱する `hooks/lib/aliases-schema.ts`。
 subsystems:
   - name: プラグイン

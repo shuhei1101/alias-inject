@@ -175,7 +175,10 @@ functions:
       description: count の降順。同じ count なら findHits の順（位置の昇順、同じ位置なら長い単語が先、それも同じなら aliasIndex・itemIndex の順）
     process: 1. hits を複製し、count の降順・位置の昇順・長さの降順・aliasIndex・itemIndex の順で並べて返却する
     refs:
-      - IF-2#constraints[並び]
+      - to: IF-2
+        item: constraints[並び]
+        type: references
+        when: 並べ替えの順を変える際に、回数と位置の優先順を確認する。
     unit_tests:
       - name: test_sort_by_count
         case: 正常

@@ -348,9 +348,18 @@ functions:
         mock: 同上
         expected: 用語の YAML の `fs.read` が 2 回目にも 2 回呼ばれる
     refs:
-      - IF-3#constraints[再読み込み]
-      - IF-3#constraints[セッションをまたぐ単語]
-      - IF-3#constraints[最初の処理時間]
+      - to: IF-3
+        item: constraints[再読み込み]
+        type: references
+        when: 再読み込みの条件を変える際に、更新時刻を確認する対象を確認する。
+      - to: IF-3
+        item: constraints[セッションをまたぐ単語]
+        type: references
+        when: 保存した単語の使用条件を変える際に、保存のファイルの決まりを確認する。
+      - to: IF-3
+        item: constraints[最初の処理時間]
+        type: references
+        when: 読み込みの並列の処理を変える際に、最初の処理時間の上限を確認する。
   - name: resolveDocuments
     title: 文書の解決
     kind: 関数

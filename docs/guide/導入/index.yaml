@@ -1,0 +1,10 @@
+summary: プラグインの導入と、設定ファイルの作成・移し替え
+items:
+  - page: guide-setup-install.yaml
+    summary: マーケットプレイスからユーザースコープでプラグインを入れ、有効になったことを確認する
+  - page: guide-setup-settings.yaml
+    summary: スキル `global-setup` で、照合する用語の場所を指定した設定ファイルを作成する
+  - page: guide-setup-settings-manual.yaml
+    summary: サンプルをコピーして設定ファイルを編集し、動作を確認する
+  - page: guide-setup-migrate-settings.yaml
+    summary: 旧構造の設定ファイルと `project-index.yaml` を、行の `alias_type` と列名の `metadata` の構造へ移す

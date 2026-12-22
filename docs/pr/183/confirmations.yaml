@@ -1,0 +1,13 @@
+confirmations:
+  - topic: 公開サイトを今後どう扱うか
+    decision: GitHub Pages を停止し、文書は dev-docs の画面で参照する（別案 B）
+    decided_by: reply
+    approver: shuhei1101
+    commit:
+    thread: https://github.com/shuhei1101/alias-inject/pull/183#discussion_r5011771722
+  - topic: 開発ドキュメントのタブとサイドバーの並び
+    decision: 作業ブランチの配信の設定の画面で進める（推奨案 A）
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit: 68227f2b8ac7aaece2938bb5280441602bf03f20
+    thread: https://github.com/shuhei1101/alias-inject/pull/183#discussion_r5012372751

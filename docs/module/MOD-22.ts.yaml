@@ -228,7 +228,10 @@ constants:
     summary: 保存の中身（`SavedRow`・`SavedFile`・`ResolvedDocument`）の構造を変えたら上げる番号
     value: '1'
     refs:
-      - IF-3#constraints[セッションをまたぐ単語]
+      - to: IF-3
+        item: constraints[セッションをまたぐ単語]
+        type: references
+        when: 保存の書式を変える際に、保存した単語を使用する条件を確認する。
 notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |

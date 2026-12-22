@@ -44,3 +44,5 @@ items:
     summary: project-index の端末の設定の `sources` の読み込み、配信元の `scope.read` でのリポジトリの行の絞り込み、Git の共通のフォルダを比べた作業場所の配信元の判定
   - page: MOD-22.ts.yaml
     summary: 行ごとに解決した YAML の文書を、プラグインのデータのフォルダの保存のファイルへ一時のファイルからの置き換えで書き込み、次のセッションで読み込む
+  - page: MOD-183-1.mjs.yaml
+    summary: 手順書の YAML を、テンプレートのセクション順の Markdown にする変換のスクリプト

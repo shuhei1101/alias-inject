@@ -1,0 +1,90 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/shuhei1101/knowledge/design-schemas/v14.1.0/schemas/guide.schema.yaml
+id: guide-setup-settings-manual
+kind: guide
+name: 設定ファイルを手動で作成する
+description: サンプルをコピーして設定ファイルを編集し、既定と違う場所に配置する場合のパスの指定と動作の確認までの手順を示し、スキルを使用せずに設定ファイルを用意する際に参照する。
+tags:
+  - name: scope:使い方
+  - name: topic:設定ファイル
+    main: true
+  - name: topic:セットアップ手順
+  - name: topic:環境変数
+  - name: topic:パス
+  - name: tool:claude-code
+  - name: action:作成
+status: current
+visibility: public
+rev: 1
+last_reviewed: '2026-12-22'
+lead: |-
+  サンプルの設定ファイルをコピーして編集し、照合する用語の場所を指定します。
+mechanism:
+  diagram: |-
+    <!-- map: {"title": "手動での作成で関わるもの"} -->
+
+    ```mermaid
+    flowchart LR
+      user([利用者])
+
+      subgraph pc[利用者の端末]
+        settings[(設定ファイル<br>settings.yaml)]
+        env[(Claude Code の設定<br>~/.claude/settings.json)]
+        plugin[プラグイン alias-inject]
+        terms[(用語の YAML)]
+      end
+
+      github[(GitHub<br>settings.sample.yaml)]
+      admin([alias-inject の管理者])
+
+      user -->|サンプルをコピーして編集する| settings
+      user -->|既定と違う場所の場合にパスを記載する| env
+      github -->|サンプルを取得する| settings
+      plugin -->|パスを参照する| env
+      plugin -->|参照する| settings
+      plugin -->|照合する| terms
+      github ---|サンプルを更新する| admin
+    ```
+
+    <!-- /map -->
+  body: |-
+    - 設定ファイルの変更は、次の入力から有効になる
+prerequisites:
+  - item: alias-inject
+    description: プラグインを入れてある（[alias-inject を導入する](id:guide-setup-install)）
+  - item: curl
+    description: 端末に入っている
+steps:
+  - body: |-
+      設定ファイルを配置するフォルダを作り、サンプルをコピーする。既に設定ファイルがある場合は上書きされるため、この手順を飛ばす。
+
+      ```bash
+      mkdir -p ~/.config/alias-inject
+      curl -fsSL https://raw.githubusercontent.com/shuhei1101/alias-inject/develop/settings.sample.yaml -o ~/.config/alias-inject/settings.yaml
+      ```
+  - body: '`~/.config/alias-inject/settings.yaml` の `repositories` の `config` に、参照するリポジトリの `project-index.yaml` のパスを指定する。'
+  - body: 端末のみで使用する用語は、`aliases` の行の `paths` に YAML のパス、`alias_type` に引用の種類を指定する。使用しないサンプルの行は削除する。
+  - body: |-
+      設定ファイルを既定と違う場所に配置した場合は、`~/.claude/settings.json` の `env` に `ALIAS_INJECT_CONFIG` を追加する。
+
+      ```json
+      {
+        "env": {
+          "ALIAS_INJECT_CONFIG": "~/notes/alias-inject.yaml"
+        }
+      }
+      ```
+  - body: Claude Code で、登録した用語（`name` の値）を含む文を入力し、画面に `alias-inject:` で始まる行と用語が表示されることを確認する。
+tips:
+  - title: 設定のキーを確認する
+    body: キーの一覧・既定値・記載例は、[設定](id:CFG-1) を参照してください。
+  - title: シェルの環境変数で場所を指定する
+    body: |-
+      `ALIAS_INJECT_CONFIG` は、シェルの環境変数でも指定できます。
+      両方にある場合は、`~/.claude/settings.json` の値を使用します。
+  - title: 既定のパスを変える
+    body: 環境変数 `XDG_CONFIG_HOME` がある場合、既定のパスは `$XDG_CONFIG_HOME/alias-inject/settings.yaml` になります。
+troubleshooting:
+  - problem: 用語を入力しても、表示も説明の反映も無い
+    solution: 設定ファイルか YAML を読み込めていない。`claude --debug-file {ファイル}` で起動し、ファイルの `alias-inject:` で始まる行のパスと理由を確認する
+  - problem: '`type`・`fields` か `metadata.alias_type` を持つ行の用語が追加されない'
+    solution: 旧構造の行は照合から除外される。[設定を今の構造へ移す](id:guide-setup-migrate-settings) で移す

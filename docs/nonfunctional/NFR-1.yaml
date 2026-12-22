@@ -44,7 +44,10 @@ requirements:
     unit: ms
     measurement: 単語 2,500 を持つ用語の YAML（1 単語 1 ファイル）を照合する設定で、実セッション（`claude -p --plugin-dir`）の最初の `prompt.submit` の後に `prompt.submit` を 20 回以上実行し、処理が始まってから返るまでの時間の最大を測る。加えて、利用者の端末の設定（2026-12-16 時点で `paths` が 85、その起点のフォルダが 76）を照合する設定で同じく測る
     refs:
-      - IF-3#constraints[処理時間]
+      - to: IF-3
+        item: constraints[処理時間]
+        type: references
+        when: 決定値を変える際に、入力の送信の処理時間の制約を確認する。
     verification:
       device: Windows 11 の WSL2（Linux）の端末
       version: Claude Code 2.1.347
@@ -61,7 +64,10 @@ requirements:
     rationale: 1 回の入力に追加する文脈の長さを抑える。設定ファイルの `max_items` の既定値
     overflow: 上限を超えた単語はその回に追加せず、記録にも入れない。次に出た入力で追加の対象になる
     refs:
-      - CFG-1#settings[global.max_items]
+      - to: CFG-1
+        item: settings[global.max_items]
+        type: references
+        when: 決定値を変える際に、設定の既定値を確認する。
   - id: NFR-5
     name: 1 回に追加する文脈の文字数の上限
     english_name: max_chars
@@ -73,7 +79,10 @@ requirements:
     rationale: 1 回の入力に追加する文脈（見出しを含む文字列全体）の長さを抑える。設定ファイルの `max_chars` の既定値
     overflow: 上限を超える単語は飛ばして、後ろの単語で収まるものを続けて追加する。飛ばした単語は記録に入れず、次に出た入力で追加の対象になる
     refs:
-      - CFG-1#settings[global.max_chars]
+      - to: CFG-1
+        item: settings[global.max_chars]
+        type: references
+        when: 決定値を変える際に、設定の既定値を確認する。
   - id: NFR-6
     name: 変数参照の値を取得する子プロセスの待ちの上限
     english_name: variable_reference_timeout
@@ -121,7 +130,10 @@ requirements:
     rationale: 照合は `prompt.submit` と同じで、設定と単語は直前の `prompt.submit` が読み込んだものを使用する（IF-2 の制約『再読み込み』）。入力の送信で増える待ち時間と同じ値に統一する。ツールの結果は入力より長いため、長い本文で測る。変数参照の値を取得する子プロセスの待ち（上限 20ms）を含む
     measurement: 単語 2,500 を持つ用語の YAML を照合する設定で、実セッション（`claude -p --plugin-dir`）の最初の `prompt.submit` の後に、本文 100,000 文字で単語を 20 種類含む結果を返却する `tool.call` を 20 回以上実行し、`next(e)` が返ってからフックが返るまでの時間の最大を測る
     refs:
-      - IF-2#constraints[処理時間]
+      - to: IF-2
+        item: constraints[処理時間]
+        type: references
+        when: 決定値を変える際に、ツールの呼び出しの処理時間の制約を確認する。
     verification:
       device: Windows 11 の WSL2（Linux）の端末
       version: Claude Code 2.1.347
@@ -138,7 +150,10 @@ requirements:
     rationale: 照合は `prompt.submit`・`tool.call` と同じで、設定と単語は直前の `prompt.submit` が読み込んだものを使用する（IF-7 の制約『再読み込み』）。入力の送信とツールの呼び出しで増える待ち時間と同じ値に統一する。照合は応答を読み切った後に 1 回だけ行い、`$.session.append` の 1 回の呼び出しを含む
     measurement: 単語 2,500 を持つ用語の YAML を照合する設定で、実セッション（`claude -p --plugin-dir`）の最初の `prompt.submit` の後に、`answer` が 20,000 文字で単語を 20 種類含む `turn.step` を 20 回以上実行し、`next(e)` を読み切ってからフックが返るまでの時間の最大を測る
     refs:
-      - IF-7#constraints[処理時間]
+      - to: IF-7
+        item: constraints[処理時間]
+        type: references
+        when: 決定値を変える際に、モデルへの要求ごとの処理時間の制約を確認する。
     verification:
       device: Windows 11 の WSL2（Linux）の端末
       version: Claude Code 2.1.347
@@ -156,7 +171,10 @@ requirements:
     measurement: 次の 2 つの条件で、実セッション（`claude -p --plugin-dir`）を 5 回ずつ起動し、それぞれの最初の `prompt.submit` の処理が始まってから返るまでの時間の最大を測る。(1) 単語 2,500 を持つ用語の YAML（1 単語 1 ファイル）を照合する設定。(2) 利用者の端末の設定（`alias_type` を持つ行 85・YAML 約 1,560 ファイル・合計約 11MB）を、全ての行の範囲を含むフォルダを作業場所にして読み込む設定。どちらも、前のセッションが単語を保存した状態（IF-3 の制約『セッションをまたぐ単語』）で測る
     overflow: 10000ms を超えると Claude Code が hook が無かった扱いにし、その入力に文脈を追加しない
     refs:
-      - IF-3#constraints[最初の処理時間]
+      - to: IF-3
+        item: constraints[最初の処理時間]
+        type: references
+        when: 決定値を変える際に、最初の入力の送信の制約を確認する。
     source: https://github.com/shuhei1101/alias-inject/pull/171#discussion_r4963752992
     verification:
       device: Windows 11 の WSL2（Linux）の端末
@@ -175,7 +193,10 @@ requirements:
     measurement: "`tool.call` のフックの中から、glob の一括の展開と同じ argv（`find -H -- {起点…} -mindepth 1 [-maxdepth 1] -printf '%y\\t%T@\\t%s\\t%p\\0'`）で、単語 2,500 を持つ用語の YAML（1 単語 1 ファイル）のフォルダ、利用者の端末の設定の `**` を含まない `paths` の起点のフォルダ（`-maxdepth 1`）、`**` を含む `paths` の起点のフォルダ（`-maxdepth` なし）の 3 つの条件を 1000 回ずつ実行し、1 回ごとに起動してから返るまでの時間の p50・p99.9 を測る"
     overflow: 子プロセスを打ち切り、`$.fs.list` でフォルダの一覧を取る
     refs:
-      - IF-3#constraints[フォルダの一覧の待ち]
+      - to: IF-3
+        item: constraints[フォルダの一覧の待ち]
+        type: references
+        when: 決定値を変える際に、上限を超えた場合の扱いを確認する。
     verification:
       device: Windows 11 の WSL2（Linux）の端末
       version: Claude Code 2.1.347
