@@ -49,6 +49,18 @@ files:
     type: see_also
   - to: IF-5
     type: see_also
+- path: integration/hooks/turn-step.test.ts
+  name: 応答文イベントの結合テスト
+  description: モデルの応答文に引用の文脈を追加する処理を、hooks モジュールのエントリポイントから確認するテストを受け持ち、応答文イベントの結合テストを修正する際に参照する。
+  tags:
+  - topic:testing
+  - topic:引用の文脈
+  - topic:応答
+  related:
+  - to: hooks/register.tsx
+    type: tests
+  - to: IF-7
+    type: see_also
 - path: unit/hooks/handlers.test.ts
   name: イベントの処理の単体テスト
   description: イベントの処理の単体テストを受け持ち、イベントの処理を修正したときのテストを修正するときに参照する。

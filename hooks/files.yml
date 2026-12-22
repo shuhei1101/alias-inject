@@ -13,6 +13,15 @@ files:
   description: Claude Code が読み込む hooks モジュールの入口の指定を受け持ち、入口のファイルを変えるときに参照する。
   tags:
   - tool:claude-code
+- path: lib/alias-types.ts
+  name: 引用の種類の定義
+  description: 引用の種類別に、セクション見出し・必須キー・文脈に並べるキーを定めた表と、値が引用の種類かの判定を受け持ち、引用の種類を追加・修正する際に参照する。
+  tags:
+  - topic:引用の種類
+  - topic:エイリアス
+  related:
+  - to: MOD-18
+    type: implements
 - path: lib/alias.ts
   name: エイリアスの元の行の取り出し
   description: 設定ファイルの aliases と project-index.yaml の documents の行を検証して取り出し、文書ごとの metadata の値を解決する処理を受け持ち、エイリアスの行の読み方を修正するときに参照する。
@@ -117,6 +126,15 @@ files:
   - topic:エイリアス
   related:
   - to: MOD-3
+    type: implements
+- path: lib/settings-schema.ts
+  name: 生成した設定ファイルスキーマのオブジェクト
+  description: 設定ファイルスキーマから生成して同梱するオブジェクトを受け持ち、再生成した結果を確認する際に参照する（手で書き換えない）。
+  tags:
+  - topic:スキーマ
+  - topic:設定ファイル
+  related:
+  - to: MOD-19
     type: implements
 - path: lib/tool.ts
   name: ツールが参照している文書の除外
