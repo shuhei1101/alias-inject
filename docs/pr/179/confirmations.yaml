@@ -1,0 +1,6 @@
+confirmations:
+  - topic: 「設計書」タブのサイドバーの並び
+    decision: この画面で進める（推奨案 A）
+    decided_by: thumbs_up
+    approver: shuhei1101
+    thread: https://github.com/shuhei1101/alias-inject/pull/179#discussion_r5011254332
