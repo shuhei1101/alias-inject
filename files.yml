@@ -107,12 +107,21 @@ files:
   - topic:スキーマ
 - path: scripts/gen-schemas.mjs
   name: スキーマのオブジェクトの生成のスクリプト
-  description: エイリアスの元の行と設定ファイルのスキーマから同梱するスキーマのオブジェクトを生成し、引用の種類の定義とスキーマ・設計書・ガイドの表の一致を確認する処理を受け持ち、スキーマや引用の種類を書き換えた後に生成し直すときに参照する。
+  description: エイリアスの元の行と設定ファイルのスキーマから同梱するスキーマのオブジェクトを生成し、引用の種類の定義とスキーマ・設計書の表の一致を確認する処理を受け持ち、スキーマや引用の種類を書き換えた後に生成し直すときに参照する。
   tags:
   - topic:エイリアス
   - topic:設定ファイル
   related:
   - to: MOD-4
+    type: implements
+- path: scripts/guide-markdown.mjs
+  name: 手順書の変換のスクリプト
+  description: 手順書の YAML を開発ドキュメントの画面に表示する Markdown にする処理を受け持ち、手順書の表示を修正する際に参照する。
+  tags:
+  - topic:手順
+  - action:変換
+  related:
+  - to: MOD-183-1
     type: implements
 - path: settings.sample.yaml
   name: 設定ファイルのサンプル
