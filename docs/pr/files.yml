@@ -1066,3 +1066,9 @@ files:
   tags:
   - topic:pr
   - pr:175
+- path: 177/README.md
+  name: 'PR #177 目次と概要'
+  description: 'PR #177「管理用の YAML に欠けている hooks・tests のファイルの行を追加し、該当しない関連を解消する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:177
