@@ -1146,13 +1146,13 @@ files:
   - pr:186
 - path: 189/README.md
   name: 'PR #189 目次と概要'
-  description: 'PR #189（project-index.yaml の設計書の行へのタグの取り出し方の指定）の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  description: 'PR #189「設計書のタグを完全一致で検索できるように、project-index.yaml の設計書の行にタグの取り出し方を指定する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
   tags:
   - topic:pr
   - pr:189
 - path: 189/要件.mark.md
   name: 'PR #189 要件'
-  description: 'PR #189（project-index.yaml の設計書の行へのタグの取り出し方の指定）の要件と、検索・画面の確認の結果を記載し、その変更の経緯や判断を調べるときに参照する。'
+  description: 'PR #189「設計書のタグを完全一致で検索できるように、project-index.yaml の設計書の行にタグの取り出し方を指定する」の要件・確認の結果を記載し、その変更の経緯や判断を調べるときに参照する。'
   tags:
   - topic:pr
   - pr:189
