@@ -91,7 +91,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-22T05:04:47.129096+00:00'
   - process: 単体テスト作成
-    status: todo
+    status: done
+    note: 手順書の変換のスクリプトの 13 件
+    updated_by: planner
+    updated_at: '2026-12-22T05:09:54.802750+00:00'
   - process: 実装
     status: todo
   - process: 結合テスト作成
