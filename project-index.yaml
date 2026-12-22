@@ -242,6 +242,7 @@ nav:
             - page: scenario/SC-7
             - page: scenario/SC-6
             - page: scenario/SC-4
+            - auto: {document: scenario}
         - group: インターフェース定義
           items:
             - group: 引用の文脈の追加
@@ -255,6 +256,7 @@ nav:
                 - page: interface/IF-4
                 - page: interface/IF-1
             - page: interface/IF-6
+            - auto: {document: interface}
         - group: モジュール構成
           items:
             - group: エントリポイントとイベント
@@ -264,15 +266,20 @@ nav:
             - group: 設定の読み込み
               items:
                 - page: module/MOD-15
+                - page: module/MOD-19
                 - page: module/MOD-16
                 - page: module/MOD-6
+                - page: module/MOD-21
+                - page: module/MOD-20
             - group: エイリアスの読み込み
               items:
                 - page: module/MOD-2
+                - page: module/MOD-18
                 - page: module/MOD-3
                 - page: module/MOD-13
                 - page: module/MOD-4
                 - page: module/MOD-17
+                - page: module/MOD-22
             - group: 照合
               items:
                 - page: module/MOD-10
@@ -286,12 +293,18 @@ nav:
               items:
                 - page: module/MOD-14
                 - page: module/MOD-12
+            - auto: {document: module}
         - group: 外部ライブラリ
           items:
             - page: library/LIB-1
             - page: library/LIB-2
             - page: library/LIB-3
             - page: library/LIB-4
+            - page: library/LIB-5
+            - page: library/LIB-6
+            - page: library/LIB-7
+            - page: library/LIB-8
+            - auto: {document: library}
         - page: config
         - page: dev_command
         - page: test_procedure
