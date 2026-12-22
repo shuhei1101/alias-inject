@@ -27,7 +27,7 @@ docs:
     status: todo
   - page: docs/library/LIB-2.yaml
     new: false
-    change: license に同梱する許諾文のファイルを追加し、install のコマンドで package/LICENSE もコピーする
+    change: license と version.pinning に同梱する許諾文のファイルを追加し、install のコマンドで package/LICENSE もコピーする
     status: todo
 scope_out:
   - item: docs/_theme/assets/vendor/mermaid.min.js のライセンス表記
