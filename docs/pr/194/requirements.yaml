@@ -23,23 +23,33 @@ docs:
   - page: docs/nonfunctional/NFR-1.yaml
     new: false
     change: NFR-6・NFR-12 の決定値と根拠を新基準で更新し、NFR-9 の根拠にある上限 20ms を更新する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-28T05:00:17.312381+00:00'
   - page: docs/config/CFG-1.yaml
     new: false
     change: hooks の 2 つの上限のキー・既定値を追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-28T05:00:17.312381+00:00'
   - page: docs/test-procedure/TP-1.yaml
     new: false
     change: TL-1・TL-2 の run_runner の全体の上限を 2,100 秒にし、導出元のコメントとエラーの値を更新する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-28T05:00:17.312381+00:00'
   - page: docs/library/LIB-1.yaml
     new: false
     change: $.process.run の使用例の timeoutMs を変更後の値に更新する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-28T05:00:17.312381+00:00'
   - page: docs/guide/変数参照の値/guide-variable-add.yaml
     new: false
     change: 値を取得する待ち時間の上限を変更後の値に更新し、上書きする設定のキーを記載する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-28T05:00:17.312381+00:00'
 scope_out:
   - item: 過去の PR 記録（docs/pr/）に記載したタイムアウトの値
     reason: その時点の判断の記録のため、変更後の値に書き換えない
