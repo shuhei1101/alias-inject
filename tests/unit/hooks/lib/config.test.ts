@@ -181,6 +181,7 @@ test('test_parse_config', () => {
       exclude_tools: ['Bash'],
       heading: '見出し',
       show_added: false,
+      timeouts: { variable_reference_ms: 3000, folder_listing_ms: 800 },
     },
     projects: [
       {
@@ -205,6 +206,7 @@ test('test_parse_config', () => {
   expect(config.exclude_tools).toEqual(['Bash'])
   expect(config.heading).toBe('見出し')
   expect(config.show_added).toBe(false)
+  expect(config.timeouts).toEqual({ variable_reference_ms: 3000, folder_listing_ms: 800 })
   expect(config.projects.length).toBe(1)
   expect(config.projects[0]?.match).toBe('sample')
   expect(config.projects[0]?.repositories).toEqual([{ config: 'project-index.yaml', baseDir: 'project' }])
@@ -225,6 +227,7 @@ test('test_parse_config_when_keys_omitted', () => {
   expect(config.origins).toBeNull()
   expect(config.max_items).toBe(20)
   expect(config.max_chars).toBe(4000)
+  expect(config.timeouts).toEqual({ variable_reference_ms: 10000, folder_listing_ms: 500 })
   expect(config.exclude).toEqual([])
   expect(config.exclude_tools).toEqual([])
   expect(config.heading).toBe('この発言に出る用語')
@@ -283,6 +286,34 @@ test('test_parse_config_when_limit_invalid', () => {
   }
   expect(charConfig.max_chars).toBe(4000)
   expect(hasWarning(charConfig.warnings, 'global.max_chars', IGNORED)).toBe(true)
+})
+
+// 誤った待ちの上限は、キーごとに既定値を使用する（正常系）
+test('test_parse_config_when_timeouts_invalid', () => {
+  // 準備
+  const cases = [
+    {
+      timeouts: { variable_reference_ms: 0, folder_listing_ms: 800 },
+      expected: { variable_reference_ms: 10000, folder_listing_ms: 800 },
+      prefix: 'global.timeouts.variable_reference_ms',
+    },
+    {
+      timeouts: { folder_listing_ms: '800' },
+      expected: { variable_reference_ms: 10000, folder_listing_ms: 500 },
+      prefix: 'global.timeouts.folder_listing_ms',
+    },
+    { timeouts: 'a', expected: { variable_reference_ms: 10000, folder_listing_ms: 500 }, prefix: 'global.timeouts' },
+  ]
+
+  for (const { timeouts, expected, prefix } of cases) {
+    // 実行
+    const config = parse({ global: { timeouts } })
+
+    // 検証
+    expect(config.timeouts).toEqual(expected)
+    expect(config.warnings.length).toBe(1)
+    expect(hasWarning(config.warnings, prefix, IGNORED)).toBe(true)
+  }
 })
 
 // `match` の無い projects の要素は除外し、残した要素は記載したキーだけを持つ（正常系）
@@ -490,6 +521,24 @@ test('test_resolve_settings_when_project_overrides', () => {
   expect(settings.heading).toBe('この発言に出る用語')
 })
 
+// 該当した projects に記載した待ちの上限のキーのみを置き換える（正常系）
+test('test_resolve_settings_when_project_timeouts', () => {
+  // 準備
+  const config = parse({
+    global: { timeouts: { variable_reference_ms: 3000, folder_listing_ms: 800 } },
+    projects: [
+      { match: 'sample', timeouts: { folder_listing_ms: 2000 } },
+      { match: 'other', timeouts: { variable_reference_ms: 1 } },
+    ],
+  })
+
+  // 実行
+  const settings = resolveSettings(config, { where: WHERE })
+
+  // 検証
+  expect(settings.timeouts).toEqual({ variable_reference_ms: 3000, folder_listing_ms: 2000 })
+})
+
 // 出所を origins に対応づける（正常系）
 test('test_is_origin_allowed', () => {
   // 実行
@@ -604,6 +653,7 @@ test('test_parse_scope_without_defaults', () => {
   for (const key of ['max_chars', 'heading', 'enabled', 'show_added', 'exclude_common_words', 'origins'] as const) {
     expect(values[key]).toBeUndefined()
   }
+  expect(values.timeouts).toEqual({ variable_reference_ms: undefined, folder_listing_ms: undefined })
   for (const key of ['repositories', 'aliases', 'exclude', 'exclude_tools'] as const) expect(values[key]).toEqual([])
   expect(warnings).toEqual([])
 })

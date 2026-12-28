@@ -15,8 +15,8 @@ import type {
 } from 'claude-code'
 import { filterByScope } from './lib/alias'
 import type { ResolvedAlias } from './lib/alias'
-import { CONFIG_LOCATION, ConfigError, isOriginAllowed, parseConfig, readConfigPath, resolveSettings } from './lib/config'
-import type { Config, Settings } from './lib/config'
+import { CONFIG_LOCATION, ConfigError, DEFAULT_TIMEOUTS, isOriginAllowed, parseConfig, readConfigPath, resolveSettings } from './lib/config'
+import type { Config, Settings, Timeouts } from './lib/config'
 import { filterByCondition } from './lib/condition'
 import { groupSameName, renderAddedLine, selectEntries } from './lib/context'
 import type { Selection } from './lib/context'
@@ -30,7 +30,7 @@ import { RepositoryError, loadRepositoryAliases } from './lib/repository'
 import { loadAliasSchema, loadSettingsSchema } from './lib/schema'
 import { SOURCE_SETTINGS_LOCATION, SourceSettingsError, filterBySource, findOwnOrigins, loadSourceSettings } from './lib/source'
 import { excludeReadingDocuments, joinArgumentText } from './lib/tool'
-import { VARIABLE_REFERENCE_TIMEOUT_MS, findReferenceNames, formatReferenceLines, parseEnvOutput } from './lib/variable'
+import { findReferenceNames, formatReferenceLines, parseEnvOutput } from './lib/variable'
 
 type Next<Input, Result> = (e: Input) => Promise<Result>
 
@@ -180,7 +180,10 @@ async function loadEntries(
   })
   const aliases = filterByScope({ aliases: sourced, cwd: projectRoot })
   // 全ての行の patterns を、起点のフォルダをまとめた `find` で一度に展開する
-  const listed = await expandPatterns($, { patterns: aliases.flatMap((alias) => alias.patterns) })
+  const listed = await expandPatterns($, {
+    patterns: aliases.flatMap((alias) => alias.patterns),
+    timeoutMs: settings.timeouts.folder_listing_ms,
+  })
   const entries: Entry[] = []
   for (const [index, alias] of aliases.entries()) {
     const loaded = await loadAliasEntries($, alias, index, listed)
@@ -384,15 +387,25 @@ async function quoteToolResult($: EngineInterface, e: ToolCallInput, text: strin
   }
 }
 
+// セッションの読み込みの設定の待ちの上限を返却する。設定が無い・読み込めないときは既定値
+async function readTimeouts($: EngineInterface): Promise<Timeouts> {
+  try {
+    const loaded = await (await getSessionLoad($)).settings
+    return loaded?.settings.timeouts ?? DEFAULT_TIMEOUTS
+  } catch {
+    // 例外の理由は、先に実行する引用の文脈の追加が debug log に出している
+    return DEFAULT_TIMEOUTS
+  }
+}
+
 // ツールの結果の本文の `!{名前}` の値の行を返却する。変数参照が無いとき、値を取得できないときは null
 async function formatToolResultReferences($: EngineInterface, text: string): Promise<string | null> {
   const names = findReferenceNames(text)
   if (names.length === 0) return null
 
+  const { variable_reference_ms: timeoutMs } = await readTimeouts($)
   try {
-    const run = await $.process.run(['env', '-0'], {
-      timeoutMs: VARIABLE_REFERENCE_TIMEOUT_MS,
-    })
+    const run = await $.process.run(['env', '-0'], { timeoutMs })
     if (run.exitCode !== 0) {
       logDebug($, `変数参照の値を取得できません: env の終了コード ${run.exitCode}`)
       return null
@@ -400,7 +413,10 @@ async function formatToolResultReferences($: EngineInterface, text: string): Pro
     return formatReferenceLines(names, parseEnvOutput(run.stdout))
   } catch (error) {
     // 起動できない・待ちの上限の超過を含め、値を取得できなくてもツールの結果は止めない
-    logDebug($, `変数参照の値を取得できません: ${describe(error)}`)
+    logDebug(
+      $,
+      `変数参照の値を取得できません: ${describe(error)}（待ちの上限 ${String(timeoutMs)}ms、設定のキー timeouts.variable_reference_ms）`,
+    )
     return null
   }
 }

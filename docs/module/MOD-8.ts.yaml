@@ -5,17 +5,6 @@ lead: 本文の変数参照の名前の検出と環境変数の値の取得、�
 test_files:
   - tests/unit/hooks/lib/variable.test.ts
 constants:
-  - name: VARIABLE_REFERENCE_TIMEOUT_MS
-    title: 子プロセスの待ちの上限
-    container: hooks/lib/variable.ts
-    usecase: 参照した本文への変数参照の値の追加
-    summary: '`env -0` の子プロセスを待つ上限（ms）'
-    value: '20'
-    refs:
-      - to: NFR-1
-        item: requirements[変数参照の値を取得する子プロセスの待ちの上限]
-        type: references
-        when: 待ちの上限を変える際に、決定値と根拠を確認する。
   - name: MAX_VARIABLE_REFERENCES
     title: 名前の数の上限
     container: hooks/lib/variable.ts

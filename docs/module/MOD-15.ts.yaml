@@ -46,6 +46,9 @@ data_models:
       - name: exclude_common_words
         type: boolean
         description: 同梱する一般の単語の既定の一覧も照合しないか
+      - name: timeouts
+        type: Timeouts
+        description: 子プロセスを待つ上限
   - name: RepositoryConfig
     title: 参照するリポジトリの設定
     container: hooks/lib/config.ts
@@ -79,7 +82,7 @@ data_models:
     usecase: 共通
     role: DTO
     summary: 起動したプロジェクトに該当する `projects` の要素を重ね、パスを絶対パスにした設定
-    description: "`Omit<ScopeValues, 'repositories' | 'aliases'>` に下のプロパティを加えたもの。他のキーは、`exclude`・`exclude_tools` が Config の値の後ろに該当した projects の値を並べたもの（`exclude` は、重ねた `exclude_common_words` が true のとき先頭に COMMON_WORDS を並べる）、それ以外が Config の値を該当した projects の undefined でない値で置き換えたもの。"
+    description: "`Omit<ScopeValues, 'repositories' | 'aliases'>` に下のプロパティを加えたもの。他のキーは、`exclude`・`exclude_tools` が Config の値の後ろに該当した projects の値を並べたもの（`exclude` は、重ねた `exclude_common_words` が true のとき先頭に COMMON_WORDS を並べる）、`timeouts` が Config の値を該当した projects に記載したキーのみ置き換えたもの、それ以外が Config の値を該当した projects の undefined でない値で置き換えたもの。"
     properties:
       - name: repositories
         type: string[]
@@ -96,7 +99,7 @@ data_models:
     usecase: 共通
     role: DTO
     summary: 検証を通った `projects` の 1 要素
-    description: '`ScopeOverrides` に `match` を加えたもの。並びのキー（`repositories`・`aliases`・`exclude`・`exclude_tools`）は記載しないとき []、他のキーは記載しないとき・誤った値のとき undefined。`origins` は記載したときだけ null か並びにする。`repositories` の `baseDir` は `project`。'
+    description: '`ScopeOverrides` に `match` を加えたもの。並びのキー（`repositories`・`aliases`・`exclude`・`exclude_tools`）は記載しないとき []、`timeouts` は記載しないキー・誤った値のキーに undefined を持つオブジェクト、他のキーは記載しないとき・誤った値のとき undefined。`origins` は記載したときだけ null か並びにする。`repositories` の `baseDir` は `project`。'
     properties:
       - name: match
         type: string
@@ -120,7 +123,21 @@ data_models:
     usecase: 共通
     role: DTO
     summary: '`global` と `projects` の要素の共通のキーを検証した値で、記載しなかったキー・誤った値のキーは undefined を持つ'
-    description: 並びのキー（`ListKey`）は `ScopeValues` と同じ型で持ち、他のキーは `ScopeValues` のそのキーの型に undefined を加えた型で持つ。`exactOptionalPropertyTypes` の下でも、記載しなかったキーを undefined の値として持てる。
+    description: 並びのキー（`ListKey`）は `ScopeValues` と同じ型で持ち、`timeouts` は `Timeouts` の各キーの型に undefined を加えたオブジェクトで持ち、他のキーは `ScopeValues` のそのキーの型に undefined を加えた型で持つ。`exactOptionalPropertyTypes` の下でも、記載しなかったキーを undefined の値として持てる。
+  - name: Timeouts
+    title: 待ちの上限
+    container: hooks/lib/config.ts
+    usecase: 共通
+    role: DTO
+    summary: 子プロセスを待つ上限（ミリ秒）を、待機対象ごとに持つ
+    description: キーは設定ファイルのスキーマの `$defs.scope.properties.timeouts.properties` のキーと同じ。キーの集合が一致しないと型の確認が失敗するように記載する。
+    properties:
+      - name: variable_reference_ms
+        type: number
+        description: 変数参照の値を取得する `env` の子プロセスを待つ上限
+      - name: folder_listing_ms
+        type: number
+        description: フォルダの一覧を取得する `find` の子プロセスを待つ上限
 enums:
   - name: OriginKey
     title: 対象にする出所
@@ -272,7 +289,7 @@ functions:
         summary: 記載しないキーはスキーマの既定値になる
         condition: '`global: {}` だけ'
         mock: なし
-        expected: enabled・show_added が true、repositories・aliases・exclude・exclude_tools が []、origins が null、max_items が 20、max_chars が 4000、heading が `この発言に出る用語`、projects が []、warnings が空
+        expected: 'enabled・show_added が true、repositories・aliases・exclude・exclude_tools が []、origins が null、max_items が 20、max_chars が 4000、timeouts が `{ variable_reference_ms: 10000, folder_listing_ms: 500 }`、heading が `この発言に出る用語`、projects が []、warnings が空'
       - name: test_parse_config_when_alias_invalid
         case: 正常
         summary: スキーマに合わない aliases の要素と、並びでない repositories・aliases は除外して理由を残す
@@ -322,6 +339,12 @@ functions:
         condition: '`projects` に `match: sample`・`enabled: false` の要素'
         mock: なし
         expected: 'projects が `match: sample` の 1 件で、enabled が false、warnings が空'
+      - name: test_parse_config_when_timeouts_invalid
+        case: 正常
+        summary: 誤った待ちの上限は、キーごとに既定値を使用する
+        condition: "`global.timeouts` が、`variable_reference_ms: 0`・`folder_listing_ms: 800` のオブジェクト、`folder_listing_ms: '800'` のみのオブジェクト、文字列 `a` の 3 つ"
+        mock: なし
+        expected: 'timeouts が順に `{ variable_reference_ms: 10000, folder_listing_ms: 800 }`、残りの 2 つは既定値の `{ variable_reference_ms: 10000, folder_listing_ms: 500 }`。warnings に順に `global.timeouts.variable_reference_ms`・`global.timeouts.folder_listing_ms`・`global.timeouts` で始まり `記載しなかったものとして扱います` で終わる理由が 1 件ずつ入る'
   - name: matchProject
     title: プロジェクトの一致の判定
     kind: 関数
@@ -392,7 +415,7 @@ functions:
       description: 実効の設定
     process: |-
       1. `config.projects` のうちプロジェクトの一致の判定で該当する要素を、設定ファイルの順に選ぶ
-      2. global の値から始め、選んだ要素を順に重ねる。`repositories`・`aliases`・`exclude`・`exclude_tools` は後ろに追加し、それ以外は undefined でない値で置き換える（`origins` の null も置き換える）
+      2. global の値から始め、選んだ要素を順に重ねる。`repositories`・`aliases`・`exclude`・`exclude_tools` は後ろに追加し、`timeouts` はキーごとに undefined でない値で置き換え、それ以外は undefined でない値で置き換える（`origins` の null も置き換える）
       3. 各 `repositories` の `config` を、`baseDir` が `config` なら設定ファイルのフォルダ（親のフォルダ）、`project` なら `projectRoot` を基準にパスの解決を適用し、同じパスは先の 1 つだけを残す
       4. `aliases` に id の重なりの確認を適用し、理由を warnings にする
       5. 残した `aliases` の `paths` を、global の要素は設定ファイルのフォルダ、projects の要素は `projectRoot` を基準にパスの解決を適用して `patterns` にし、`scope` を持つ行は `scope.cwd` を同じ基準でパスの解決を適用して `cwdPatterns` にし（持たない行は undefined）、`origin` を `configPath` にする
@@ -446,6 +469,12 @@ functions:
         condition: 'global の exclude が `[a]`、exclude_common_words が true。`repoRoot` が `/repo/sample` で、`match: sample` の要素が exclude_common_words false を持つ場合と、該当しない `match: other` の要素だけが false を持つ場合'
         mock: なし
         expected: sample が false の場合は exclude が `[a]` で exclude_common_words が false、other だけが false の場合は exclude が COMMON_WORDS の後ろに a を並べたもので exclude_common_words が true
+      - name: test_resolve_settings_when_project_timeouts
+        case: 正常
+        summary: 該当した projects に記載した待ちの上限のキーのみを置き換える
+        condition: 'global の timeouts が `{ variable_reference_ms: 3000, folder_listing_ms: 800 }`、該当する要素の timeouts が folder_listing_ms 2000 のみ、該当しない要素の timeouts が variable_reference_ms 1 のみ'
+        mock: なし
+        expected: 'timeouts が `{ variable_reference_ms: 3000, folder_listing_ms: 2000 }`'
   - name: isOriginAllowed
     title: 出所の判定
     kind: 関数
@@ -524,14 +553,15 @@ functions:
       type: '{ values: ScopeOverrides; warnings: string[] }'
       description: '検証した値と、除外した要素・無視した値の理由'
     process: |-
-      1. スキーマの `$defs.scope.properties` のキーごとに、value に記載した値を 2・3 で検証する。記載しないキーは 4 へ進む
+      1. スキーマの `$defs.scope.properties` のキーごとに、value に記載した値を 2・3 で検証する。記載しないキーは 5 へ進む
       2. キーのスキーマの `type` が `array` のキー
          - 値が並びでなければ、`{path}.{キー}` をパスにした `type: array` の値の検証の理由に `。記載しなかったものとして扱います` を付けて warnings に入れ、記載しなかったものとする
          - `aliases` は行の取り出し（schema は `$defs.alias`、path は `{path}.aliases`）、他のキーは並びの要素の絞り込み（schema はキーの `items`、path は `{path}.{キー}`）にかけ、理由を warnings に入れる
          - `repositories` は残った要素を `config` と baseDir の RepositoryConfig にする
          - `origins` は残った値の重複を除き、0 件なら null にする
       3. 他のキーは、値を `{path}.{キー}` をパスにしてキーのスキーマで検証し（値の検証）、理由があれば `{理由を「、」でつなぐ}。記載しなかったものとして扱います` を warnings に入れ、記載しなかったものとする
-      4. 記載しなかったキーは、useDefaults が true ならキーのスキーマの `default`（`origins` は null）、false なら並びのキーは []（`origins` は undefined）、他のキーは undefined にする
+      4. `timeouts` は、値がマッピングでなければ 3 と同じ書式の理由を warnings に入れて記載しなかったものとし、中のキーごとに `{path}.timeouts.{キー}` をパスにして 3 と 5 を適用する
+      5. 記載しなかったキーは、useDefaults が true ならキーのスキーマの `default`（`origins` は null）、false なら並びのキーは []（`origins` は undefined）、他のキーは undefined にする
     unit_tests:
       - name: test_parse_scope_when_invalid
         case: 正常
@@ -544,7 +574,7 @@ functions:
         summary: useDefaults が false のときは記載しないキーを undefined か [] にする
         condition: 'path が `projects[0]`、useDefaults が false で、`{max_items: 5}`'
         mock: なし
-        expected: max_items が 5、max_chars・heading・enabled・show_added・exclude_common_words・origins が undefined、repositories・aliases・exclude・exclude_tools が []、warnings が空
+        expected: max_items が 5、max_chars・heading・enabled・show_added・exclude_common_words・origins が undefined、timeouts の 2 つのキーが undefined、repositories・aliases・exclude・exclude_tools が []、warnings が空
     callees:
       - MOD-3#functions[validateSchema]
       - MOD-3#functions[filterItems]
@@ -565,6 +595,8 @@ notes:
     | --- | --- | --- | --- |
     | ScopeValues・parseScope | parseScope・既定値・DEFAULT_MAX_ITEMS・ORIGIN_KEYS・設定のキー | `config.ts` の手作業の `parseScope`・`parseRepositoryConfig`・既定値の定数・`ORIGIN_KEYS`、Config・ProjectConfig・Settings の同じキーの並び | 既存を広げる（手作業の検証と既定値・キーの並びを、設定ファイルのスキーマのキーごとの検証と `default` に置き換え、型は ScopeValues を共有する） |
     | ScopeOverrides | Partial・in keyof・undefined・記載しないキー・ScopeValues | `config.ts` の `Partial<ScopeValues> & Pick<ScopeValues, ListKey>`（`ProjectConfig`・`parseScope` の戻り値・`completeScope` の引数の 3 か所）、`alias.ts`・`entry.ts` の `Partial<Record<AliasKey, ...>>` | 既存を広げる（`config.ts` の 3 か所の型を名前を付けた 1 つの型にまとめ、各キーの型に undefined を加える。`AliasKey` の型は値に undefined を持たせないため変えない） |
+    | Timeouts・DEFAULT_TIMEOUTS | timeout・待ちの上限・TIMEOUT_MS・既定値 | `VARIABLE_REFERENCE_TIMEOUT_MS`（`variable.ts`）・`FIND_TIMEOUT_MS`（`loader.ts`）、設定ファイルのスキーマの `default` | 既存を広げる（2 つの定数を削除し、値をスキーマの `default` の 1 か所にまとめる。`DEFAULT_TIMEOUTS` はその値を指す） |
+    | `timeoutsOf`（`timeouts` の中のキーごとの値） | timeouts・入れ子・scalarOf・検証 | `config.ts` の `scalarOf`（キー 1 つの検証） | 別に新規作成する（入れ子の値の取り出しのみを持ち、中のキーの検証は `scalarOf` を使用する） |
     | COMMON_WORDS | 一般の単語・common・exclude・既定の一覧 | 設定の `exclude`（実効の設定から `findHits` の引数へ渡る） | 既存を広げる（実効の設定の `exclude` の先頭に並べ、`match.ts` と `handlers.ts` の照合の経路は変えない） |
 constants:
   - name: CONFIG_LOCATION
@@ -593,3 +625,14 @@ constants:
         item: constraints[照合]
         type: references
         when: 一覧の単語を変える際に、照合の正規化と除外の条件を確認する。
+  - name: DEFAULT_TIMEOUTS
+    title: 待ちの上限の既定値
+    container: hooks/lib/config.ts
+    usecase: 共通
+    summary: 設定を読み込めない場合に使用する待ちの上限
+    value: '`SETTINGS_SCHEMA` の `$defs.scope.properties.timeouts.properties` の各キーの `default`'
+    refs:
+      - to: CFG-1
+        item: settings[global.timeouts]
+        type: references
+        when: 既定値を変える際に、設定のキーの定義を確認する。

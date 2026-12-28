@@ -13,7 +13,7 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    timeout-minutes: 15
     steps:
       - name: ブランチを取得する
         uses: actions/checkout@v7
@@ -24,11 +24,11 @@ jobs:
           node-version: 24
 
       - name: Claude Code を入れる
-        timeout-minutes: 1
+        timeout-minutes: 10
         run: npm install -g @anthropic-ai/claude-code@2.1.347
 
       - name: テストの全件を回す
-        timeout-minutes: 1
+        timeout-minutes: 10
         shell: bash
         run: claude plugin test . 2>&1 | tee test.log
 

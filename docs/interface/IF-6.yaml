@@ -7,6 +7,7 @@ tags:
   - name: topic:testing
   - name: tool:github
   - name: action:実行
+  - name: topic:タイムアウト
 entry:
   kind: trigger
   value: '`.github/workflows/test.yml`。手動の起動（`workflow_dispatch`）だけで、push・PR を契機にしない'
@@ -32,14 +33,14 @@ constraints:
     constraint: '`claude plugin test . 2>&1 | tee test.log` を、`shell: bash` を明示した step で実行する（`bash --noprofile --norc -e -o pipefail {0}` で実行され、テストが失敗したら step も失敗にする）'
     notes: '`shell` を省くと `bash -e {0}` で実行されて `pipefail` が付かず、`tee` の終了コード 0 で step が成功する'
   - item: タイムアウト（step「Claude Code を入れる」）
-    constraint: '1 分（`timeout-minutes: 1`）'
-    notes: 手元の実測 6.1 秒の 10 倍を分に切り上げた。ランナーの初回の実測 4.1 秒の 10 倍も 1 分に収まる
+    constraint: '10 分（`timeout-minutes: 10`）'
+    notes: 実測の最大（手元の 6.1 秒）の 10 倍より長い、長い処理の下限値にした
   - item: タイムアウト（step「テストの全件を回す」）
-    constraint: '1 分（`timeout-minutes: 1`）'
-    notes: 手元の実測 4.6 秒の 10 倍を分に切り上げた。ランナーの初回の実測 5.6 秒の 10 倍も 1 分に収まる
+    constraint: '10 分（`timeout-minutes: 10`）'
+    notes: 実測の最大（ランナーの 16.2 秒）の 10 倍より長い、長い処理の下限値にした
   - item: タイムアウト（ジョブ）
-    constraint: '4 分（`timeout-minutes: 4`）'
-    notes: ランナーの初回の実測（全ての step の合計 21.4 秒）の 10 倍を分に切り上げた
+    constraint: '15 分（`timeout-minutes: 15`）'
+    notes: ジョブ全体の実測の最大（ランナーの実行 42 回で 29.2 秒）に、実環境との差を見込んだ余裕を加えた。step の上限（10 分）が先に働いてログを成果物に上げられるように、10 分より長い区切りの値にする。step の上限の合計（20 分）は、障害の発生時に待つ時間として長すぎるため使用しない。ランナーは利用者の端末の設定を参照できないため、step とジョブの上限は workflow のファイルで変更する
   - item: 成果物
     constraint: '名前 `test-log`、`path: test.log`、`if-no-files-found: warn`'
     notes: テストの前の step で失敗したときは `test.log` が無く、警告を出して step は成功で終わる
@@ -53,7 +54,7 @@ overall_flow: |-
     b -- 成功 --> c[Claude Code を入れる]
     c -- 成功 --> d[テストの全件を回す]
     a & b & c -->|"失敗（if: always()）"| e[ログを成果物に上げる]
-    d -->|"全件 pass・fail・1 分で止める（if: always()）"| e
+    d -->|"全件 pass・fail・10 分で止める（if: always()）"| e
     e --> q{全ての step が成功したか}
     q -- YES --> ok([成功])
     q -- NO --> ng([失敗])
@@ -104,7 +105,7 @@ flows:
       - step「テストの全件を回す」の結論が `failure`
       - 成果物 `test-log` があり、`test.log` に fail したテストの名前が出る
   - name: 異常系（テストが止まる・failure）
-    summary: テストが 1 分で終わらないと止め、ログを上げてから失敗で終わる
+    summary: テストが 10 分で終わらないと止め、ログを上げてから失敗で終わる
     setup:
       - name: Mock
         description: なし（本物の GitHub Actions で回す）
@@ -117,7 +118,7 @@ flows:
       ```mermaid
       flowchart TD
         s([workflow_dispatch で起動する]) --> a[ブランチを取得する] --> b[Node を入れる] --> c[Claude Code を入れる] --> d[テストの全件を回す]
-        d -->|"1 分で止める（if: always()）"| e[ログを成果物に上げる] --> ng([失敗])
+        d -->|"10 分で止める（if: always()）"| e[ログを成果物に上げる] --> ng([失敗])
       ```
 
       <!-- /map -->
@@ -125,7 +126,7 @@ flows:
       - 実行の結論が `failure`
       - step「テストの全件を回す」の結論が `failure`
       - 成果物 `test-log` があり、`test.log` に止めるまでの出力が残る
-      - 'step「テストの全件を回す」の開始（`startedAt`）から終了（`completedAt`）までが 1 分以上（`timeout-minutes: 1` で止めた）'
+      - 'step「テストの全件を回す」の開始（`startedAt`）から終了（`completedAt`）までが 10 分以上（`timeout-minutes: 10` で止めた）'
   - name: 異常系（道具の導入に失敗・failure）
     summary: Claude Code を入れられないと、テストを回さずに失敗で終わる
     setup:

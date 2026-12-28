@@ -44,7 +44,7 @@ functions:
       6. 実効の設定の組み立てをする（configPath は設定ファイルのパス、projectRoot は `$.session.root()`、repoRoot は `$.session.repo()?.root ?? $.session.root()`）。設定ファイルの検証と組み立ての warnings を、設定ファイルのパスを添えて debug log に出す
       7. enabled が false、または出所の判定が false なら `next(e)` を返却する
       8. 実効の設定の repositories を順に project-index.yaml の読み込みで参照する。RepositoryError はパスと理由を debug log に出し、そのリポジトリだけを除外する。読み込めたリポジトリの warnings は、`project-index.yaml` のパスを添えて debug log に出す
-      9. 8 のリポジトリの行を repositories の順に並べ、その後ろに実効の設定の aliases の行を並べる。設定ファイルのパスの取得（location は SOURCE_SETTINGS_LOCATION）が null でなければ project-index の端末の設定の読み込みをし、読み込めたら warnings をパスを添えて debug log に出し、配信元での絞り込み（cwd は `$.session.root()`）を適用する。SourceSettingsError は、パス・更新時刻・理由の組ごとに 1 回だけパスと理由を debug log に出し、配信元では絞らない。続けて作業場所での絞り込み（cwd は `$.session.root()`）を適用する。残った全ての行の `patterns` をまとめて glob の一括の展開をし、各行を並びの位置と展開の結果とともに行の文書の読み込みで参照し、failures は `照合から除外しました（{YAML のパス}）: {理由}` を debug log に出す
+      9. 8 のリポジトリの行を repositories の順に並べ、その後ろに実効の設定の aliases の行を並べる。設定ファイルのパスの取得（location は SOURCE_SETTINGS_LOCATION）が null でなければ project-index の端末の設定の読み込みをし、読み込めたら warnings をパスを添えて debug log に出し、配信元での絞り込み（cwd は `$.session.root()`）を適用する。SourceSettingsError は、パス・更新時刻・理由の組ごとに 1 回だけパスと理由を debug log に出し、配信元では絞らない。続けて作業場所での絞り込み（cwd は `$.session.root()`）を適用する。残った全ての行の `patterns` をまとめて glob の一括の展開（timeoutMs は実効の設定の `timeouts.folder_listing_ms`）をし、各行を並びの位置と展開の結果とともに行の文書の読み込みで参照し、failures は `照合から除外しました（{YAML のパス}）: {理由}` を debug log に出す
       10. 全ての単語を照合し、`e.text` で照合条件での絞り込みを適用する
       11. 10 の単語に同じ名前の文書の組分けを適用し、2 件以上の組の単語の origin で作業場所の配信元の判定（cwd は `$.session.root()`、home は `$.env.get('HOME')`）をする。記録の読み込み（recordId は記録の ID（sessionId は `$.session.id()`、agentId は undefined））をし、記録済みのキーで単語の選択（ownOrigins は判定の結果）をする（記録には書き込まない）
       12. 選択が null なら `next(e)` を返却する。それ以外は `next({ ...e, context: [...(e.context ?? []), selection.text] })` を待って結果を受け取る
@@ -315,7 +315,7 @@ functions:
       5. セッションの単語の一覧の取得をし、照合する本文と照合して、照合する本文での照合条件での絞り込み・出た回数の順の並べ替え・参照している文書の除外（home は `$.env.get('HOME')`）を適用する
       6. handlePromptSubmit の 11 と同じく作業場所の配信元の判定をし、記録への追加を、recordId を記録の ID（sessionId は `$.session.id()`、agentId は `e.agentId`）、select を記録済みのキーでの単語の選択（ownOrigins は判定の結果）にして呼び、結果の text を引用の文脈にする。結果が null でなければ、追加した単語の表示を実行する
       7. 3〜6 で想定しない例外（RecordConflictError を含む）が起きたら、理由を debug log に出し、引用の文脈を追加せずに続ける
-      8. `r.text` が文字列で、`r.text` の変数参照の名前の検出が空でなければ、`$.process.run(['env', '-0'], { timeoutMs: VARIABLE_REFERENCE_TIMEOUT_MS })` を呼ぶ。`exitCode` が 0 なら env の出力の分割と値の行の組み立てをする。`exitCode` が 0 以外なら終了コードを、例外（起動できない・待ちの上限の超過を含む）なら理由を debug log に出し、値の行を追加しない
+      8. `r.text` が文字列で、`r.text` の変数参照の名前の検出が空でなければ、待ちの上限の取得をし、`$.process.run(['env', '-0'], { timeoutMs: timeouts.variable_reference_ms })` を呼ぶ。`exitCode` が 0 なら env の出力の分割と値の行の組み立てをする。`exitCode` が 0 以外なら終了コードを、例外（起動できない・待ちの上限の超過を含む）なら `{理由}（待ちの上限 {値}ms、設定のキー timeouts.variable_reference_ms）` を debug log に出し、値の行を追加しない
       9. 引用の文脈も値の行も無ければ `r` を返却する。あれば `{ ...r, context: [...(r.context ?? []), 引用の文脈, 値の行] }` を返却する（無い方は並べない）
     refs:
       - to: IF-5
@@ -332,20 +332,20 @@ functions:
       - MOD-8#functions[findReferenceNames]
       - MOD-8#functions[parseEnvOutput]
       - MOD-8#functions[formatReferenceLines]
-      - MOD-8#constants[VARIABLE_REFERENCE_TIMEOUT_MS]
       - MOD-5#functions[joinArgumentText]
       - MOD-1#functions[showAdded]
       - MOD-9#functions[groupSameName]
       - MOD-21#functions[findOwnOrigins]
       - MOD-1#functions[getSessionLoad]
       - MOD-1#functions[loadSessionEntries]
+      - MOD-1#functions[readTimeouts]
     unit_tests:
       - name: test_handle_tool_call_when_context_given
         case: 正常
         summary: 他のフックが追加した文脈を残し、本文と ref を変えずに末尾に追加する
         condition: 設定ファイルのパスが無い。`next` が `text` に `!{VALUE_A}` を含み `context` が `['other']` の結果を返却する
         mock: テストの `on` で `process.run` に `VALUE_A=value-a` を含む出力と終了コード 0 を返却する
-        expected: "返る `context` が `['other', '変数参照の値: !{VALUE_A} = value-a']` で、`text`・`ref` が `next` の結果のまま。`process.run` に `timeoutMs` 20 が渡る"
+        expected: "返る `context` が `['other', '変数参照の値: !{VALUE_A} = value-a']` で、`text`・`ref` が `next` の結果のまま。`process.run` に `timeoutMs` 10000 が渡る"
       - name: test_handle_tool_call_when_skipped
         case: 正常
         summary: deny・エラーの結果・本文も引数の文字列も無い結果・単語も変数参照も無い結果はそのまま返却する
@@ -381,7 +381,7 @@ functions:
         summary: 終了コードが 0 以外・例外のときは debug log に出してそのまま返却する
         condition: 設定ファイルのパスが無い。`process.run` が終了コード 3 を返却するか、例外を投げるの 2 通り
         mock: テストの `on` で `process.run` を応答する。`ui.log` は届いた行を記録する
-        expected: どちらも返る結果が `next` の結果のままで、`ui.log` に `to` が `debug` で終了コードか例外の理由を含む行が届く
+        expected: どちらも返る結果が `next` の結果のままで、`ui.log` に `to` が `debug` で終了コードか例外の理由を含む行が届く。例外の行は `10000ms` と `timeouts.variable_reference_ms` を含む
       - name: test_handle_tool_call_when_record_conflicts_exhausted
         case: 異常
         summary: 記録の書き込みが上限まで一致しなかったら、引用の文脈を追加せずに値の行だけを追加する
@@ -424,6 +424,18 @@ functions:
         condition: 設定ファイルが YAML として解釈できない。入力「こんにちは」を送信した後に設定ファイルを正しい内容に戻し、`next` の `text` が「term-a」の呼び出しをする。続けて入力「次へ」を送信し、同じ呼び出しをもう 1 回する
         mock: test_handle_tool_call_when_skipped と同じ
         expected: 1 回目は返る結果が `next` の結果のまま。2 回目の返る `context` が term-a の文脈
+      - name: test_handle_tool_call_when_timeout_configured
+        case: 正常
+        summary: 設定ファイルに記載した待ちの上限で `env` を待つ
+        condition: 設定ファイルの `global.timeouts.variable_reference_ms` が 3000。`next` の `text` が `!{VALUE_A}` を含む
+        mock: test_handle_tool_call_when_skipped と同じファイル表。`process.run` は `VALUE_A=value-a` を含む出力を返却し、`timeoutMs` を記録する
+        expected: '`env -0` の `timeoutMs` が 3000 で、`context` に値の行がある'
+      - name: test_handle_tool_call_when_settings_failed
+        case: 異常
+        summary: 設定の読み込みが例外になっても、既定の待ちの上限で値の行を追加する
+        condition: 環境変数 `HOME` が無い。`next` の `text` が `!{VALUE_A}` を含む
+        mock: テストの `on` で `process.run` に `VALUE_A=value-a` を含む出力と終了コード 0 を返却し、`timeoutMs` を記録する
+        expected: '`timeoutMs` が 10000 で、`context` に値の行がある'
   - name: handleTurnStep
     title: 応答の文への引用の文脈の追加
     kind: フック
@@ -642,6 +654,30 @@ functions:
       type: void
       description: なし
     process: 1. セッションの読み込みの Map を空にする
+  - name: readTimeouts
+    title: 待ちの上限の取得
+    kind: 関数
+    container: hooks/handlers.ts
+    usecase: 参照した本文への変数参照の値の追加
+    summary: セッションの読み込みの設定から待ちの上限を返却し、設定が無い・読み込めない場合は既定値を返却する
+    scope: internal
+    is_async: true
+    args:
+      - name: $
+        type: EngineInterface
+        required: true
+        passing: positional
+        description: エンジンから受け取る
+    returns:
+      type: Promise<Timeouts>
+      description: 待ちの上限
+    process: |-
+      1. セッションの読み込みの取得をし、`settings` を待つ
+      2. null か例外なら DEFAULT_TIMEOUTS を返却する（例外の理由は、同じ呼び出しの引用の文脈の追加が debug log に出しているため出さない）
+      3. 実効の設定の timeouts を返却する
+    callees:
+      - MOD-1#functions[getSessionLoad]
+      - MOD-15#constants[DEFAULT_TIMEOUTS]
 tags:
   - name: topic:イベント
     main: true
@@ -683,3 +719,8 @@ data_models:
       - name: projectRoot
         type: string
         description: '`$.session.root()` の値'
+notes:
+  再利用と新規作成の判定: |
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `readTimeouts` | timeout・待ちの上限・設定の取得・既定値 | `getSessionLoad`（MOD-1） | `getSessionLoad` は設定の読み込みの要素を返却し、既定値への切り替えを持たない。広げると引用の文脈の追加と扱いが分かれるため、別に新規作成して呼び出す |

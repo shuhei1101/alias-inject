@@ -36,7 +36,7 @@ flows:
       - 返る `context` が 2 要素で、先頭が受け取った要素のまま
       - '返る `context` の末尾が `変数参照の値: !{VALUE_A} = value-a` の 1 行だけ'
       - 返る `text` が `next(e)` の結果の `text` と同じ
-      - '`process.run` が 1 回だけ呼ばれ、argv が `["env", "-0"]`・`timeoutMs` が 20'
+      - '`process.run` が 1 回のみ呼ばれ、argv が `["env", "-0"]`・`timeoutMs` が 10000'
     test: test_normal
   - name: 正常系（設定されていない名前）
     summary: env -0 の出力に無い名前は、設定されていない旨の行にする
@@ -240,8 +240,40 @@ flows:
     expected:
       - どちらの例外も、返る結果が `next(e)` の結果と同じ
       - フックが例外で終わらない
-      - テストの `on` の `ui.log` に、`to` が `debug` で例外の理由を含む行が 2 行届いている
+      - テストの `on` の `ui.log` に、`to` が `debug` で例外の理由・`10000ms`・`timeouts.variable_reference_ms` を含む行が 2 行届いている
     test: test_error_when_process_failed
+  - name: 正常系（待ちの上限の設定）
+    summary: 設定ファイルに記載した待ちの上限で子プロセスを待つ
+    setup:
+      - name: Mock
+        description: 正常系と同じ。設定ファイルをファイル表に持つ
+      - name: 設定ファイル
+        description: '`global.timeouts.variable_reference_ms` が 3000'
+      - name: ツールの結果
+        description: 正常系と同じ。先に `prompt.submit` を 1 回実行する
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant CC as Claude Code
+        participant IF as tool.call
+        participant PR as $.process.run
+
+        CC->>IF: e
+        IF->>CC: next(e)
+        CC-->>IF: ツールの結果
+        IF->>IF: 読み込み済みの設定から待ちの上限を取る
+        IF->>PR: env -0（待ちの上限 3000ms）
+        PR-->>IF: 終了コード 0・環境の一覧
+        IF-->>CC: 結果の context の末尾に値の行
+      ```
+
+      <!-- /map -->
+    expected:
+      - '`env -0` の `process.run` の `timeoutMs` が 3000'
+      - 返る `context` に `VALUE_A` の値の行がある
+    test: test_normal_when_timeout_configured
 lead: ツールの結果の本文の `!{名前}` に同じ名前の環境変数の値を `context` に追加する `tool.call` の処理の入出力とフローを定め、変数参照の値の追加を修正するときに参照する。
 idempotent: true
 side_effects: 変数参照があるときだけ `$.process.run` で `env -0` の子プロセスを 1 回起こす。ファイルへの書き込み・`$.state` への記録・外への送信はしない
@@ -301,10 +333,10 @@ exceptions:
     notes: '例外を外へ出さず、`$.ui.log(text, { to: "debug" })` で終了コードを debug log に出し、結果をそのまま返却する。`$.process.run` は 0 以外の終了コードでは例外にならない'
   - name: なし（子プロセスの例外）
     condition: '`env` を起動できないか、待ちの上限を超えたか、想定しない例外が起きた'
-    notes: '例外を外へ出さず、`$.ui.log(text, { to: "debug" })` で例外の理由を debug log に出し、結果をそのまま返却する'
+    notes: '例外を外へ出さず、`$.ui.log(text, { to: "debug" })` で例外の理由・待ちの上限の値・設定のキー `timeouts.variable_reference_ms` を debug log に出し、結果をそのまま返却する'
 constraints:
   - item: 処理時間
-    constraint: 子プロセスを 20ms まで待つ（`timeoutMs` で指定する）
+    constraint: 子プロセスを `timeouts.variable_reference_ms` まで待つ（既定 10,000ms。`timeoutMs` で指定する）
     decided_by: NFR-1#requirements[変数参照の値を取得する子プロセスの待ちの上限]
     notes: 変数参照が無い結果では子プロセスを起動しない
   - item: 名前の検出
@@ -320,12 +352,16 @@ constraints:
     constraint: '`$.process.run(["env", "-0"])` の出力を NUL で区切り、最初の `=` で名前と値に分ける。出力に出てこない名前は設定されていない名前とする'
     notes: '`$.env.get` は名前を文字列リテラルでしか受けないため'
   - item: 設定
-    constraint: 設定ファイルのキーを追加しない。設定ファイルが無くても動く
+    constraint: 待ちの上限のみを設定ファイルのキー `timeouts.variable_reference_ms` で変更できる。値は、同じセッションで直前の `prompt.submit` が読み込んだ設定から取る。設定ファイルが無い・読み込めない場合は既定値を使用し、値の追加は止めない
     notes: 止める・出所で絞る設定は要望に含まれない
 refs:
   - to: SC-7
     type: references
     when: 変数参照の値の追加の振る舞いを変える際に、利用者から見た流れを確認する。
+  - to: CFG-1
+    item: settings[global.timeouts.variable_reference_ms]
+    type: references
+    when: 待ちの上限を変える際に、設定のキーと既定値を確認する。
 test_file: tests/integration/hooks/tool-call.test.ts
 tags:
   - name: topic:変数参照
@@ -335,3 +371,4 @@ tags:
   - name: topic:フック
   - name: action:追加
   - name: tool:claude-code
+  - name: topic:タイムアウト

@@ -89,10 +89,10 @@ requirements:
     category: 性能
     external_constraint: 制限なし
     source_kind: 制限なし
-    value: '20'
+    value: '10000'
     unit: ms
-    rationale: 規約『資源の値の決め方』の下流を待つタイムアウト（p99.9 + p99.9 の 50% の余裕）で導く。WSL2 の Ubuntu 24.04・Claude Code 2.1.310 で、`tool.call` のフックの中から `$.process.run(["env", "-0"])` を 1000 回流す計測を 3 回行い、p50 は 2.02〜2.17ms、p99.9 は 10.82・12.69・12.77ms（最大 28.89ms）だった。最も大きい p99.9 の 12.77ms × 1.5 = 19.2ms を切り上げて 20ms にする。フックの予算（`HookBudget.ms`）は待ちを数えないため、外側の制約は無い。`$.process.run` の既定（30 秒）は使用せず `timeoutMs` で指定する
-    measurement: '`!{名前}` を含む結果を返却するツールの `tool.call` のフックの中から `$.process.run(["env", "-0"])` を 1000 回流し、1 回ごとに起動してから返るまでの時間の p50・p99.9 を測る'
+    rationale: 規約『資源値の決め方』の条件の成立時に終了する待機のタイムアウト（実測の最大の 10 倍と 10 秒の長い方）で導く。WSL2 の Ubuntu 24.04・Claude Code 2.1.310 で、`tool.call` のフックの中から `$.process.run(["env", "-0"])` を 1000 回流す計測を 3 回行い、p50 は 2.02〜2.17ms、p99.9 は 10.82・12.69・12.77ms（最大 28.89ms）だった。最大の 28.89ms × 10 = 288.9ms より長い 10 秒にする。超えた場合の切り替え先が無いため、10 秒より短い値にしない。フックの予算（`HookBudget.ms`）は待ちを数えないため、外側の制約は無い。`$.process.run` の既定（30 秒）は使用せず `timeoutMs` で指定する
+    measurement: '`!{名前}` を含む結果を返却するツールの `tool.call` のフックの中から `$.process.run(["env", "-0"])` を 1000 回流し、1 回ごとに起動してから返るまでの時間の p50・p99.9・最大を測る'
     verification:
       device: Windows 11 の WSL2（Linux）の端末
       version: Claude Code 2.1.311
@@ -127,7 +127,7 @@ requirements:
     source_kind: 実行基盤の制限
     value: '200'
     unit: ms
-    rationale: 照合は `prompt.submit` と同じで、設定と単語は直前の `prompt.submit` が読み込んだものを使用する（IF-2 の制約『再読み込み』）。入力の送信で増える待ち時間と同じ値に統一する。ツールの結果は入力より長いため、長い本文で測る。変数参照の値を取得する子プロセスの待ち（上限 20ms）を含む
+    rationale: 照合は `prompt.submit` と同じで、設定と単語は直前の `prompt.submit` が読み込んだものを使用する（IF-2 の制約『再読み込み』）。入力の送信で増える待ち時間と同じ値に統一する。ツールの結果は入力より長いため、長い本文で測る。変数参照の値を取得する子プロセスの待ちを含む
     measurement: 単語 2,500 を持つ用語の YAML を照合する設定で、実セッション（`claude -p --plugin-dir`）の最初の `prompt.submit` の後に、本文 100,000 文字で単語を 20 種類含む結果を返却する `tool.call` を 20 回以上実行し、`next(e)` が返ってからフックが返るまでの時間の最大を測る
     refs:
       - to: IF-2
@@ -187,10 +187,10 @@ requirements:
     category: 性能
     external_constraint: 制限なし
     source_kind: 制限なし
-    value: '80'
+    value: '500'
     unit: ms
-    rationale: 規約『資源の値の決め方』の下流を待つタイムアウト（p99.9 + p99.9 の 50% の余裕）で導く。WSL2 の Ubuntu 24.04・Claude Code 2.1.347・GNU findutils 4.9.0 で、測り方の 3 つの条件を 3 回ずつ測り（負荷平均 7〜11、CPU 8 個）、p99.9 は単語 2,500 個のフォルダが 24.60〜48.25ms、利用者の端末の設定の浅い起点 74 が 13.34〜36.99ms、深い起点 2 が 8.00〜12.58ms だった。最も大きい p99.9 の 48.25ms × 1.5 = 72.4ms を切り上げて 80ms にする。浅い起点と深い起点の 2 回は並列に呼ぶため、入力の送信で待つのは 1 回分。フックの予算（`HookBudget.ms`）は待ちを数えないため、外側の制約は無い。`$.process.run` の既定（30 秒）は使用せず `timeoutMs` で指定する
-    measurement: "`tool.call` のフックの中から、glob の一括の展開と同じ argv（`find -H -- {起点…} -mindepth 1 [-maxdepth 1] -printf '%y\\t%T@\\t%s\\t%p\\0'`）で、単語 2,500 を持つ用語の YAML（1 単語 1 ファイル）のフォルダ、利用者の端末の設定の `**` を含まない `paths` の起点のフォルダ（`-maxdepth 1`）、`**` を含む `paths` の起点のフォルダ（`-maxdepth` なし）の 3 つの条件を 1000 回ずつ実行し、1 回ごとに起動してから返るまでの時間の p50・p99.9 を測る"
+    rationale: 利用者が入力の送信の完了を画面で待機しており、直ちに `$.fs.list` へ切り替えるため、規約『資源値の決め方』の下限値（10 秒）より短い値にし、実測の最大の 10 倍で導く。WSL2 の Ubuntu 24.04・Claude Code 2.1.347・GNU findutils 4.9.0 で、測り方の 3 つの条件を 3 回ずつ測り（負荷平均 7〜11、CPU 8 個）、最大は単語 2,500 個のフォルダが 24.60〜48.25ms、利用者の端末の設定の浅い起点 74 が 13.34〜36.99ms、深い起点 2 が 8.00〜12.58ms だった。最も大きい 48.25ms × 10 = 482.5ms を切り上げて 500ms にする。浅い起点と深い起点の 2 回は並列に呼ぶため、入力の送信で待つのは 1 回分。フックの予算（`HookBudget.ms`）は待ちを数えないため、外側の制約は無い。`$.process.run` の既定（30 秒）は使用せず `timeoutMs` で指定する
+    measurement: "`tool.call` のフックの中から、glob の一括の展開と同じ argv（`find -H -- {起点…} -mindepth 1 [-maxdepth 1] -printf '%y\\t%T@\\t%s\\t%p\\0'`）で、単語 2,500 を持つ用語の YAML（1 単語 1 ファイル）のフォルダ、利用者の端末の設定の `**` を含まない `paths` の起点のフォルダ（`-maxdepth 1`）、`**` を含む `paths` の起点のフォルダ（`-maxdepth` なし）の 3 つの条件を 1000 回ずつ実行し、1 回ごとに起動してから返るまでの時間の p50・p99.9・最大を測る"
     overflow: 子プロセスを打ち切り、`$.fs.list` でフォルダの一覧を取る
     refs:
       - to: IF-3

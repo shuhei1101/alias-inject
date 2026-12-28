@@ -1084,7 +1084,7 @@ test('test_normal_when_folder_removed', async ($, on) => {
 test('test_normal_when_find_unavailable', async ($, on) => {
   // 準備
   const fs = makeFs()
-  installWorld(on, { fs, settings: SETTINGS, findError: 'ENOENT: find' })
+  const world = installWorld(on, { fs, settings: SETTINGS, findError: 'ENOENT: find' })
 
   // 実行
   const result = await submit($, 'term-a とは')
@@ -1092,6 +1092,27 @@ test('test_normal_when_find_unavailable', async ($, on) => {
   // 検証
   expect(result.context?.[0] ?? '').toContain('Term-A')
   expect(fs.lists).toContain(TERMS_DIR)
+  const findLogs = world.logs.filter((line) => line.to === 'debug' && line.text.includes('ENOENT: find'))
+  expect(findLogs.length).toBeGreaterThan(0)
+  for (const { text } of findLogs) {
+    expect(text).toContain('500ms')
+    expect(text).toContain('timeouts.folder_listing_ms')
+  }
+})
+
+// 設定ファイルに記載した待ちの上限で `find` を待つ（正常系）
+test('test_normal_when_folder_listing_timeout_configured', async ($, on) => {
+  // 準備
+  const fs = makeFs(makeConfig({ globalExtra: ['timeouts:', '  folder_listing_ms: 2000'] }))
+  const world = installWorld(on, { fs, settings: SETTINGS })
+
+  // 実行
+  const result = await submit($, 'term-a とは')
+
+  // 検証
+  expect(result.context?.[0] ?? '').toContain('Term-A')
+  expect(world.findRuns.length).toBeGreaterThan(0)
+  expect(world.findRuns.every((run) => run.timeoutMs === 2000)).toBe(true)
 })
 
 // 新規のセッションの最初の入力で、前のセッションが保存した単語を YAML を参照せずに使用する（正常系）

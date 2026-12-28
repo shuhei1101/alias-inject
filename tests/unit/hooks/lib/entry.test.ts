@@ -379,7 +379,7 @@ test('test_assemble_entries', () => {
 
 // 行の patterns に glob の一括の展開を適用し、その結果で単語を読み込む
 const loadListed = async ($: EngineInterface, alias: ResolvedAlias) => {
-  const listed = await expandPatterns($, { patterns: alias.patterns })
+  const listed = await expandPatterns($, { patterns: alias.patterns, timeoutMs: 500 })
   return loadAliasEntries($, alias, 0, listed)
 }
 

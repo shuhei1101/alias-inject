@@ -57,7 +57,7 @@ describe('参照した本文への変数参照の値の追加', () => {
     expect(result.context?.[0]).toBe('other')
     expect(result.context?.[1]).toBe('変数参照の値: !{VALUE_A} = value-a')
     expect(result.text).toBe('本文 !{VALUE_A} と !{VALUE_A}')
-    expect(world.runs).toEqual([{ argv: ['env', '-0'], timeoutMs: 20 }])
+    expect(world.runs).toEqual([{ argv: ['env', '-0'], timeoutMs: 10000 }])
   })
 
   // env -0 の出力に無い名前は、設定されていない旨の行にする（正常系）
@@ -169,7 +169,7 @@ describe('参照した本文への変数参照の値の追加', () => {
     const world = installToolWorld(on)
     const answer = { result: 'r', text: '本文 !{VALUE_A}' }
     world.answer = answer
-    const reasons = ['spawn env ENOENT', 'env still running after 20ms']
+    const reasons = ['spawn env ENOENT', 'env still running after 10000ms']
 
     for (const reason of reasons) {
       // 実行
@@ -179,8 +179,28 @@ describe('参照した本文への変数参照の値の追加', () => {
 
       // 検証
       expect(result).toEqual(answer)
-      expect(world.logs.filter((line) => line.to === 'debug' && line.text.includes(reason)).length).toBe(1)
+      const reasonLogs = world.logs.filter((line) => line.to === 'debug' && line.text.includes(reason))
+      expect(reasonLogs.length).toBe(1)
+      expect(reasonLogs[0]?.text).toContain('待ちの上限 10000ms')
+      expect(reasonLogs[0]?.text).toContain('timeouts.variable_reference_ms')
     }
+  })
+
+  // 設定ファイルに記載した待ちの上限で子プロセスを待つ（正常系）
+  test('test_normal_when_timeout_configured', async ($, on) => {
+    // 準備
+    const fs = makeFs(makeConfig({ globalExtra: ['timeouts:', '  variable_reference_ms: 3000'] }))
+    const world = installToolWorld(on, { fs, settings: SETTINGS })
+    await submit($, '入力')
+    world.answer = { result: 'r', text: '本文 !{VALUE_A} と !{VALUE_A}', ref: 1, context: ['other'] }
+    world.run = envRun({ VALUE_A: 'value-a' })
+
+    // 実行
+    const result = await callTool($)
+
+    // 検証
+    expect(result.context?.at(-1)).toBe('変数参照の値: !{VALUE_A} = value-a')
+    expect(world.runs).toEqual([{ argv: ['env', '-0'], timeoutMs: 3000 }])
   })
 })
 

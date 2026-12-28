@@ -1,6 +1,3 @@
-/** `env -0` の子プロセスを待つ上限（ms） */
-export const VARIABLE_REFERENCE_TIMEOUT_MS = 20
-
 /** 1 回に値の行を作る名前の数の上限 */
 export const MAX_VARIABLE_REFERENCES = 50
 

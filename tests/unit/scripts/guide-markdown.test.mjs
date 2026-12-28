@@ -40,8 +40,15 @@ function headings(markdown) {
   return [...markdown.matchAll(/^## (.+)$/gm)].map((match) => match[1])
 }
 
+// スクリプトの終了を待つ上限（ミリ秒）
+const SCRIPT_TIMEOUT_MS = 10_000
+
 function runScript(script, input) {
-  return spawnSync(process.execPath, [script], { cwd: ROOT, input, encoding: 'utf8' })
+  const result = spawnSync(process.execPath, [script], { cwd: ROOT, input, encoding: 'utf8', timeout: SCRIPT_TIMEOUT_MS })
+  if (result.error !== undefined) {
+    throw new Error(`${script} を実行できません（待ちの上限は SCRIPT_TIMEOUT_MS の ${SCRIPT_TIMEOUT_MS}ms）`, { cause: result.error })
+  }
+  return result
 }
 
 function assertInputError(result) {
