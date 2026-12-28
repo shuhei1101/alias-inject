@@ -1,5 +1,5 @@
 import type { ToolCallInput, ToolCallResult } from 'claude-code'
-import { expect, test } from 'claude-code/testing'
+import { expect, mock, test } from 'claude-code/testing'
 import {
   COMPACTED_MESSAGE,
   STEP_CHUNK,
@@ -387,7 +387,7 @@ test('test_handle_tool_call_when_context_given', async ($, on) => {
   expect(result.context).toEqual(['other', '変数参照の値: !{VALUE_A} = value-a'])
   expect(result.text).toBe('本文 !{VALUE_A}')
   expect(result.ref).toBe(1)
-  expect(world.runs).toEqual([{ argv: ['env', '-0'], timeoutMs: 20 }])
+  expect(world.runs).toEqual([{ argv: ['env', '-0'], timeoutMs: 10000 }])
 })
 
 // deny・エラーの結果・本文が無い結果・単語も変数参照も無い結果はそのまま返却する（正常系）
@@ -516,6 +516,43 @@ test('test_handle_tool_call_when_process_failed', async ($, on) => {
   expect(exitLogs.length).toBe(1)
   expect(failed).toEqual(answer)
   expect(failedLogs.length).toBe(1)
+  expect(failedLogs[0]?.text).toContain('10000ms')
+  expect(failedLogs[0]?.text).toContain('timeouts.variable_reference_ms')
+})
+
+// 設定ファイルに記載した待ちの上限で `env` を待つ（正常系）
+test('test_handle_tool_call_when_timeout_configured', async ($, on) => {
+  // 準備
+  const fs = makeFs({ globalExtra: ['timeouts:', '  variable_reference_ms: 3000'] })
+  const world = installToolWorld(on, { fs, settings: SETTINGS })
+  world.answer = { result: 'r', text: '本文 !{VALUE_A}' }
+  world.run = VALUE_A_RUN
+
+  // 実行
+  const result = await callTool($)
+
+  // 検証
+  expect(result.context).toEqual([VALUE_A_LINE])
+  expect(world.runs).toEqual([{ argv: ['env', '-0'], timeoutMs: 3000 }])
+})
+
+// 設定の読み込みが例外になっても、既定の待ちの上限で値の行を追加する（異常系）
+test('test_handle_tool_call_when_settings_failed', async ($, on) => {
+  // 準備
+  const world = installToolWorld(on)
+  // HOME の無い環境
+  mock.env(on, {})
+  on('session.id', () => ({ value: 's1' }))
+  world.answer = { result: 'r', text: '本文 !{VALUE_A}' }
+  world.run = VALUE_A_RUN
+
+  // 実行
+  const result = await callTool($)
+
+  // 検証
+  expect(world.logs.some((line) => line.to === 'debug' && line.text.includes('環境変数 HOME がありません'))).toBe(true)
+  expect(result.context).toEqual([VALUE_A_LINE])
+  expect(world.runs).toEqual([{ argv: ['env', '-0'], timeoutMs: 10000 }])
 })
 
 // 記録の書き込みが上限まで失敗したら、引用の文脈を追加せずに値の行だけを追加する（異常系）

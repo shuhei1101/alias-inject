@@ -3,7 +3,6 @@ import {
   clearCache,
   createFileCache,
   createKeyedCache,
-  FIND_TIMEOUT_MS,
   expandFiles,
   expandPatterns,
   expandHome,
@@ -435,6 +434,9 @@ const patternsFs = (): MemoryFs => {
   })
 }
 
+// `find` の待ちの上限（既定値と違う値）
+const TIMEOUT_MS = 300
+
 const PATTERNS = ['/d/term/*.yaml', '/d/cmd/*.yaml', '/e/**/*.yaml', '/f/one.yaml']
 
 // 4 つの pattern の期待するファイル
@@ -456,16 +458,16 @@ test('test_expand_patterns', async () => {
   const { $, runs } = createFakeEngine({ fs })
 
   // 実行
-  const result = await expandPatterns($, { patterns: PATTERNS })
+  const result = await expandPatterns($, { patterns: PATTERNS, timeoutMs: TIMEOUT_MS })
 
   // 検証
   expect(result).toEqual(expectedFiles(fs))
   expect(runs).toEqual([
     {
       argv: ['find', '-H', '--', '/d/term', '/d/cmd', '-mindepth', '1', '-maxdepth', '1', '-printf', FORMAT],
-      timeoutMs: FIND_TIMEOUT_MS,
+      timeoutMs: TIMEOUT_MS,
     },
-    { argv: ['find', '-H', '--', '/e', '-mindepth', '1', '-printf', FORMAT], timeoutMs: FIND_TIMEOUT_MS },
+    { argv: ['find', '-H', '--', '/e', '-mindepth', '1', '-printf', FORMAT], timeoutMs: TIMEOUT_MS },
   ])
   expect(fs.lists).toEqual([])
 })
@@ -477,7 +479,7 @@ test('test_expand_patterns_when_base_missing', async () => {
   const { $, runs } = createFakeEngine({ fs })
 
   // 実行
-  const result = await expandPatterns($, { patterns: ['/d/term/*.yaml', '/none/*.yaml'] })
+  const result = await expandPatterns($, { patterns: ['/d/term/*.yaml', '/none/*.yaml'], timeoutMs: TIMEOUT_MS })
 
   // 検証
   expect(result).toEqual(
@@ -490,29 +492,44 @@ test('test_expand_patterns_when_base_missing', async () => {
   expect(fs.lists).toEqual([])
 })
 
-// `find` で取れない回の pattern は `$.fs.list` でたどる（異常系）
+// `find` で取れない回の pattern は `$.fs.list` でたどり、切り替えた理由を debug log に出す（異常系）
 test('test_expand_patterns_when_find_failed', async () => {
   // 準備: 例外・無い起点の数より多い行のエラーと終了コード 1・出力が上限で切れた の 3 通り
-  const failures: ((fs: MemoryFs, argv: readonly string[]) => ReturnType<typeof runOnFiles>)[] = [
-    () => {
-      throw new Error('timeout')
+  const failures: { fail: (fs: MemoryFs, argv: readonly string[]) => ReturnType<typeof runOnFiles>; reason: string; hasLimit: boolean }[] = [
+    {
+      fail: () => {
+        throw new Error('find still running after 300ms')
+      },
+      reason: 'find still running after 300ms',
+      hasLimit: true,
     },
-    (fs, argv) => ({ ...runOnFiles(fs, argv), exitCode: 1, stderr: "find: '/d/term': Permission denied\n" }),
-    (fs, argv) => ({ ...runOnFiles(fs, argv), isStdoutTruncated: true }),
+    {
+      fail: (fs, argv) => ({ ...runOnFiles(fs, argv), exitCode: 1, stderr: "find: '/d/term': Permission denied\n" }),
+      reason: '終了コード 1',
+      hasLimit: false,
+    },
+    { fail: (fs, argv) => ({ ...runOnFiles(fs, argv), isStdoutTruncated: true }), reason: '出力が上限で切れました', hasLimit: false },
   ]
 
-  for (const fail of failures) {
+  for (const { fail, reason, hasLimit } of failures) {
     const fs = patternsFs()
-    const { $ } = createFakeEngine({ fs, processRun: (argv) => fail(fs, argv) })
+    const { $, logs } = createFakeEngine({ fs, processRun: (argv) => fail(fs, argv) })
 
     // 実行
-    const result = await expandPatterns($, { patterns: PATTERNS })
+    const result = await expandPatterns($, { patterns: PATTERNS, timeoutMs: TIMEOUT_MS })
 
     // 検証
     expect(result).toEqual(expectedFiles(fs))
     expect(fs.lists).toContain('/d/term')
     expect(fs.lists).toContain('/d/cmd')
     expect(fs.lists).toContain('/e')
+    // 浅い起点と深い起点の 2 回とも失敗する
+    expect(logs.map((line) => line.to)).toEqual(['debug', 'debug'])
+    for (const { text } of logs) {
+      expect(text).toContain(reason)
+      expect(text.includes(`待ちの上限 ${TIMEOUT_MS}ms`)).toBe(hasLimit)
+      expect(text.includes('timeouts.folder_listing_ms')).toBe(hasLimit)
+    }
   }
 })
 
@@ -534,7 +551,7 @@ test('test_expand_patterns_when_symlink', async () => {
   const { $ } = createFakeEngine({ fs })
 
   // 実行
-  const result = await expandPatterns($, { patterns: ['/d/term/*.yaml', '/e/**/*.yaml', '/g/*.yaml'] })
+  const result = await expandPatterns($, { patterns: ['/d/term/*.yaml', '/e/**/*.yaml', '/g/*.yaml'], timeoutMs: TIMEOUT_MS })
 
   // 検証
   expect(result.get('/d/term/*.yaml')).toEqual([{ path: '/d/term/l.yaml', mtimeMs: fs.mtime('/t/target.yaml') }])

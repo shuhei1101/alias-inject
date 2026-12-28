@@ -214,7 +214,7 @@ export const makeSourceScopedFs = (): MemoryFs => {
 export const saveInPreviousSession = async (fs: MemoryFs): Promise<void> => {
   const { $ } = createFakeEngine({ fs, pluginData: PLUGIN_DATA })
   const { aliases } = await loadRepositoryAliases($, { path: DEV_DOCS_PATH, schema: loadAliasSchema(), home: HOME })
-  const listed = await expandPatterns($, { patterns: aliases.flatMap((alias) => alias.patterns) })
+  const listed = await expandPatterns($, { patterns: aliases.flatMap((alias) => alias.patterns), timeoutMs: 500 })
   for (const [index, alias] of aliases.entries()) await loadAliasEntries($, alias, index, listed)
   clearCache()
 }
