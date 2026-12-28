@@ -34,7 +34,7 @@ docs:
     updated_at: '2026-12-28T05:00:17.312381+00:00'
   - page: docs/test-procedure/TP-1.yaml
     new: false
-    change: TL-1・TL-2 の run_runner の全体の上限を 2,100 秒にし、導出元のコメントとエラーの値を更新する
+    change: TL-1・TL-2 の run_runner の全体の上限を 1,200 秒にし、導出元のコメントとエラーの値を更新する
     status: done
     updated_by: planner
     updated_at: '2026-12-28T05:00:17.312381+00:00'
@@ -54,6 +54,3 @@ scope_out:
   - item: 過去の PR 記録（docs/pr/）に記載したタイムアウトの値
     reason: その時点の判断の記録のため、変更後の値に書き換えない
     plan: none
-  - item: テストの全件実行の workflow で、上限を持たない step の合計時間の p99.9 を計測し、ジョブの余裕（仮の 50%・10 分）を見直す
-    reason: p99.9 を導ける回数の実測が無く、今回の変更で配置する仮の余裕を前提にする後続の作業のため
-    plan: '#196'

@@ -39,8 +39,8 @@ constraints:
     constraint: '10 分（`timeout-minutes: 10`）'
     notes: 実測の最大（ランナーの 16.2 秒）の 10 倍より長い、長い処理の下限値にした
   - item: タイムアウト（ジョブ）
-    constraint: '30 分（`timeout-minutes: 30`）'
-    notes: step の上限の合計 20 分に、上限を持たない step の余裕 50%（10 分）を加えた。p99.9 を導ける回数の実測が無いため、50% は仮の値である（上限を持たない step の合計は、ランナーの実行 40 回の最大で 14.3 秒）。ランナーは利用者の端末の設定を参照できないため、step とジョブの上限は workflow のファイルで変更する
+    constraint: '15 分（`timeout-minutes: 15`）'
+    notes: ジョブ全体の実測の最大（ランナーの実行 42 回で 29.2 秒）に、実環境との差を見込んだ余裕を加えた。step の上限（10 分）が先に働いてログを成果物に上げられるように、10 分より長い区切りの値にする。step の上限の合計（20 分）は、障害の発生時に待つ時間として長すぎるため使用しない。ランナーは利用者の端末の設定を参照できないため、step とジョブの上限は workflow のファイルで変更する
   - item: 成果物
     constraint: '名前 `test-log`、`path: test.log`、`if-no-files-found: warn`'
     notes: テストの前の step で失敗したときは `test.log` が無く、警告を出して step は成功で終わる
