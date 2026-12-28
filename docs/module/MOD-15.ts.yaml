@@ -596,6 +596,7 @@ notes:
     | ScopeValues・parseScope | parseScope・既定値・DEFAULT_MAX_ITEMS・ORIGIN_KEYS・設定のキー | `config.ts` の手作業の `parseScope`・`parseRepositoryConfig`・既定値の定数・`ORIGIN_KEYS`、Config・ProjectConfig・Settings の同じキーの並び | 既存を広げる（手作業の検証と既定値・キーの並びを、設定ファイルのスキーマのキーごとの検証と `default` に置き換え、型は ScopeValues を共有する） |
     | ScopeOverrides | Partial・in keyof・undefined・記載しないキー・ScopeValues | `config.ts` の `Partial<ScopeValues> & Pick<ScopeValues, ListKey>`（`ProjectConfig`・`parseScope` の戻り値・`completeScope` の引数の 3 か所）、`alias.ts`・`entry.ts` の `Partial<Record<AliasKey, ...>>` | 既存を広げる（`config.ts` の 3 か所の型を名前を付けた 1 つの型にまとめ、各キーの型に undefined を加える。`AliasKey` の型は値に undefined を持たせないため変えない） |
     | Timeouts・DEFAULT_TIMEOUTS | timeout・待ちの上限・TIMEOUT_MS・既定値 | `VARIABLE_REFERENCE_TIMEOUT_MS`（`variable.ts`）・`FIND_TIMEOUT_MS`（`loader.ts`）、設定ファイルのスキーマの `default` | 既存を広げる（2 つの定数を削除し、値をスキーマの `default` の 1 か所にまとめる。`DEFAULT_TIMEOUTS` はその値を指す） |
+    | `timeoutsOf`（`timeouts` の中のキーごとの値） | timeouts・入れ子・scalarOf・検証 | `config.ts` の `scalarOf`（キー 1 つの検証） | 別に新規作成する（入れ子の値の取り出しのみを持ち、中のキーの検証は `scalarOf` を使用する） |
     | COMMON_WORDS | 一般の単語・common・exclude・既定の一覧 | 設定の `exclude`（実効の設定から `findHits` の引数へ渡る） | 既存を広げる（実効の設定の `exclude` の先頭に並べ、`match.ts` と `handlers.ts` の照合の経路は変えない） |
 constants:
   - name: CONFIG_LOCATION

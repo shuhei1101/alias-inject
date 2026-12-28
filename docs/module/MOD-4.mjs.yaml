@@ -88,6 +88,7 @@ notes:
     | --- | --- | --- | --- |
     | settings-schema.ts の生成 | スキーマの生成・gen-aliases-schema | `scripts/gen-aliases-schema.mjs` | 既存を広げる（同じスクリプトで 2 つのスキーマを生成し、名前を `gen-schemas.mjs` に変える） |
     | checkAliasTypes | 一致の確認・--check・lint・alias_type | `gen-aliases-schema.mjs` の `--check`（同梱のスキーマの一致だけ） | 既存を広げる（lint が実行する `--check` で、引用の種類の定義と文書の表も比べる） |
+    | `flattenNested`（`properties` を持つキーの中のキーを `{キー}.{中のキー}` で並べる） | flatten・入れ子・properties・Object.entries | なし（`scripts/` に入れ子のキーを並べる処理が無い） | 別に新規作成する（スキーマとサンプルの 2 か所の並べ方を 1 つにまとめる） |
 tags:
   - name: topic:スキーマ
     main: true

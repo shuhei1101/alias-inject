@@ -586,6 +586,7 @@ notes:
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |
     | `expandPatterns`（全ての pattern の起点をまとめた `find` で glob を展開する） | glob・展開・一覧・find・process.run | `expandFiles`（MOD-16）、`formatToolResultReferences`（MOD-14。`$.process.run` で `env` を起動する） | `expandFiles` は pattern 1 つを `$.fs.list` でたどる。入力・出力（pattern の並び → pattern ごとのファイル）と一覧の取り方が違い、広げると分岐が増えるため別に新規作成し、`expandFiles` は `find` で取れない pattern の経路として使用する。`formatToolResultReferences` は起動するコマンドと出力の解釈が違い、共用できるのは `$.process.run` の呼び出しだけのため共用しない |
+    | `logFindFailure`（`$.fs.list` で取得する理由の出力） | logDebug・debug log・ui.log・切り替え | `handlers.ts` の `logDebug`（モジュールの内部の関数） | 別に新規作成する（`handlers.ts` が `loader.ts` を import するため `logDebug` を参照できない。3 か所の文面の共通部分をまとめる） |
     | `createKeyedCache`（キーごとの値を持ち、`clearCache` で空に戻る入れ物） | キャッシュ・作成・clear・Map | `createFileCache`（MOD-16） | 値に更新時刻を持たない。`createFileCache` を広げると値の型に分岐が入るため、登録の並びだけを共用して別に新規作成する |
     | `mapWithLimit`（同時に呼ぶ数に上限を付けた並列実行） | 並列・同時・上限・Promise.all・concurrency | なし（`hooks/` に `Promise.all` も同時に呼ぶ数を絞る処理も無い） | 同じ役割・似た役割の既存が無いため、新規作成する。`loadAliasEntries`（MOD-17）と `expandPatterns` のリンクの確認で使用する |
   同時に開く数: '`FS_CONCURRENCY` は規約『資源の値の決め方』の同時実行数で導く。外部の上限は Linux の既定のファイル記述子の上限 1024（`ulimit -n`）から、Claude Code のプロセスが開いている数の実測の最大 69（2026-12-16 に動いていた 26 セッションの `/proc/{pid}/fd`）を引いた 955。同時に動く数は 1（単語の読み込みは入力の送信ごとに 1 つで、行は順に参照する）。安全率 20% を除いて 955 × 0.8 = 764'
