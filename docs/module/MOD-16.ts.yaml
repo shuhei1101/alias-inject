@@ -533,7 +533,7 @@ functions:
       1. `*` を含まない pattern は glob の展開（`expandFiles`）で取る
       2. `*` を含む pattern を、`*` を含む最初の区切りより前の起点のフォルダと残りの区切りに分け、`**` を含む pattern の起点（深い起点）と含まない pattern の起点（浅い起点）に分ける。それぞれ重複を除き、深い起点はほかの深い起点の配下にあるものを除く
       3. 浅い起点と深い起点のそれぞれで、起点があれば `$.process.run(["find", "-H", "--", ...起点, "-mindepth", "1", "-maxdepth", "{浅い pattern の残りの区切りの数の最大}", "-printf", "%y\t%T@\t%s\t%p\0"], { timeoutMs })` を呼ぶ（深い起点は `-maxdepth` を付けない）。2 回は並列に呼ぶ。例外（起動できない・待ちの上限の超過）になった回は、`alias-inject: find でフォルダの一覧を取得できないため、$.fs.list で取得します: {理由}（待ちの上限 {timeoutMs}ms、設定のキー timeouts.folder_listing_ms）` を debug log に出し、受け入れなかった回にする
-      4. 次を両方満たす回の出力を受け入れる
+      4. 次を両方満たす回の出力を受け入れる。満たさない回は、3 の文言から待ちの上限と設定のキーを除いた行を debug log に出す（理由は、出力が切れた場合は `出力が上限で切れました`、終了コードの条件を満たさない場合は `終了コード {exitCode}`）
          - `isStdoutTruncated` と `isStderrTruncated` が false（出力の上限で切れていない）
          - 終了コードが 0、または 1 で、エラー出力の空でない行の数が、出力に配下の項目が無く `$.fs.stat` が例外になる起点の数と等しい（無い起点のフォルダだけが失敗した）
       5. 受け入れた出力を `\0` で区切り、1 件ごとに種類・`mtimeMs`（`%T@` の 1000 倍）・パスを取る。その回の pattern ごとに次を適用する
@@ -572,14 +572,14 @@ functions:
         summary: '`find` で取れない回の pattern は `$.fs.list` でたどる'
         condition: '`timeoutMs` が 300。`process.run` が例外・無い起点の数より多い行のエラーと終了コード 1・`isStdoutTruncated` が true の出力の 3 通り'
         mock: 同上。`ui.log` は届いた行を記録する
-        expected: 3 通りとも test_expand_patterns と同じファイルを返却し、`fs.list` が起点のフォルダで呼ばれる。例外の場合のみ、`to` が `debug` で例外の理由・`300ms`・`timeouts.folder_listing_ms` を含む行が `ui.log` に届く
+        expected: 3 通りとも test_expand_patterns と同じファイルを返却し、`fs.list` が起点のフォルダで呼ばれる。どれも `to` が `debug` の行が `ui.log` に届き、順に例外の理由・`終了コード 1`・`出力が上限で切れました` を含む。`300ms` と `timeouts.folder_listing_ms` は例外の行のみが含む
       - name: test_expand_patterns_when_symlink
         case: 正常
         summary: リンクは指す先で判定し、フォルダへのリンクを配下に持つ pattern は `$.fs.list` でたどる
         condition: '`/d/term/l.yaml` がファイルへのリンク、`/d/term/c.yaml` が指す先の無いリンク、`/e/x` が `b.yaml` を持つフォルダへのリンク。起点 `/g` が `k.yaml` を持つフォルダへのリンク。`patterns` が `/d/term/*.yaml`・`/e/**/*.yaml`・`/g/*.yaml`'
         mock: 同上（`find` は `-H` のとき起点のリンクをたどり、配下のリンクを種類 `l` で応答する）
         expected: '`/d/term/*.yaml` が `l.yaml` を指す先の更新時刻で返却し `c.yaml` を含まない。`/e/**/*.yaml` が `/e/x/b.yaml` を返却し、`fs.list` が `/e` で呼ばれる。`/g/*.yaml` が `/g/k.yaml` を返却し、`fs.list` が `/g` で呼ばれない'
-    side_effects: '`find` の子プロセスが例外になった理由を debug log に出す'
+    side_effects: '`find` から `$.fs.list` へ切り替えた理由を debug log に出す'
 notes:
   キャッシュ: 変わったファイルの読み込みのキャッシュは読み込みの値の型ごとに持ち、モジュールの変数の並びに登録する。キャッシュは呼び出し元のモジュールの最上位で、値の型ごとに 1 度だけ作る。mod のホットリロードで空に戻り、次の入力で再読み込みする。フォルダの一覧はキャッシュせず、入力の送信ごとに glob の一括の展開の `find` の子プロセスで取る（フォルダと配下のファイルを `$.fs.stat` で確認して前の一覧を使用するより速い）。単体テストではテストごとに登録した全てのキャッシュを空に戻す関数 `clearCache` を使用する
   再利用と新規作成の判定: |-

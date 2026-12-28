@@ -44,7 +44,7 @@ functions:
       6. 実効の設定の組み立てをする（configPath は設定ファイルのパス、projectRoot は `$.session.root()`、repoRoot は `$.session.repo()?.root ?? $.session.root()`）。設定ファイルの検証と組み立ての warnings を、設定ファイルのパスを添えて debug log に出す
       7. enabled が false、または出所の判定が false なら `next(e)` を返却する
       8. 実効の設定の repositories を順に project-index.yaml の読み込みで参照する。RepositoryError はパスと理由を debug log に出し、そのリポジトリだけを除外する。読み込めたリポジトリの warnings は、`project-index.yaml` のパスを添えて debug log に出す
-      9. 8 のリポジトリの行を repositories の順に並べ、その後ろに実効の設定の aliases の行を並べる。設定ファイルのパスの取得（location は SOURCE_SETTINGS_LOCATION）が null でなければ project-index の端末の設定の読み込みをし、読み込めたら warnings をパスを添えて debug log に出し、配信元での絞り込み（cwd は `$.session.root()`）を適用する。SourceSettingsError は、パス・更新時刻・理由の組ごとに 1 回だけパスと理由を debug log に出し、配信元では絞らない。続けて作業場所での絞り込み（cwd は `$.session.root()`）を適用する。残った全ての行の `patterns` をまとめて glob の一括の展開をし、各行を並びの位置と展開の結果とともに行の文書の読み込みで参照し、failures は `照合から除外しました（{YAML のパス}）: {理由}` を debug log に出す
+      9. 8 のリポジトリの行を repositories の順に並べ、その後ろに実効の設定の aliases の行を並べる。設定ファイルのパスの取得（location は SOURCE_SETTINGS_LOCATION）が null でなければ project-index の端末の設定の読み込みをし、読み込めたら warnings をパスを添えて debug log に出し、配信元での絞り込み（cwd は `$.session.root()`）を適用する。SourceSettingsError は、パス・更新時刻・理由の組ごとに 1 回だけパスと理由を debug log に出し、配信元では絞らない。続けて作業場所での絞り込み（cwd は `$.session.root()`）を適用する。残った全ての行の `patterns` をまとめて glob の一括の展開（timeoutMs は実効の設定の `timeouts.folder_listing_ms`）をし、各行を並びの位置と展開の結果とともに行の文書の読み込みで参照し、failures は `照合から除外しました（{YAML のパス}）: {理由}` を debug log に出す
       10. 全ての単語を照合し、`e.text` で照合条件での絞り込みを適用する
       11. 10 の単語に同じ名前の文書の組分けを適用し、2 件以上の組の単語の origin で作業場所の配信元の判定（cwd は `$.session.root()`、home は `$.env.get('HOME')`）をする。記録の読み込み（recordId は記録の ID（sessionId は `$.session.id()`、agentId は undefined））をし、記録済みのキーで単語の選択（ownOrigins は判定の結果）をする（記録には書き込まない）
       12. 選択が null なら `next(e)` を返却する。それ以外は `next({ ...e, context: [...(e.context ?? []), selection.text] })` を待って結果を受け取る
@@ -631,7 +631,7 @@ functions:
       description: 照合する単語の一覧
     process: |-
       1. `load.entries` があれば返却する
-      2. 無ければ、`load.entries` を単語の読み込み（handlePromptSubmit の 8・9 と同じ。glob の一括の展開の timeoutMs は実効の設定の `timeouts.folder_listing_ms`）の Promise にして返却する。Promise が例外で終わったら `load.entries` を削除する
+      2. 無ければ、`load.entries` を単語の読み込み（handlePromptSubmit の 8・9 と同じ）の Promise にして返却する。Promise が例外で終わったら `load.entries` を削除する
 
       並列の呼び出しは同じ Promise を待ち、単語を 1 回だけ読み込む
     callees:

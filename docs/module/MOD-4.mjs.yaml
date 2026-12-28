@@ -76,10 +76,10 @@ functions:
       type: string[]
       description: 食い違いの文言。一致すれば空
     process: |-
-      1. settingsSchema の `$defs.scope.properties` のキーと、キーごとの `default` を取る
-      2. `docs/config/CFG-1.yaml` の `settings` のうち `key` が `global.{キー}`（`.`・`[]` をそれ以上持たない）の行を取り、キーの集合をスキーマのキーと比べる
+      1. settingsSchema の `$defs.scope.properties` のキーと、`properties` を持つキーの中のキー（`{キー}.{中のキー}`）を並べ、キーごとの `default` を取る
+      2. `docs/config/CFG-1.yaml` の `settings` のうち `key` が `global.` で始まり `[]` を持たない行を取り、キーの集合をスキーマのキーと比べる
       3. 両方にあるキーは、スキーマが `default` を持つとき CFG-1 の `default` をその値の文字列（文字列はそのまま、それ以外は JSON.stringify）と比べる。持たないときは CFG-1 の `default` が無いか `なし` で始まるかを確認する
-      4. `settings.sample.yaml` の `global` のキーの集合をスキーマのキーと比べる
+      4. `settings.sample.yaml` の `global` のキーと、スキーマが `properties` を持つキーの中のキーを 1 と同じ書式で並べ、集合をスキーマのキーと比べる
       5. 食い違った箇所ごとに、ファイルに無いキーは `{ファイル}: global.{キー} がありません`、スキーマに無いキーは `{ファイル}: global.{キー} が schemas/settings.schema.yaml にありません`、既定値の食い違いは `{ファイル}: global.{キー} の既定値が schemas/settings.schema.yaml と一致しません` を返却する並びに入れる
 notes:
   テスト: '`claude plugin test` の環境は `node:fs` を import できないため単体テストを持たない。lint の `--check` が一致を確認する'
