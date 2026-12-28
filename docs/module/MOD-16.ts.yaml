@@ -521,13 +521,18 @@ functions:
         required: true
         passing: keyword
         description: 絶対パスの glob（パスの解決を適用したもの）
+      - name: timeoutMs
+        type: number
+        required: true
+        passing: keyword
+        description: '`find` の子プロセスを待つ上限（ミリ秒）。実効の設定の `timeouts.folder_listing_ms`'
     returns:
       type: Promise<Map<string, FileStamp[]>>
       description: pattern → 該当したファイル（重複を除いてパスの順）。該当が無ければ空
     process: |-
       1. `*` を含まない pattern は glob の展開（`expandFiles`）で取る
       2. `*` を含む pattern を、`*` を含む最初の区切りより前の起点のフォルダと残りの区切りに分け、`**` を含む pattern の起点（深い起点）と含まない pattern の起点（浅い起点）に分ける。それぞれ重複を除き、深い起点はほかの深い起点の配下にあるものを除く
-      3. 浅い起点と深い起点のそれぞれで、起点があれば `$.process.run(["find", "-H", "--", ...起点, "-mindepth", "1", "-maxdepth", "{浅い pattern の残りの区切りの数の最大}", "-printf", "%y\t%T@\t%s\t%p\0"], { timeoutMs: FIND_TIMEOUT_MS })` を呼ぶ（深い起点は `-maxdepth` を付けない）。2 回は並列に呼ぶ
+      3. 浅い起点と深い起点のそれぞれで、起点があれば `$.process.run(["find", "-H", "--", ...起点, "-mindepth", "1", "-maxdepth", "{浅い pattern の残りの区切りの数の最大}", "-printf", "%y\t%T@\t%s\t%p\0"], { timeoutMs })` を呼ぶ（深い起点は `-maxdepth` を付けない）。2 回は並列に呼ぶ。例外（起動できない・待ちの上限の超過）になった回は、`alias-inject: find でフォルダの一覧を取得できないため、$.fs.list で取得します: {理由}（待ちの上限 {timeoutMs}ms、設定のキー timeouts.folder_listing_ms）` を debug log に出し、受け入れなかった回にする
       4. 次を両方満たす回の出力を受け入れる
          - `isStdoutTruncated` と `isStderrTruncated` が false（出力の上限で切れていない）
          - 終了コードが 0、または 1 で、エラー出力の空でない行の数が、出力に配下の項目が無く `$.fs.stat` が例外になる起点の数と等しい（無い起点のフォルダだけが失敗した）
@@ -553,9 +558,9 @@ functions:
       - name: test_expand_patterns
         case: 正常
         summary: 浅い起点と深い起点を `find` それぞれ 1 回で展開する
-        condition: '`patterns` が `/d/term/*.yaml`・`/d/cmd/*.yaml`・`/e/**/*.yaml`・`/f/one.yaml`。`/d/term` に `a.yaml`・`c.md`、`/d/cmd` に `b.yaml`、`/e/x/y` に `c.yaml`、`/f/one.yaml`'
+        condition: '`timeoutMs` が 300、`patterns` が `/d/term/*.yaml`・`/d/cmd/*.yaml`・`/e/**/*.yaml`・`/f/one.yaml`。`/d/term` に `a.yaml`・`c.md`、`/d/cmd` に `b.yaml`、`/e/x/y` に `c.yaml`、`/f/one.yaml`'
         mock: テストの `on` で `process.run` の `find`・`fs.stat`・`fs.list` をメモリのファイル表から応答し、`process.run` の argv・`timeoutMs` と `fs.list` の呼ばれたパスを記録する
-        expected: 4 つの pattern がそれぞれ `a.yaml`・`b.yaml`・`c.yaml`・`one.yaml` を更新時刻つきで返却する。`find` は 2 回で、浅い起点の回が `/d/term`・`/d/cmd` と `-maxdepth 1`、深い起点の回が `/e` で `-maxdepth` なし。`timeoutMs` が `FIND_TIMEOUT_MS`。`fs.list` は呼ばれない
+        expected: 4 つの pattern がそれぞれ `a.yaml`・`b.yaml`・`c.yaml`・`one.yaml` を更新時刻つきで返却する。`find` は 2 回で、浅い起点の回が `/d/term`・`/d/cmd` と `-maxdepth 1`、深い起点の回が `/e` で `-maxdepth` なし。`timeoutMs` がどちらも 300。`fs.list` は呼ばれない
       - name: test_expand_patterns_when_base_missing
         case: 正常
         summary: 無い起点のフォルダだけが失敗した `find` の出力を使用する
@@ -565,15 +570,16 @@ functions:
       - name: test_expand_patterns_when_find_failed
         case: 異常
         summary: '`find` で取れない回の pattern は `$.fs.list` でたどる'
-        condition: '`process.run` が例外・無い起点の数より多い行のエラーと終了コード 1・`isStdoutTruncated` が true の出力の 3 通り'
-        mock: 同上
-        expected: 3 通りとも test_expand_patterns と同じファイルを返却し、`fs.list` が起点のフォルダで呼ばれる
+        condition: '`timeoutMs` が 300。`process.run` が例外・無い起点の数より多い行のエラーと終了コード 1・`isStdoutTruncated` が true の出力の 3 通り'
+        mock: 同上。`ui.log` は届いた行を記録する
+        expected: 3 通りとも test_expand_patterns と同じファイルを返却し、`fs.list` が起点のフォルダで呼ばれる。例外の場合のみ、`to` が `debug` で例外の理由・`300ms`・`timeouts.folder_listing_ms` を含む行が `ui.log` に届く
       - name: test_expand_patterns_when_symlink
         case: 正常
         summary: リンクは指す先で判定し、フォルダへのリンクを配下に持つ pattern は `$.fs.list` でたどる
         condition: '`/d/term/l.yaml` がファイルへのリンク、`/d/term/c.yaml` が指す先の無いリンク、`/e/x` が `b.yaml` を持つフォルダへのリンク。起点 `/g` が `k.yaml` を持つフォルダへのリンク。`patterns` が `/d/term/*.yaml`・`/e/**/*.yaml`・`/g/*.yaml`'
         mock: 同上（`find` は `-H` のとき起点のリンクをたどり、配下のリンクを種類 `l` で応答する）
         expected: '`/d/term/*.yaml` が `l.yaml` を指す先の更新時刻で返却し `c.yaml` を含まない。`/e/**/*.yaml` が `/e/x/b.yaml` を返却し、`fs.list` が `/e` で呼ばれる。`/g/*.yaml` が `/g/k.yaml` を返却し、`fs.list` が `/g` で呼ばれない'
+    side_effects: '`find` の子プロセスが例外になった理由を debug log に出す'
 notes:
   キャッシュ: 変わったファイルの読み込みのキャッシュは読み込みの値の型ごとに持ち、モジュールの変数の並びに登録する。キャッシュは呼び出し元のモジュールの最上位で、値の型ごとに 1 度だけ作る。mod のホットリロードで空に戻り、次の入力で再読み込みする。フォルダの一覧はキャッシュせず、入力の送信ごとに glob の一括の展開の `find` の子プロセスで取る（フォルダと配下のファイルを `$.fs.stat` で確認して前の一覧を使用するより速い）。単体テストではテストごとに登録した全てのキャッシュを空に戻す関数 `clearCache` を使用する
   再利用と新規作成の判定: |-
@@ -611,18 +617,3 @@ constants:
         item: constraints[最初の処理時間]
         type: references
         when: 同時に実行する数を変える際に、最初の処理時間の上限を確認する。
-  - name: FIND_TIMEOUT_MS
-    title: フォルダの一覧の待ちの上限
-    container: hooks/lib/loader.ts
-    usecase: 共通
-    summary: glob の一括の展開が起動する `find` の子プロセスを待つ上限（ms）
-    value: '80'
-    refs:
-      - to: NFR-1
-        item: requirements[フォルダの一覧を取得する子プロセスの待ちの上限]
-        type: references
-        when: 待ちの上限を変える際に、決定値と根拠を確認する。
-      - to: IF-3
-        item: constraints[フォルダの一覧の待ち]
-        type: references
-        when: 待ちの上限を変える際に、上限を超えた場合の扱いを確認する。
