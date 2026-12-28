@@ -1,0 +1,7 @@
+confirmations:
+  - topic: テストを GitHub Actions で実行する際のタイムアウトを、ユーザー設定で変更できる対象から除外してよいか
+    decision: 除外する。変更する場合は、リポジトリのファイルの値を修正する（推奨案 A）
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit: b3e5232011ddf8be7f932b4d155ce93b9cc733be
+    thread: https://github.com/shuhei1101/alias-inject/pull/194#discussion_r5070562952
