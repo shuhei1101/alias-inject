@@ -260,7 +260,7 @@ settings:
     description: 絶対パスかプロジェクト名。絶対パスは起動したプロジェクトの直下がそのパスかその配下のとき、プロジェクト名はリポジトリのフォルダ名が一致したときに該当する。worktree は本体のパス・フォルダ名で判定する
     missing: その要素を使用しない
     notes:
-      重ね方: '`projects[]` の要素は `global` と同じキーを持てる。該当した要素は並びの順に `global` へ重ね、`repositories`・`aliases`・`exclude`・`exclude_tools` は後ろに追加し、それ以外は置き換える。同じ `project-index.yaml` を `global` と `projects` の両方が指す場合は 1 回のみ参照し、`id` が先の要素と重なる `aliases` の要素は除外する'
+      重ね方: '`projects[]` の要素は `global` と同じキーを持てる。該当した要素は並びの順に `global` へ重ね、`repositories`・`aliases`・`exclude`・`exclude_tools` は後ろに追加し、`timeouts` は記載したキーのみを置き換え、それ以外は置き換える。同じ `project-index.yaml` を `global` と `projects` の両方が指す場合は 1 回のみ参照し、`id` が先の要素と重なる `aliases` の要素は除外する'
   - key: projects[].repositories
     title: プロジェクトの参照するリポジトリ
     file: ~/.config/alias-inject/settings.yaml
@@ -383,6 +383,42 @@ settings:
         item: constraints[照合]
         type: references
         when: 既定の一覧の扱いを変える際に、照合の正規化と除外の条件を確認する。
+  - key: global.timeouts
+    title: 待ちの上限
+    file: ~/.config/alias-inject/settings.yaml
+    type: object
+    required: false
+    description: 子プロセスの完了を待つ上限（ミリ秒）を、待機対象ごとのキーで持つオブジェクト
+    missing: 全てのキーで既定値を使用する
+    reload: immediate
+  - key: global.timeouts.variable_reference_ms
+    title: 変数参照の値を取得する待ちの上限
+    file: ~/.config/alias-inject/settings.yaml
+    type: integer
+    required: false
+    default: '10000'
+    description: 変数参照の値を取得する `env` の子プロセスを待つ上限（ミリ秒）。超えた場合は、値を追加せずにツールの結果をそのまま返却する
+    allowed: 1 以上の整数。それ以外の値は既定を使用する
+    reload: immediate
+    refs:
+      - to: NFR-1
+        item: requirements[変数参照の値を取得する子プロセスの待ちの上限]
+        type: references
+        when: 既定値を変える際に、決定値と根拠を確認する。
+  - key: global.timeouts.folder_listing_ms
+    title: フォルダの一覧を取得する待ちの上限
+    file: ~/.config/alias-inject/settings.yaml
+    type: integer
+    required: false
+    default: '500'
+    description: フォルダの一覧を取得する `find` の子プロセスを待つ上限（ミリ秒）。超えた場合は `$.fs.list` でフォルダの一覧を取る
+    allowed: 1 以上の整数。それ以外の値は既定を使用する
+    reload: immediate
+    refs:
+      - to: NFR-1
+        item: requirements[フォルダの一覧を取得する子プロセスの待ちの上限]
+        type: references
+        when: 既定値を変える際に、決定値と根拠を確認する。
 refs:
   - to: ARCH-1
     item: subsystems[plugin]
@@ -394,6 +430,7 @@ tags:
   - name: topic:設定
   - name: topic:環境変数
   - name: topic:キー
+  - name: topic:タイムアウト
 notes:
   引用の種類ごとの定義: |
     `global.aliases[].alias_type`（と `project-index.yaml` の `documents[].alias_type`）の種類ごとに、文脈のセクションの見出し・文書で値が空であってはならない必須のキー・文脈の箇条書きの子に並べるキーを決める。

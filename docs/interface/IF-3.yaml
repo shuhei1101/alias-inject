@@ -1571,6 +1571,7 @@ flows:
     expected:
       - 返る `context` に term-a が含まれる
       - '`fs.list` が用語の YAML のフォルダで呼ばれる'
+      - '`ui.log` に、`to` が `debug` で例外の理由・`500ms`・`timeouts.folder_listing_ms` を含む行が届いている'
     test: test_normal_when_find_unavailable
   - name: 正常系（保存した単語）
     summary: 新規のセッションの最初の入力で、前のセッションが保存した単語を YAML を参照せずに使用する
@@ -1704,6 +1705,37 @@ flows:
       - 用語の YAML の `fs.read` が呼ばれる
       - 入力の後の保存が JSON として読み込める
     test: test_abnormal_when_saved_entries_broken
+  - name: 正常系（フォルダの一覧の待ちの上限の設定）
+    summary: 設定ファイルに記載した待ちの上限で `find` を待つ
+    setup:
+      - name: Mock
+        description: 正常系と同じ。`process.run` の `timeoutMs` を記録する
+      - name: 設定ファイル
+        description: 正常系と同じ。`global.timeouts.folder_listing_ms` が 2000
+      - name: 入力
+        description: 「term-a とは」
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant CC as Claude Code
+        participant IF as prompt.submit
+        participant FS as ファイル・settings
+
+        CC->>IF: term-a とは
+        IF->>FS: 設定ファイルを参照する
+        FS-->>IF: 待ちの上限 2000ms
+        IF->>FS: find でフォルダの一覧を取る（待ちの上限 2000ms）
+        FS-->>IF: フォルダの一覧
+        IF-->>CC: context に term-a
+      ```
+
+      <!-- /map -->
+    expected:
+      - '`find` の `process.run` の `timeoutMs` が全て 2000'
+      - 返る `context` に term-a が含まれる
+    test: test_normal_when_folder_listing_timeout_configured
 lead: 入力の文を設定の YAML の単語と照合し、初めて出た単語の引用の文脈を `context` に追加する `prompt.submit` の処理の入出力とフローを定め、入力への引用の文脈の追加を修正するときに参照する。
 idempotent: false
 side_effects: 文脈を付けた入力が入り、入った入力の `context` に追加した文脈があったときだけ、追加した単語を `$.state` のセッションの記録に入れる。読み込んだ設定と単語の一覧をモジュールの中に持つ。記録に入れた回は、記録に入れた単語を選んだ順に `, ` でつないで `$.ui.log` で利用者の画面に 1 行表示する（`show_added` が false のときは表示しない）。組み立てた単語を、元の YAML のパスと `mtimeMs` とともにプラグインのデータのフォルダ（`CLAUDE_PLUGIN_DATA`）へ書き込む（制約『セッションをまたぐ単語』）。そのほかのファイルへの書き込みと外への送信はしない
@@ -1853,9 +1885,9 @@ constraints:
     decided_by: NFR-1#requirements[最初の入力の送信で増える待ち時間]
     notes: 照合する全ての YAML のフォルダの一覧を取り、制約『セッションをまたぐ単語』で保存した単語に無い YAML だけを参照して単語を組み立てる
   - item: フォルダの一覧の待ち
-    constraint: '`find` の子プロセスを待つ上限は、フォルダの一覧を取得する子プロセスの待ちの上限の決定値まで'
+    constraint: '`find` の子プロセスを `timeouts.folder_listing_ms` まで待つ（既定 500ms）'
     decided_by: NFR-1#requirements[フォルダの一覧を取得する子プロセスの待ちの上限]
-    notes: 上限を超えたら子プロセスを打ち切り、`$.fs.list` でフォルダの一覧を取る
+    notes: 上限を超えたら子プロセスを打ち切り、`$.fs.list` でフォルダの一覧を取る。起動できない場合と上限を超えた場合は、例外の理由・待ちの上限の値・設定のキー `timeouts.folder_listing_ms` を debug log に出す
   - item: セッションをまたぐ単語
     constraint: 単語は、作業場所によらない行ごと（出所と行の `id` の組ごと）の保存のファイルに、その行の YAML のファイルごとの単語を、元の YAML のパスと `mtimeMs` と組み立てた行の値とともに保存する。入力の送信で YAML を参照して単語を組み立てた行の保存のファイルだけを書き込み、YAML を参照しなかった行と送信は書き込まない。保存のファイルごとに、同じフォルダのセッションごとの一時のファイルへ書き込んでから `$.fs.rename` で 1 回で置き換え、同時に動くほかのセッションに書き込みの途中の内容を参照させない。作業場所の違うセッションは照合に使用する行が違うため、ほかの行の保存を置き換えない。同じ行を同時に書き込んだときは後に置き換えたセッションの内容を残し、元の YAML の `mtimeMs` が一致しないファイルの単語は次の送信で組み立てる。hooks モジュールを読み込んでから最初の入力の送信では、保存した単語のうち、元の YAML の `mtimeMs` がフォルダの一覧と一致し、組み立てた行の値が今の行と一致するものを、YAML を参照せずに使用する。保存が無い・JSON として読み込めない（壊れた）・書き込めないときは、YAML を参照して組み立てて続ける
     decided_by: NFR-1#requirements[最初の入力の送信で増える待ち時間]
@@ -1886,3 +1918,4 @@ tags:
   - name: tool:project-index
   - name: action:再読み込み
   - name: topic:記録
+  - name: topic:タイムアウト
