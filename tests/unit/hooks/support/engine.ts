@@ -182,6 +182,8 @@ export const COMPACTED_MESSAGE = { role: 'user' as const, text: '要約', toolUs
 export type World = {
   /** `$.ui.log` に届いた行 */
   logs: LogLine[]
+  /** `find` の `process.run` に届いた argv と待ちの上限 */
+  findRuns: ProcessRun[]
   /** `$.session.id()` が返却するセッション ID。テストの途中で書き換えられる */
   sessionId: string
   /** 圧縮の結果（`session.compact` の一番下の処理が返却する値） */
@@ -197,7 +199,7 @@ export const installWorld = (on: On, options: WorldOptions): World => {
   const { fs } = options
   // 前のテストのセッションの読み込みを残さない
   clearSessionLoads()
-  const world: World = { logs: [], sessionId: options.sessionId ?? 's1', compactResult: { messages: [COMPACTED_MESSAGE] }, otherRun: undefined, submitAnswer: undefined }
+  const world: World = { logs: [], findRuns: [], sessionId: options.sessionId ?? 's1', compactResult: { messages: [COMPACTED_MESSAGE] }, otherRun: undefined, submitAnswer: undefined }
 
   mock.env(on, { HOME: options.home ?? HOME, ...options.env })
   on('settings.read', () => ({ value: options.settings }))
@@ -224,7 +226,10 @@ export const installWorld = (on: On, options: WorldOptions): World => {
   })
   // `find` はファイル表から応答し、ほかのコマンドは otherRun か後ろの処理へ渡す
   on('process.run', (_, e, next) => {
-    if (e.argv[0] === 'find') return options.findError === undefined ? { value: runOnFiles(fs, e.argv) } : { deny: options.findError }
+    if (e.argv[0] === 'find') {
+      world.findRuns.push({ argv: e.argv, timeoutMs: e.init?.timeoutMs })
+      return options.findError === undefined ? { value: runOnFiles(fs, e.argv) } : { deny: options.findError }
+    }
     return world.otherRun === undefined ? next(e) : world.otherRun({ argv: e.argv, timeoutMs: e.init?.timeoutMs })
   })
   // 単語の保存は、ファイル表のプラグインのデータのフォルダへ書き込む
