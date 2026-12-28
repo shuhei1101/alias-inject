@@ -12,7 +12,7 @@ export const SETTINGS_SCHEMA = {
     },
     "projects": {
       "title": "プロジェクトごとの設定",
-      "description": "match に該当したプロジェクトで global に重ねる設定の並び。repositories・aliases・exclude・exclude_tools は global の後ろに追加し、他のキーは記載した値で置き換える。",
+      "description": "match に該当したプロジェクトで global に重ねる設定の並び。repositories・aliases・exclude・exclude_tools は global の後ろに追加し、timeouts は記載したキーのみを置き換え、他のキーは記載した値で置き換える。",
       "type": "array",
       "items": {
         "allOf": [
@@ -122,6 +122,27 @@ export const SETTINGS_SCHEMA = {
           "description": "引用の文脈を追加したとき、追加した単語を選んだ順に「, 」でつないで利用者の画面に 1 行表示するか。",
           "type": "boolean",
           "default": true
+        },
+        "timeouts": {
+          "title": "待ちの上限",
+          "description": "子プロセスの完了を待つ上限（ミリ秒）を、待機対象ごとのキーで持つ。",
+          "type": "object",
+          "properties": {
+            "variable_reference_ms": {
+              "title": "変数参照の値を取得する待ちの上限",
+              "description": "変数参照の値を取得する env の子プロセスを待つ上限（ミリ秒）。超えた場合は、値を追加しない。",
+              "type": "integer",
+              "minimum": 1,
+              "default": 10000
+            },
+            "folder_listing_ms": {
+              "title": "フォルダの一覧を取得する待ちの上限",
+              "description": "フォルダの一覧を取得する find の子プロセスを待つ上限（ミリ秒）。超えた場合は、別の方法で一覧を取得する。",
+              "type": "integer",
+              "minimum": 1,
+              "default": 500
+            }
+          }
         }
       }
     },

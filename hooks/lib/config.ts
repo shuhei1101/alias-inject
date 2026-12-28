@@ -19,6 +19,16 @@ export type RepositoryConfig = {
   baseDir: 'config' | 'project'
 }
 
+type TimeoutSchema = ScopeSchema['timeouts']['properties']
+
+/** 子プロセスを待つ上限（ミリ秒）。キーは設定ファイルのスキーマの `timeouts` のキーと同じ */
+export type Timeouts = {
+  /** 変数参照の値を取得する `env` の子プロセスを待つ上限 */
+  variable_reference_ms: number
+  /** フォルダの一覧を取得する `find` の子プロセスを待つ上限 */
+  folder_listing_ms: number
+}
+
 /** `global` と `projects` の要素に共通するキーの、検証した値。キーは設定ファイルのスキーマの `$defs.scope.properties` のキーと同じ */
 export type ScopeValues = {
   /** 全体のオンオフ */
@@ -43,16 +53,21 @@ export type ScopeValues = {
   show_added: boolean
   /** 同梱する一般の単語の既定の一覧も照合しないか */
   exclude_common_words: boolean
+  /** 子プロセスを待つ上限 */
+  timeouts: Timeouts
 }
 
-// ScopeValues のキーの集合がスキーマの `$defs.scope.properties` のキーと一致しないと、型の確認が失敗する
+// ScopeValues・Timeouts のキーの集合がスキーマの同じ階層の `properties` のキーと一致しないと、型の確認が失敗する
 type SameKeys<A, B> = [Exclude<A, B>, Exclude<B, A>] extends [never, never] ? true : false
 export const SCOPE_KEYS_MATCH: SameKeys<keyof ScopeValues, keyof ScopeSchema> = true
+export const TIMEOUT_KEYS_MATCH: SameKeys<keyof Timeouts, keyof TimeoutSchema> = true
 
 type ListKey = 'repositories' | 'aliases' | 'exclude' | 'exclude_tools'
 
-/** `global` と `projects` の要素の共通のキーを検証した値。並びのキーは記載しないとき []、他のキーは記載しないとき・誤った値のとき undefined */
-export type ScopeOverrides = { [K in Exclude<keyof ScopeValues, ListKey>]: ScopeValues[K] | undefined } & Pick<ScopeValues, ListKey>
+/** `global` と `projects` の要素の共通のキーを検証した値。並びのキーは記載しないとき []、他のキー（`timeouts` は中のキー）は記載しないとき・誤った値のとき undefined */
+export type ScopeOverrides = { [K in Exclude<keyof ScopeValues, ListKey | 'timeouts'>]: ScopeValues[K] | undefined } & Pick<ScopeValues, ListKey> & {
+    timeouts: { [K in keyof Timeouts]: number | undefined }
+  }
 
 /** 検証を通った `projects` の 1 要素 */
 export type ProjectConfig = ScopeOverrides & { match: string }
@@ -99,6 +114,14 @@ export const COMMON_WORDS: readonly string[] = ['タブ', 'キー', 'スキー�
 
 /** alias-inject の設定ファイルの場所 */
 export const CONFIG_LOCATION = { envName: 'ALIAS_INJECT_CONFIG', file: 'alias-inject/settings.yaml' } as const satisfies ConfigLocation
+
+const TIMEOUT_PROPERTIES = SETTINGS_SCHEMA.$defs.scope.properties.timeouts.properties
+
+/** 設定を読み込めない場合に使用する待ちの上限 */
+export const DEFAULT_TIMEOUTS: Timeouts = {
+  variable_reference_ms: TIMEOUT_PROPERTIES.variable_reference_ms.default,
+  folder_listing_ms: TIMEOUT_PROPERTIES.folder_listing_ms.default,
+}
 
 // 既定のパスの基準のフォルダ
 const DEFAULT_CONFIG_HOME = '~/.config'
@@ -183,7 +206,7 @@ type ScopeContext = {
 // 並びでないキーの値を検証する。誤った値は理由を残し、誤った値と記載しなかった値は、useDefaults が true ならスキーマの `default`、false なら undefined にする
 const scalarOf = <T>(
   context: ScopeContext,
-  key: keyof ScopeValues,
+  key: keyof ScopeValues | keyof Timeouts,
   guard: (value: unknown) => value is T,
 ): T | undefined => {
   const { value, root, path, properties, useDefaults, warnings } = context
@@ -259,6 +282,27 @@ const originsOf = (context: ScopeContext): OriginKey[] | null | undefined => {
   return unique.length > 0 ? unique : null
 }
 
+// `timeouts` の中のキーごとの値。マッピングでない値は理由を残し、記載しなかったものとする
+const timeoutsOf = (context: ScopeContext): ScopeOverrides['timeouts'] => {
+  const { value, root, path, properties, warnings } = context
+  const raw = value['timeouts']
+  if (raw !== undefined && !isRecord(raw)) {
+    warnings.push(
+      `${validateSchema({ root, schema: { type: 'object' }, value: raw, path: `${path}.timeouts` }).join('、')}。${IGNORED}`,
+    )
+  }
+  const nested = {
+    ...context,
+    value: asJson(raw),
+    path: `${path}.timeouts`,
+    properties: asJson(asJson(properties['timeouts'])['properties']),
+  }
+  return {
+    variable_reference_ms: scalarOf(nested, 'variable_reference_ms', isNumber),
+    folder_listing_ms: scalarOf(nested, 'folder_listing_ms', isNumber),
+  }
+}
+
 /** `global` か `projects` の 1 要素の共通のキーを、設定ファイルのスキーマのキーごとに検証する。誤った値は記載しなかったものとして理由を残す */
 export const parseScope = ({
   value,
@@ -299,6 +343,7 @@ export const parseScope = ({
     heading: scalarOf(context, 'heading', isString),
     show_added: scalarOf(context, 'show_added', isBoolean),
     exclude_common_words: scalarOf(context, 'exclude_common_words', isBoolean),
+    timeouts: timeoutsOf(context),
   }
   return { values, warnings }
 }
@@ -306,6 +351,7 @@ export const parseScope = ({
 // `global` の値は記載しなかったキーもスキーマの `default` を持つ。`default` の欠けたスキーマは例外にする
 const completeScope = (values: ScopeOverrides): ScopeValues => {
   const { enabled, origins, max_items, max_chars, heading, show_added, exclude_common_words } = values
+  const { variable_reference_ms, folder_listing_ms } = values.timeouts
   if (
     enabled === undefined ||
     origins === undefined ||
@@ -313,7 +359,9 @@ const completeScope = (values: ScopeOverrides): ScopeValues => {
     max_chars === undefined ||
     heading === undefined ||
     show_added === undefined ||
-    exclude_common_words === undefined
+    exclude_common_words === undefined ||
+    variable_reference_ms === undefined ||
+    folder_listing_ms === undefined
   ) {
     throw new ConfigError('設定ファイルのスキーマの global の default が欠けています')
   }
@@ -326,6 +374,7 @@ const completeScope = (values: ScopeOverrides): ScopeValues => {
     heading,
     show_added,
     exclude_common_words,
+    timeouts: { variable_reference_ms, folder_listing_ms },
   }
 }
 
@@ -393,7 +442,7 @@ export const resolveSettings = (
 ): Settings => {
   const matched = config.projects.filter((project) => matchProject(project.match, where.repoRoot, where.home))
 
-  let { enabled, origins, max_items, max_chars, heading, show_added, exclude_common_words } = config
+  let { enabled, origins, max_items, max_chars, heading, show_added, exclude_common_words, timeouts } = config
   const exclude = [...config.exclude]
   const exclude_tools = [...config.exclude_tools]
   const repositories = [...config.repositories]
@@ -402,7 +451,7 @@ export const resolveSettings = (
     alias,
     baseDir: 'config',
   }))
-  // repositories・aliases・exclude・exclude_tools は後ろに追加し、それ以外は記載した値で置き換える
+  // repositories・aliases・exclude・exclude_tools は後ろに追加し、それ以外（timeouts は中のキーごと）は記載した値で置き換える
   for (const project of matched) {
     repositories.push(...project.repositories)
     scopedAliases.push(
@@ -421,6 +470,10 @@ export const resolveSettings = (
     heading = project.heading ?? heading
     show_added = project.show_added ?? show_added
     exclude_common_words = project.exclude_common_words ?? exclude_common_words
+    timeouts = {
+      variable_reference_ms: project.timeouts.variable_reference_ms ?? timeouts.variable_reference_ms,
+      folder_listing_ms: project.timeouts.folder_listing_ms ?? timeouts.folder_listing_ms,
+    }
   }
 
   const baseDirOf = (baseDir: 'config' | 'project') => (baseDir === 'config' ? parentDir(where.configPath) : where.projectRoot)
@@ -454,6 +507,7 @@ export const resolveSettings = (
     heading,
     show_added,
     exclude_common_words,
+    timeouts,
     warnings: deduped.warnings,
   }
 }

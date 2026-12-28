@@ -108,9 +108,22 @@ async function checkAliasTypes(aliasSchema) {
   return problems
 }
 
+// キー → 値の対応と、`properties` を持つキーの中のキー（`{キー}.{中のキー}`）→ 値の対応を 1 つにまとめる
+function flattenNested(values, properties, childrenOf) {
+  return Object.fromEntries(
+    Object.entries(values).flatMap(([key, value]) => [
+      [key, value],
+      ...(properties[key]?.properties === undefined
+        ? []
+        : Object.entries(childrenOf(value) ?? {}).map(([child, childValue]) => [`${key}.${child}`, childValue])),
+    ]),
+  )
+}
+
 /** 設定ファイルのスキーマの共通のキーと既定値を、設定の設計書のキーの一覧・サンプルの設定ファイルと比べ、食い違いの文言を返却する */
 function checkSettingsKeys(settingsSchema) {
-  const properties = settingsSchema.$defs.scope.properties
+  const topProperties = settingsSchema.$defs.scope.properties
+  const properties = flattenNested(topProperties, topProperties, (schema) => schema.properties)
   const keys = Object.keys(properties)
   const problems = []
   const compareKeys = (file, fileKeys) => {
@@ -119,7 +132,7 @@ function checkSettingsKeys(settingsSchema) {
   }
 
   const configFile = 'docs/config/CFG-1.yaml'
-  const rows = (readYaml(configFile).settings ?? []).filter((row) => /^global\.[^.[\]]+$/.test(row.key ?? ''))
+  const rows = (readYaml(configFile).settings ?? []).filter((row) => /^global\.[^[\]]+$/.test(row.key ?? ''))
   compareKeys(configFile, rows.map((row) => row.key.slice('global.'.length)))
   for (const row of rows) {
     const key = row.key.slice('global.'.length)
@@ -133,7 +146,7 @@ function checkSettingsKeys(settingsSchema) {
   }
 
   const sampleFile = 'settings.sample.yaml'
-  compareKeys(sampleFile, Object.keys(readYaml(sampleFile).global ?? {}))
+  compareKeys(sampleFile, Object.keys(flattenNested(readYaml(sampleFile).global ?? {}, topProperties, (value) => value)))
   return problems
 }
 

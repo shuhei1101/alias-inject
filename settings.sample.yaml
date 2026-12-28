@@ -87,6 +87,13 @@ global:
   # false のとき、追加した単語を利用者の画面に表示しない
   show_added: true
 
+  # 子プロセスの完了を待つ上限（ミリ秒）
+  timeouts:
+    # 変数参照の値を取得する env。超えた場合は、値を追加しない
+    variable_reference_ms: 10000
+    # フォルダの一覧を取得する find。超えた場合は、別の方法で一覧を取得する
+    folder_listing_ms: 500
+
 # match が該当したプロジェクトの要素だけを、並びの順に global へ重ねる
 projects:
   # match は絶対パスかプロジェクト名。repositories・aliases の相対パスは、起動したプロジェクトの直下から解決する

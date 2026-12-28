@@ -18,9 +18,6 @@ const BOM = '﻿'
 /** `$.fs.read`・`$.fs.stat` を同時に呼ぶ数の上限 */
 export const FS_CONCURRENCY = 764
 
-/** フォルダの一覧を取得する `find` の子プロセスの待ちの上限（ミリ秒） */
-export const FIND_TIMEOUT_MS = 80
-
 // `$.fs.list` の 1 項目
 type FsListEntry = Awaited<ReturnType<EngineInterface['fs']['list']>>[number]
 
@@ -276,23 +273,39 @@ async function countMissingBases($: EngineInterface, bases: string[], found: Fou
   return missing
 }
 
-// 1 つの単位で `find` を呼び、受け入れられる出力なら項目を、受け入れられなければ undefined を返却する
-async function runFind($: EngineInterface, group: FindGroup): Promise<FoundEntry[] | undefined> {
+// `find` の代わりに `$.fs.list` で取得する理由を debug log に出す
+function logFindFailure($: EngineInterface, reason: string): void {
+  $.ui.log(`alias-inject: find でフォルダの一覧を取得できないため、$.fs.list で取得します: ${reason}`, { to: 'debug' })
+}
+
+// 1 つの単位で `find` を呼び、受け入れられる出力なら項目を、受け入れられなければ理由を debug log に出して undefined を返却する
+async function runFind(
+  $: EngineInterface,
+  { group, timeoutMs }: { group: FindGroup; timeoutMs: number },
+): Promise<FoundEntry[] | undefined> {
   const depth = group.maxDepth === undefined ? [] : ['-maxdepth', String(group.maxDepth)]
   const argv = ['find', '-H', '--', ...group.bases, '-mindepth', '1', ...depth, '-printf', FIND_FORMAT]
   let result: Awaited<ReturnType<EngineInterface['process']['run']>>
   try {
-    result = await $.process.run(argv, { timeoutMs: FIND_TIMEOUT_MS })
-  } catch {
+    result = await $.process.run(argv, { timeoutMs })
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error)
+    logFindFailure($, `${reason}（待ちの上限 ${String(timeoutMs)}ms、設定のキー timeouts.folder_listing_ms）`)
     return undefined
   }
-  if (result.isStdoutTruncated || result.isStderrTruncated) return undefined
+  if (result.isStdoutTruncated || result.isStderrTruncated) {
+    logFindFailure($, '出力が上限で切れました')
+    return undefined
+  }
   const found = parseFound(result.stdout)
   if (result.exitCode === 0) return found
-  if (result.exitCode !== 1) return undefined
-  // 無い起点のフォルダだけが失敗した回は、ほかの起点の出力を使用する
-  const errorLines = result.stderr.split('\n').filter((line) => line.trim() !== '').length
-  return errorLines === (await countMissingBases($, group.bases, found)) ? found : undefined
+  if (result.exitCode === 1) {
+    // 無い起点のフォルダだけが失敗した回は、ほかの起点の出力を使用する
+    const errorLines = result.stderr.split('\n').filter((line) => line.trim() !== '').length
+    if (errorLines === (await countMissingBases($, group.bases, found))) return found
+  }
+  logFindFailure($, `終了コード ${String(result.exitCode)}`)
+  return undefined
 }
 
 // 起点のフォルダ → その起点を持つ pattern の並び
@@ -361,14 +374,14 @@ async function collectFound(
 /** 絶対パスの glob の並びを、起点のフォルダをまとめた `find` の子プロセスで展開し、pattern ごとに該当するファイルを更新時刻つきで返却する */
 export async function expandPatterns(
   $: EngineInterface,
-  { patterns }: { patterns: readonly string[] },
+  { patterns, timeoutMs }: { patterns: readonly string[]; timeoutMs: number },
 ): Promise<Map<string, FileStamp[]>> {
   const unique = [...new Set(patterns)]
   const files = new Map(unique.map((pattern) => [pattern, new Map<string, FileStamp>()]))
   const fallback = unique.filter((pattern) => !pattern.includes('*'))
 
   const groups = groupPatterns(unique.filter((pattern) => pattern.includes('*')))
-  const results = await Promise.all(groups.map((group) => runFind($, group)))
+  const results = await Promise.all(groups.map((group) => runFind($, { group, timeoutMs })))
   for (const [index, group] of groups.entries()) {
     const found = results[index]
     if (found === undefined) fallback.push(...group.patterns)

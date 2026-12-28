@@ -527,7 +527,7 @@ test('test_expand_patterns_when_find_failed', async () => {
     expect(logs.map((line) => line.to)).toEqual(['debug', 'debug'])
     for (const { text } of logs) {
       expect(text).toContain(reason)
-      expect(text.includes(`待ちの上限 ${TIMEOUT_MS}ms`)).toBe(hasLimit)
+      expect(text.includes(`待ちの上限 ${String(TIMEOUT_MS)}ms`)).toBe(hasLimit)
       expect(text.includes('timeouts.folder_listing_ms')).toBe(hasLimit)
     }
   }
