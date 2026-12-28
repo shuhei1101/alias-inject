@@ -127,6 +127,11 @@ export const SETTINGS_SCHEMA = {
           "title": "待ちの上限",
           "description": "子プロセスの完了を待つ上限（ミリ秒）を、待機対象ごとのキーで持つ。",
           "type": "object",
+          "examples": [
+            {
+              "folder_listing_ms": 2000
+            }
+          ],
           "properties": {
             "variable_reference_ms": {
               "title": "変数参照の値を取得する待ちの上限",
