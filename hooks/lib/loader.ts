@@ -15,6 +15,7 @@ const caches: { clear: () => void }[] = []
 
 const BOM = '﻿'
 
+// ファイル記述子の既定の上限 1024 から、Claude Code が開く数の実測の最大 69 を引き、安全率 20% を除いた値
 /** `$.fs.read`・`$.fs.stat` を同時に呼ぶ数の上限 */
 export const FS_CONCURRENCY = 764
 
@@ -278,6 +279,7 @@ function logFindFailure($: EngineInterface, reason: string): void {
   $.ui.log(`alias-inject: find でフォルダの一覧を取得できないため、$.fs.list で取得します: ${reason}`, { to: 'debug' })
 }
 
+// 一覧はキャッシュしない。`$.fs.stat` でフォルダと配下のファイルを確認して前の一覧を使用するより、取り直すほうが速い
 // 1 つの単位で `find` を呼び、受け入れられる出力なら項目を、受け入れられなければ理由を debug log に出して undefined を返却する
 async function runFind(
   $: EngineInterface,

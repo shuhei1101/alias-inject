@@ -24,26 +24,45 @@ constraints:
   - item: 使用する Action
     constraint: '`actions/checkout@v7`・`actions/setup-node@v7`（Node 24）・`actions/upload-artifact@v7`'
   - item: Claude Code
-    constraint: '`npm install -g @anthropic-ai/claude-code@2.1.347`（完全一致で固定）'
-    notes: テスト実行方法の前提（2.1.347 以上）を満たす。テストが `process.hookEnv`・`fs.write`・`fs.rename`・`fs.remove` へ応答を登録し、2.1.325 では hooks モジュールの読み込みが `"process.hookEnv" is not an event` で失敗する。ログインと端末の設定は要らない（空の HOME で 2.1.347 の `claude plugin test .` が全てのテストファイルを読み込むことを手元で確認した）
+    constraint: |-
+      `npm install -g @anthropic-ai/claude-code@2.1.347`（完全一致で固定）。
+      テスト実行方法の前提（2.1.347 以上）を満たす。
+      テストが `process.hookEnv`・`fs.write`・`fs.rename`・`fs.remove` へ応答を登録する。
+      2.1.325 では hooks モジュールの読み込みが `"process.hookEnv" is not an event` で失敗する。
+      ログインと端末の設定は要らない。
+      空の HOME で 2.1.347 の `claude plugin test .` が全てのテストファイルを読み込むことを手元で確認した
   - item: 依存
-    constraint: '`npm ci` を実行しない'
-    notes: '`package.json` の依存は型検査の typescript だけで、テストは node_modules を使用しない（node_modules の無いコピーで 206 件 pass を手元で確認した）'
+    constraint: |-
+      `npm ci` を実行しない。
+      `package.json` の依存は型検査の typescript だけで、テストは node_modules を使用しない（node_modules の無いコピーで 206 件 pass を手元で確認した）
   - item: テストの全件実行
-    constraint: '`claude plugin test . 2>&1 | tee test.log` を、`shell: bash` を明示した step で実行する（`bash --noprofile --norc -e -o pipefail {0}` で実行され、テストが失敗したら step も失敗にする）'
-    notes: '`shell` を省くと `bash -e {0}` で実行されて `pipefail` が付かず、`tee` の終了コード 0 で step が成功する'
+    constraint: |-
+      `claude plugin test . 2>&1 | tee test.log` を、`shell: bash` を明示した step で実行する。
+      `bash --noprofile --norc -e -o pipefail {0}` で実行され、テストが失敗したら step も失敗にする。
+      `shell` を省くと `bash -e {0}` で実行されて `pipefail` が付かず、`tee` の終了コード 0 で step が成功する
   - item: タイムアウト（step「Claude Code を入れる」）
-    constraint: '10 分（`timeout-minutes: 10`）'
-    notes: 実測の最大（手元の 6.1 秒）の 10 倍より長い、長い処理の下限値にした
+    constraint: |-
+      10 分（`timeout-minutes: 10`）。
+      実測の最大（手元の 6.1 秒）の 10 倍より長い、長い処理の下限値にした
   - item: タイムアウト（step「テストの全件を回す」）
-    constraint: '10 分（`timeout-minutes: 10`）'
-    notes: 実測の最大（ランナーの 16.2 秒）の 10 倍より長い、長い処理の下限値にした
+    constraint: |-
+      10 分（`timeout-minutes: 10`）。
+      実測の最大（ランナーの 16.2 秒）の 10 倍より長い、長い処理の下限値にした
   - item: タイムアウト（ジョブ）
-    constraint: '15 分（`timeout-minutes: 15`）'
-    notes: ジョブ全体の実測の最大（ランナーの実行 42 回で 29.2 秒）に、実環境との差を見込んだ余裕を加えた。step の上限（10 分）が先に働いてログを成果物に上げられるように、10 分より長い区切りの値にする。step の上限の合計（20 分）は、障害の発生時に待つ時間として長すぎるため使用しない。ランナーは利用者の端末の設定を参照できないため、step とジョブの上限は workflow のファイルで変更する
+    constraint: |-
+      15 分（`timeout-minutes: 15`）。
+      ジョブ全体の実測の最大（ランナーの実行 42 回で 29.2 秒）に、実環境との差を見込んだ余裕を加えた。
+      step の上限（10 分）が先に働いてログを成果物に上げられるように、10 分より長い区切りの値にする。
+      step の上限の合計（20 分）は、障害の発生時に待つ時間として長すぎるため使用しない。
+      ランナーは利用者の端末の設定を参照できないため、step とジョブの上限は workflow のファイルで変更する
   - item: 成果物
-    constraint: '名前 `test-log`、`path: test.log`、`if-no-files-found: warn`'
-    notes: テストの前の step で失敗したときは `test.log` が無く、警告を出して step は成功で終わる
+    constraint: |-
+      名前 `test-log`、`path: test.log`、`if-no-files-found: warn`。
+      テストの前の step で失敗したときは `test.log` が無く、警告を出して step は成功で終わる
+  - item: 確認方法
+    constraint: |-
+      結合テストのファイルは持たない（GitHub Actions の上でしか step の成否と成果物を確認できない）。
+      `workflow_dispatch` は develop にある workflow のみを起動できるため、フローは develop へ入った後の作業 PR で確認する
 overall_flow: |-
   <!-- map -->
 
@@ -111,7 +130,7 @@ flows:
         description: なし（本物の GitHub Actions で回す）
       - name: ブランチ
         description: 同期の無限ループで止まるテストを 1 件持つブランチ
-        notes: '`await` で終わらない待ちは、`claude plugin test` のテストごとの上限（5 秒）で fail になり、step のタイムアウトに届かない'
+        notes: '`await` で終わらない待ちは、テストごとの上限（5 秒）で fail になり、step の上限に届かない'
     flow: |-
       <!-- map -->
 
@@ -158,5 +177,3 @@ refs:
   - to: LIB-1
     type: references
     when: Claude Code のバージョンを変える際に、採用しているバージョンを確認する。
-notes:
-  確認方法: '結合テストのファイルは持たない（GitHub Actions の上でしか step の成否と成果物を確認できない）。`workflow_dispatch` は develop にある workflow だけを起動できるため、フローは develop へ入った後の作業 PR で workflow を起動して確認する'

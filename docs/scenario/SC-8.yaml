@@ -17,9 +17,9 @@ scenarios:
     setup:
       - name: Mock
         description: 差し替えない。tmux で `claude --plugin-dir {プラグインのフォルダ}` を起動し、`send-keys` で入力する
-        notes: '`CLAUDE_CONFIG_DIR` を一時のフォルダにし、その settings.json の `env` に `ALIAS_INJECT_CONFIG` を配置する'
+        notes: '`CLAUDE_CONFIG_DIR` は一時のフォルダ。settings.json の `env` に `ALIAS_INJECT_CONFIG` を配置する'
       - name: 設定ファイル
-        description: 『入力への引用の文脈の追加』の正常シナリオと同じ（単語 `term-a`・`term-b` を持つ用語の YAML を、一時のリポジトリの `project-index.yaml` の `documents` の行で参照する）
+        description: 『入力への引用の文脈の追加』の正常シナリオと同じ（`term-a`・`term-b` の用語を参照する）
       - name: 回答させる入力
         description: 入力の文に term-a を含めず、`term-` の後に `a` を続けた単語を組み立てさせ、ツールを使用せずにその単語を含む一文だけを回答させる
     flow: |-
@@ -58,7 +58,8 @@ scenarios:
       - name: Mock
         description: 正常シナリオと同じ
       - name: 回答させる入力
-        description: 入力の文に term-a を含めず、`term-` の後に `a` を続けた単語を含む一文を出してから Bash で `echo ok` を実行し、最後に一文で回答させる
+        description: term-a を入力に含めず、単語を組み立てた一文を出させる
+        notes: 続けて Bash で `echo ok` を実行させ、最後に一文で回答させる
     flow: |-
       <!-- map -->
 
@@ -124,7 +125,8 @@ scenarios:
       - name: 設定ファイル
         description: 正常シナリオの設定に、照合から除外するツールとして `Agent` を指定する
       - name: 回答させる入力
-        description: Agent でサブエージェントを起動し、サブエージェントに、入力の文に term-a を含めず `term-` の後に `a` を続けた単語を含む一文を出してから Bash で `echo ok` を実行させる
+        description: サブエージェントに、入力に含めない term-a を組み立てた一文を出させる
+        notes: 続けて Bash で `echo ok` を実行させる
       - name: メインの会話の応答
         description: メインの会話のモデルには途中の文を出さずに Agent を呼ばせ、Agent の結果を受けた後は単語を含まない「完了」だけを回答させる
     flow: |-
@@ -160,7 +162,7 @@ scenarios:
         description: 正常シナリオと同じ
       - name: 設定ファイル
         description: YAML の書式が崩れた設定ファイル
-        notes: '`ALIAS_INJECT_CONFIG` でこの設定ファイルを指す。`claude` の起動時に環境変数 `XDG_CONFIG_HOME` を一時のフォルダにし、その下の `alias-inject/settings.yaml` に term-a を照合できる設定ファイルを配置する（`ALIAS_INJECT_CONFIG` を読み込めないときに既定のパスを参照しない）'
+        notes: '既定のパスに、term-a を照合できる設定ファイルを配置する（既定のパスを参照しない）'
       - name: 回答させる入力
         description: 正常シナリオと同じ
     flow: |-
@@ -255,8 +257,8 @@ scenarios:
   - name: 正常シナリオ（配信元の scope で絞った行）
     setup:
       - name: Mock
-        description: 正常シナリオと同じ。`claude` は一時の作業場所のフォルダで起動し、settings.json の `env` に `PROJECT_INDEX_CONFIG` を配置する
-        notes: '-'
+        description: 正常シナリオと同じ。`claude` は一時の作業場所のフォルダで起動する
+        notes: 'settings.json の `env` の `PROJECT_INDEX_CONFIG` で、一時の端末の設定を指す'
       - name: 設定ファイル
         description: 『入力への引用の文脈の追加』の正常シナリオ（配信元の scope で絞った行）と同じ
         notes: '-'
@@ -264,7 +266,7 @@ scenarios:
         description: 『入力への引用の文脈の追加』の正常シナリオ（配信元の scope で絞った行）と同じ
         notes: '-'
       - name: 回答させる入力
-        description: 入力の文に 3 つの単語を含めず、`term-` の後に `a`・`r`・`n` を続けた 3 つの単語を組み立てさせ、ツールを使用せずにその単語を含む一文だけを回答させる
+        description: term-a・term-r・term-n を入力に含めず、組み立てた 3 つの単語を含む一文のみを回答させる
         notes: '-'
     flow: |-
       <!-- map -->

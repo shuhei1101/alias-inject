@@ -33,7 +33,7 @@ documents:
     schema:
       source: knowledge
       path: schemas/guide.schema.yaml
-      ref: design-schemas/v14.1.0
+      ref: design-schemas/v17.0.0
     converter: guide-markdown
     metadata:
       tags: tags[].name
@@ -47,7 +47,7 @@ documents:
     schema:
       source: knowledge
       path: schemas/knowledge-files.schema.yaml
-      ref: design-schemas/v14.1.0
+      ref: design-schemas/v17.0.0
     metadata:
       id: path
       visibility: visibility
@@ -61,7 +61,7 @@ documents:
     schema:
       source: knowledge
       path: schemas/knowledge-files.schema.yaml
-      ref: design-schemas/v14.1.0
+      ref: design-schemas/v17.0.0
   - id: files_pr
     title: PR ドキュメントの Markdown
     paths: [docs/pr/files.yml]
@@ -71,7 +71,7 @@ documents:
     schema:
       source: knowledge
       path: schemas/knowledge-files.schema.yaml
-      ref: design-schemas/v14.1.0
+      ref: design-schemas/v17.0.0
   - id: pr_tasks
     title: PR ドキュメントのタスク一覧
     paths: ["docs/pr/*/tasks.yaml"]
@@ -84,7 +84,7 @@ documents:
     schema:
       source: knowledge
       path: schemas/knowledge-files.schema.yaml
-      ref: design-schemas/v14.1.0
+      ref: design-schemas/v17.0.0
   - id: tests
     title: テスト
     paths: [tests/files.yml]
@@ -93,7 +93,7 @@ documents:
     schema:
       source: knowledge
       path: schemas/knowledge-files.schema.yaml
-      ref: design-schemas/v14.1.0
+      ref: design-schemas/v17.0.0
   - id: architecture
     title: アーキテクチャ図
     paths: ["docs/architecture/*.yaml"]
@@ -101,7 +101,7 @@ documents:
     schema:
       source: knowledge
       path: schemas/design/architecture.schema.yaml
-      ref: design-schemas/v14.1.0
+      ref: design-schemas/v17.0.0
     metadata:
       name: title
       description: lead
@@ -115,7 +115,7 @@ documents:
     schema:
       source: knowledge
       path: schemas/design/interface.schema.yaml
-      ref: design-schemas/v14.1.0
+      ref: design-schemas/v17.0.0
     metadata:
       name: title
       description: lead
@@ -129,7 +129,7 @@ documents:
     schema:
       source: knowledge
       path: schemas/design/scenario.schema.yaml
-      ref: design-schemas/v14.1.0
+      ref: design-schemas/v17.0.0
     metadata:
       name: title
       description: lead
@@ -143,7 +143,7 @@ documents:
     schema:
       source: knowledge
       path: schemas/design/test_procedure.schema.yaml
-      ref: design-schemas/v14.1.0
+      ref: design-schemas/v17.0.0
     metadata:
       name: title
       description: lead
@@ -157,7 +157,7 @@ documents:
     schema:
       source: knowledge
       path: schemas/design/module.schema.yaml
-      ref: design-schemas/v14.1.0
+      ref: design-schemas/v17.0.0
     metadata:
       name: title
       description: lead
@@ -171,7 +171,7 @@ documents:
     schema:
       source: knowledge
       path: schemas/design/library.schema.yaml
-      ref: design-schemas/v14.1.0
+      ref: design-schemas/v17.0.0
     metadata:
       name: title
       description: lead
@@ -185,7 +185,7 @@ documents:
     schema:
       source: knowledge
       path: schemas/design/config.schema.yaml
-      ref: design-schemas/v14.1.0
+      ref: design-schemas/v17.0.0
     metadata:
       name: title
       description: lead
@@ -199,7 +199,7 @@ documents:
     schema:
       source: knowledge
       path: schemas/design/dev_command.schema.yaml
-      ref: design-schemas/v14.1.0
+      ref: design-schemas/v17.0.0
     metadata:
       name: title
       description: lead
@@ -213,7 +213,7 @@ documents:
     schema:
       source: knowledge
       path: schemas/design/nonfunctional.schema.yaml
-      ref: design-schemas/v14.1.0
+      ref: design-schemas/v17.0.0
     metadata:
       name: title
       description: lead
@@ -227,7 +227,7 @@ documents:
     schema:
       source: knowledge
       path: schemas/design/layout.schema.yaml
-      ref: design-schemas/v14.1.0
+      ref: design-schemas/v17.0.0
     metadata:
       name: title
       description: lead
@@ -243,7 +243,7 @@ documents:
     schema:
       source: knowledge
       path: schemas/design/index.schema.yaml
-      ref: design-schemas/v14.1.0
+      ref: design-schemas/v17.0.0
     metadata:
       description: summary
 converters:
@@ -305,43 +305,7 @@ nav:
             - auto: {document: interface}
         - group: モジュール構成
           items:
-            - group: エントリポイントとイベント
-              items:
-                - page: module/MOD-7
-                - page: module/MOD-1
-            - group: 設定の読み込み
-              items:
-                - page: module/MOD-15
-                - page: module/MOD-19
-                - page: module/MOD-16
-                - page: module/MOD-6
-                - page: module/MOD-21
-                - page: module/MOD-20
-            - group: エイリアスの読み込み
-              items:
-                - page: module/MOD-2
-                - page: module/MOD-18
-                - page: module/MOD-3
-                - page: module/MOD-13
-                - page: module/MOD-4
-                - page: module/MOD-17
-                - page: module/MOD-22
-            - group: 照合
-              items:
-                - page: module/MOD-10
-                - page: module/MOD-11
-                - page: module/MOD-5
-            - group: 文脈の組み立て
-              items:
-                - page: module/MOD-9
-                - page: module/MOD-8
-            - group: 記録
-              items:
-                - page: module/MOD-14
-                - page: module/MOD-12
-            - group: 開発ドキュメント
-              items:
-                - page: module/MOD-183-1
+            - page: module/MOD-198-1
             - auto: {document: module}
         - group: 外部ライブラリ
           items:

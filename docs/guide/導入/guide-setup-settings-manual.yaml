@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/shuhei1101/knowledge/design-schemas/v14.1.0/schemas/guide.schema.yaml
+# yaml-language-server: $schema=https://raw.githubusercontent.com/shuhei1101/knowledge/design-schemas/v17.0.0/schemas/guide.schema.yaml
 id: guide-setup-settings-manual
 kind: guide
 name: 設定ファイルを手動で作成する
@@ -76,7 +76,7 @@ steps:
   - body: Claude Code で、登録した用語（`name` の値）を含む文を入力し、画面に `alias-inject:` で始まる行と用語が表示されることを確認する。
 tips:
   - title: 設定のキーを確認する
-    body: キーの一覧・既定値・記載例は、[設定](id:CFG-1) を参照してください。
+    body: キーの一覧は [設定](id:CFG-1)、既定値は [設定ファイルのスキーマ](id:schemas/settings.schema.yaml)、記載例は [サンプル](id:settings.sample.yaml) を参照してください。
   - title: シェルの環境変数で場所を指定する
     body: |-
       `ALIAS_INJECT_CONFIG` は、シェルの環境変数でも指定できます。

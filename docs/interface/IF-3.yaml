@@ -9,8 +9,8 @@ flows:
     summary: 初めて出た単語の文脈を追加し、記録に入れる
     setup:
       - name: Mock
-        description: テストの `on` で `settings.read`・`fs.stat`・`fs.list`・`fs.read` と、`process.run` の `find`（起点のフォルダの配下の項目の種類・`mtimeMs`・パス。`-H` のとき起点のリンクをたどり、無い起点は 1 行のエラーと終了コード 1）をメモリのファイル表から応答し、`mock.env` で `HOME` を指定する。`prompt.submit` は届いた `text`・`context` をそのまま返却する。`ui.log` は届いた行を記録する
-        notes: '-'
+        description: ファイルの読み取りと `find` に、メモリのファイル表から応答する
+        notes: '`HOME` は `mock.env` で指定する。`prompt.submit` は入力をそのまま返却し、`ui.log` は行を記録する。-'
       - name: ユーザースコープの settings
         description: '`env.ALIAS_INJECT_CONFIG` が `~/.config/alias-inject/settings.yaml`'
         notes: '-'
@@ -18,11 +18,11 @@ flows:
         description: '`global.repositories` に `config: /repo/knowledge/project-index.yaml` の要素を 1 つ持つ'
         notes: '-'
       - name: project-index.yaml
-        description: '`documents` に、`id: terms`・`paths: [terms/*.yaml]`・`alias_type: term` の行と、`alias_type` を持たず `paths: [docs/*.yaml]` の行を持つ'
-        notes: 用語の行は `records` と `metadata` を記載せず、`id`・`name`・`aliases`・`description` を同じ名前の列から取る。`paths` は `/repo/knowledge/` を起点に解決される
+        description: '`terms/*.yaml` を指す `alias_type: term` の行と、`docs/*.yaml` を指す `alias_type` の無い行を持つ'
+        notes: 用語の行は `records` と `metadata` を持たない。`paths` は `/repo/knowledge/` を起点に解決する
       - name: 用語の YAML
-        description: '`/repo/knowledge/terms/term-a.yaml`（`id: term-a`・`name: Term-A`・`aliases: [用語エー]`・`description`）と `term-b.yaml`（`id: term-b`・`description`。`name` を持たない）'
-        notes: term-b の単語はファイル名の `term-b` になる
+        description: '`/repo/knowledge/terms/` に term-a.yaml と term-b.yaml を持つ'
+        notes: term-a は `Term-A` と `用語エー` の単語を持つ。term-b は `name` を持たず、ファイル名を単語にする
       - name: 文書の YAML
         description: '`/repo/knowledge/docs/doc-z.yaml`（`name: doc-z`）'
         notes: '`alias_type` を持たない行の YAML は参照しない'
@@ -306,11 +306,11 @@ flows:
         description: 正常系に加え、起動したプロジェクトの直下を `/repo/sample` にする
         notes: '-'
       - name: 設定ファイル
-        description: '正常系の `global` に加え、`projects` に `match: sample`（`aliases` に `id: commands`・`paths: [docs/command.yaml]`・`records: commands`・`alias_type: command` の行）と、`match: other`（同じ構成で `paths: [docs/other.yaml]`）の要素を持つ'
-        notes: '`paths` は相対パスで `/repo/sample/docs/` に解決される'
+        description: '正常系の `global` に加え、`projects` に `match: sample` と `match: other` の要素を持つ'
+        notes: '`paths` は順に `docs/command.yaml`・`docs/other.yaml` で、`/repo/sample/` から解決される'
       - name: コマンドの YAML
-        description: '`/repo/sample/docs/command.yaml` の配列 `commands` に要素 term-a（`id: term-a`・`command: make term-a`。`name` を持たない）'
-        notes: 単語は要素の `id` の `term-a` になる
+        description: '`/repo/sample/docs/command.yaml` の配列 `commands` に要素 term-a を持つ'
+        notes: '`command: make term-a`。`name` を持たない。単語は要素の `id` の `term-a` になる'
       - name: 入力
         description: 「term-a とは」
         notes: '-'
@@ -344,7 +344,8 @@ flows:
       - name: Mock
         description: 正常系と同じ。`fs.read` の呼ばれたパスを記録する
       - name: 用語の YAML
-        description: 1 回目の入力の後に、term-a の YAML の `mtimeMs` を進めて `description` を書き換え、同じフォルダに term-c の YAML を追加する
+        description: 1 回目の入力の後に、term-a の `description` を書き換え、term-c の YAML を追加する
+        notes: term-a の YAML の `mtimeMs` を進める
       - name: 入力
         description: 1 回目「term-b とは」、2 回目「term-a と term-c」
     flow: |-
@@ -378,13 +379,13 @@ flows:
         description: 正常系と同じ
         notes: '-'
       - name: 設定ファイル
-        description: '`global.repositories` に `config: /repo/knowledge/project-index.yaml` と `config: /repo/other/project-index.yaml` の要素を持つ'
+        description: '`global.repositories` に、knowledge と other の project-index.yaml の要素を持つ'
         notes: '-'
       - name: project-index.yaml
         description: '両方の `project-index.yaml` が、`documents` に正常系と同じ `id: terms` の行を持つ'
         notes: '-'
       - name: 用語の YAML
-        description: '`/repo/knowledge/terms/` と `/repo/other/terms/` に、それぞれ `description` の違う文書 term-a を持つ'
+        description: '`/repo/knowledge` と `/repo/other` の `terms/` に、`description` の違う文書 term-a を持つ'
         notes: '-'
       - name: 入力
         description: 1 回目も 2 回目も「term-a とは」
@@ -419,11 +420,11 @@ flows:
         description: 正常系と同じ。`fs.read` の呼ばれたパスを記録する
         notes: '-'
       - name: 設定ファイル
-        description: '正常系の `global.repositories` に加え、`enabled: false` で `config: /repo/other/project-index.yaml` の要素を持つ'
+        description: '正常系に加え、`global.repositories` に `/repo/other` を指す `enabled: false` の要素を持つ'
         notes: '-'
       - name: project-index.yaml
-        description: '`/repo/knowledge/project-index.yaml` は正常系の行に加え、`enabled: false` で `id: drafts`・`paths: [drafts/*.yaml]` の term の行を持つ。`/repo/other/project-index.yaml` は term-y を持つ YAML を指す term の行を持つ'
-        notes: '-'
+        description: 'knowledge は正常系の行に加え、`drafts/*.yaml` を指す `enabled: false` の行を持つ'
+        notes: 'other は term-y を持つ YAML を指す行を持つ。-'
       - name: 用語の YAML
         description: '`/repo/knowledge/drafts/` に文書 term-x、`/repo/other/terms/` に文書 term-y を持つ'
         notes: '-'
@@ -458,10 +459,10 @@ flows:
         description: 正常系と同じ。`fs.read` の呼ばれたパスを記録する
         notes: '-'
       - name: project-index.yaml
-        description: '1 回目の入力の後に `mtimeMs` を進め、`documents` に `id: commands`・`paths: [commands/*.yaml]`・`alias_type: command` の行を追加する'
-        notes: '-'
+        description: '1 回目の入力の後に、`documents` に `commands/*.yaml` を指すコマンドの行を追加する'
+        notes: '`mtimeMs` を進める。-'
       - name: コマンドの YAML
-        description: '`/repo/knowledge/commands/cmd-a.yaml`（`id: cmd-a`・`name: cmd-a`・`command: make cmd-a`）'
+        description: '`/repo/knowledge/commands/` に文書 cmd-a（`command: make cmd-a`）を持つ'
         notes: '-'
       - name: 入力
         description: 1 回目「term-a とは」、2 回目「term-a と cmd-a」
@@ -494,7 +495,7 @@ flows:
     setup:
       - name: Mock
         description: 正常系と同じ。`ALIAS_INJECT_CONFIG` が指す設定ファイルの `fs.read` と `fs.stat` はファイルが無い例外を返却する
-        notes: 既定のパス `~/.config/alias-inject/settings.yaml` に term-a を照合できる設定ファイルを配置し、既定のパスへ切り替えないことを固定する
+        notes: 既定のパスに、term-a を照合できる設定ファイルを配置する（切り替えないことを固定する）
       - name: 入力
         description: 「term-a とは」
     flow: |-
@@ -523,9 +524,9 @@ flows:
     summary: 読み込めない project-index.yaml のリポジトリだけを除外し、他のリポジトリの文脈は追加する
     setup:
       - name: Mock
-        description: 正常系と同じ。`/repo/missing/project-index.yaml` の `fs.stat` と `fs.read` はファイルが無い例外を返却する
+        description: 正常系と同じ。`/repo/missing/` のファイルの取得は、ファイルが無い例外を返却する
       - name: 設定ファイル
-        description: '`global.repositories` に `config: /repo/missing/project-index.yaml` と `config: /repo/knowledge/project-index.yaml` の要素を持つ'
+        description: '`global.repositories` に、missing と knowledge の project-index.yaml の要素を持つ'
       - name: 入力
         description: 「term-a とは」
     flow: |-
@@ -557,10 +558,10 @@ flows:
         description: 正常系と同じ
         notes: '-'
       - name: project-index.yaml
-        description: '`documents` に、正常系の用語の行に加え、`id: bad`・`paths: [bad/*.yaml]`・`alias_type: term` で `metadata.name` を空の文字列で記載した行、`id: unknown`・`paths: [unknown/*.yaml]` で `alias_type` が `glossary` の行、正常系の行と同じ `id: terms` で `paths: [dup/*.yaml]` の行を持つ'
-        notes: '`metadata` の値は 1 文字以上の列名の文字列だけを許し、`alias_type` は引用の種類の値だけを許す'
+        description: '正常系の行に加え、合わない行 `bad`・`unknown` と、`id` が重なる行 `terms` を持つ'
+        notes: '`bad` は `metadata.name` が空の文字列、`unknown` は `alias_type` が引用の種類に無い `glossary`'
       - name: 用語の YAML
-        description: 正常系に加え、`/repo/knowledge/bad/` に文書 term-x、`/repo/knowledge/unknown/` に文書 term-v、`/repo/knowledge/dup/` に文書 term-z を持つ
+        description: 正常系に加え、`bad/` に term-x、`unknown/` に term-v、`dup/` に term-z の文書を持つ
         notes: '-'
       - name: 入力
         description: 「term-a・term-x・term-v・term-z」
@@ -594,8 +595,8 @@ flows:
         description: 正常系と同じ
         notes: '-'
       - name: 設定ファイル
-        description: '正常系の `global.repositories` に加え、`global.aliases` に `id: urls`・`paths: [urls/*.yaml]`・`alias_type: url`・`metadata.name: title` の行を持つ'
-        notes: '-'
+        description: '正常系に加え、`global.aliases` に `urls/*.yaml` を指す `alias_type: url` の行を持つ'
+        notes: '`metadata.name` は `title`。-'
       - name: URL の YAML
         description: 設定ファイルのフォルダの `urls/` に、閉じていない括弧を含む書式の誤った YAML
         notes: '-'
@@ -631,11 +632,11 @@ flows:
         description: 正常系と同じ
         notes: '-'
       - name: 設定ファイル
-        description: '正常系の `global.repositories` に加え、`global.aliases` に `id: skills`・`id: tools`・`id: paths`・`id: envs`・`id: avoids` の行を持ち、`alias_type` をそれぞれ `skill`・`tool`・`path`・`env`・`avoid` にする'
-        notes: どの行も `metadata` を記載せず、`paths` は設定フォルダの `{種類}/*.yaml`
+        description: '正常系に加え、`global.aliases` に種類ごとの行を 1 つずつ持つ'
+        notes: 種類は `skill`・`tool`・`path`・`env`・`avoid`。`metadata` は無く、`paths` は `{種類}/*.yaml`
       - name: 種類ごとの YAML
-        description: '文書 skill-a（`skill: code-review`）・tool-a（`tool: search_design_docs`）・path-a（`path: ~/.config/ai-monitor/settings.yaml`）・env-a（`url: http://127.0.0.1:8000`・`port: 8000`・`description: 開発サーバー`）・avoid-a（`replacement: term-a`）。どの文書も `id`・`name` を持つ'
-        notes: 'env-b（`port: 5432` だけを持ち `url` が無い）も envs の YAML に持つ'
+        description: '文書 skill-a・tool-a・path-a・env-a・avoid-a を、種類ごとの YAML に 1 つずつ持つ'
+        notes: 'どれも必須のキーを持つ。env-a は `url` と `port` を、envs にある env-b は `port` のみを持つ'
       - name: 入力
         description: 「term-a・skill-a・tool-a・path-a・env-a・env-b・avoid-a」
         notes: '-'
@@ -662,7 +663,11 @@ flows:
       <!-- /map -->
     expected:
       - 返る `context` のセクションが `## 用語`・`## スキル`・`## ツール`・`## パス`・`## 環境`・`## 使用しない単語` の順に並ぶ
-      - '`## スキル` の skill-a に行「- skill: `code-review`」、`## ツール` の tool-a に行「- tool: `search_design_docs`」、`## パス` の path-a に行「- path: `~/.config/ai-monitor/settings.yaml`」が並ぶ（値をバッククォートで囲む）'
+      - |-
+        `## スキル`・`## ツール`・`## パス` のセクションに、値をバッククォートで囲んだ次の行が並ぶ
+        - skill-a に「- skill: `code-review`」
+        - tool-a に「- tool: `search_design_docs`」
+        - path-a に「- path: `~/.config/ai-monitor/settings.yaml`」
       - '`## 環境` の env-a に `url: http://127.0.0.1:8000`・`port: 8000`・`description: 開発サーバー` がこの順に並び、env-b に `port: 5432` だけが並ぶ'
       - '`## 使用しない単語` の avoid-a に `replacement: term-a` が並ぶ'
       - テストの `on` の `ui.log` に行が届いていない
@@ -674,10 +679,10 @@ flows:
         description: 正常系と同じ
         notes: '-'
       - name: 設定ファイル
-        description: '正常系の `global.repositories` に加え、`global.aliases` に `id: envs`・`paths: [envs/*.yaml]`・`alias_type: env` の行を持つ'
+        description: '正常系に加え、`global.aliases` に `envs/*.yaml` を指す `alias_type: env` の行を持つ'
         notes: '-'
       - name: 環境の YAML
-        description: 設定フォルダの `envs/` に、文書 env-x（`id`・`name`・`description` だけを持つ）と env-a（`id`・`name`・`url` を持つ）
+        description: 設定フォルダの `envs/` に、`url` も `port` も持たない env-x と、`url` を持つ env-a を持つ
         notes: env-x は `url`・`port` の列を持たない
       - name: 入力
         description: 「term-a・env-a・env-x」
@@ -704,20 +709,20 @@ flows:
       - テストの `on` の `ui.log` に、`to` が `debug` で env-x の YAML のパス・`env-x`・`url`・`port` を含む行が届いている
     test: test_error_when_env_without_endpoint
   - name: 異常系（旧構造の aliases）
-    summary: 設定ファイルの旧構造の要素と、project-index.yaml の metadata.alias_type を持つ行を除外し、project-index.yaml のトップレベルの aliases は参照しない
+    summary: 旧構造の要素と行を照合から除外し、`project-index.yaml` のトップレベルの `aliases` は参照しない
     setup:
       - name: Mock
         description: 正常系と同じ。`fs.read` の呼ばれたパスを記録する
         notes: '-'
       - name: 設定ファイル
-        description: '正常系の `global.repositories` に加え、`global.aliases` に旧構造の `id: urls`・`type: url`・`paths: [urls/*.yaml]`・`fields`（`id: id`・`match: [name]`・`url: url`）の要素と、行の `alias_type` を持たず `id: old-terms`・`paths: [old/*.yaml]`・`metadata.alias_type: {type: custom, value: term}` の要素を持つ'
-        notes: '`id: urls` は `metadata` を持たない'
+        description: '正常系に加え、`global.aliases` に旧構造の要素 `urls` と `old-terms` を持つ'
+        notes: '`urls` は `type` と `fields` のみを持ち、`old-terms` は `metadata.alias_type` を持つ'
       - name: project-index.yaml
-        description: '正常系の `documents` に加え、行の `alias_type` を持たず `id: old-docs`・`paths: [old-docs/*.yaml]`・`metadata.alias_type: {type: custom, value: term}` の行を持ち、トップレベルの `aliases` に旧構造の `id: legacy`・`type: term`・`paths: [legacy/*.yaml]` の要素を持つ'
-        notes: '-'
+        description: '正常系に加え、`documents` に旧構造の行 `old-docs`、トップレベルの `aliases` に `legacy` を持つ'
+        notes: '`old-docs` は行の `alias_type` を持たず、`metadata.alias_type` を持つ。-'
       - name: YAML
-        description: 設定フォルダの `urls/` に文書 link-a、`old/` に文書 term-w、`/repo/knowledge/old-docs/` に文書 term-v、`/repo/knowledge/legacy/` に文書 term-y を持つ
-        notes: '-'
+        description: 設定フォルダの `urls/` に link-a、`old/` に term-w の文書を持つ
+        notes: 'knowledge の `old-docs/` に term-v、`legacy/` に term-y の文書を持つ。-'
       - name: 入力
         description: 「term-a・link-a・term-y・term-w・term-v」
         notes: '-'
@@ -743,7 +748,10 @@ flows:
     expected:
       - 返る `context` に term-a があり、link-a・term-y・term-w・term-v が無い
       - フックが例外で終わらない
-      - テストの `on` の `ui.log` に、`to` が `debug` で設定ファイルのパスと理由を含む `urls`・`old-terms` の行と、`project-index.yaml` のパス・`old-docs`・`metadata.alias_type` を含む行が届いている
+      - |-
+        テストの `on` の `ui.log` に、`to` が `debug` で次を含む行が届いている
+        - 設定ファイルのパスと、`urls`・`old-terms` の理由
+        - `project-index.yaml` のパス・`old-docs`・`metadata.alias_type`
       - 設定フォルダの `urls/`・`old/` と `/repo/knowledge/old-docs/`・`/repo/knowledge/legacy/` の YAML に `fs.read` が呼ばれていない
     test: test_error_when_legacy_aliases
   - name: 異常系（必須の値が空の文書）
@@ -753,7 +761,7 @@ flows:
         description: 正常系と同じ
         notes: '-'
       - name: 用語の YAML
-        description: '正常系に加え、`/repo/knowledge/terms/term-n.yaml`（`id: term-n`・`name: term-n`。`description` を持たない）を持つ'
+        description: '正常系に加え、`description` を持たない文書 term-n を `/repo/knowledge/terms/` に持つ'
         notes: term の必須のキーは `id`・`name`・`description`
       - name: 入力
         description: 「term-a と term-n」
@@ -786,11 +794,11 @@ flows:
         description: 正常系と同じ
         notes: '-'
       - name: 設定ファイル
-        description: '正常系の `global.repositories` に加え、`global.aliases` に `id: guides`・`paths: [files.yaml]`・`alias_type: doc`・`records: files`・`body_file: path`・`metadata.id: path`・`metadata.description: meta.summary` の行を持つ'
-        notes: '`paths` は設定フォルダの `files.yaml`'
+        description: '正常系に加え、`global.aliases` に `files.yaml` を指す `alias_type: doc` の行を持つ'
+        notes: '`records` は `files`。本文のファイルと `id` は `path`、説明は `meta.summary` の列から取る'
       - name: 管理用の YAML
-        description: '設定フォルダの `files.yaml` の配列 `files` に、`path: docs/使い方/セットアップ.md`・`meta.summary: 前提と手順` の要素を持つ'
-        notes: dev-docs の `templates/files.schema.yaml` のとおり `id`・`name` を持たない。単語は `path` のファイル名の `セットアップ` になる
+        description: '`files.yaml` の `files` に、`path` が `docs/使い方/セットアップ.md` の要素を持つ'
+        notes: 要素は `id`・`name` を持たない。単語は `path` のファイル名の `セットアップ` になる
       - name: 入力
         description: 「セットアップとは」
         notes: '-'
@@ -823,8 +831,8 @@ flows:
         description: 正常系と同じ
         notes: '-'
       - name: 用語の YAML
-        description: '正常系に加え、`/repo/knowledge/terms/term-c.yaml`（`id: term-c`・`name: term-c`・`description`・`inject_when`）を持つ'
-        notes: '`inject_when` は `and` の束に、`{field: text, op: contains, values: [React, tsx], match: any}` と `{field: text, op: not_contains, values: [Python]}` を並べたもの'
+        description: '正常系に加え、`inject_when` を持つ文書 term-c を `/repo/knowledge/terms/` に持つ'
+        notes: '`inject_when` は、`React` か `tsx` を含み、かつ `Python` を含まない条件（`and` の束）'
       - name: 入力
         description: 1 回目は「term-a と term-c を React と Python で」、2 回目は「term-c を TSX で」
         notes: 1 回目は `contains` に該当し `not_contains` で除外される。2 回目は大文字の `TSX` が正規化で `tsx` に該当する
@@ -861,7 +869,7 @@ flows:
         description: 正常系と同じ
         notes: '-'
       - name: 用語の YAML
-        description: '正常系に加え、`term-e.yaml`（`inject_when: {and: []}`）と `term-f.yaml`（`inject_when: {field: text, op: regex, values: [f]}`）を持つ'
+        description: '正常系に加え、`and` が空の term-e.yaml と、`op` が `regex` の term-f.yaml を持つ'
         notes: 空の束と、知らない比べ方。4 レイヤー以上の入れ子・知らないキーも同じ結末になる
       - name: 入力
         description: 「term-a と term-e と term-f」
@@ -885,19 +893,22 @@ flows:
     expected:
       - 返る `context` に term-a があり、term-e と term-f が無い
       - フックが例外で終わらない
-      - テストの `on` の `ui.log` に、`to` が `debug` で term-e の YAML のパス・`term-e`・`inject_when` を含む行と、term-f の YAML のパス・`term-f`・`op` を含む行が届いている
+      - |-
+        テストの `on` の `ui.log` に、`to` が `debug` で次を含む行が届いている
+        - term-e の YAML のパス・`term-e`・`inject_when`
+        - term-f の YAML のパス・`term-f`・`op`
     test: test_error_when_inject_condition_invalid
   - name: 正常系（作業場所で絞った行）
     summary: 作業場所が scope.cwd の glob に該当しない行を、YAML を読み込まずに照合から除外する
     setup:
       - name: Mock
-        description: 正常系に加え、起動したプロジェクトの直下（`$.session.root()`）を `/repo/sample/.claude/worktrees/feat-x` にする。`fs.read` の呼ばれたパスを記録する
-        notes: worktree のセッションは worktree のパスで判定することを確認する
+        description: 正常系に加え、`$.session.root()` を `/repo/sample/.claude/worktrees/feat-x` にする
+        notes: '`fs.read` の呼ばれたパスを記録する。worktree のセッションは worktree のパスで判定することを確認する'
       - name: 設定ファイル
-        description: '正常系の `global.repositories` に加え、`global.aliases` に `alias_type: url`・`records: links` の行を 3 つ持つ。`id: sample-links`（`scope.cwd: [/repo/sample/**]`・`paths: [/repo/links/sample.yaml]`）、`id: other-links`（`scope.cwd: [/repo/other/**]`・`paths: [/repo/links/other.yaml]`）、`id: root-links`（`scope.cwd: [/repo/sample]`・`paths: [/repo/links/root.yaml]`）'
-        notes: '`/**` を付けない `/repo/sample` は、そのフォルダだけに該当し、配下の worktree には該当しない'
+        description: '正常系に加え、`global.aliases` に `alias_type: url` で `scope.cwd` が違う行を 3 つ持つ'
+        notes: '絞りは順に `/repo/sample/**`・`/repo/other/**`・`/repo/sample`（配下の worktree に該当しない）'
       - name: URL の YAML
-        description: '`sample.yaml`・`other.yaml`・`root.yaml` の配列 `links` に、それぞれ `id: link-a`・`id: link-b`・`id: link-c` の要素（`url` を持つ）を 1 つ持つ'
+        description: '3 つの行が指す YAML に、順に link-a・link-b・link-c の要素（`url` を持つ）を 1 つ持つ'
         notes: '-'
       - name: 入力
         description: 「term-a と link-a と link-b と link-c」
@@ -933,8 +944,8 @@ flows:
         description: 正常系と同じ
         notes: '-'
       - name: 設定ファイル
-        description: '正常系の `global.repositories` に加え、`global.aliases` に `alias_type: url`・`records: links` の行を 2 つ持つ。`id: empty-scope`（`scope.cwd: []`）と `id: string-scope`（`scope.cwd: /repo/sample/**`）'
-        notes: 文字列でない要素・`scope` の未知のキーも同じ結末になる
+        description: '正常系に加え、`global.aliases` に `scope.cwd` の誤った `alias_type: url` の行を 2 つ持つ'
+        notes: '`empty-scope` は空の並び、`string-scope` は文字列。文字列でない要素・`scope` の未知のキーも同じ結末になる'
       - name: URL の YAML
         description: '2 つの行の `paths` が、それぞれ `id: link-e`・`id: link-f` の要素を持つ YAML に該当する'
         notes: '-'
@@ -1067,7 +1078,7 @@ flows:
       - name: ユーザースコープの settings
         description: '`env.ALIAS_INJECT_CONFIG` が `~/.config/alias-inject/settings.yaml`'
       - name: 設定ファイル
-        description: '`~/.config/alias-inject/settings.yaml` は正常系と同じ内容で、`/shell/settings.yaml` は `global: { enabled: false }`'
+        description: '既定のパスは正常系と同じ内容、`/shell/settings.yaml` は `global.enabled` が false'
       - name: 入力
         description: 「term-a とは」
     flow: |-
@@ -1206,11 +1217,14 @@ flows:
     summary: 作業場所が scope.read に該当しない配信元のリポジトリの行を、YAML を読み込まずに照合から除外する
     setup:
       - name: Mock
-        description: 正常系に加え、`$.session.root()` を Git の作業ツリーに含まれない `/work/task` にし、`mock.env` で `PROJECT_INDEX_CONFIG` を `/pi/settings.yaml` にする。`fs.read` の呼ばれたパスを記録する
+        description: 正常系に加え、`$.session.root()` を Git の作業ツリーに含まれない `/work/task` にする
+        notes: '`PROJECT_INDEX_CONFIG` は `/pi/settings.yaml`。`fs.read` の呼ばれたパスを記録する'
       - name: 設定ファイル
-        description: '`global.repositories` に `/repo/knowledge/project-index.yaml`・`/repo/r/project-index.yaml`・`/repo/n/project-index.yaml` の要素を持つ。3 つとも正常系と同じ用語の行を持ち、用語の YAML はそれぞれ term-a・term-r・term-n'
+        description: '`global.repositories` に、`/repo/knowledge`・`/repo/r`・`/repo/n` の要素を持つ'
+        notes: どれも正常系と同じ用語の行を持ち、用語は順に term-a・term-r・term-n
       - name: project-index の端末の設定
-        description: "`/pi/settings.yaml` の `sources` に、`config: [/repo/knowledge/project-index.yaml]`・`scope.read: [/work/**]` の行と、`config: /repo/r/project-index.yaml`・`scope.read: [/repo/r/**]`・`scope.write: ['/**']` の行を持つ。`/repo/n/` の行は持たない"
+        description: "`sources` に knowledge と r の行を持ち、n の行は持たない"
+        notes: '`scope.read` は、knowledge が `/work/**`、r が `/repo/r/**`。r の `scope.write` は `/**`'
       - name: 入力
         description: 「term-a と term-r と term-n」
     flow: |-
@@ -1242,15 +1256,18 @@ flows:
     summary: 同じ名前の doc の文書を、作業場所の配信元か行の並びで先の 1 件にまとめ、組の全ての文書を記録する
     setup:
       - name: Mock
-        description: 正常系に加え、`$.session.root()` を `/repo/b/.claude/worktrees/feat-x` にし、`mock.env` で `PROJECT_INDEX_CONFIG` を `/pi/settings.yaml` にする
+        description: 正常系に加え、`$.session.root()` を `/repo/b/.claude/worktrees/feat-x` にする
+        notes: '`PROJECT_INDEX_CONFIG` は `/pi/settings.yaml`'
       - name: Git のファイル
-        description: '`/repo/a`・`/repo/b`・`/repo/c` の `.git/` をフォルダにし、各リポジトリの `.claude/worktrees/develop/.git` と `/repo/b/.claude/worktrees/feat-x/.git` を、それぞれの `.git/worktrees/{名前}` を指す `gitdir:` のファイルにする。各 `.git/worktrees/{名前}/commondir` は `../..`'
+        description: '`/repo/a`・`/repo/b`・`/repo/c` を Git リポジトリにし、それぞれに worktree を配置する'
+        notes: worktree の `.git` は `gitdir:` のファイルで、`commondir` は `../..`
       - name: 設定ファイル
-        description: '`global.repositories` に `/repo/a/.claude/worktrees/develop/project-index.yaml`・`/repo/b/…`・`/repo/c/…` の要素をこの順に持つ'
+        description: '`global.repositories` に、a・b・c の develop の worktree の project-index.yaml をこの順に持つ'
       - name: project-index.yaml
         description: '3 つとも `documents` に `alias_type: doc`・`paths: [docs/*.yaml]` の行を持つ'
       - name: 文書の YAML
-        description: '`docs/` に、a は `DOC-A`（`name: doc-same`）と `DOC-AC-A`（`name: doc-ac`）、b は `DOC-B`（`name: Doc-Same`）、c は `DOC-C`（`name: doc-same`）と `DOC-AC-C`（`name: doc-ac`）を持つ'
+        description: 'a・b・c の `docs/` に名前が doc-same の文書を 1 つずつ、a と c に doc-ac の文書を持つ'
+        notes: ID は `DOC-A`・`DOC-B`・`DOC-C` と `DOC-AC-A`・`DOC-AC-C`。b の名前は `Doc-Same`
       - name: project-index の端末の設定
         description: "3 つの `project-index.yaml` の配信元の行を持ち、どれも `scope.read: ['/**']`"
       - name: 入力
@@ -1285,7 +1302,8 @@ flows:
     summary: PROJECT_INDEX_CONFIG が無いとき、XDG_CONFIG_HOME の下の project-index の端末の設定で絞る
     setup:
       - name: Mock
-        description: 配信元の scope で絞った行の正常系と同じ。ただし `mock.env` に `PROJECT_INDEX_CONFIG` を指定せず、`XDG_CONFIG_HOME` を `/xdg` にする
+        description: 配信元の scope で絞った行の正常系と同じ
+        notes: '`PROJECT_INDEX_CONFIG` は指定せず、`XDG_CONFIG_HOME` を `/xdg` にする'
       - name: project-index の端末の設定
         description: 配信元の scope で絞った行の正常系と同じ内容を `/xdg/project-index/settings.yaml` に配置する
       - name: 入力
@@ -1317,7 +1335,8 @@ flows:
       - name: Mock
         description: 配信元の scope で絞った行の正常系と同じ
       - name: project-index の端末の設定
-        description: 1 回目の入力の後に、`/pi/settings.yaml` の `mtimeMs` を進め、`/repo/r` の行の `scope.read` に `/work/**` を追加する
+        description: 1 回目の入力の後に、`/repo/r` の行の `scope.read` に `/work/**` を追加する
+        notes: '`/pi/settings.yaml` の `mtimeMs` を進める'
       - name: 入力
         description: 1 回目も 2 回目も「term-r とは」
     flow: |-
@@ -1347,9 +1366,11 @@ flows:
     summary: PROJECT_INDEX_CONFIG が指すファイルを読み込めないときは、既定のパスへ切り替えずに配信元で絞らない
     setup:
       - name: Mock
-        description: 配信元の scope で絞った行の正常系と同じ。ただし `mock.env` で `PROJECT_INDEX_CONFIG` を `/pi/missing.yaml`、`XDG_CONFIG_HOME` を `/xdg` にする
+        description: 配信元の scope で絞った行の正常系と同じ
+        notes: '`PROJECT_INDEX_CONFIG` は `/pi/missing.yaml`、`XDG_CONFIG_HOME` は `/xdg`'
       - name: project-index の端末の設定
-        description: '`/pi/missing.yaml` はメモリのファイル表に無い。`/xdg/project-index/settings.yaml` に、配信元の scope で絞った行の正常系と同じ内容を配置する'
+        description: '`/pi/missing.yaml` は配置しない'
+        notes: '`/xdg/project-index/settings.yaml` に、配信元の scope で絞った行の正常系と同じ内容を配置する'
       - name: 入力
         description: 1 回目「term-a と term-r と term-n」、2 回目「term-a とは」
     flow: |-
@@ -1424,8 +1445,8 @@ flows:
         description: 正常系（一般の単語）と同じ
         notes: '-'
       - name: 設定ファイル
-        description: '正常系の `global` に加え、`projects` に `match: sample`（`exclude_common_words: false`）と、`match: other`（`exclude_common_words: true`）の要素を持つ'
-        notes: '`global` の `exclude_common_words` は記載しない（既定 true）。`$.session.root()` の `/repo/sample` は `match: sample` の要素だけに該当し、並びでないキーなのでその要素の false で置き換わる'
+        description: '正常系に加え、`projects` に `exclude_common_words` が false の sample と true の other を持つ'
+        notes: '`global` には記載しない（既定は true）。該当するのは sample のみで、false に置き換わる'
       - name: 入力
         description: 「スキーマとは」
         notes: '-'
@@ -1517,7 +1538,8 @@ flows:
       - name: Mock
         description: 正常系と同じ
       - name: フォルダの削除
-        description: 1 回目の入力の後に、`/repo/knowledge/terms/` をファイル表から削除し、`find` はそのフォルダの 1 行のエラーと終了コード 1 を、`fs.list` と配下の YAML の `fs.stat` はファイルが無い例外を返却する
+        description: 1 回目の入力の後に、`/repo/knowledge/terms/` をファイル表から削除する
+        notes: '`find` は終了コード 1 を、`fs.list` と `fs.stat` はファイルが無い例外を返却する'
       - name: 入力
         description: 1 回目「term-b とは」、2 回目「Term-A とは」
     flow: |-
@@ -1738,10 +1760,20 @@ flows:
     test: test_normal_when_folder_listing_timeout_configured
 lead: 入力の文を設定の YAML の単語と照合し、初めて出た単語の引用の文脈を `context` に追加する `prompt.submit` の処理の入出力とフローを定め、入力への引用の文脈の追加を修正するときに参照する。
 idempotent: false
-side_effects: 文脈を付けた入力が入り、入った入力の `context` に追加した文脈があったときだけ、追加した単語を `$.state` のセッションの記録に入れる。読み込んだ設定と単語の一覧をモジュールの中に持つ。記録に入れた回は、記録に入れた単語を選んだ順に `, ` でつないで `$.ui.log` で利用者の画面に 1 行表示する（`show_added` が false のときは表示しない）。組み立てた単語を、元の YAML のパスと `mtimeMs` とともにプラグインのデータのフォルダ（`CLAUDE_PLUGIN_DATA`）へ書き込む（制約『セッションをまたぐ単語』）。そのほかのファイルへの書き込みと外への送信はしない
+side_effects: |-
+  文脈を付けた入力が入り、入った入力の `context` に追加した文脈があったときだけ、追加した単語を `$.state` のセッションの記録に入れる。
+  読み込んだ設定と単語の一覧をモジュールの中に持つ。
+  記録に入れた回は、記録に入れた単語を選んだ順に `, ` でつないで `$.ui.log` で利用者の画面に 1 行表示する（`show_added` が false のときは表示しない）。
+  組み立てた単語を、元の YAML のパスと `mtimeMs` とともにプラグインのデータのフォルダ（`CLAUDE_PLUGIN_DATA`）へ書き込む（制約『セッションをまたぐ単語』）。
+  そのほかのファイルへの書き込みと外への送信はしない
 callers:
   - LIB-1#
-exclusivity: Claude Code が 1 セッションの `prompt.submit` を順に呼ぶ。メインの会話の記録を `tool.call` と共有するため、記録は [ツールの結果への引用の文脈の追加](id:IF-2) と同じく `$.state.set` の `ifVersion` で書き込む。`prompt.submit` は文脈を付けた入力が入った後に書き込むため、一致しなかったら再読み込みして、記録済みの単語に今回の単語を加えて書き込み直す（3 回まで。文脈は入っているので単語を再除外しない）。上限まで一致しなかったら、debug log に出して記録と表示をせずに入った入力を返却する（次に同じ単語を含む入力で文脈がもう一度追加される）。プラグインのデータのフォルダの単語の保存は同時に動く複数のセッションが共有し、制約『セッションをまたぐ単語』の 1 回の置き換えで書き込む
+exclusivity: |-
+  Claude Code が 1 セッションの `prompt.submit` を順に呼ぶ。
+  メインの会話の記録を `tool.call` と共有するため、記録は [ツールの結果への引用の文脈の追加](id:IF-2) と同じく `$.state.set` の `ifVersion` で書き込む。
+  `prompt.submit` は文脈を付けた入力が入った後に書き込むため、一致しなかったら再読み込みして、記録済みの単語に今回の単語を加えて書き込み直す（3 回まで。文脈は入っているので単語を再除外しない）。
+  上限まで一致しなかったら、debug log に出して記録と表示をせずに入った入力を返却する（次に同じ単語を含む入力で文脈がもう一度追加される）。
+  プラグインのデータのフォルダの単語の保存は同時に動く複数のセッションが共有し、制約『セッションをまたぐ単語』の 1 回の置き換えで書き込む
 request:
   - name: text
     type: string
@@ -1764,7 +1796,16 @@ request:
     type: PromptOrigin['kind']
     required: true
     location: argument
-    description: 入力の出所。`task-notification`（バックグラウンドの通知）の入力は `origins` によらず照合しない。設定の `origins` の `user`（`composer`・`bridge`・`sdk`）と `plugin`（`plugin`）に対応づける
+    description: 入力の出所
+    constraints: |-
+      設定の `origins` の値に対応づける。
+
+      | `origins` | 出所 |
+      | --- | --- |
+      | `user` | `composer`・`bridge`・`sdk` |
+      | `plugin` | `plugin` |
+
+      `task-notification`（バックグラウンドの通知）の入力は、`origins` によらず照合しない
 response:
   - name: text
     type: string
@@ -1790,108 +1831,286 @@ response_example: |
     - cwd: /mnt/c/Users/shuhe/repo/ai-monitor
     - description: 依存を入れる
   ```
-response_notes: '文脈は `# {heading}` の下に、`alias_type` ごとの `## {見出し}` と単語ごとの箇条書きで並べる。見出しとセクションの順・箇条書きの子に並べるキー・値をインラインコード（バッククォート）で囲むキーは、[引用の種類ごとの定義](id:CFG-1#notes.引用の種類ごとの定義) の表に従う。どのリポジトリ・どの行の単語も、同じ `alias_type` なら 1 つのセクションに並べる。単語は文書の `name` の値にする。箇条書きの子には表のキーのうち値のあるものだけを並べる。`alias_type` が term の文書の `avoid` のやめた言い方は、やめた言い方ごとに `## 使用しない単語` のセクションの項目にし、単語はやめた言い方の値、`id` は用語の `id`、子は `replacement` に用語の単語（`name` の値）を並べる。'
+response_notes: |-
+  文脈は `# {heading}` の下に、`alias_type` ごとの `## {見出し}` と単語ごとの箇条書きで並べる。
+  見出しとセクションの順・箇条書きの子に並べるキー・値をバッククォートで囲むキーは、
+  [引用の種類ごとの定義](id:CFG-1#settings[global.aliases[].alias_type].allowed) の表に従う。
+  どのリポジトリ・どの行の単語も、同じ `alias_type` なら 1 つのセクションに並べる。
+  単語は文書の `name` の値にする。
+  箇条書きの子には表のキーのうち値のあるものだけを並べる。
+  `alias_type` が term の文書の `avoid` のやめた言い方は、やめた言い方ごとに `## 使用しない単語` のセクションの項目にする。
+  単語はやめた言い方の値、`id` は用語の `id`、子は `replacement` に用語の単語（`name` の値）を並べる。
 exceptions:
   - name: なし（正常終了）
     condition: 照合して文脈を追加したか、追加する単語が無く受け取ったまま返却した
   - name: なし（設定ファイルを読み込めない）
-    condition: '`ALIAS_INJECT_CONFIG` が指す設定ファイルが無いか、設定ファイルを読み込めない・書式が誤っている'
-    notes: '例外を外へ出さず、`$.ui.log(text, { to: "debug" })` で設定ファイルのパスと理由を debug log に出し、何も追加せずに `next(e)` へ引き渡す。`ALIAS_INJECT_CONFIG` が無く、既定のパスにも設定ファイルが無いときはログを出さない'
+    condition: |-
+      `ALIAS_INJECT_CONFIG` が指す設定ファイルが無いか、設定ファイルを読み込めない・書式が誤っている。
+      例外を外へ出さず、`$.ui.log(text, { to: "debug" })` で設定ファイルのパスと理由を debug log に出し、何も追加せずに `next(e)` へ引き渡す。
+      `ALIAS_INJECT_CONFIG` が無く、既定のパスにも設定ファイルが無いときはログを出さない
   - name: なし（YAML の書式の誤り）
-    condition: '行の `paths` に該当する YAML を読み込めない・書式が誤っているか、`records` を記載した行でその配列が無い'
-    notes: '例外を外へ出さず、`$.ui.log(text, { to: "debug" })` で YAML のパスと理由を debug log に出し、その YAML の文書だけを照合から除外する'
+    condition: |-
+      行の `paths` に該当する YAML を読み込めない・書式が誤っているか、`records` を記載した行でその配列が無い。
+      例外を外へ出さず、`$.ui.log(text, { to: "debug" })` で YAML のパスと理由を debug log に出し、その YAML の文書だけを照合から除外する
   - name: なし（project-index.yaml を読み込めない）
-    condition: '`repositories` の要素の `config` が指す `project-index.yaml` が無い・読み込めない・書式が誤っているか、`documents` が並びでない'
-    notes: '例外を外へ出さず、`$.ui.log(text, { to: "debug" })` で `project-index.yaml` のパスと理由を debug log に出し、そのリポジトリの行だけを照合から除外する'
+    condition: |-
+      `repositories` の要素の `config` が指す `project-index.yaml` が無い・読み込めない・書式が誤っているか、`documents` が並びでない。
+      例外を外へ出さず、`$.ui.log(text, { to: "debug" })` で `project-index.yaml` のパスと理由を debug log に出し、そのリポジトリの行だけを照合から除外する
   - name: なし（スキーマに合わない行）
-    condition: '設定ファイルの `aliases` の行か、`project-index.yaml` の `documents` のうち `alias_type` を持つ行が `schemas/aliases.schema.yaml` に合わない（旧構造の要素・引用の種類に無い `alias_type`・列名の文字列でない `metadata` の値・1 つ以上の文字列の並びでない `scope.cwd` を含む）か、`project-index.yaml` の `documents` の行が行の `alias_type` を持たず `metadata.alias_type` を持つか、同じ出所の中で先の行と `id` が重なる'
-    notes: '例外を外へ出さず、`$.ui.log(text, { to: "debug" })` で出所（`project-index.yaml` か設定ファイルのパス）・行の `id`（無ければ並びの位置）・理由を debug log に出し、その行だけを照合から除外する'
+    condition: |-
+      設定ファイルの `aliases` の行か、`project-index.yaml` の `documents` の行が、次のどれかに該当する。
+
+      - `schemas/aliases.schema.yaml` に合わない（`documents` は `alias_type` を持つ行のみ）。
+        旧構造の要素・引用の種類に無い `alias_type`・列名の文字列でない `metadata` の値・1 つ以上の文字列の並びでない `scope.cwd` を含む
+      - `documents` の行が、行の `alias_type` を持たず `metadata.alias_type` を持つ
+      - 同じ出所の中で先の行と `id` が重なる
+
+      例外を外へ出さず、`$.ui.log(text, { to: "debug" })` で debug log に出し、その行のみを照合から除外する。
+      出す内容は、出所（`project-index.yaml` か設定ファイルのパス）・行の `id`（無ければ並びの位置）・理由
   - name: なし（必須の値が空の文書）
-    condition: 文書ごとに解決した `metadata` の値で、`alias_type` の必須のキー（[引用の種類ごとの定義](id:CFG-1#notes.引用の種類ごとの定義) の表）の値が空（1 つ以上を求めるキーの組は全てが空）
-    notes: '例外を外へ出さず、`$.ui.log(text, { to: "debug" })` で YAML のパス・文書の `id`（空なら `records` の並びの位置）・空のキーを debug log に出し、その文書だけを照合から除外する'
+    condition: |-
+      文書ごとに解決した `metadata` の値で、`alias_type` の必須のキーの値が空（1 つ以上を求めるキーの組は全てが空）。
+      例外を外へ出さず、`$.ui.log(text, { to: "debug" })` で YAML のパス・文書の `id`（空なら `records` の並びの位置）・空のキーを debug log に出し、その文書だけを照合から除外する
   - name: なし（照合条件が誤っている文書）
-    condition: '文書の `inject_when` の値が制約『照合条件』に合わない（例: 知らないキー・空の束・4 レイヤー以上の入れ子・`text` 以外の `field`・`contains`・`not_contains` 以外の `op`・空の `values`・文字列でない `values` の要素・`any`・`all` 以外の `match`・真偽値でない `case_sensitive`）'
-    notes: '例外を外へ出さず、`$.ui.log(text, { to: "debug" })` で YAML のパス・文書の `id`・誤りの箇所（`inject_when` からのパス）と理由を debug log に出し、その文書だけを照合から除外する'
+    condition: |-
+      文書の `inject_when` の値が制約『照合条件』に合わない。
+
+      - 知らないキー・空の束・4 レイヤー以上の入れ子
+      - `text` 以外の `field`・`contains` と `not_contains` 以外の `op`
+      - 空の `values`・文字列でない `values` の要素
+      - `any` と `all` 以外の `match`・真偽値でない `case_sensitive`
+
+      例外を外へ出さず、`$.ui.log(text, { to: "debug" })` で debug log に出し、その文書のみを照合から除外する。
+      出す内容は、YAML のパス・文書の `id`・誤りの箇所（`inject_when` からのパス）・理由
   - name: なし（入力か文脈が入らなかった）
-    condition: '`next` が `drop` を返却したか、例外を投げたか、返却した `context` に追加した文脈が無い'
-    notes: 単語を記録に入れず、表示もしない。`drop` と入った入力はそのまま返却し、例外はそのまま外へ出す（Claude Code が入力の扱いを決める）
+    condition: |-
+      `next` が `drop` を返却したか、例外を投げたか、返却した `context` に追加した文脈が無い。
+      単語を記録に入れず、表示もしない。
+      `drop` と入った入力はそのまま返却し、例外はそのまま外へ出す（Claude Code が入力の扱いを決める）
   - name: なし（表示に失敗する）
-    condition: '追加した単語を表示する `$.ui.log(text, { to: "transcript" })` が失敗した'
-    notes: 'テストの道具では Claude Code が失敗を受け止めて自身の debug log に `$.ui.log dropped` を出し、プラグインへ例外を返さない（LIB-1 の `$.ui.log`）。例外が返ったときは、例外を外へ出さず `$.ui.log(text, { to: "debug" })` で理由を debug log に出す。どちらも文脈を追加して返却し、記録は戻さない'
+    condition: |-
+      追加した単語を表示する `$.ui.log(text, { to: "transcript" })` が失敗した。
+      テストの道具では Claude Code が失敗を受け止めて自身の debug log に `$.ui.log dropped` を出し、プラグインへ例外を返さない（LIB-1 の `$.ui.log`）。
+      例外が返ったときは、例外を外へ出さず `$.ui.log(text, { to: "debug" })` で理由を debug log に出す。
+      どちらも文脈を追加して返却し、記録は戻さない
   - name: なし（project-index の端末の設定を読み込めない）
-    condition: '`PROJECT_INDEX_CONFIG` が指すファイルが無いか、制約『project-index の端末の設定のパス』で決めたファイルを読み込めない・書式が誤っている、または `sources` が並びでない'
-    notes: '例外を外へ出さず、`$.ui.log(text, { to: "debug" })` で端末の設定のパスと理由を debug log に出し（ファイルの更新時刻が変わるまで 1 回だけ）、配信元で絞らずに照合する。`PROJECT_INDEX_CONFIG` が無く、既定のパスにファイルが無いときはログを出さない。`config` か `scope.read` の型が誤っている `sources` の行は、その行だけを対応づけに使用せず、同じく debug log に出す'
+    condition: |-
+      `PROJECT_INDEX_CONFIG` が指すファイルが無いか、制約『project-index の端末の設定のパス』で決めたファイルを読み込めない・書式が誤っている、または `sources` が並びでない。
+      例外を外へ出さず、`$.ui.log(text, { to: "debug" })` で端末の設定のパスと理由を debug log に出し（ファイルの更新時刻が変わるまで 1 回だけ）、配信元で絞らずに照合する。
+      `PROJECT_INDEX_CONFIG` が無く、既定のパスにファイルが無いときはログを出さない。
+      `config` か `scope.read` の型が誤っている `sources` の行は、その行だけを対応づけに使用せず、同じく debug log に出す
 constraints:
   - item: 処理時間
-    constraint: 2 回目以降の入力の送信で増える待ち時間は 200ms まで
+    constraint: |-
+      2 回目以降の入力の送信で増える待ち時間は 200ms まで。
+      ファイルは更新時刻が変わったときだけ参照し、単語の一覧はモジュールの中に持つ
     decided_by: NFR-1#requirements[入力の送信で増える待ち時間]
-    notes: ファイルは更新時刻が変わったときだけ参照し、単語の一覧はモジュールの中に持つ
   - item: 記録と表示の時期
-    constraint: 照合の結果の単語をセッションの記録と照らして選び、選んだ単語の文脈を `context` の末尾に追加して `next` へ引き渡す。`next` が入った入力を返却し、その `context` に追加した文脈があったときだけ、選んだ単語を記録に入れて表示する。`drop`・例外・追加した文脈の無い `context` の回は記録にも表示にも入れない
-    notes: 入らなかった入力で単語を記録に入れると、同じセッションでその単語の文脈を二度と追加しなくなるため。Claude Code の型の `PromptSubmitResult` は、`next` が入力の入った後（実行中のターンの後ろへ並んだ後を含む）に入った入力を返却し、`next` の後に追加した文脈は入らないと定める。実行中のターンの後ろへ並んだ入力は、並んだ時点で記録する。入る前に取り下げられた回は、そのセッションで同じ単語を追加しない
+    constraint: |-
+      照合の結果の単語をセッションの記録と照らして選び、選んだ単語の文脈を `context` の末尾に追加して `next` へ引き渡す。
+      `next` が入った入力を返却し、その `context` に追加した文脈があったときだけ、選んだ単語を記録に入れて表示する。
+      `drop`・例外・追加した文脈の無い `context` の回は記録にも表示にも入れない。
+      入らなかった入力で単語を記録に入れると、同じセッションでその単語の文脈を二度と追加しなくなるため。
+      Claude Code の型の `PromptSubmitResult` は、`next` が入力の入った後（実行中のターンの後ろへ並んだ後を含む）に入った入力を返却し、`next` の後に追加した文脈は入らないと定める。
+      実行中のターンの後ろへ並んだ入力は、並んだ時点で記録する。
+      入る前に取り下げられた回は、そのセッションで同じ単語を追加しない
   - item: 単語の数の上限
     constraint: '`max_items` 単語まで（既定 20）。入力に最初に出た位置の早い単語から順に選び、同じ位置なら長い単語を先にする'
     decided_by: CFG-1#settings[global.max_items]
   - item: 文字数の上限
-    constraint: 見出しを含む文脈全体で `max_chars` 文字まで（既定 4,000）。単語を選ぶ順に追加していき、追加すると上限を超える単語は飛ばして、後ろの単語で収まるものを続けて追加する
+    constraint: |-
+      見出しを含む文脈全体で `max_chars` 文字まで（既定 4,000）。
+      単語を選ぶ順に追加していき、追加すると上限を超える単語は飛ばして、後ろの単語で収まるものを続けて追加する。
+      上限で除外された単語は記録に入れず、次に出た入力で追加の対象になる
     decided_by: CFG-1#settings[global.max_chars]
-    notes: 上限で除外された単語は記録に入れず、次に出た入力で追加の対象になる
   - item: 照合
-    constraint: 入力と文書の `name`・`aliases` の単語と、`alias_type` が term の文書の `avoid` のやめた言い方を NFKC・英字の小文字・前後の空白の除去でそろえ、単語が入力の部分文字列に含まれるかで判定する。正規表現は使用しない。`exclude` の単語と、`exclude_common_words` が true のときはプラグインが同梱する一般の単語の既定の一覧は照合しない。既定の一覧も同じ正規化をしてから比べる
-    notes: 1 つの文書の複数の単語（`name` と `aliases`）がヒットしても、その文書は 1 回だけ追加する
+    constraint: |-
+      入力と文書の `name`・`aliases` の単語と、`alias_type` が term の文書の `avoid` のやめた言い方を NFKC・英字の小文字・前後の空白の除去でそろえ、単語が入力の部分文字列に含まれるかで判定する。
+      正規表現は使用しない。
+      `exclude` の単語と、`exclude_common_words` が true のときはプラグインが同梱する一般の単語の既定の一覧は照合しない。
+      既定の一覧も同じ正規化をしてから比べる。
+      1 つの文書の複数の単語（`name` と `aliases`）がヒットしても、その文書は 1 回だけ追加する
   - item: 記録の単位
-    constraint: セッション ID（`$.session.id()`）ごとに、出所（`project-index.yaml` の絶対パスか設定ファイルの絶対パス）と行の `id` と文書の `id` の組で記録する。用語のやめた言い方は、その組にやめた言い方の値を加えた組で、用語とは別に記録する
-    notes: 同じ文書をエイリアスで入力しても二度目は追加しない。別のリポジトリが同じ行の `id` と文書の `id` を使用しても、それぞれを追加する（`alias_type` が doc の同じ名前の文書は制約『同じ名前の文書』でまとめる）
+    constraint: |-
+      セッション ID（`$.session.id()`）ごとに、出所（`project-index.yaml` の絶対パスか設定ファイルの絶対パス）と行の `id` と文書の `id` の組で記録する。
+      用語のやめた言い方は、その組にやめた言い方の値を加えた組で、用語とは別に記録する。
+      同じ文書をエイリアスで入力しても二度目は追加しない。
+      別のリポジトリが同じ行の `id` と文書の `id` を使用しても、それぞれを追加する（`alias_type` が doc の同じ名前の文書は制約『同じ名前の文書』でまとめる）
   - item: 再読み込み
-    constraint: 入力の送信ごとに、照合の前に設定ファイル・project-index の端末の設定・`project-index.yaml`・`paths` に該当する YAML の `mtimeMs` とフォルダの一覧を確認し、変わったものだけ再読み込みする。フォルダの一覧（項目の種類と `mtimeMs`）は、全ての行の `paths` の起点のフォルダをまとめた `find` の子プロセスで取る（`**` を含む `paths` と含まない `paths` の 2 回まで。回数はフォルダの数によらない）。起動できない・待ちの上限を超えた・無い起点のフォルダ以外で失敗した回の `paths` と、フォルダへのリンクを配下に持つ `paths` は、`$.fs.list` でフォルダをたどって取る。`mtimeMs` が変わっていない YAML は前に組み立てた単語を使用する。一覧を取れないフォルダ（削除・改名した）の配下の YAML の単語は照合から除外する。同じ `project-index.yaml` を `global` と `projects` の両方が指すときは 1 回だけ参照する。読み込んだ設定と単語の一覧は、次の入力の送信まで同じセッションの [ツールの結果への引用の文脈の追加](id:IF-2) と [応答の文への引用の文脈の追加](id:IF-7) が使用する
+    constraint: |-
+      入力の送信ごとに、照合の前に次のファイルの `mtimeMs` とフォルダの一覧を確認し、変わったもののみ再読み込みする。
+
+      - 設定ファイル・project-index の端末の設定・`project-index.yaml`
+      - `paths` に該当する YAML
+
+      フォルダの一覧（項目の種類と `mtimeMs`）は、全ての行の `paths` の起点のフォルダをまとめた `find` の子プロセスで取る。
+      回数はフォルダの数によらず、`**` を含む `paths` と含まない `paths` の 2 回までにする。
+      次の `paths` は、`$.fs.list` でフォルダをたどって取る。
+
+      - 起動できない・待ちの上限を超えた・無い起点のフォルダ以外で失敗した回の `paths`
+      - フォルダへのリンクを配下に持つ `paths`
+
+      `mtimeMs` が変わっていない YAML は前に組み立てた単語を使用する。
+      一覧を取れないフォルダ（削除・改名した）の配下の YAML の単語は照合から除外する。
+      同じ `project-index.yaml` を `global` と `projects` の両方が指すときは 1 回だけ参照する。
+      読み込んだ設定と単語の一覧は、次の入力の送信まで、同じセッションの次の処理が使用する。
+
+      - [ツールの結果への引用の文脈の追加](id:IF-2)
+      - [応答の文への引用の文脈の追加](id:IF-7)
   - item: 出所
-    constraint: '`origin.kind` が `task-notification` の入力には `origins` によらず追加せず、記録にも入れない。それ以外の出所は、`origins` を記載しないときはすべての入力に追加する。記載したときは、`origins` に対応づかない出所の入力には追加しない'
+    constraint: |-
+      `origin.kind` が `task-notification` の入力には `origins` によらず追加せず、記録にも入れない。
+      それ以外の出所は、`origins` を記載しないときはすべての入力に追加する。
+      記載したときは、`origins` に対応づかない出所の入力には追加しない
     decided_by: CFG-1#settings[global.origins]
   - item: 検証
-    constraint: '設定ファイルの `aliases` の行と、参照した `project-index.yaml` の `documents` のうち `alias_type` を持つ行を、行ごとに `schemas/aliases.schema.yaml` で検証する。行と `metadata` の他のキーは弾かない。`enabled: false` の `repositories` の要素と行は参照しない。`id` の重なりは出所ごとに確認し、設定ファイルは `global` と該当した `projects` を重ねた並びで確認する。種類ごとの必須のキーは、文書ごとに解決した値で確認する'
-    notes: '`project-index.yaml` は `documents` だけを参照し、トップレベルの `aliases` は参照しない。`documents` を持たない `project-index.yaml` は行 0 件として扱い、`alias_type` も `metadata.alias_type` も持たない行は検証せずに飛ばす。どちらもログを出さない'
+    constraint: |-
+      次の行を、行ごとに `schemas/aliases.schema.yaml` で検証する。
+
+      - 設定ファイルの `aliases` の行
+      - 参照した `project-index.yaml` の `documents` のうち `alias_type` を持つ行
+
+      行と `metadata` の他のキーは弾かない。
+      `enabled: false` の `repositories` の要素と行は参照しない。
+      `id` の重なりは出所ごとに確認し、設定ファイルは `global` と該当した `projects` を重ねた並びで確認する。
+      種類ごとの必須のキーは、文書ごとに解決した値で確認する。
+      `project-index.yaml` は `documents` だけを参照し、トップレベルの `aliases` は参照しない。
+      `documents` を持たない `project-index.yaml` は行 0 件として扱う。
+      `alias_type` も `metadata.alias_type` も持たない行は検証せずに飛ばす。
+      どちらもログを出さない
   - item: 文書の取り出し
-    constraint: '`records` を記載しない行は `paths` に該当した各ファイルを 1 件の文書にし、記載した行はファイルのその配列の各要素を 1 件の文書にする。`metadata` の値は文書の列名で、入れ子の列は `.` でつなぐ（`meta.summary`）。記載しないキーは同じ名前の列から取る。`name` が空なら、ファイルの文書はファイル名、`records` の要素は行の `body_file` が指す列の値のファイル名、それも空なら `id` を使用する（ファイル名は拡張子を除く）'
-    notes: '-'
+    constraint: |-
+      `records` を記載しない行は `paths` に該当した各ファイルを 1 件の文書にし、記載した行はファイルのその配列の各要素を 1 件の文書にする。
+      `metadata` の値は文書の列名で、入れ子の列は `.` でつなぐ（`meta.summary`）。
+      記載しないキーは同じ名前の列から取る。
+      `name` が空なら、ファイルの文書はファイル名、`records` の要素は行の `body_file` が指す列の値のファイル名、それも空なら `id` を使用する（ファイル名は拡張子を除く）。
+      -
   - item: 照合条件
-    constraint: '文書の `inject_when` の値（`metadata.inject_when` で列を指せる）を照合条件にし、名前・エイリアス・やめた言い方がヒットした文書のうち照合条件に該当する文書だけを残す。用語のやめた言い方は、その用語の照合条件で評価する。`inject_when` が無い・`null` の文書は照合条件を持たない。照合条件は、条件（`field`・`op`・`values`・`match`・`case_sensitive` を持つマッピング）か、束（`and`・`or` は条件か束の 1 つ以上の並び、`not` は条件か束の 1 つ。1 つの束はこの 3 つのキーのどれか 1 つだけを持つ）。`field` は照合した本文を指す `text` だけ。`op` は `contains`（`values` のどれか（`match: any`。既定）か全て（`match: all`）を本文が含む）と、その否定の `not_contains`。`case_sensitive` が `false`（既定）なら、本文と `values` に照合の正規化を適用して比べる。束の入れ子は最上位の束を 1 レイヤーとして 3 レイヤーまで'
-    notes: 照合条件の評価は、照合で該当した文書だけに行う。照合条件で除外された単語は記録に入れず、次に出た入力で追加の対象になる
+    constraint: |-
+      文書の `inject_when` の値（`metadata.inject_when` で列を指せる）を照合条件にする。
+      名前・エイリアス・やめた言い方がヒットした文書のうち照合条件に該当する文書だけを残す。
+      用語のやめた言い方は、その用語の照合条件で評価する。
+      `inject_when` が無い・`null` の文書は照合条件を持たない。
+      照合条件は、条件 1 つか束 1 つで記載する。
+
+      | 種類 | キー | 値 |
+      | --- | --- | --- |
+      | 条件 | `field` | 照合した本文を指す `text` のみ |
+      | 条件 | `op` | `contains`（本文が `values` を含む）か、その否定の `not_contains` |
+      | 条件 | `match` | `any`（`values` のどれか。既定）か `all`（`values` の全て） |
+      | 条件 | `case_sensitive` | `false`（既定）の場合は、本文と `values` に照合の正規化を適用して比べる |
+      | 束 | `and`・`or` | 条件か束の 1 つ以上の並び |
+      | 束 | `not` | 条件か束の 1 つ |
+
+      1 つの束は、`and`・`or`・`not` のどれか 1 つのみを持つ。
+      束の入れ子は、最上位の束を 1 レイヤーとして 3 レイヤーまでにする。
+      照合条件は、照合で該当した文書のみで評価する。
+      照合条件で除外された単語は記録に入れず、次に出た入力で追加の対象になる
   - item: 作業場所の絞り
-    constraint: エイリアスの元の行（設定ファイルの `aliases` の行と `project-index.yaml` の `documents` の行）が `scope.cwd` に glob を 1 つ以上並べたとき、セッションを起動したプロジェクトの直下（`$.session.root()`）がどれかの glob に該当する場合だけ、その行を照合に使用する。`scope` を記載しない行は全ての作業場所で使用する。glob は先頭の `~` をホームに展開し、相対パスは `paths` と同じ基準で解決する。`/**` で終わる glob はそのフォルダと配下のフォルダに該当し、`/**` を付けないパスはそのフォルダだけに該当する。`*` はフォルダの区切りを除く任意の文字列に該当する
+    constraint: |-
+      エイリアスの元の行（設定ファイルの `aliases` の行と `project-index.yaml` の `documents` の行）は、`scope.cwd` の glob で絞れる。
+      セッションを起動したプロジェクトの直下（`$.session.root()`）がどれかの glob に該当する場合のみ、その行を照合に使用する。
+      `scope` を記載しない行は全ての作業場所で使用する。
+      glob は先頭の `~` をホームに展開し、相対パスは `paths` と同じ基準で解決する。
+      `/**` で終わる glob はそのフォルダと配下のフォルダに該当し、`/**` を付けないパスはそのフォルダだけに該当する。
+      `*` はフォルダの区切りを除く任意の文字列に該当する。
+      書式は dev-docs の `sources[].scope` と同じ。
+      worktree のセッションは worktree のパスで判定する。
+      該当しない行の YAML は読み込まない
     decided_by: CFG-1#settings[global.aliases[].scope.cwd]
-    notes: 書式は dev-docs の `sources[].scope` と同じ。worktree のセッションは worktree のパスで判定する。該当しない行の YAML は読み込まない
   - item: 設定ファイルのパス
-    constraint: ユーザースコープの settings の `env.ALIAS_INJECT_CONFIG`、環境変数 `ALIAS_INJECT_CONFIG`、`${XDG_CONFIG_HOME:-~/.config}/alias-inject/settings.yaml` の順に、最初に値があるものを使用する。`XDG_CONFIG_HOME` が空のときは `~/.config`
-    notes: '`ALIAS_INJECT_CONFIG` が指すファイルを読み込めないときも既定のパスへ切り替えない。入力の送信ごとに再決定するので、settings と既定のパスの変更は次の入力から有効になる'
+    constraint: |-
+      次の順に、最初に値があるものを使用する。
+
+      1. ユーザースコープの settings の `env.ALIAS_INJECT_CONFIG`
+      2. 環境変数 `ALIAS_INJECT_CONFIG`
+      3. `${XDG_CONFIG_HOME:-~/.config}/alias-inject/settings.yaml`（`XDG_CONFIG_HOME` が空の場合は `~/.config`）
+
+      `ALIAS_INJECT_CONFIG` が指すファイルを読み込めないときも既定のパスへ切り替えない。
+      入力の送信ごとに再決定するので、settings と既定のパスの変更は次の入力から有効になる
   - item: 表示
-    constraint: '引用の文脈に単語を 1 つ以上追加した回だけ、記録の書き込みが確定した後の最終的に追加した単語を、選んだ順に `, ` でつないだ 1 行を `$.ui.log(text, { to: "transcript" })` で表示する（画面では Claude Code が行の頭に `● alias-inject: ` を付ける）。単語は文脈の箇条書きと同じ値（文書の `name`、用語のやめた言い方はその値）にし、同じ値の単語は最初の 1 つだけを並べる。記録済み（競合して再除外した単語を含む）・単語の数と文字数の上限・照合条件で追加しなかった単語は表示しない。`show_added` が false のときは表示しない'
+    constraint: |-
+      引用の文脈に単語を 1 つ以上追加した回のみ、`$.ui.log(text, { to: "transcript" })` で 1 行を表示する。
+      行は、記録の書き込みが確定した後の、最終的に追加した単語を、選んだ順に `, ` でつないで作る。
+      単語は文脈の箇条書きと同じ値（文書の `name`、用語のやめた言い方はその値）にし、同じ値の単語は最初の 1 つだけを並べる。
+      記録済み（競合して再除外した単語を含む）・単語の数と文字数の上限・照合条件で追加しなかった単語は表示しない。
+      `show_added` が false のときは表示しない。
+      Claude Code が行の先頭に `● alias-inject: ` を付けるため、文面にプラグインの名前を入れない。
+      表示した行は会話の記録に `type: system`・`subtype: informational` で残り、モデルの入力には入らない。
+      単語の数は `max_items` で上限があるため、全てを 1 行に並べる
     decided_by: CFG-1#settings[global.show_added]
-    notes: 'Claude Code が行の先頭にプラグインの名前を付けるため、文面にプラグインの名前を入れない。表示した行は会話の記録に `type: system`・`subtype: informational` で残り、モデルの入力には入らない。単語の数は `max_items` で上限があるため、全てを 1 行に並べる'
   - item: project-index の端末の設定のパス
-    constraint: ユーザースコープの settings の `env.PROJECT_INDEX_CONFIG`、環境変数 `PROJECT_INDEX_CONFIG`、`${XDG_CONFIG_HOME:-~/.config}/project-index/settings.yaml` の順に、最初に値があるものを使用する。`XDG_CONFIG_HOME` が空のときは `~/.config`
+    constraint: |-
+      次の順に、最初に値があるものを使用する（project-index と同じ順）。
+
+      1. ユーザースコープの settings の `env.PROJECT_INDEX_CONFIG`
+      2. 環境変数 `PROJECT_INDEX_CONFIG`
+      3. `${XDG_CONFIG_HOME:-~/.config}/project-index/settings.yaml`（`XDG_CONFIG_HOME` が空の場合は `~/.config`）
+
+      `PROJECT_INDEX_CONFIG` が指すファイルを読み込めないときも既定のパスへ切り替えない。
+      入力の送信ごとに再決定する
     decided_by: CFG-1#settings[env.PROJECT_INDEX_CONFIG]
-    notes: project-index と同じ順。`PROJECT_INDEX_CONFIG` が指すファイルを読み込めないときも既定のパスへ切り替えない。入力の送信ごとに再決定する
   - item: 配信元の絞り
-    constraint: '`repositories` の要素の `config` が、project-index の端末の設定のどれかの `sources[].config`（文字列か文字列の並び）に一致するリポジトリを、その配信元に対応づける。パスは先頭の `~` をホームに展開した絶対パスで比べる。対応づいたリポジトリの行は、作業場所（`$.session.root()`）が配信元の `scope.read` のどれかの glob に該当するときだけ照合に使用する。`scope.write` では判定しない。glob の書式は制約『作業場所の絞り』と同じ'
-    notes: 対応づかないリポジトリの行と設定ファイルの `aliases` の行は配信元で絞らない。`scope.read` が無い・空の配信元の行は使用しない。`sources[].enabled` は参照しない。行の `scope.cwd` の絞りは配信元の絞りに重ねて適用する。該当しない行の YAML は読み込まない
+    constraint: |-
+      `repositories` の要素の `config` が、project-index の端末の設定のどれかの `sources[].config`（文字列か文字列の並び）に一致するリポジトリを、その配信元に対応づける。
+      パスは先頭の `~` をホームに展開した絶対パスで比べる。
+      対応づいたリポジトリの行は、作業場所（`$.session.root()`）が配信元の `scope.read` のどれかの glob に該当するときだけ照合に使用する。
+      `scope.write` では判定しない。
+      glob の書式は制約『作業場所の絞り』と同じ。
+      対応づかないリポジトリの行と設定ファイルの `aliases` の行は配信元で絞らない。
+      `scope.read` が無い・空の配信元の行は使用しない。
+      `sources[].enabled` は参照しない。
+      行の `scope.cwd` の絞りは配信元の絞りに重ねて適用する。
+      該当しない行の YAML は読み込まない
   - item: 作業場所の配信元
-    constraint: 作業場所と、配信元の `project-index.yaml` のフォルダのそれぞれから上のフォルダへたどって最初に見つかる `.git` で Git の共通のフォルダを求め、両方が一致する配信元を作業場所の配信元にする。`.git` がフォルダならそのフォルダ、ファイルなら `gitdir:` の行が指すフォルダの `commondir` のファイルの値（相対パスは `gitdir:` のフォルダから解決）、`commondir` が無ければ `gitdir:` のフォルダを共通のフォルダにする。どちらかが Git の作業ツリーに含まれないときは、`project-index.yaml` のフォルダかその配下に作業場所があるときだけ作業場所の配信元にする
-    notes: worktree の作業場所でも、同じリポジトリの別の worktree の `project-index.yaml` の配信元を作業場所の配信元にする。`.git` を読み込めないときは Git の作業ツリーに含まれないものとして扱う。制約『同じ名前の文書』で残す文書を選ぶときだけ使用し、配信元の絞りには使用しない
+    constraint: |-
+      作業場所と、配信元の `project-index.yaml` のフォルダの、Git の共通のフォルダが一致する配信元を作業場所の配信元にする。
+      共通のフォルダは、それぞれから上のフォルダへたどって最初に見つかる `.git` で決める。
+
+      | `.git` | 共通のフォルダ |
+      | --- | --- |
+      | フォルダ | そのフォルダ |
+      | ファイルで、`gitdir:` の行が指すフォルダに `commondir` がある | `commondir` のファイルの値（相対パスは `gitdir:` のフォルダから解決する） |
+      | ファイルで、`commondir` が無い | `gitdir:` のフォルダ |
+
+      どちらかが Git の作業ツリーに含まれないときは、`project-index.yaml` のフォルダかその配下に作業場所があるときだけ作業場所の配信元にする。
+      worktree の作業場所でも、同じリポジトリの別の worktree の `project-index.yaml` の配信元を作業場所の配信元にする。
+      `.git` を読み込めないときは Git の作業ツリーに含まれないものとして扱う。
+      制約『同じ名前の文書』で残す文書を選ぶときだけ使用し、配信元の絞りには使用しない
   - item: 同じ名前の文書
-    constraint: '`alias_type` が doc の文書のうち、照合と照合条件で残った文書を、`name` の値を照合と同じ正規化でそろえた値でまとめる。2 件以上の組は、作業場所の配信元のリポジトリの文書を 1 件、無ければ照合する行の並び（`repositories` の並びの後に設定ファイルの `aliases`）で先の行の文書を 1 件残す。同じ行に 2 件以上あれば文書の並びで先の文書を残す。組の文書が 1 件でも記録済みなら組全体を追加しない。残した文書を追加したときは、組の全ての文書を記録に入れる'
-    notes: 単語の数・文字数の上限は残した文書だけで数え、上限で除外した組はどの文書も記録に入れない。doc 以外の種類の文書はまとめない
+    constraint: |-
+      `alias_type` が doc の文書のうち、照合と照合条件で残った文書を、`name` の値を照合と同じ正規化でそろえた値でまとめる。
+      2 件以上の組は、作業場所の配信元のリポジトリの文書を 1 件、無ければ照合する行の並び（`repositories` の並びの後に設定ファイルの `aliases`）で先の行の文書を 1 件残す。
+      同じ行に 2 件以上あれば文書の並びで先の文書を残す。
+      組の文書が 1 件でも記録済みなら組全体を追加しない。
+      残した文書を追加したときは、組の全ての文書を記録に入れる。
+      単語の数・文字数の上限は残した文書だけで数え、上限で除外した組はどの文書も記録に入れない。
+      doc 以外の種類の文書はまとめない
   - item: 最初の処理時間
-    constraint: hooks モジュールを読み込んでから最初の入力の送信で増える待ち時間は、最初の入力の送信で増える待ち時間の決定値まで。制約『セッションをまたぐ単語』の保存が使用できない行（保存が無い・壊れた・組み立てた行の値が今の行と違う）を持つ最初の入力の送信は、外部の制約（`HookBudget.ms`、10000ms）まで
+    constraint: |-
+      hooks モジュールを読み込んでから最初の入力の送信で増える待ち時間は、最初の入力の送信で増える待ち時間の決定値まで。
+      制約『セッションをまたぐ単語』の保存が使用できない行（保存が無い・壊れた・組み立てた行の値が今の行と違う）を持つ最初の入力の送信は、外部の制約（`HookBudget.ms`、10000ms）まで。
+      照合する全ての YAML のフォルダの一覧を取り、制約『セッションをまたぐ単語』で保存した単語に無い YAML だけを参照して単語を組み立てる
     decided_by: NFR-1#requirements[最初の入力の送信で増える待ち時間]
-    notes: 照合する全ての YAML のフォルダの一覧を取り、制約『セッションをまたぐ単語』で保存した単語に無い YAML だけを参照して単語を組み立てる
   - item: フォルダの一覧の待ち
-    constraint: '`find` の子プロセスを `timeouts.folder_listing_ms` まで待つ（既定 500ms）'
+    constraint: |-
+      `find` の子プロセスを `timeouts.folder_listing_ms` まで待つ（既定 500ms）。
+      上限を超えたら子プロセスを打ち切り、`$.fs.list` でフォルダの一覧を取る。
+      起動できない場合と上限を超えた場合は、例外の理由・待ちの上限の値・設定のキー `timeouts.folder_listing_ms` を debug log に出す。
+      出力が上限で切れた場合と、無い起点のフォルダ以外で失敗した場合も、`$.fs.list` へ切り替えた理由を debug log に出す
     decided_by: NFR-1#requirements[フォルダの一覧を取得する子プロセスの待ちの上限]
-    notes: 上限を超えたら子プロセスを打ち切り、`$.fs.list` でフォルダの一覧を取る。起動できない場合と上限を超えた場合は、例外の理由・待ちの上限の値・設定のキー `timeouts.folder_listing_ms` を debug log に出す。出力が上限で切れた場合と、無い起点のフォルダ以外で失敗した場合も、`$.fs.list` へ切り替えた理由を debug log に出す
   - item: セッションをまたぐ単語
-    constraint: 単語は、作業場所によらない行ごと（出所と行の `id` の組ごと）の保存のファイルに、その行の YAML のファイルごとの単語を、元の YAML のパスと `mtimeMs` と組み立てた行の値とともに保存する。入力の送信で YAML を参照して単語を組み立てた行の保存のファイルだけを書き込み、YAML を参照しなかった行と送信は書き込まない。保存のファイルごとに、同じフォルダのセッションごとの一時のファイルへ書き込んでから `$.fs.rename` で 1 回で置き換え、同時に動くほかのセッションに書き込みの途中の内容を参照させない。作業場所の違うセッションは照合に使用する行が違うため、ほかの行の保存を置き換えない。同じ行を同時に書き込んだときは後に置き換えたセッションの内容を残し、元の YAML の `mtimeMs` が一致しないファイルの単語は次の送信で組み立てる。hooks モジュールを読み込んでから最初の入力の送信では、保存した単語のうち、元の YAML の `mtimeMs` がフォルダの一覧と一致し、組み立てた行の値が今の行と一致するものを、YAML を参照せずに使用する。保存が無い・JSON として読み込めない（壊れた）・書き込めないときは、YAML を参照して組み立てて続ける
+    constraint: |-
+      単語は、作業場所によらない行ごと（出所と行の `id` の組ごと）の保存のファイルに、その行の YAML のファイルごとの単語を、元の YAML のパスと `mtimeMs` と組み立てた行の値とともに保存する。
+      入力の送信で YAML を参照して単語を組み立てた行の保存のファイルだけを書き込み、YAML を参照しなかった行と送信は書き込まない。
+      保存のファイルごとに、同じフォルダのセッションごとの一時のファイルへ書き込んでから `$.fs.rename` で 1 回で置き換え、同時に動くほかのセッションに書き込みの途中の内容を参照させない。
+      作業場所の違うセッションは照合に使用する行が違うため、ほかの行の保存を置き換えない。
+      同じ行を同時に書き込んだときは後に置き換えたセッションの内容を残し、元の YAML の `mtimeMs` が一致しないファイルの単語は次の送信で組み立てる。
+      hooks モジュールを読み込んでから最初の入力の送信では、保存した単語のうち、元の YAML の `mtimeMs` がフォルダの一覧と一致し、組み立てた行の値が今の行と一致するものを、YAML を参照せずに使用する。
+      保存が無い・JSON として読み込めない（壊れた）・書き込めないときは、YAML を参照して組み立てて続ける。
+      書き込めないことは debug log に出し、利用者の画面には表示しない。
+      保存から使用した単語も、制約『再読み込み』の前に組み立てた単語として扱う
     decided_by: NFR-1#requirements[最初の入力の送信で増える待ち時間]
-    notes: 書き込めないことは debug log に出し、利用者の画面には表示しない。保存から使用した単語も、制約『再読み込み』の前に組み立てた単語として扱う
 refs:
   - to: SC-3
     type: references

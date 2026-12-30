@@ -6,12 +6,12 @@ scenarios:
     setup:
       - name: Mock
         description: 差し替えない。tmux で `claude --plugin-dir {プラグインのフォルダ}` を起動し、`send-keys` で入力する
-        notes: '`CLAUDE_CONFIG_DIR` を一時のフォルダにし、その settings.json の `env` に `ALIAS_INJECT_CONFIG` を配置する'
+        notes: '`CLAUDE_CONFIG_DIR` は一時のフォルダ。settings.json の `env` に `ALIAS_INJECT_CONFIG` を配置する'
       - name: 設定ファイル
         description: '`global.repositories` に、一時のリポジトリの `project-index.yaml` を指す要素を 1 つ持つ'
         notes: '-'
       - name: project-index.yaml
-        description: '`documents` に、`alias_type` が `term` で `paths` の相対パスが用語の YAML に該当する行と、`alias_type` を持たず単語 `doc-z` を持つ YAML に該当する行を持つ'
+        description: '`documents` に、用語の YAML を指す行と、単語 `doc-z` の YAML を指す `alias_type` の無い行を持つ'
         notes: 用語の行は `metadata` を記載せず、`id`・`name`・`aliases`・`description` を同じ名前の列から取る
       - name: 用語の YAML
         description: 単語 `term-a`（エイリアス `用語エー`）と `term-b` を、1 ファイルに 1 つずつ持つ
@@ -76,8 +76,8 @@ scenarios:
   - name: 異常シナリオ（入力が入らなかった）
     setup:
       - name: Mock
-        description: 正常シナリオと同じ。`CLAUDE_CONFIG_DIR` の settings.json に、`BLOCK` を含む入力を拒む `UserPromptSubmit` のフックを配置する
-        notes: 文脈を付けた入力が Claude Code に入らなかった回にあたる
+        description: 正常シナリオと同じ
+        notes: '`BLOCK` を含む入力を拒む `UserPromptSubmit` のフックで、入力が入らなかった回を作る'
     flow: |-
       <!-- map -->
 
@@ -185,7 +185,7 @@ scenarios:
         description: 正常シナリオと同じ
         notes: '-'
       - name: 設定ファイル
-        description: '正常シナリオの `global.repositories` に加え、`global.aliases` に `alias_type` が `url` で `records: links` の行を 1 つ持つ'
+        description: '正常シナリオに加え、`global.aliases` に `alias_type: url`・`records: links` の行を 1 つ持つ'
         notes: '`paths` の相対パスは設定ファイルのフォルダから解決する。`metadata.name` は `title`'
       - name: URL の YAML
         description: 配列 `links` に、`title` が `link-a` で URL を持つ要素を 1 つ持つ
@@ -216,7 +216,7 @@ scenarios:
         description: 正常シナリオと同じ
       - name: 設定ファイル
         description: '`ALIAS_INJECT_CONFIG` が無いファイルを指す'
-        notes: 書式の誤った YAML でも同じ結末になる。`claude` の起動時に環境変数 `XDG_CONFIG_HOME` を一時のフォルダにし、その下の `alias-inject/settings.yaml` に term-a を照合できる設定ファイルを配置する（`ALIAS_INJECT_CONFIG` を読み込めないときに既定のパスを参照しない）
+        notes: 既定のパスに term-a を照合できる設定ファイルを配置する。書式の誤った YAML でも同じ結末になる
     flow: |-
       <!-- map -->
 
@@ -245,7 +245,7 @@ scenarios:
         description: 正常シナリオと同じ
         notes: '-'
       - name: 設定ファイル
-        description: '`global.repositories` に無い `project-index.yaml` を指す要素を加え、`global.aliases` に `alias_type` が url の行を 1 つ持つ'
+        description: '`global.repositories` に無いファイルを指す要素を、`global.aliases` に URL の行を 1 つ加える'
         notes: 書式の誤った `project-index.yaml` でも同じ結末になる
     flow: |-
       <!-- map -->
@@ -275,7 +275,7 @@ scenarios:
         notes: '-'
       - name: project-index.yaml
         description: 正常シナリオの行に加え、`alias_type` が term で、`metadata.name` を空の文字列で記載した行を 1 つ持つ
-        notes: 合わない行の `paths` は単語 `term-x` を持つ YAML に該当する。`name` の列も持つので、スキーマで検証しなければ term-x がヒットする
+        notes: 合わない行は、`name` の列を持つ `term-x` の YAML を指す（検証しなければヒットする）
     flow: |-
       <!-- map -->
 
@@ -304,10 +304,10 @@ scenarios:
         description: 正常シナリオと同じ
         notes: '-'
       - name: 設定ファイル
-        description: 正常シナリオの `global.repositories` に加え、`global.aliases` に `alias_type` が `skill`・`tool`・`path`・`env`・`avoid` の行を 1 つずつ持つ
-        notes: '`paths` の相対パスは設定ファイルのフォルダから解決する。env の行がヒットする YAML は `url` と `port` の両方を持つ'
+        description: 正常シナリオに加え、`global.aliases` に種類ごとの行を 1 つずつ持つ
+        notes: '種類は `skill`・`tool`・`path`・`env`・`avoid`。env の YAML は `url` と `port` の両方を持つ'
       - name: 種類ごとの YAML
-        description: 単語 `skill-a`（スキル名）・`tool-a`（ツール名）・`path-a`（パス）・`env-a`（URL とポート）・`avoid-a`（正しい単語）を、それぞれの種類の YAML に 1 つずつ持つ
+        description: '`skill-a`・`tool-a`・`path-a`・`env-a`・`avoid-a` を、種類ごとの YAML に 1 つずつ持つ'
         notes: '-'
     flow: |-
       <!-- map -->
@@ -329,7 +329,10 @@ scenarios:
       <!-- /map -->
     expected:
       - モデルに届いた文脈に、見出し「この発言に出る用語」の下で、セクション「用語」「スキル」「ツール」「パス」「環境」「使用しない単語」がこの順に並んでいる
-      - skill-a の単語・`id`・`skill`、tool-a の単語・`id`・`tool`、path-a の単語・`id`・`path`、env-a の単語・`id`・`url`・`port`、avoid-a の単語・`id`・`replacement` がそれぞれのセクションに並んでいる
+      - |-
+        単語・`id` と次のキーが、それぞれのセクションに並んでいる
+        - skill-a は `skill`、tool-a は `tool`、path-a は `path`
+        - env-a は `url`・`port`、avoid-a は `replacement`
       - 入力の文は送信したとおりのまま届いている
     test: test_normal_when_added_types
   - name: 異常シナリオ（旧構造の aliases）
@@ -338,11 +341,11 @@ scenarios:
         description: 正常シナリオと同じ
         notes: '-'
       - name: 設定ファイル
-        description: '正常シナリオの `global.repositories` に加え、`global.aliases` に旧構造（`type: url` と `fields`）の要素と、行の `alias_type` を持たず `metadata.alias_type` が `{type: custom, value: term}` の要素を 1 つずつ持つ'
-        notes: '`type: url` の要素の `paths` は単語 `link-a` を持つ URL の YAML に、`metadata.alias_type` の要素の `paths` は単語 `term-w` を持つ YAML に該当する'
+        description: '正常シナリオに加え、`global.aliases` に、`type` と `metadata.alias_type` の旧構造の要素を持つ'
+        notes: '`paths` は、順に単語 `link-a` を持つ URL の YAML と、単語 `term-w` を持つ YAML に該当する'
       - name: project-index.yaml
-        description: '正常シナリオの `documents` の行に加え、トップレベルの `aliases` に旧構造の `type: term` の要素と、`documents` に行の `alias_type` を持たず `metadata.alias_type` が `{type: custom, value: term}` の行を 1 つずつ持つ'
-        notes: トップレベルの要素の `paths` は単語 `term-y` を持つ YAML に、`documents` の行の `paths` は単語 `term-v` を持つ YAML に該当する
+        description: '正常シナリオに加え、トップレベルの `aliases` と `documents` に旧構造の行を 1 つずつ持つ'
+        notes: '`paths` は、順に単語 `term-y` を持つ YAML と、単語 `term-v` を持つ YAML に該当する'
     flow: |-
       <!-- map -->
 
@@ -403,7 +406,7 @@ scenarios:
         notes: '-'
       - name: 用語の YAML
         description: 正常シナリオの用語の行の `paths` に該当するフォルダに、照合条件を持つ単語 `term-c` の YAML を加える
-        notes: '照合条件は「`React` か `tsx` を含み、かつ `Python` を含まない」（`and` の束に `contains`（`match: any`）と `not_contains` の 2 条件）を `inject_when` に記載する'
+        notes: '`inject_when` は、`React` か `tsx` を含み、かつ `Python` を含まない条件（`and` の束）'
     flow: |-
       <!-- map -->
 
@@ -470,8 +473,8 @@ scenarios:
         description: 正常シナリオと同じ。`claude` は一時の作業場所のフォルダで起動する
         notes: '-'
       - name: 設定ファイル
-        description: 正常シナリオの `global.repositories` に加え、`global.aliases` に `alias_type` が `url` の行を 2 つ持つ。1 つ目の行は作業場所の絞りに起動したフォルダに該当する glob を、2 つ目の行は起動したフォルダに該当しない別のフォルダの glob を記載する
-        notes: キーの名前と glob の記載方法はインターフェース定義設計で決める
+        description: 正常シナリオに加え、`global.aliases` に作業場所で絞った URL の行を 2 つ持つ
+        notes: 1 つ目は起動したフォルダに該当し、2 つ目は該当しない。キーの名前と glob の記載方法はインターフェース定義設計で決める
       - name: URL の YAML
         description: 1 つ目の行が単語 `link-a`、2 つ目の行が単語 `link-b` を持つ YAML に該当する
         notes: '-'
@@ -504,7 +507,7 @@ scenarios:
         description: 正常シナリオと同じ
         notes: '-'
       - name: 設定ファイル
-        description: 正常シナリオの `global.repositories` に加え、`global.aliases` に、作業場所の絞りを空の並びで記載した `alias_type` が `url` の行を 1 つ持つ
+        description: 正常シナリオに加え、`global.aliases` に、作業場所の絞りが空の並びの URL の行を 1 つ持つ
         notes: 行の `paths` は単語 `link-e` を持つ YAML に該当する。並びでない値・文字列でない要素も同じ結末になる
     flow: |-
       <!-- map -->
@@ -532,7 +535,7 @@ scenarios:
     setup:
       - name: Mock
         description: 正常シナリオと同じ
-        notes: settings.json の `env` に `ALIAS_INJECT_CONFIG` を配置せず、シェルの環境変数にも配置しない。`claude` の起動時に環境変数 `XDG_CONFIG_HOME` を一時のフォルダにする
+        notes: '`ALIAS_INJECT_CONFIG` はどこにも配置しない。`XDG_CONFIG_HOME` は一時のフォルダにする'
       - name: 設定ファイル
         description: 正常シナリオと同じ内容を、`{XDG_CONFIG_HOME}/alias-inject/settings.yaml` に配置する
     flow: |-
@@ -561,7 +564,7 @@ scenarios:
     setup:
       - name: Mock
         description: 正常シナリオと同じ
-        notes: settings.json の `env` に `ALIAS_INJECT_CONFIG` を配置しない。`claude` の起動時に環境変数 `ALIAS_INJECT_CONFIG` を設定ファイルのパスにし、`XDG_CONFIG_HOME` を設定ファイルを配置しない一時のフォルダにする
+        notes: '`ALIAS_INJECT_CONFIG` はシェルのみに配置する。`XDG_CONFIG_HOME` に設定ファイルは無い'
       - name: 設定ファイル
         description: 正常シナリオと同じ
     flow: |-
@@ -590,7 +593,7 @@ scenarios:
     setup:
       - name: Mock
         description: 正常シナリオと同じ
-        notes: settings.json の `env` の `ALIAS_INJECT_CONFIG` は 1 つ目の設定ファイルを、`claude` の起動時の環境変数 `ALIAS_INJECT_CONFIG` は 2 つ目の設定ファイルを指す
+        notes: '`ALIAS_INJECT_CONFIG` は、settings.json が 1 つ目、シェルが 2 つ目の設定ファイルを指す'
       - name: 1 つ目の設定ファイル
         description: 正常シナリオと同じ
       - name: 2 つ目の設定ファイル
@@ -620,7 +623,7 @@ scenarios:
     setup:
       - name: Mock
         description: 正常シナリオと同じ
-        notes: settings.json の `env` とシェルの環境変数に `ALIAS_INJECT_CONFIG` を配置せず、`XDG_CONFIG_HOME` を設定ファイルを配置しない一時のフォルダにする
+        notes: '`ALIAS_INJECT_CONFIG` はどこにも配置しない。`XDG_CONFIG_HOME` に設定ファイルは無い'
     flow: |-
       <!-- map -->
 
@@ -743,14 +746,14 @@ scenarios:
   - name: 正常シナリオ（配信元の scope で絞った行）
     setup:
       - name: Mock
-        description: 正常シナリオと同じ。`claude` は一時の作業場所のフォルダで起動し、settings.json の `env` に `PROJECT_INDEX_CONFIG` を配置する
-        notes: '`PROJECT_INDEX_CONFIG` は一時の project-index の端末の設定を指す'
+        description: 正常シナリオと同じ。`claude` は一時の作業場所のフォルダで起動する
+        notes: 'settings.json の `env` の `PROJECT_INDEX_CONFIG` で、一時の端末の設定を指す'
       - name: 設定ファイル
-        description: '`global.repositories` に、正常シナリオの `project-index.yaml`（リポジトリ A）と、単語 `term-r` を持つ用語の行の `project-index.yaml`（リポジトリ R）と、単語 `term-n` を持つ用語の行の `project-index.yaml`（リポジトリ N）を指す要素を持つ'
-        notes: '-'
+        description: '`global.repositories` に、リポジトリ A・R・N の `project-index.yaml` を指す要素を持つ'
+        notes: '用語の単語は、順に `term-a`・`term-r`・`term-n`。-'
       - name: project-index の端末の設定
-        description: '`sources[]` に、`config` がリポジトリ A の `project-index.yaml` で `scope.read` が作業場所に該当する行と、`config` がリポジトリ R の `project-index.yaml` で `scope.read` が作業場所に該当せず `scope.write` が `/**` の行を持つ。リポジトリ N の行は持たない'
-        notes: リポジトリ N で project-index の配信元でないリポジトリの扱いを確認する
+        description: '`sources[]` にリポジトリ A と R の行を持ち、N の行は持たない'
+        notes: 作業場所に該当するのは A のみ（R は `scope.write` が `/**`）。N は配信元でない場合を確認する
     flow: |-
       <!-- map -->
 
@@ -779,14 +782,14 @@ scenarios:
   - name: 正常シナリオ（同じ名前の文書）
     setup:
       - name: Mock
-        description: 配信元の scope で絞った行のシナリオと同じ。`claude` はリポジトリ B の、`project-index.yaml` を参照する worktree と別の worktree で起動する
-        notes: '-'
+        description: 配信元の scope で絞った行のシナリオと同じ
+        notes: '`claude` は、リポジトリ B の、設定ファイルが指す worktree と別の worktree で起動する。-'
       - name: 設定ファイル
-        description: '`global.repositories` に、リポジトリ A・リポジトリ B・リポジトリ C の `project-index.yaml` をこの順に指す要素を持つ'
+        description: '`global.repositories` に、リポジトリ A・B・C の `project-index.yaml` をこの順に指す要素を持つ'
         notes: '-'
       - name: project-index.yaml
-        description: 3 つのリポジトリはそれぞれ Git リポジトリで、設定ファイルが指す `project-index.yaml` は各リポジトリの worktree の 1 つに配置する。3 つとも `alias_type` が `doc` の行を持ち、それぞれ名前が `doc-same` で ID と `description` の違う文書に該当する。リポジトリ A・C の行は、名前が `doc-ac` の文書にも該当する
-        notes: '`doc-same` の ID は A が `DOC-A`、B が `DOC-B`、C が `DOC-C`。`doc-ac` の ID は A が `DOC-AC-A`、C が `DOC-AC-C`'
+        description: 3 つの Git リポジトリの worktree に配置する。全てに `doc-same`、A と C に `doc-ac` の文書を持つ
+        notes: 'ID は、順に `DOC-A`・`DOC-B`・`DOC-C` と `DOC-AC-A`・`DOC-AC-C`。`description` も違う'
       - name: project-index の端末の設定
         description: 3 つのリポジトリの配信元とも `scope.read` が作業場所に該当する
         notes: '-'
@@ -829,7 +832,7 @@ scenarios:
         notes: '-'
       - name: project-index の端末の設定
         description: '`PROJECT_INDEX_CONFIG` が無いファイルを指す'
-        notes: '`claude` の起動時に環境変数 `XDG_CONFIG_HOME` を一時のフォルダにし、その下の `project-index/settings.yaml` にリポジトリ R を除外する端末の設定を配置する（`PROJECT_INDEX_CONFIG` を読み込めないときに既定のパスを参照しない）。書式の誤った YAML・`sources` が配列でない内容でも同じ結末になる'
+        notes: '既定のパスに、R を除外する設定を配置する。書式の誤り・配列でない `sources` でも同じ結末になる'
     flow: |-
       <!-- map -->
 
@@ -854,13 +857,13 @@ scenarios:
   - name: 正常シナリオ（既定の場所の project-index の端末の設定）
     setup:
       - name: Mock
-        description: 配信元の scope で絞った行のシナリオと同じ。ただし settings.json の `env` に `PROJECT_INDEX_CONFIG` を配置せず、`claude` の起動時に環境変数 `XDG_CONFIG_HOME` を一時のフォルダにする
-        notes: '`PROJECT_INDEX_CONFIG` が継承されないように、起動する環境から除く'
+        description: 配信元の scope で絞った行のシナリオと同じ
+        notes: '`PROJECT_INDEX_CONFIG` は起動する環境からも除き、`XDG_CONFIG_HOME` を一時のフォルダにする'
       - name: 設定ファイル
         description: 配信元の scope で絞った行のシナリオと同じ
         notes: '-'
       - name: project-index の端末の設定
-        description: '`{XDG_CONFIG_HOME}/project-index/settings.yaml` に、配信元の scope で絞った行のシナリオと同じ内容を配置する'
+        description: '既定のパスに、配信元の scope で絞った行のシナリオと同じ内容を配置する'
         notes: '-'
     flow: |-
       <!-- map -->
@@ -891,7 +894,7 @@ scenarios:
         notes: '-'
       - name: 用語の YAML
         description: 正常シナリオの用語に加え、既定の一覧にある単語 `スキーマ`（エイリアス `schema`）の用語を 1 つ持つ
-        notes: 既定の一覧はプラグインが同梱する一般の単語の並び（設定の設計書 `docs/config/CFG-1.yaml` の `global.exclude_common_words`）
+        notes: 既定の一覧は、プラグインが同梱する一般の単語の並び（`global.exclude_common_words`）
       - name: 設定ファイル
         description: '`global.exclude` に `term-b` を記載する'
         notes: '`exclude_common_words` は記載しない（既定で既定の一覧を使用する）'
@@ -993,7 +996,11 @@ lead: 入力に初めて出た単語の引用の文脈を、入力の文を変�
 primary_actor: 利用者
 trigger: 利用者が対話のセッションで入力を送信する
 preconditions:
-  - 設定ファイルのパス（ユーザースコープの settings.json の `env` の `ALIAS_INJECT_CONFIG`、無ければシェルの環境変数の `ALIAS_INJECT_CONFIG`、どちらも無ければ `${XDG_CONFIG_HOME:-~/.config}/alias-inject/settings.yaml`）に設定ファイルがある
+  - |-
+    設定ファイルがある。パスは、次の順に最初に値があるもの
+    1. ユーザースコープの settings.json の `env` の `ALIAS_INJECT_CONFIG`
+    2. シェルの環境変数の `ALIAS_INJECT_CONFIG`
+    3. `${XDG_CONFIG_HOME:-~/.config}/alias-inject/settings.yaml`
 success_guarantee: 初めて出た単語の引用の文脈が `heading` の見出しの下に並んでモデルに届き、入力の文は変わらない。
 minimal_guarantee: どの異常でも入力の送信は止まらず、入力の文はそのままモデルに届く。
 test_file: tests/e2e/単一ユースケース/test_prompt_context.py

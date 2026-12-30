@@ -82,6 +82,8 @@ export function renderGuide(document) {
 
 /** 標準入力の手順書の YAML を Markdown にして標準出力へ出し、終了コードを返却する */
 export async function main() {
+  // project-index は、リビジョンを指定した変換で `scripts/` のみを一時フォルダへ取り出し、配信元のフォルダで実行する。
+  // スクリプトからの相対パスでは `hooks/vendor/` を参照できないため、作業ディレクトリから読み込む
   const { load, YAMLException } = await import(pathToFileURL(join(process.cwd(), 'hooks/vendor/js-yaml.mjs')).href)
   try {
     const document = load(await text(process.stdin))

@@ -90,11 +90,14 @@ exceptions:
     condition: 全ての場合
 constraints:
   - item: 処理時間
-    constraint: Claude Code が全てのフックに与える上限（既定 1.5 秒）の中で終える
-    notes: '`$.state` への書き込み 1 回だけ'
+    constraint: |-
+      Claude Code が全てのフックに与える上限（既定 1.5 秒）の中で終える。
+      `$.state` への書き込み 1 回だけ
   - item: 削除する範囲
-    constraint: '`sessionId` の記録だけ'
-    notes: サブエージェントの記録（セッション ID と `agentId` の組）は削除しない。`/clear` の後は新しいセッション ID で記録するため、参照されない
+    constraint: |-
+      `sessionId` の記録だけ。
+      サブエージェントの記録（セッション ID と `agentId` の組）は削除しない。
+      `/clear` の後は新しいセッション ID で記録するため、参照されない
 refs:
   - to: SC-4
     type: references

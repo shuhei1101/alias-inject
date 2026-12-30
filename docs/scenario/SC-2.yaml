@@ -6,9 +6,9 @@ scenarios:
     setup:
       - name: Mock
         description: 差し替えない。tmux で `claude --plugin-dir {プラグインのフォルダ}` を起動し、`send-keys` で入力する
-        notes: '`CLAUDE_CONFIG_DIR` を一時のフォルダにし、その settings.json の `env` に `ALIAS_INJECT_CONFIG` を配置する'
+        notes: '`CLAUDE_CONFIG_DIR` は一時のフォルダ。settings.json の `env` に `ALIAS_INJECT_CONFIG` を配置する'
       - name: 設定ファイル
-        description: 『入力への引用の文脈の追加』の正常シナリオと同じ（単語 `term-a`・`term-b` を持つ用語の YAML を、一時のリポジトリの `project-index.yaml` の `documents` の行で参照する）
+        description: 『入力への引用の文脈の追加』の正常シナリオと同じ（`term-a`・`term-b` の用語を参照する）
       - name: 参照させるファイル
         description: 本文に term-a を含み、term-b を含まないテキストファイル
     flow: |-
@@ -103,7 +103,7 @@ scenarios:
       - name: Mock
         description: 正常シナリオと同じ
       - name: 設定ファイル
-        description: 正常シナリオの設定に加え、`project-index.yaml` の `documents` に、`alias_type` が `doc` で `paths` が文書のファイルに該当する行を持つ
+        description: '正常シナリオに加え、`documents` に文書のファイルを指す `alias_type: doc` の行を持つ'
         notes: 文書の単語は `doc-x`
       - name: 参照させるファイル
         description: '`doc-x` の文書のファイル。本文に doc-x と term-a を含む'
@@ -127,8 +127,6 @@ scenarios:
       - Read の結果の後ろの文脈に term-a の文脈がある
       - doc-x の文脈は追加されていない
     test: test_normal_when_reading_own_document
-    notes:
-      MCP で参照した文書: MCP のツールの引数の文書の ID が単語の ID に該当するときも同じく除外する。E2E では MCP のサーバーを起動せず、結合テストで確認する
   - name: 正常シナリオ（上限を超える）
     setup:
       - name: Mock
@@ -232,7 +230,7 @@ scenarios:
         description: 正常シナリオと同じ
       - name: 設定ファイル
         description: YAML の書式が崩れた設定ファイル
-        notes: '`ALIAS_INJECT_CONFIG` でこの設定ファイルを指す。`claude` の起動時に環境変数 `XDG_CONFIG_HOME` を一時のフォルダにし、その下の `alias-inject/settings.yaml` に term-a を照合できる設定ファイルを配置する（`ALIAS_INJECT_CONFIG` を読み込めないときに既定のパスを参照しない）'
+        notes: '既定のパスに、term-a を照合できる設定ファイルを配置する（既定のパスを参照しない）'
       - name: 参照させるファイル
         description: 正常シナリオと同じ
     flow: |-
@@ -300,7 +298,7 @@ scenarios:
         description: 正常シナリオと同じ。`claude` は一時の作業場所のフォルダで起動する
         notes: '-'
       - name: 設定ファイル
-        description: 正常シナリオの設定に加え、`global.aliases` に、作業場所の絞りに起動したフォルダに該当しない別のフォルダの glob を記載した `alias_type` が `term` の行を 1 つ持つ
+        description: 正常シナリオに加え、`global.aliases` に、別のフォルダの作業場所で絞った用語の行を 1 つ持つ
         notes: 行の `paths` は単語 `term-s` を持つ YAML に該当する。キーの名前はインターフェース定義設計で決める
       - name: 参照させるファイル
         description: 本文に term-a と term-s を含むテキストファイル
@@ -330,7 +328,8 @@ scenarios:
       - name: Mock
         description: 正常シナリオと同じ
       - name: 書き込ませる入力
-        description: 入力の文に term-a を含めず、`term-` の後に `a` を続けた単語を組み立てさせ、その単語を本文に含むファイルを途中の文を出さずに Write で作らせ、Write の結果を受けた後は単語を含まない「完了」だけを回答させる。続けて、入力の文に term-a を含めずにそのファイルを、途中の文を出さずに Read で参照させる
+        description: term-a を入力に含めず、単語を組み立てさせて Write でファイルを作らせる
+        notes: どちらも途中の文を出させず、続けて、term-a を入力に含めずに Read で参照させる
     flow: |-
       <!-- map -->
 
@@ -426,8 +425,8 @@ scenarios:
   - name: 正常シナリオ（配信元の scope で絞った行）
     setup:
       - name: Mock
-        description: 正常シナリオと同じ。`claude` は一時の作業場所のフォルダで起動し、settings.json の `env` に `PROJECT_INDEX_CONFIG` を配置する
-        notes: '-'
+        description: 正常シナリオと同じ。`claude` は一時の作業場所のフォルダで起動する
+        notes: 'settings.json の `env` の `PROJECT_INDEX_CONFIG` で、一時の端末の設定を指す'
       - name: 設定ファイル
         description: 『入力への引用の文脈の追加』の正常シナリオ（配信元の scope で絞った行）と同じ
         notes: '-'
@@ -473,8 +472,14 @@ stakeholders:
     interest: 同じ単語の文脈を何度も受け取らず、長い出力でも多く出た単語の文脈を受け取れる
 trigger: モデルがツールを呼び、本文を持つ結果が返る
 preconditions:
-  - 設定ファイルのパス（ユーザースコープの settings.json の `env` の `ALIAS_INJECT_CONFIG`、無ければシェルの環境変数の `ALIAS_INJECT_CONFIG`、どちらも無ければ `${XDG_CONFIG_HOME:-~/.config}/alias-inject/settings.yaml`）に設定ファイルがある
-success_guarantee: ツールの結果の本文はそのままで、そのセッションで初めて出た単語の引用の文脈が `heading` の見出しの下に並んで結果の後ろに届く。Claude Code が Write・Edit で書き込む内容とその結果には引用の文脈を追加せず、記録にも入れない。
+  - |-
+    設定ファイルがある。パスは、次の順に最初に値があるもの
+    1. ユーザースコープの settings.json の `env` の `ALIAS_INJECT_CONFIG`
+    2. シェルの環境変数の `ALIAS_INJECT_CONFIG`
+    3. `${XDG_CONFIG_HOME:-~/.config}/alias-inject/settings.yaml`
+success_guarantee: |-
+  ツールの結果の本文はそのままで、そのセッションで初めて出た単語の引用の文脈が `heading` の見出しの下に並んで結果の後ろに届く。
+  Claude Code が Write・Edit で書き込む内容とその結果には引用の文脈を追加せず、記録にも入れない。
 minimal_guarantee: どの異常でもツールの呼び出しは止まらず、ツールの結果の本文はそのままモデルに届く。
 test_file: tests/e2e/単一ユースケース/test_tool_result_context.py
 tags:
@@ -486,3 +491,7 @@ tags:
   - name: action:照合
   - name: topic:配信元
   - name: topic:作業場所
+notes:
+  MCP で参照した文書: |-
+    MCP のツールの引数の文書の ID が単語の ID に該当するときも、参照している文書そのものとして除外する。
+    E2E では MCP のサーバーを起動せず、結合テストで確認する

@@ -212,7 +212,7 @@ entries:
     children:
       - type: file
         name: gen-schemas.mjs
-        contents: '`schemas/` のスキーマから `hooks/lib/aliases-schema.ts`・`hooks/lib/settings-schema.ts` を書き出し、`--check` で一致と引用の種類の定義の一致を確認するスクリプト'
+        contents: '同梱するスキーマを `schemas/` から生成し、`--check` で一致を確認するスクリプト'
         content_types:
           - script
       - type: file
@@ -343,7 +343,7 @@ entries:
         content_types:
           - design_doc
         naming:
-          - MOD-{n}.{lang}.yaml
+          - MOD-{n}.yaml
           - index.yaml
       - type: folder
         name: config

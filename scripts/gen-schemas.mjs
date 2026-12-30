@@ -97,8 +97,8 @@ async function checkAliasTypes(aliasSchema) {
   }
 
   const configFile = 'docs/config/CFG-1.yaml'
-  const note = readYaml(configFile).notes?.['引用の種類ごとの定義'] ?? ''
-  checkTable(configFile, tableRows(`# 補足\n${note}`, '# 補足'), (type, row, definition) => {
+  const allowed = (readYaml(configFile).settings ?? []).find((row) => row.key === 'global.aliases[].alias_type')?.allowed ?? ''
+  checkTable(configFile, tableRows(`# 許可する値\n${allowed}`, '# 許可する値'), (type, row, definition) => {
     if (row[1] !== definition.heading) mismatch(configFile, type, '見出し')
     checkRequired(configFile, type, row[2])
     if (!same(codesOf(row[3]), definition.contextKeys)) mismatch(configFile, type, '並べるキー')
@@ -120,7 +120,7 @@ function flattenNested(values, properties, childrenOf) {
   )
 }
 
-/** 設定ファイルのスキーマの共通のキーと既定値を、設定の設計書のキーの一覧・サンプルの設定ファイルと比べ、食い違いの文言を返却する */
+/** 設定ファイルのスキーマの共通のキーを、設定の設計書のキーの一覧・サンプルの設定ファイルと比べ、食い違いの文言を返却する */
 function checkSettingsKeys(settingsSchema) {
   const topProperties = settingsSchema.$defs.scope.properties
   const properties = flattenNested(topProperties, topProperties, (schema) => schema.properties)
@@ -134,16 +134,6 @@ function checkSettingsKeys(settingsSchema) {
   const configFile = 'docs/config/CFG-1.yaml'
   const rows = (readYaml(configFile).settings ?? []).filter((row) => /^global\.[^[\]]+$/.test(row.key ?? ''))
   compareKeys(configFile, rows.map((row) => row.key.slice('global.'.length)))
-  for (const row of rows) {
-    const key = row.key.slice('global.'.length)
-    if (!(key in properties)) continue
-    const expected = properties[key].default
-    const matches =
-      expected === undefined
-        ? row.default === undefined || String(row.default).startsWith('なし')
-        : String(row.default) === (typeof expected === 'string' ? expected : JSON.stringify(expected))
-    if (!matches) problems.push(`${configFile}: global.${key} の既定値が ${SETTINGS_SCHEMA} と一致しません`)
-  }
 
   const sampleFile = 'settings.sample.yaml'
   compareKeys(sampleFile, Object.keys(flattenNested(readYaml(sampleFile).global ?? {}, topProperties, (value) => value)))

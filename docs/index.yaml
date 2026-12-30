@@ -10,7 +10,7 @@ items:
   - page: interface/
     summary: サブシステムの外部インターフェースと処理フロー（サブシステム結合テストの元）
   - page: module/
-    summary: クラス / 関数 / 関数型 インデックス（単体テストの元）
+    summary: 機能ごとの依存の向きと分割の方針
   - page: config/
     summary: 設定と環境変数のキー定義
   - page: test-procedure/

@@ -9,7 +9,8 @@ flows:
     summary: 本文に出た名前ごとに 1 行の値を context に追加する
     setup:
       - name: Mock
-        description: テストの `on` の `tool.call` は本文を含む結果を返却する。`process.run` は `env -0` に終了コード 0 と、`VALUE_A=value-a` を NUL 区切りで含む出力を返却する。`process.run` の呼ばれた回数を記録する
+        description: '`env -0` は終了コード 0 と、`VALUE_A=value-a` を NUL 区切りで含む出力を返却する'
+        notes: '`tool.call` は本文を含む結果を返却する。`process.run` の呼ばれた回数を記録する'
       - name: ツールの結果
         description: '`text` が `!{VALUE_A}` を 2 回含む。`context` に他のフックが追加した要素を 1 つ持つ'
         notes: 同じ名前を 2 回含めて、行が 1 行になることを確認する
@@ -154,7 +155,8 @@ flows:
     summary: 1000 文字を超える値は先頭だけを記載し、改行を含む値は JSON の文字列で 1 行に収める
     setup:
       - name: Mock
-        description: 正常系と同じ。`env -0` の出力は `LONG_C`（`x` が 1200 文字）と `MULTI_D`（`line1` と `line2` を改行でつないだ値）を含む
+        description: 正常系と同じ。`env -0` の出力に、長い値の `LONG_C` と改行を含む `MULTI_D` を加える
+        notes: '`LONG_C` は `x` が 1200 文字、`MULTI_D` は `line1` と `line2`'
       - name: ツールの結果
         description: '`text` が `!{LONG_C}` と `!{MULTI_D}` を含む'
     flow: |-
@@ -215,7 +217,8 @@ flows:
     summary: 起動できない・待ちの上限を超えたときは文脈を追加せずそのまま返却する
     setup:
       - name: Mock
-        description: 正常系と同じ。ただし `process.run` は、起動できない例外（`ENOENT`）と、待ちの上限を超えた例外を呼び出しごとに投げる。`ui.log` は届いた行を記録する
+        description: 正常系と同じ。`process.run` は、起動できない例外と、待ちの上限を超えた例外を順に投げる
+        notes: '`ui.log` は届いた行を記録する'
       - name: ツールの結果
         description: 正常系と同じ
     flow: |-
@@ -292,7 +295,7 @@ request:
     default: なし（文脈を追加せず結果をそのまま返却する）
     location: argument
     description: '`next(e)` が返却したツールの結果の本文。ここから変数参照を検出する'
-    notes: Read・Bash・MCP のツールを区別しない
+    constraints: Read・Bash・MCP のツールを区別しない
   - name: result.isError
     type: boolean
     required: false
@@ -317,31 +320,43 @@ response:
     description: '`next(e)` の結果を広げたもの。`context` だけを替え、`ref`・`result`・`text` はそのまま'
   - name: context
     type: readonly string[]
-    description: 受け取った `context` の末尾（引用の文脈を追加するときはその後ろ）に、変数参照の値の行を改行でつないだ 1 要素を追加したもの。変数参照が無いとき・値を取得できないときは受け取ったまま
-    constraints: 行は名前ごとに 1 行。名前は `max_variable_references` まで、値は `max_variable_reference_value_chars` 文字まで
+    description: 受け取った `context` の末尾に、変数参照の値の行を改行でつないだ 1 要素を追加したもの
+    constraints: |-
+      引用の文脈を追加する場合は、その後ろに配置する。
+      変数参照が無い場合と、値を取得できない場合は、受け取ったまま返却する。
+      行は名前ごとに 1 行。名前は `max_variable_references` まで、値は `max_variable_reference_value_chars` 文字まで
 response_example: |-
   ```text
   変数参照の値: !{AI_MONITOR_ROOT} = /mnt/c/Users/shuhe/repo/ai-monitor/.claude/worktrees/develop
   変数参照の値: !{DOCS_PORT} は環境変数が設定されていない
   ```
-response_notes: '行の書式は、設定されている名前が `変数参照の値: !{名前} = {値}`、設定されていない名前が `変数参照の値: !{名前} は環境変数が設定されていない`。値に改行を含むときだけ、値を JSON の文字列リテラル（`"…\n…"`）で記載して 1 行に収める。上限で切った値は行の末尾に `（{全体の文字数} 文字のうち先頭 {上限} 文字）` を添え、上限で除外した名前は最後に `変数参照の値: ほか {件数} 件の変数参照は値を追加していない` の 1 行を配置する'
+response_notes: |-
+  行の書式は、設定されている名前が `変数参照の値: !{名前} = {値}`、設定されていない名前が `変数参照の値: !{名前} は環境変数が設定されていない`。
+  値に改行を含むときだけ、値を JSON の文字列リテラル（`"…\n…"`）で記載して 1 行に収める。
+  上限で切った値は行の末尾に `（{全体の文字数} 文字のうち先頭 {上限} 文字）` を添え、上限で除外した名前は最後に `変数参照の値: ほか {件数} 件の変数参照は値を追加していない` の 1 行を配置する
 exceptions:
   - name: なし（正常終了）
     condition: 値の行を追加したか、変数参照が無い・エラーの結果・`deny` のため結果をそのまま返却した
   - name: なし（子プロセスの終了コードが 0 以外）
-    condition: '`env -0` が 0 以外の終了コードで終わった'
-    notes: '例外を外へ出さず、`$.ui.log(text, { to: "debug" })` で終了コードを debug log に出し、結果をそのまま返却する。`$.process.run` は 0 以外の終了コードでは例外にならない'
+    condition: |-
+      `env -0` が 0 以外の終了コードで終わった。
+      例外を外へ出さず、`$.ui.log(text, { to: "debug" })` で終了コードを debug log に出し、結果をそのまま返却する。
+      `$.process.run` は 0 以外の終了コードでは例外にならない
   - name: なし（子プロセスの例外）
-    condition: '`env` を起動できないか、待ちの上限を超えたか、想定しない例外が起きた'
-    notes: '例外を外へ出さず、`$.ui.log(text, { to: "debug" })` で例外の理由・待ちの上限の値・設定のキー `timeouts.variable_reference_ms` を debug log に出し、結果をそのまま返却する'
+    condition: |-
+      `env` を起動できないか、待ちの上限を超えたか、想定しない例外が起きた。
+      例外を外へ出さず、結果をそのまま返却する。
+      `$.ui.log(text, { to: "debug" })` で、例外の理由・待ちの上限の値・設定のキー `timeouts.variable_reference_ms` を debug log に出す
 constraints:
   - item: 処理時間
-    constraint: 子プロセスを `timeouts.variable_reference_ms` まで待つ（既定 10,000ms。`timeoutMs` で指定する）
+    constraint: |-
+      子プロセスを `timeouts.variable_reference_ms` まで待つ（既定 10,000ms。`timeoutMs` で指定する）。
+      変数参照が無い結果では子プロセスを起動しない
     decided_by: NFR-1#requirements[変数参照の値を取得する子プロセスの待ちの上限]
-    notes: 変数参照が無い結果では子プロセスを起動しない
   - item: 名前の検出
-    constraint: '`!{[A-Za-z_][A-Za-z0-9_]*}` に該当する名前を本文に出た順に、重なりを除いて集める'
-    notes: 同じ名前が何度出ても行は 1 行
+    constraint: |-
+      `!{[A-Za-z_][A-Za-z0-9_]*}` に該当する名前を本文に出た順に、重なりを除いて集める。
+      同じ名前が何度出ても行は 1 行
   - item: 名前の数の上限
     constraint: 50 名前まで。超えた名前は行を作らず、残りの件数の 1 行を配置する
     decided_by: NFR-1#requirements[1 回に値を追加する変数参照の名前の上限]
@@ -349,11 +364,16 @@ constraints:
     constraint: 1 つの値を 1000 文字まで。超えた値は先頭だけを記載し、全体の文字数を添える
     decided_by: NFR-1#requirements[変数参照の値の長さの上限]
   - item: 値の取得
-    constraint: '`$.process.run(["env", "-0"])` の出力を NUL で区切り、最初の `=` で名前と値に分ける。出力に出てこない名前は設定されていない名前とする'
-    notes: '`$.env.get` は名前を文字列リテラルでしか受けないため'
+    constraint: |-
+      `$.process.run(["env", "-0"])` の出力を NUL で区切り、最初の `=` で名前と値に分ける。
+      出力に出てこない名前は設定されていない名前とする。
+      `$.env.get` は名前を文字列リテラルでしか受けないため
   - item: 設定
-    constraint: 待ちの上限のみを設定ファイルのキー `timeouts.variable_reference_ms` で変更できる。値は、同じセッションで直前の `prompt.submit` が読み込んだ設定から取る。設定ファイルが無い・読み込めない場合は既定値を使用し、値の追加は止めない
-    notes: 止める・出所で絞る設定は要望に含まれない
+    constraint: |-
+      待ちの上限のみを設定ファイルのキー `timeouts.variable_reference_ms` で変更できる。
+      値は、同じセッションで直前の `prompt.submit` が読み込んだ設定から取る。
+      設定ファイルが無い・読み込めない場合は既定値を使用し、値の追加は止めない。
+      止める・出所で絞る設定は要望に含まれない
 refs:
   - to: SC-7
     type: references

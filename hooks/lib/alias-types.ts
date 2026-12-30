@@ -1,3 +1,4 @@
+// scripts/gen-schemas.mjs が Node の型の除去で直接 import するため、値の import を持たない
 import type { AliasKey } from './alias'
 
 /** 1 つの引用の種類の、文脈のセクションと文書のキーの扱い */

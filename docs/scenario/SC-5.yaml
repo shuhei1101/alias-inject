@@ -18,7 +18,7 @@ scenarios:
       - name: 端末の設定
         description: settings.json の `env` とシェルの環境変数に `ALIAS_INJECT_CONFIG` が無く、既定のパスに設定ファイルが無い
       - name: 参照するリポジトリ
-        description: 一時のリポジトリの `project-index.yaml` が、単語 `term-a` を持つ用語の YAML を `alias_type` が `term` の行で指す
+        description: 一時のリポジトリの `project-index.yaml` が、単語 `term-a` を持つ用語の YAML を指す
     flow: |-
       <!-- map -->
 
@@ -78,7 +78,8 @@ scenarios:
       - name: Mock
         description: 正常シナリオと同じ
       - name: 端末の設定
-        description: 既定のパスの設定ファイルの `global.aliases` に、旧構造（`type`・`fields`）の要素と、行の `alias_type` を持たず `metadata.alias_type` を持つ要素を 1 つずつ持つ
+        description: 既定のパスの設定ファイルの `global.aliases` に、旧構造の要素を 2 つ持つ
+        notes: 1 つは `type`・`fields` を、もう 1 つは `metadata.alias_type` を持つ
     flow: |-
       <!-- map -->
 
