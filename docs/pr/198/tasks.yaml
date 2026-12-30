@@ -85,8 +85,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-30T07:11:44.420075+00:00'
   - process: ドキュメント修正
-    status: todo
-    note: スキーマの参照の変更・ファイル単位のモジュール構成の削除・全体構成の作成・残る設計書と手順書の修正
+    status: done
+    note: スキーマの参照の変更・ファイル単位のモジュール構成の削除・全体構成の作成・残る設計書と手順書の修正。設計書と一致させる必要がある scripts/gen-schemas.mjs の照合の変更と、設計書から移した理由のコメントを含む
+    updated_by: planner
+    updated_at: '2026-12-30T07:38:16.560796+00:00'
   - process: 単体テスト作成
     status: skipped
     reason: プラグインの動作を変えない。scripts/gen-schemas.mjs は lint の --check で確認し、単体テストを持たない
@@ -94,7 +96,7 @@ tasks:
     updated_at: '2026-12-30T07:11:44.420075+00:00'
   - process: 実装
     status: todo
-    note: scripts/gen-schemas.mjs の照合の変更、設計書から移す理由のコメントの追加、反映作業のスクリプトの作成
+    note: 反映作業『ルール索引の切り替え』のスクリプトの作成
   - process: 結合テスト作成
     status: skipped
     reason: 入出力とフローを変えない。hooks/ の変更はコメントのみのため、影響する結合テストが無い

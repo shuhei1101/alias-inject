@@ -2,75 +2,111 @@ docs:
   - page: project-index.yaml
     new: false
     change: 設計書のスキーマの ref 17 か所を design-schemas/v17.0.0 に変更し、nav から削除したページを除外して全体構成のページを追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T07:38:15.469593+00:00'
   - page: docs/module
     new: false
     change: ファイル単位の設計書 23 件を削除し、目次を全体構成に合わせる
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T07:38:15.469593+00:00'
   - page: docs/module/MOD-198-1.yaml
     new: true
     change: プラグインの全体構成（依存の向きと分割の方針）を新規作成する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T07:38:15.469593+00:00'
   - page: docs/interface
     new: false
-    change: 廃止された項目・長文・文字数の超過を修正する。IF-3 の「引用の種類ごとの定義」への参照を移動先に合わせる
-    status: todo
+    change: 廃止された項目・長文・文字数の超過を修正する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T07:38:15.469593+00:00'
   - page: docs/scenario
     new: false
     change: 廃止された項目・長文・文字数の超過を修正する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T07:38:15.469593+00:00'
   - page: docs/library
     new: false
     change: 廃止された項目・長文・文字数の超過を修正する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T07:38:15.469593+00:00'
   - page: docs/config/CFG-1.yaml
     new: false
-    change: default と廃止された項目を削除し、「引用の種類ごとの定義」の表を移動する
-    status: todo
+    change: default・廃止された項目・設定の記載例を削除し、長文と文字数の超過を修正する。「引用の種類ごとの定義」の表は、任意のキーと用途の列を削除する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T07:38:15.469593+00:00'
   - page: docs/nonfunctional/NFR-1.yaml
     new: false
     change: 廃止された項目・長文・文字数の超過を修正する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T07:38:15.469593+00:00'
   - page: docs/architecture/ARCH-1.yaml
     new: false
     change: 廃止された項目・長文を修正する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T07:38:15.469593+00:00'
   - page: docs/test-procedure/TP-1.yaml
     new: false
     change: スキーマの違反を修正し、lint の説明を照合の内容に合わせる
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T07:38:15.469593+00:00'
   - page: docs/dev-command/CMD-1.yaml
     new: false
     change: スキーマの違反を修正する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T07:38:15.469593+00:00'
   - page: docs/layout/LAY-1.yaml
     new: false
-    change: スキーマの違反を修正し、フォルダ module の内容と命名を全体構成に合わせる
-    status: todo
+    change: スキーマの違反を修正し、フォルダ module の命名を全体構成に合わせる
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T07:38:15.469593+00:00'
   - page: docs/index.yaml
     new: false
     change: module/ の概要を全体構成に合わせる
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T07:38:15.469593+00:00'
   - page: docs/guide
     new: false
-    change: 手順書 7 件のスキーマの URL を更新し、CFG-1 の既定値・記載例・引用の種類の表への案内を修正する
-    status: todo
+    change: 手順書 7 件のスキーマの URL を更新し、設定のキー・既定値・記載例の案内を、それぞれの原本への案内に変更する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T07:38:15.469593+00:00'
   - page: README.md
     new: false
     change: リファレンスの行から、CFG-1 に無くなる既定値などの記載を修正する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T07:38:15.469593+00:00'
   - page: files.yml
     new: false
-    change: 削除する設計書への implements を残る設計書へ変更し、スキーマの URL のタグを更新する
-    status: todo
+    change: 削除した設計書への implements を MOD-198-1 に変更し、スキーマの URL のタグを更新する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T07:38:15.469593+00:00'
   - page: hooks/files.yml
     new: false
     change: implements の参照先を MOD-198-1 に変更し、スキーマの URL のタグを更新する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T07:38:15.469593+00:00'
   - page: tests/files.yml
     new: false
     change: スキーマの URL のタグを更新する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T07:38:15.469593+00:00'
 scope_out:
   - item: knowledge の rules.yaml の design-schemas/v16.0.2 を指定するエントリの統合（タグの固定の解除）
     reason: 全リポジトリの移行の完了後に、起票済みの shuhei1101/knowledge#816 で扱う

@@ -1,0 +1,2 @@
+$ python -m ai_monitor.design_docs validate --root {worktree}
+exit=0
