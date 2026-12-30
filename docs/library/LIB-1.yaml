@@ -156,7 +156,7 @@ catalogs:
           - name: name
             type: string | null
             description: リポジトリの名前
-        description: 返り値は null
+        description: リポジトリが無い場合、返り値は null
       - name: $.ui.log
         kind: 関数
         purpose: 'テキストを会話の記録かデバッグログに出す'

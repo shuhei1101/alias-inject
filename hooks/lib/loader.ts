@@ -274,7 +274,7 @@ async function countMissingBases($: EngineInterface, bases: string[], found: Fou
   return missing
 }
 
-// `find` の代わりに `$.fs.list` で取得する理由を debug log に出す
+// `find` の代わりに `$.fs.list` で取得する理由を debug log に出す。handlers.ts がこのファイルを import するため、logDebug は使用できない
 function logFindFailure($: EngineInterface, reason: string): void {
   $.ui.log(`alias-inject: find でフォルダの一覧を取得できないため、$.fs.list で取得します: ${reason}`, { to: 'debug' })
 }

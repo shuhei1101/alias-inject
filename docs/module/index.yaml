@@ -1,4 +1,0 @@
-summary: 機能ごとの依存の向きと分割の方針
-items:
-  - page: MOD-198-1.yaml
-    summary: hooks モジュールと開発用のスクリプトの、依存の向きと分割の方針

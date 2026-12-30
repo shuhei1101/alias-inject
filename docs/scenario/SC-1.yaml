@@ -6,7 +6,7 @@ scenarios:
     setup:
       - name: Mock
         description: 差し替えない。tmux で `claude --plugin-dir {プラグインのフォルダ}` を起動し、`send-keys` で入力する
-        notes: '`CLAUDE_CONFIG_DIR` は一時のフォルダ。settings.json の `env` に `ALIAS_INJECT_CONFIG` を配置する'
+        notes: 'settings.json は一時の `CLAUDE_CONFIG_DIR` に配置し、`env` に `ALIAS_INJECT_CONFIG` を持つ'
       - name: 設定ファイル
         description: '`global.repositories` に、一時のリポジトリの `project-index.yaml` を指す要素を 1 つ持つ'
       - name: project-index.yaml
@@ -18,8 +18,8 @@ scenarios:
         description: 本文に `!{ALIAS_INJECT_E2E_VALUE}` と term-b を含むテキストファイル
         notes: '`claude` の起動時に環境変数 `ALIAS_INJECT_E2E_VALUE` を `value-a` で設定する'
       - name: 書き込ませる・回答させる入力
-        description: term-c・term-d を入力に含めず、モデルに単語を組み立てさせる
-        notes: Write は途中の文を出さずに呼ばせ、最後は単語を含まない「完了」のみを回答させる
+        description: 入力の文に term-c・term-d を含めず、`term-` の後に 1 文字を続けた単語を組み立てさせる
+        notes: Write は途中の文を出さずに呼ばせ、結果を受けた後は単語を含まない「完了」のみを回答させる
     flow: |-
       <!-- map -->
 

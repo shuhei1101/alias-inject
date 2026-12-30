@@ -338,14 +338,6 @@ entries:
           - IF-{n}.yaml
           - index.yaml
       - type: folder
-        name: module
-        contents: モジュール構成
-        content_types:
-          - design_doc
-        naming:
-          - MOD-{n}.yaml
-          - index.yaml
-      - type: folder
         name: config
         contents: 設定と環境変数のキー定義
         content_types:

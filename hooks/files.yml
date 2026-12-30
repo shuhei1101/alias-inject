@@ -6,7 +6,17 @@ files:
   tags:
   - topic:引用の文脈
   related:
-  - to: MOD-198-1
+  - to: IF-1
+    type: implements
+  - to: IF-2
+    type: implements
+  - to: IF-3
+    type: implements
+  - to: IF-4
+    type: implements
+  - to: IF-5
+    type: implements
+  - to: IF-7
     type: implements
 - path: hooks.json
   name: hooks モジュールの登録
@@ -20,7 +30,7 @@ files:
   - topic:引用の種類
   - topic:エイリアス
   related:
-  - to: MOD-198-1
+  - to: CFG-1
     type: implements
 - path: lib/alias.ts
   name: エイリアスの元の行の取り出し
@@ -28,7 +38,7 @@ files:
   tags:
   - topic:エイリアス
   related:
-  - to: MOD-198-1
+  - to: IF-3
     type: implements
 - path: lib/aliases-schema.ts
   name: 生成したスキーマのオブジェクト
@@ -36,13 +46,13 @@ files:
   tags:
   - topic:エイリアス
   related:
-  - to: MOD-198-1
+  - to: IF-3
     type: implements
 - path: lib/condition.ts
   name: 照合条件の評価
   description: 文書の inject_when を照合条件として検査・評価し、条件に該当しない単語を除く処理を受け持ち、照合条件の書き方や評価を修正するときに参照する。
   related:
-  - to: MOD-198-1
+  - to: IF-3
     type: implements
 - path: lib/config.ts
   name: 設定ファイルの読み込みと実効の設定
@@ -50,7 +60,7 @@ files:
   tags:
   - topic:設定ファイル
   related:
-  - to: MOD-198-1
+  - to: CFG-1
     type: implements
 - path: lib/context.ts
   name: 追加する文脈の組み立て
@@ -58,7 +68,7 @@ files:
   tags:
   - topic:引用の文脈
   related:
-  - to: MOD-198-1
+  - to: IF-3
     type: implements
 - path: lib/entry.ts
   name: 照合する単語の一覧の組み立て
@@ -66,33 +76,34 @@ files:
   tags:
   - topic:エイリアス
   related:
-  - to: MOD-198-1
+  - to: IF-3
     type: implements
 - path: lib/guard.ts
   name: 共通の型ガード
   description: 外部から来る unknown の値の構造を判定して型を絞る共通の型ガードを受け持ち、値の構造の判定を修正するときに参照する。
-  related:
-  - to: MOD-198-1
-    type: implements
 - path: lib/loader.ts
   name: ファイルの読み込みと YAML のパース
   description: パスと glob の展開、更新時刻で変わったファイルだけの読み込みと YAML のパースを受け持ち、ファイルの読み込み方やキャッシュを修正するときに参照する。
   tags:
   - tool:js-yaml
   related:
-  - to: MOD-198-1
+  - to: IF-3
     type: implements
 - path: lib/match.ts
   name: 単語の照合
   description: 入力と単語を同じ正規化でそろえ、含まれる単語を出た順に返す処理を受け持ち、照合の正規化や並び順を修正するときに参照する。
   related:
-  - to: MOD-198-1
+  - to: IF-3
     type: implements
 - path: lib/record.ts
   name: 文脈を追加した単語の記録
   description: 会話ごとに文脈を追加した単語のキーを状態に持ち、参照・追加・消去する処理を受け持ち、記録の単位や消去を修正するときに参照する。
   related:
-  - to: MOD-198-1
+  - to: IF-1
+    type: implements
+  - to: IF-3
+    type: implements
+  - to: IF-4
     type: implements
 - path: lib/repository.ts
   name: 参照するリポジトリの配信元の設定の読み込み
@@ -100,7 +111,7 @@ files:
   tags:
   - tool:project-index
   related:
-  - to: MOD-198-1
+  - to: IF-3
     type: implements
 - path: lib/source.ts
   name: 配信元での絞り込み
@@ -109,7 +120,7 @@ files:
   - tool:project-index
   - topic:配信元
   related:
-  - to: MOD-198-1
+  - to: IF-3
     type: implements
 - path: lib/saved.ts
   name: 単語の保存
@@ -117,7 +128,7 @@ files:
   tags:
   - topic:キャッシュ
   related:
-  - to: MOD-198-1
+  - to: IF-3
     type: implements
 - path: lib/schema.ts
   name: エイリアスの元の行の検証
@@ -125,7 +136,7 @@ files:
   tags:
   - topic:エイリアス
   related:
-  - to: MOD-198-1
+  - to: IF-3
     type: implements
 - path: lib/settings-schema.ts
   name: 生成した設定ファイルスキーマのオブジェクト
@@ -134,13 +145,13 @@ files:
   - topic:スキーマ
   - topic:設定ファイル
   related:
-  - to: MOD-198-1
+  - to: CFG-1
     type: implements
 - path: lib/tool.ts
   name: ツールが参照している文書の除外
   description: ツールの呼び出しの引数から参照している文書そのものの単語を照合の結果から除く処理を受け持ち、ツールごとの除外を修正するときに参照する。
   related:
-  - to: MOD-198-1
+  - to: IF-2
     type: implements
 - path: lib/variable.ts
   name: 変数参照の値の組み立て
@@ -148,7 +159,7 @@ files:
   tags:
   - topic:変数参照
   related:
-  - to: MOD-198-1
+  - to: IF-5
     type: implements
 - path: register.tsx
   name: hooks モジュールの入口
@@ -156,7 +167,17 @@ files:
   tags:
   - tool:claude-code
   related:
-  - to: MOD-198-1
+  - to: IF-1
+    type: implements
+  - to: IF-2
+    type: implements
+  - to: IF-3
+    type: implements
+  - to: IF-4
+    type: implements
+  - to: IF-5
+    type: implements
+  - to: IF-7
     type: implements
 - path: vendor/js-yaml.LICENSE
   name: 同梱した js-yaml のライセンス

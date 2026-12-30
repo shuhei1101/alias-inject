@@ -3,6 +3,8 @@ import type { ResolvedDocument } from './entry'
 import { isRecord } from './guard'
 import { createKeyedCache } from './loader'
 
+// `$.store` は合計 4 MiB の上限があり、行の数で増える保存に使用できないため、プラグインのデータのフォルダのファイルに保存する
+
 /** 保存の中身（`SavedRow`・`SavedFile`・`ResolvedDocument`）の構造を変えたら上げる番号 */
 export const SAVED_FORMAT_VERSION = 1
 
@@ -50,6 +52,7 @@ export const savedRowPath = (dataDir: string, key: string): string => {
   return `${dataDir}/entries/${hash.toString(16).padStart(8, '0')}.json`
 }
 
+// `CLAUDE_PLUGIN_DATA` は `$.env.get` で取得できない
 /** `$.process.hookEnv` の `CLAUDE_PLUGIN_DATA` を返却する。取れないときは undefined */
 export async function pluginDataDir($: EngineInterface): Promise<string | undefined> {
   const cached = dataDirCache.get(DATA_DIR_KEY)

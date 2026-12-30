@@ -140,6 +140,7 @@ function checkSettingsKeys(settingsSchema) {
   return problems
 }
 
+// `claude plugin test` の環境は `node:fs` を import できないため、単体テストを持たず、lint の `--check` で確認する
 /** `schemas/` のスキーマから同梱のスキーマを書き出す。check が true のときは書き出さずに一致と、引用の種類・設定ファイルのキーの一致を確認する */
 async function generateSchemas(check) {
   const aliases = readYaml(ALIASES_SCHEMA)

@@ -15,6 +15,7 @@ export type AliasTypeDefinition = {
   codeKeys: readonly AliasKey[]
 }
 
+// 種類ごとの違いはこの表に持たせ、用語のやめた言い方の展開を除き、ほかのファイルで種類ごとに分岐しない
 /** 種類をキーにした引用の種類の定義。キーの並びが文脈のセクションの順 */
 export const ALIAS_TYPE_DEFINITIONS = {
   term: {

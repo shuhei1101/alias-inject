@@ -19,6 +19,7 @@ scenarios:
         description: settings.json の `env` とシェルの環境変数に `ALIAS_INJECT_CONFIG` が無く、既定のパスに設定ファイルが無い
       - name: 参照するリポジトリ
         description: 一時のリポジトリの `project-index.yaml` が、単語 `term-a` を持つ用語の YAML を指す
+        notes: '`documents` の `alias_type: term` の行で指す'
     flow: |-
       <!-- map -->
 

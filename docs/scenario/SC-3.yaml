@@ -6,12 +6,12 @@ scenarios:
     setup:
       - name: Mock
         description: 差し替えない。tmux で `claude --plugin-dir {プラグインのフォルダ}` を起動し、`send-keys` で入力する
-        notes: '`CLAUDE_CONFIG_DIR` は一時のフォルダ。settings.json の `env` に `ALIAS_INJECT_CONFIG` を配置する'
+        notes: 'settings.json は一時の `CLAUDE_CONFIG_DIR` に配置し、`env` に `ALIAS_INJECT_CONFIG` を持つ'
       - name: 設定ファイル
         description: '`global.repositories` に、一時のリポジトリの `project-index.yaml` を指す要素を 1 つ持つ'
         notes: '-'
       - name: project-index.yaml
-        description: '`documents` に、用語の YAML を指す行と、単語 `doc-z` の YAML を指す `alias_type` の無い行を持つ'
+        description: '`documents` に、用語の YAML を相対パスで指す行と、`alias_type` の無い `doc-z` の行を持つ'
         notes: 用語の行は `metadata` を記載せず、`id`・`name`・`aliases`・`description` を同じ名前の列から取る
       - name: 用語の YAML
         description: 単語 `term-a`（エイリアス `用語エー`）と `term-b` を、1 ファイルに 1 つずつ持つ
@@ -76,8 +76,8 @@ scenarios:
   - name: 異常シナリオ（入力が入らなかった）
     setup:
       - name: Mock
-        description: 正常シナリオと同じ
-        notes: '`BLOCK` を含む入力を拒む `UserPromptSubmit` のフックで、入力が入らなかった回を作る'
+        description: 正常シナリオと同じ。文脈を付けた入力が Claude Code に入らなかった回を作る
+        notes: '一時の settings.json に、`BLOCK` を含む入力を拒む `UserPromptSubmit` のフックを配置する'
     flow: |-
       <!-- map -->
 
@@ -216,7 +216,10 @@ scenarios:
         description: 正常シナリオと同じ
       - name: 設定ファイル
         description: '`ALIAS_INJECT_CONFIG` が無いファイルを指す'
-        notes: 既定のパスに term-a を照合できる設定ファイルを配置する。書式の誤った YAML でも同じ結末になる
+        notes: 書式の誤った YAML でも同じ結末になる
+      - name: 既定のパスの設定ファイル
+        description: '`claude` の起動時の `XDG_CONFIG_HOME` を一時のフォルダにし、`alias-inject/settings.yaml` を配置する'
+        notes: term-a を照合できる内容にする（既定のパスを参照しないことを確認する）
     flow: |-
       <!-- map -->
 
@@ -308,7 +311,7 @@ scenarios:
         notes: '種類は `skill`・`tool`・`path`・`env`・`avoid`。env の YAML は `url` と `port` の両方を持つ'
       - name: 種類ごとの YAML
         description: '`skill-a`・`tool-a`・`path-a`・`env-a`・`avoid-a` を、種類ごとの YAML に 1 つずつ持つ'
-        notes: '-'
+        notes: '`paths` の相対パスは、設定ファイルのフォルダから解決する'
     flow: |-
       <!-- map -->
 
@@ -341,11 +344,14 @@ scenarios:
         description: 正常シナリオと同じ
         notes: '-'
       - name: 設定ファイル
-        description: '正常シナリオに加え、`global.aliases` に、`type` と `metadata.alias_type` の旧構造の要素を持つ'
+        description: '正常シナリオに加え、`global.aliases` に `type: url` と `metadata.alias_type` の要素を持つ'
         notes: '`paths` は、順に単語 `link-a` を持つ URL の YAML と、単語 `term-w` を持つ YAML に該当する'
       - name: project-index.yaml
-        description: '正常シナリオに加え、トップレベルの `aliases` と `documents` に旧構造の行を 1 つずつ持つ'
+        description: 'トップレベルの `aliases` に `type: term` の要素、`documents` に `metadata.alias_type` の行を加える'
         notes: '`paths` は、順に単語 `term-y` を持つ YAML と、単語 `term-v` を持つ YAML に該当する'
+      - name: 旧構造
+        description: '`type` の要素は `fields` を持ち、`metadata.alias_type` の要素は行の `alias_type` を持たない'
+        notes: '`metadata.alias_type` の値は `{type: custom, value: term}`'
     flow: |-
       <!-- map -->
 
@@ -406,7 +412,7 @@ scenarios:
         notes: '-'
       - name: 用語の YAML
         description: 正常シナリオの用語の行の `paths` に該当するフォルダに、照合条件を持つ単語 `term-c` の YAML を加える
-        notes: '`inject_when` は、`React` か `tsx` を含み、かつ `Python` を含まない条件（`and` の束）'
+        notes: '`and` の束に、`contains`（React・tsx。`match: any`）と `not_contains`（Python）を並べる'
     flow: |-
       <!-- map -->
 
@@ -535,7 +541,7 @@ scenarios:
     setup:
       - name: Mock
         description: 正常シナリオと同じ
-        notes: '`ALIAS_INJECT_CONFIG` はどこにも配置しない。`XDG_CONFIG_HOME` は一時のフォルダにする'
+        notes: '`ALIAS_INJECT_CONFIG` は settings.json とシェルに配置せず、`XDG_CONFIG_HOME` を一時のフォルダにする'
       - name: 設定ファイル
         description: 正常シナリオと同じ内容を、`{XDG_CONFIG_HOME}/alias-inject/settings.yaml` に配置する
     flow: |-
@@ -564,7 +570,7 @@ scenarios:
     setup:
       - name: Mock
         description: 正常シナリオと同じ
-        notes: '`ALIAS_INJECT_CONFIG` はシェルのみに配置する。`XDG_CONFIG_HOME` に設定ファイルは無い'
+        notes: '`ALIAS_INJECT_CONFIG` はシェルのみに配置し、`XDG_CONFIG_HOME` を空の一時のフォルダにする'
       - name: 設定ファイル
         description: 正常シナリオと同じ
     flow: |-
@@ -623,7 +629,7 @@ scenarios:
     setup:
       - name: Mock
         description: 正常シナリオと同じ
-        notes: '`ALIAS_INJECT_CONFIG` はどこにも配置しない。`XDG_CONFIG_HOME` に設定ファイルは無い'
+        notes: '`ALIAS_INJECT_CONFIG` はどちらにも配置せず、`XDG_CONFIG_HOME` を空の一時のフォルダにする'
     flow: |-
       <!-- map -->
 
@@ -750,10 +756,10 @@ scenarios:
         notes: 'settings.json の `env` の `PROJECT_INDEX_CONFIG` で、一時の端末の設定を指す'
       - name: 設定ファイル
         description: '`global.repositories` に、リポジトリ A・R・N の `project-index.yaml` を指す要素を持つ'
-        notes: '用語の単語は、順に `term-a`・`term-r`・`term-n`。-'
+        notes: 'A は正常シナリオと同じ用語、R は `term-r`、N は `term-n` の用語の行を持つ'
       - name: project-index の端末の設定
         description: '`sources[]` にリポジトリ A と R の行を持ち、N の行は持たない'
-        notes: 作業場所に該当するのは A のみ（R は `scope.write` が `/**`）。N は配信元でない場合を確認する
+        notes: '`scope.read` は A のみが作業場所に該当する。R は `scope.write` が `/**`、N は配信元でない'
     flow: |-
       <!-- map -->
 
@@ -783,13 +789,16 @@ scenarios:
     setup:
       - name: Mock
         description: 配信元の scope で絞った行のシナリオと同じ
-        notes: '`claude` は、リポジトリ B の、設定ファイルが指す worktree と別の worktree で起動する。-'
+        notes: '`claude` は、リポジトリ B の、設定ファイルが指す worktree と別の worktree で起動する'
       - name: 設定ファイル
         description: '`global.repositories` に、リポジトリ A・B・C の `project-index.yaml` をこの順に指す要素を持つ'
         notes: '-'
       - name: project-index.yaml
-        description: 3 つの Git リポジトリの worktree に配置する。全てに `doc-same`、A と C に `doc-ac` の文書を持つ
-        notes: 'ID は、順に `DOC-A`・`DOC-B`・`DOC-C` と `DOC-AC-A`・`DOC-AC-C`。`description` も違う'
+        description: '3 つの Git リポジトリの worktree の 1 つに配置し、どれも `alias_type: doc` の行を持つ'
+        notes: '設定ファイルは、配置した worktree の `project-index.yaml` を指す'
+      - name: 文書の YAML
+        description: A・B・C に名前が `doc-same` の文書、A と C に名前が `doc-ac` の文書を持つ
+        notes: ID は、順に `DOC-A`・`DOC-B`・`DOC-C` と `DOC-AC-A`・`DOC-AC-C`。`description` も違う
       - name: project-index の端末の設定
         description: 3 つのリポジトリの配信元とも `scope.read` が作業場所に該当する
         notes: '-'
@@ -832,7 +841,10 @@ scenarios:
         notes: '-'
       - name: project-index の端末の設定
         description: '`PROJECT_INDEX_CONFIG` が無いファイルを指す'
-        notes: '既定のパスに、R を除外する設定を配置する。書式の誤り・配列でない `sources` でも同じ結末になる'
+        notes: '書式の誤った YAML・`sources` が配列でない内容でも同じ結末になる'
+      - name: 既定のパスの端末の設定
+        description: '`claude` の起動時の `XDG_CONFIG_HOME` を一時のフォルダにし、`project-index/settings.yaml` を配置する'
+        notes: リポジトリ R を除外する内容にする（既定のパスを参照しないことを確認する）
     flow: |-
       <!-- map -->
 
@@ -858,13 +870,13 @@ scenarios:
     setup:
       - name: Mock
         description: 配信元の scope で絞った行のシナリオと同じ
-        notes: '`PROJECT_INDEX_CONFIG` は起動する環境からも除き、`XDG_CONFIG_HOME` を一時のフォルダにする'
+        notes: '`PROJECT_INDEX_CONFIG` は settings.json に配置せず、継承されないように起動する環境からも除く'
       - name: 設定ファイル
         description: 配信元の scope で絞った行のシナリオと同じ
         notes: '-'
       - name: project-index の端末の設定
-        description: '既定のパスに、配信元の scope で絞った行のシナリオと同じ内容を配置する'
-        notes: '-'
+        description: '`{XDG_CONFIG_HOME}/project-index/settings.yaml` に、配信元の scope で絞った行と同じ内容を配置する'
+        notes: '`claude` の起動時の `XDG_CONFIG_HOME` を一時のフォルダにする'
     flow: |-
       <!-- map -->
 

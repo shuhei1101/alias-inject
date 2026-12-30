@@ -6,9 +6,10 @@ scenarios:
     setup:
       - name: Mock
         description: 差し替えない。tmux で `claude --plugin-dir {プラグインのフォルダ}` を起動し、`send-keys` で入力する
-        notes: '`CLAUDE_CONFIG_DIR` は一時のフォルダ。settings.json の `env` に `ALIAS_INJECT_CONFIG` を配置する'
+        notes: 'settings.json は一時の `CLAUDE_CONFIG_DIR` に配置し、`env` に `ALIAS_INJECT_CONFIG` を持つ'
       - name: 設定ファイル
         description: 『入力への引用の文脈の追加』の正常シナリオと同じ（`term-a`・`term-b` の用語を参照する）
+        notes: 用語の YAML は、一時のリポジトリの `project-index.yaml` の `documents` の行で参照する
       - name: 参照させるファイル
         description: 本文に term-a を含み、term-b を含まないテキストファイル
     flow: |-
@@ -230,7 +231,10 @@ scenarios:
         description: 正常シナリオと同じ
       - name: 設定ファイル
         description: YAML の書式が崩れた設定ファイル
-        notes: '既定のパスに、term-a を照合できる設定ファイルを配置する（既定のパスを参照しない）'
+        notes: '`ALIAS_INJECT_CONFIG` でこの設定ファイルを指す'
+      - name: 既定のパスの設定ファイル
+        description: '`claude` の起動時の `XDG_CONFIG_HOME` を一時のフォルダにし、`alias-inject/settings.yaml` を配置する'
+        notes: term-a を照合できる内容にする（既定のパスを参照しないことを確認する）
       - name: 参照させるファイル
         description: 正常シナリオと同じ
     flow: |-
@@ -328,8 +332,11 @@ scenarios:
       - name: Mock
         description: 正常シナリオと同じ
       - name: 書き込ませる入力
-        description: term-a を入力に含めず、単語を組み立てさせて Write でファイルを作らせる
-        notes: どちらも途中の文を出させず、続けて、term-a を入力に含めずに Read で参照させる
+        description: 入力の文に term-a を含めず、`term-` の後に `a` を続けた単語を組み立てさせる
+        notes: その単語を含むファイルを Write で作らせ、結果を受けた後は「完了」のみを回答させる
+      - name: 参照させる入力
+        description: 続けて、入力の文に term-a を含めずに、作らせたファイルを Read で参照させる
+        notes: Write と Read は、どちらも途中の文を出さずに呼ばせる
     flow: |-
       <!-- map -->
 

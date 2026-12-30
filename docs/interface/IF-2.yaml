@@ -349,7 +349,7 @@ flows:
     setup:
       - name: Mock
         description: 正常系に、IF-3 の正常系（作業場所で絞った行）の設定ファイルと URL の YAML を加える
-        notes: '起動したプロジェクトの直下も同じにする。-'
+        notes: '起動したプロジェクトの直下も同じにする'
       - name: ツールの結果
         description: '`text` が「term-a と link-a と link-b」'
         notes: '-'

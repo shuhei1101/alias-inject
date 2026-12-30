@@ -17,9 +17,10 @@ scenarios:
     setup:
       - name: Mock
         description: 差し替えない。tmux で `claude --plugin-dir {プラグインのフォルダ}` を起動し、`send-keys` で入力する
-        notes: '`CLAUDE_CONFIG_DIR` は一時のフォルダ。settings.json の `env` に `ALIAS_INJECT_CONFIG` を配置する'
+        notes: 'settings.json は一時の `CLAUDE_CONFIG_DIR` に配置し、`env` に `ALIAS_INJECT_CONFIG` を持つ'
       - name: 設定ファイル
         description: 『入力への引用の文脈の追加』の正常シナリオと同じ（`term-a`・`term-b` の用語を参照する）
+        notes: 用語の YAML は、一時のリポジトリの `project-index.yaml` の `documents` の行で参照する
       - name: 回答させる入力
         description: 入力の文に term-a を含めず、`term-` の後に `a` を続けた単語を組み立てさせ、ツールを使用せずにその単語を含む一文だけを回答させる
     flow: |-
@@ -58,7 +59,7 @@ scenarios:
       - name: Mock
         description: 正常シナリオと同じ
       - name: 回答させる入力
-        description: term-a を入力に含めず、単語を組み立てた一文を出させる
+        description: 入力の文に term-a を含めず、`term-` の後に `a` を続けた単語を含む一文を出させる
         notes: 続けて Bash で `echo ok` を実行させ、最後に一文で回答させる
     flow: |-
       <!-- map -->
@@ -125,8 +126,8 @@ scenarios:
       - name: 設定ファイル
         description: 正常シナリオの設定に、照合から除外するツールとして `Agent` を指定する
       - name: 回答させる入力
-        description: サブエージェントに、入力に含めない term-a を組み立てた一文を出させる
-        notes: 続けて Bash で `echo ok` を実行させる
+        description: Agent で起動したサブエージェントに、`term-` の後に `a` を続けた単語を含む一文を出させる
+        notes: 入力の文に term-a を含めない。続けて Bash で `echo ok` を実行させる
       - name: メインの会話の応答
         description: メインの会話のモデルには途中の文を出さずに Agent を呼ばせ、Agent の結果を受けた後は単語を含まない「完了」だけを回答させる
     flow: |-
@@ -162,7 +163,10 @@ scenarios:
         description: 正常シナリオと同じ
       - name: 設定ファイル
         description: YAML の書式が崩れた設定ファイル
-        notes: '既定のパスに、term-a を照合できる設定ファイルを配置する（既定のパスを参照しない）'
+        notes: '`ALIAS_INJECT_CONFIG` でこの設定ファイルを指す'
+      - name: 既定のパスの設定ファイル
+        description: '`claude` の起動時の `XDG_CONFIG_HOME` を一時のフォルダにし、`alias-inject/settings.yaml` を配置する'
+        notes: term-a を照合できる内容にする（既定のパスを参照しないことを確認する）
       - name: 回答させる入力
         description: 正常シナリオと同じ
     flow: |-
@@ -266,8 +270,8 @@ scenarios:
         description: 『入力への引用の文脈の追加』の正常シナリオ（配信元の scope で絞った行）と同じ
         notes: '-'
       - name: 回答させる入力
-        description: term-a・term-r・term-n を入力に含めず、組み立てた 3 つの単語を含む一文のみを回答させる
-        notes: '-'
+        description: 入力の文に含めずに、`term-` の後に `a`・`r`・`n` を続けた 3 つの単語を組み立てさせる
+        notes: 'ツールを使用せず、その単語を含む一文のみを回答させる'
     flow: |-
       <!-- map -->
 

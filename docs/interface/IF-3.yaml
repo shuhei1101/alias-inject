@@ -10,7 +10,7 @@ flows:
     setup:
       - name: Mock
         description: ファイルの読み取りと `find` に、メモリのファイル表から応答する
-        notes: '`HOME` は `mock.env` で指定する。`prompt.submit` は入力をそのまま返却し、`ui.log` は行を記録する。-'
+        notes: '`HOME` は `mock.env` で指定する。`prompt.submit` は入力をそのまま返却し、`ui.log` は行を記録する'
       - name: ユーザースコープの settings
         description: '`env.ALIAS_INJECT_CONFIG` が `~/.config/alias-inject/settings.yaml`'
         notes: '-'
@@ -424,7 +424,7 @@ flows:
         notes: '-'
       - name: project-index.yaml
         description: 'knowledge は正常系の行に加え、`drafts/*.yaml` を指す `enabled: false` の行を持つ'
-        notes: 'other は term-y を持つ YAML を指す行を持つ。-'
+        notes: 'other は term-y を持つ YAML を指す行を持つ'
       - name: 用語の YAML
         description: '`/repo/knowledge/drafts/` に文書 term-x、`/repo/other/terms/` に文書 term-y を持つ'
         notes: '-'
@@ -460,7 +460,7 @@ flows:
         notes: '-'
       - name: project-index.yaml
         description: '1 回目の入力の後に、`documents` に `commands/*.yaml` を指すコマンドの行を追加する'
-        notes: '`mtimeMs` を進める。-'
+        notes: '`mtimeMs` を進める'
       - name: コマンドの YAML
         description: '`/repo/knowledge/commands/` に文書 cmd-a（`command: make cmd-a`）を持つ'
         notes: '-'
@@ -596,7 +596,7 @@ flows:
         notes: '-'
       - name: 設定ファイル
         description: '正常系に加え、`global.aliases` に `urls/*.yaml` を指す `alias_type: url` の行を持つ'
-        notes: '`metadata.name` は `title`。-'
+        notes: '`metadata.name` は `title`'
       - name: URL の YAML
         description: 設定ファイルのフォルダの `urls/` に、閉じていない括弧を含む書式の誤った YAML
         notes: '-'
@@ -719,10 +719,10 @@ flows:
         notes: '`urls` は `type` と `fields` のみを持ち、`old-terms` は `metadata.alias_type` を持つ'
       - name: project-index.yaml
         description: '正常系に加え、`documents` に旧構造の行 `old-docs`、トップレベルの `aliases` に `legacy` を持つ'
-        notes: '`old-docs` は行の `alias_type` を持たず、`metadata.alias_type` を持つ。-'
+        notes: '`old-docs` は行の `alias_type` を持たず、`metadata.alias_type` を持つ'
       - name: YAML
         description: 設定フォルダの `urls/` に link-a、`old/` に term-w の文書を持つ
-        notes: 'knowledge の `old-docs/` に term-v、`legacy/` に term-y の文書を持つ。-'
+        notes: 'knowledge の `old-docs/` に term-v、`legacy/` に term-y の文書を持つ'
       - name: 入力
         description: 「term-a・link-a・term-y・term-w・term-v」
         notes: '-'
