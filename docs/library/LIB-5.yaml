@@ -89,10 +89,9 @@ catalogs:
               このリポジトリは `ExportDefaultDeclaration`（`export default`）と `TSEnumDeclaration`（`enum`）を指定する。
               `hooks/` には、次の 2 つも指定する。
 
-              | 対象 | 指定 |
-              | --- | --- |
-              | `$` を最初の引数に受けない `function` 宣言 | `FunctionDeclaration:not([params.0.name='$'])` |
-              | `$` を最初の引数に受ける関数式の代入 | `VariableDeclarator > :matches(ArrowFunctionExpression, FunctionExpression)[params.0.name='$']` |
+              - `$` を最初の引数に受けない `function` 宣言: `FunctionDeclaration:not([params.0.name='$'])`
+              - `$` を最初の引数に受ける関数式の代入:
+                `VariableDeclarator > :matches(ArrowFunctionExpression, FunctionExpression)[params.0.name='$']`
 
               Claude Code の hooks モジュールの読み込みは、ファイルをまたいで `$` を指定する先を `function` 宣言に限る
       - name: defineConfig

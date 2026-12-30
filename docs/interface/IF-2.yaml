@@ -654,11 +654,9 @@ constraints:
       `e.tool` が `mcp__` で始まるとき、`e` を入れ子まで辿った文字列の値が文書の `id` と一致する単語を除外する。
       文書のパスは、行の記載によって次のとおり決まる。
 
-      | 行の記載 | 文書のパス |
-      | --- | --- |
-      | `records` が無い | 単語を取り出した YAML |
-      | `records` と `body_file` がある | `body_file` の列の値のパス（単語を取り出した YAML のフォルダから解決する） |
-      | `records` のみがある | 単語を取り出した YAML（その YAML の全ての単語を除外する） |
+      - `records` が無い行: 単語を取り出した YAML
+      - `records` と `body_file` がある行: `body_file` の列の値のパス（単語を取り出した YAML のフォルダから解決する）
+      - `records` のみがある行: 単語を取り出した YAML（その YAML の全ての単語を除外する）
   - item: 照合しない結果
     constraint: '`result.isError` が `true`・`result.deny` が入っている結果は、引数も結果も照合しない。`result.text` が文字列でない結果は、引数だけを照合する'
   - item: 記録の単位

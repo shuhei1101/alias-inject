@@ -1800,10 +1800,8 @@ request:
     constraints: |-
       設定の `origins` の値に対応づける。
 
-      | `origins` | 出所 |
-      | --- | --- |
-      | `user` | `composer`・`bridge`・`sdk` |
-      | `plugin` | `plugin` |
+      - `user`: `composer`・`bridge`・`sdk`
+      - `plugin`: `plugin`
 
       `task-notification`（バックグラウンドの通知）の入力は、`origins` によらず照合しない
 response:
@@ -1834,7 +1832,7 @@ response_example: |
 response_notes: |-
   文脈は `# {heading}` の下に、`alias_type` ごとの `## {見出し}` と単語ごとの箇条書きで並べる。
   見出しとセクションの順・箇条書きの子に並べるキー・値をバッククォートで囲むキーは、
-  [引用の種類ごとの定義](id:CFG-1#settings[global.aliases[].alias_type].allowed) の表に従う。
+  [引用の種類ごとの定義](id:CFG-1#notes.引用の種類ごとの定義) の表に従う。
   どのリポジトリ・どの行の単語も、同じ `alias_type` なら 1 つのセクションに並べる。
   単語は文書の `name` の値にする。
   箇条書きの子には表のキーのうち値のあるものだけを並べる。
@@ -1993,14 +1991,17 @@ constraints:
       `inject_when` が無い・`null` の文書は照合条件を持たない。
       照合条件は、条件 1 つか束 1 つで記載する。
 
-      | 種類 | キー | 値 |
-      | --- | --- | --- |
-      | 条件 | `field` | 照合した本文を指す `text` のみ |
-      | 条件 | `op` | `contains`（本文が `values` を含む）か、その否定の `not_contains` |
-      | 条件 | `match` | `any`（`values` のどれか。既定）か `all`（`values` の全て） |
-      | 条件 | `case_sensitive` | `false`（既定）の場合は、本文と `values` に照合の正規化を適用して比べる |
-      | 束 | `and`・`or` | 条件か束の 1 つ以上の並び |
-      | 束 | `not` | 条件か束の 1 つ |
+      条件は、次のキーを持つマッピングにする。
+
+      - `field`: 照合した本文を指す `text` のみ
+      - `op`: `contains`（本文が `values` を含む）か、その否定の `not_contains`
+      - `match`: `any`（`values` のどれか。既定）か `all`（`values` の全て）
+      - `case_sensitive`: `false`（既定）の場合は、本文と `values` に照合の正規化を適用して比べる
+
+      束は、次のキーを持つマッピングにする。
+
+      - `and`・`or`: 条件か束の 1 つ以上の並び
+      - `not`: 条件か束の 1 つ
 
       1 つの束は、`and`・`or`・`not` のどれか 1 つのみを持つ。
       束の入れ子は、最上位の束を 1 レイヤーとして 3 レイヤーまでにする。
@@ -2067,11 +2068,10 @@ constraints:
       作業場所と、配信元の `project-index.yaml` のフォルダの、Git の共通のフォルダが一致する配信元を作業場所の配信元にする。
       共通のフォルダは、それぞれから上のフォルダへたどって最初に見つかる `.git` で決める。
 
-      | `.git` | 共通のフォルダ |
-      | --- | --- |
-      | フォルダ | そのフォルダ |
-      | ファイルで、`gitdir:` の行が指すフォルダに `commondir` がある | `commondir` のファイルの値（相対パスは `gitdir:` のフォルダから解決する） |
-      | ファイルで、`commondir` が無い | `gitdir:` のフォルダ |
+      - `.git` がフォルダの場合: そのフォルダ
+      - `.git` がファイルで、`gitdir:` の行が指すフォルダに `commondir` がある場合: `commondir` のファイルの値
+        （相対パスは `gitdir:` のフォルダから解決する）
+      - `.git` がファイルで、`commondir` が無い場合: `gitdir:` のフォルダ
 
       どちらかが Git の作業ツリーに含まれないときは、`project-index.yaml` のフォルダかその配下に作業場所があるときだけ作業場所の配信元にする。
       worktree の作業場所でも、同じリポジトリの別の worktree の `project-index.yaml` の配信元を作業場所の配信元にする。

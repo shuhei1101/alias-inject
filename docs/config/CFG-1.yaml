@@ -54,11 +54,9 @@ settings:
     allowed: |-
       各リポジトリの `documents` のうち、`alias_type` を持つ行が照合の定義になる。
 
-      | リポジトリの状態 | 扱い |
-      | --- | --- |
-      | `alias_type` を持たず `metadata.alias_type` を持つ行 | 旧構造として照合から除外し、移し替えが要ることが分かる理由を debug log に出す |
-      | `documents` を持たない | 定義が 0 件として扱う。トップレベルの `aliases` は参照しない |
-      | `project-index.yaml` を読み込めない | そのリポジトリの定義のみを照合から除外し、理由を debug log に出す |
+      - `alias_type` を持たず `metadata.alias_type` を持つ行は、旧構造として照合から除外し、移し替えが要ることが分かる理由を debug log に出す
+      - `documents` を持たないリポジトリは、定義が 0 件として扱う。トップレベルの `aliases` は参照しない
+      - `project-index.yaml` を読み込めないリポジトリは、その定義のみを照合から除外し、理由を debug log に出す
   - key: global.repositories[].config
     title: 参照する project-index.yaml
     file: ~/.config/alias-inject/settings.yaml
@@ -110,11 +108,9 @@ settings:
       `*` はフォルダの区切りを除く任意の文字列、`**` は任意の深さのフォルダに該当する。
       先頭の `~` はホームに展開する。相対パスの基準は次のとおり。
 
-      | 行の場所 | 相対パスの基準 |
-      | --- | --- |
-      | `global` | 設定ファイルのフォルダ |
-      | `projects` | 起動したプロジェクトの直下 |
-      | `project-index.yaml` の `documents` | その `project-index.yaml` のフォルダ |
+      - `global` の行: 設定ファイルのフォルダ
+      - `projects` の行: 起動したプロジェクトの直下
+      - `project-index.yaml` の `documents` の行: その `project-index.yaml` のフォルダ
   - key: global.aliases[].records
     title: 文書の並びのキー
     file: ~/.config/alias-inject/settings.yaml
@@ -147,30 +143,8 @@ settings:
     description: 引用の種類。行の全文書に同じ種類を使用する
     missing: その要素を照合から除外する
     allowed: |-
-      次の表の種類のどれか。
-      それ以外の値の要素は、スキーマに合わない要素として照合から除外し、理由を debug log に出す。
-
-      <!-- table: {"kind": "data"} -->
-
-      | 種類 | 見出し | 必須のキー | 並べるキー | インラインコード | 任意のキー | 用途 |
-      | --- | --- | --- | --- | --- | --- | --- |
-      | term | 用語 | `id`・`name`・`description` | `description`・`related` | - | `aliases`・`related`・`avoid` | 用語。`related` は関連する文書の ID と名前 |
-      | doc | 文書 | `id`・`name`・`description` | `description` | - | `aliases` | 文書 |
-      | command | コマンド | `id`・`name`・`command` | `command`・`cwd`・`description` | `command` | `aliases`・`description`・`cwd` | コマンド |
-      | url | URL | `id`・`name`・`url` | `url`・`description` | - | `aliases`・`description` | URL |
-      | skill | スキル | `id`・`name`・`skill` | `skill`・`description` | `skill` | `aliases`・`description` | 使用するスキル名と説明 |
-      | tool | ツール | `id`・`name`・`tool` | `tool`・`description` | `tool` | `aliases`・`description` | 使用する MCP のツール名と説明 |
-      | path | パス | `id`・`name`・`path` | `path`・`description` | `path` | `aliases`・`description` | ファイルやフォルダのパスと説明 |
-      | env | 環境 | `id`・`name` と、`url`・`port` の 1 つ以上 | `url`・`port`・`description` | - | `aliases`・`description` | 環境の URL・ポートと説明 |
-      | avoid | 使用しない単語 | `id`・`name`・`replacement` | `replacement` | - | `aliases` | 用語集に無いやめた言い方と、代わりに使用する正しい単語の組。term の `avoid` のやめた言い方も、このセクションに並ぶ |
-
-      <!-- /table -->
-
-      - 必須のキーは、文書で値が空であってはならないキー
-      - 並べるキーは、文脈の箇条書きの子に並べるキー。値のあるもののみを並べ、どの種類でも単語と `id` を並べる
-      - インラインコードは、並べるキーのうち値をバッククォートで囲むキー
-      - 表に無いキーは、照合にも文脈にも使用しない（`inject_when` はどの種類でも任意）
-      - セクションは表の行の順に並べ、同じ種類の単語は、リポジトリや行が違っても 1 つのセクションにまとめる
+      補足の『引用の種類ごとの定義』の表の種類のどれか。
+      それ以外の値の要素は、スキーマに合わない要素として照合から除外し、理由を debug log に出す
   - key: global.aliases[].metadata.id
     title: 文書の ID
     file: ~/.config/alias-inject/settings.yaml
@@ -189,10 +163,8 @@ settings:
     allowed: |-
       値が空の文書は、次の値で補う。
 
-      | 行の記載 | 補う値 |
-      | --- | --- |
-      | `records` が無い | ファイル名（拡張子を除く） |
-      | `records` がある | `body_file` が指す列の値のファイル名（拡張子を除く）。それも空なら `id` の値 |
+      - `records` が無い行: ファイル名（拡張子を除く）
+      - `records` がある行: `body_file` が指す列の値のファイル名（拡張子を除く）。それも空なら `id` の値
   - key: global.aliases[].metadata.aliases
     title: 別名
     file: ~/.config/alias-inject/settings.yaml
@@ -303,10 +275,8 @@ settings:
     type: ('user' | 'plugin')[]
     description: 文脈を追加する入力の出所
     allowed: |-
-      | 値 | 対象の入力（`e.origin.kind`） |
-      | --- | --- |
-      | `user` | 利用者の入力（`composer`・`bridge`・`sdk`。tmux から送信する ai-monitor の指示を含む） |
-      | `plugin` | プラグインが送信した入力（`plugin`） |
+      - `user`: 利用者の入力（`e.origin.kind` が `composer`・`bridge`・`sdk`。tmux から送信する ai-monitor の指示を含む）
+      - `plugin`: プラグインが送信した入力（`e.origin.kind` が `plugin`）
 
       - 記載しない場合は、通知を除く全ての出所の入力（他のセッション・予約の実行などを含む）が対象になる
       - それ以外の値は無視する。空の並びと、許す値が 1 つも無い並びは、記載しない場合と同じ
@@ -546,6 +516,27 @@ tags:
   - name: topic:キー
   - name: topic:タイムアウト
 notes:
+  引用の種類ごとの定義: |-
+    | 種類 | 見出し | 必須のキー | 並べるキー | インラインコード |
+    | --- | --- | --- | --- | --- |
+    | term | 用語 | `id`・`name`・`description` | `description`・`related` | - |
+    | doc | 文書 | `id`・`name`・`description` | `description` | - |
+    | command | コマンド | `id`・`name`・`command` | `command`・`cwd`・`description` | `command` |
+    | url | URL | `id`・`name`・`url` | `url`・`description` | - |
+    | skill | スキル | `id`・`name`・`skill` | `skill`・`description` | `skill` |
+    | tool | ツール | `id`・`name`・`tool` | `tool`・`description` | `tool` |
+    | path | パス | `id`・`name`・`path` | `path`・`description` | `path` |
+    | env | 環境 | `id`・`name` と、`url`・`port` の 1 つ以上 | `url`・`port`・`description` | - |
+    | avoid | 使用しない単語 | `id`・`name`・`replacement` | `replacement` | - |
+
+    - 必須のキーは、文書で値が空であってはならない
+    - 並べるキーは、文脈の箇条書きの子に値のあるもののみを並べる。単語と `id` は全ての種類で並べる
+  引用の種類ごとのセクション: |-
+    - 『引用の種類ごとの定義』の表のインラインコードのキーは、値をバッククォートで囲む
+    - セクションは表の行の順に並べる
+    - 同じ種類の単語は、リポジトリや行が違っても 1 つのセクションにまとめる
+    - 用語（term）の `avoid` のやめた言い方も、`使用しない単語` のセクションに並べる
+    - 表に無いキーは、照合する単語の `aliases` と、任意の `inject_when`・`avoid` を除き、照合にも文脈にも使用しない
   設定ファイルの読み込み: |
     <!-- table: {"kind": "data"} -->
 

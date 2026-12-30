@@ -50,10 +50,7 @@ catalogs:
             description: 環境変数の名前。文字列のリテラルで指定する
             constraints: |-
               変数や式で指定すると、hooks モジュールの読み込みが次のエラーで失敗する（2.1.327 の `claude plugin test .` で確認）。
-
-              ```text
-              $.env.get takes a literal name as its first argument, so the variables a module reads and writes can be listed
-              ```
+              `$.env.get takes a literal name as its first argument, so the variables a module reads and writes can be listed`
         returns:
           - name: '-'
             type: Promise<string | undefined>

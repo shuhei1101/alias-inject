@@ -97,8 +97,8 @@ async function checkAliasTypes(aliasSchema) {
   }
 
   const configFile = 'docs/config/CFG-1.yaml'
-  const allowed = (readYaml(configFile).settings ?? []).find((row) => row.key === 'global.aliases[].alias_type')?.allowed ?? ''
-  checkTable(configFile, tableRows(`# 許可する値\n${allowed}`, '# 許可する値'), (type, row, definition) => {
+  const note = readYaml(configFile).notes?.['引用の種類ごとの定義'] ?? ''
+  checkTable(configFile, tableRows(`# 補足\n${note}`, '# 補足'), (type, row, definition) => {
     if (row[1] !== definition.heading) mismatch(configFile, type, '見出し')
     checkRequired(configFile, type, row[2])
     if (!same(codesOf(row[3]), definition.contextKeys)) mismatch(configFile, type, '並べるキー')
