@@ -12,3 +12,4 @@ scope_out:
   - item: 端末の設定にある、ほかの配信元の write_api_kinds の module
     reason: 種類 module の削除はリポジトリごとの Issue（shuhei1101/rule-inject#304 など）で扱うため、この作業 PR では対応しない
     plan: none
+use_cases: []
