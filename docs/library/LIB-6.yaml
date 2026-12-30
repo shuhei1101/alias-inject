@@ -35,8 +35,10 @@ catalogs:
         description: '型情報は `tsconfig.json` と、それが extends する設定ファイルから取る。extends 先が無いと解析エラーで止まり、`include` に含まれないファイルは型情報を取れない。'
       - name: configs.strictTypeChecked
         kind: 設定
-        purpose: parser と plugin を登録し、型情報つきの厳しい推奨の規則（`no-unsafe-*`・`no-explicit-any`・`ban-ts-comment` など）を有効にする
-        description: flat config の要素の `extends` に指定する。型情報を使用する規則を含むため、`parserOptions.projectService` と組み合わせる。
+        purpose: parser と plugin を登録し、型情報つきの厳しい推奨の規則を有効にする
+        description: |-
+          `no-unsafe-*`・`no-explicit-any`・`ban-ts-comment` などの規則を含む。
+          flat config の要素の `extends` に指定する。型情報を使用する規則を含むため、`parserOptions.projectService` と組み合わせる。
         verification_state: verified
         verified_at: '2026-12-18T12:40:00+09:00'
   - name: 規則
@@ -52,23 +54,25 @@ catalogs:
             required: false
             default: "'as'"
             description: 許可する断定の記載方法。`never` は全ての断定を報告する
-            notes: このリポジトリは `never` を指定する。`never` のときは `objectLiteralTypeAssertions`・`arrayLiteralTypeAssertions` を指定できない
             verification_state: verified
             verified_at: '2026-12-08T00:00:00+09:00'
+            constraints: |-
+              このリポジトリは `never` を指定する。
+              `never` のときは `objectLiteralTypeAssertions`・`arrayLiteralTypeAssertions` を指定できない
           - name: 0.objectLiteralTypeAssertions
             type: "'allow' | 'allow-as-parameter' | 'never'"
             required: false
             default: "'allow'"
             description: オブジェクトのリテラルへの断定を許可するか
-            notes: '`assertionStyle` が `never` 以外のときだけ指定できる'
             verification_state: docs_only
+            constraints: '`assertionStyle` が `never` 以外のときだけ指定できる'
           - name: 0.arrayLiteralTypeAssertions
             type: "'allow' | 'allow-as-parameter' | 'never'"
             required: false
             default: "'allow'"
             description: 配列のリテラルへの断定を許可するか
-            notes: '`assertionStyle` が `never` 以外のときだけ指定できる'
             verification_state: docs_only
+            constraints: '`assertionStyle` が `never` 以外のときだけ指定できる'
       - name: '@typescript-eslint/no-non-null-assertion'
         kind: 規則
         purpose: 非 null の断定（`!`）を禁止する
@@ -87,15 +91,19 @@ catalogs:
             required: false
             default: "'interface'"
             description: そろえる記載方法。`type` は `interface` を報告する
-            notes: このリポジトリは `type` を明示する
             verification_state: docs_only
+            constraints: このリポジトリは `type` を明示する
       - name: '@typescript-eslint/consistent-type-imports'
         kind: 規則
         purpose: 型だけの import を `import type` にそろえる
 verification:
   state: 済
   date: '2026-12-08'
-  detail: eslint（LIB-5）の動作確認と同じ実行で、`projectService` がこのリポジトリの tsconfig から型情報を取り、`consistent-type-assertions`・`no-non-null-assertion` の違反を報告した。対象のコードに `switch`・`any`・`interface`・型だけの通常の import が無いため、残る 4 規則は違反 0 件で、報告することは公式ドキュメントで確認した
+  detail: |-
+    eslint（LIB-5）の動作確認と同じ実行で、`projectService` がこのリポジトリの tsconfig から型情報を取り、
+    `consistent-type-assertions`・`no-non-null-assertion` の違反を報告した。
+    対象のコードに `switch`・`any`・`interface`・型だけの通常の import が無いため、
+    残る 4 規則は違反 0 件で、報告することは公式ドキュメントで確認した
 install: |-
   ```bash
   npm install --save-dev --save-exact typescript-eslint@8.75.0

@@ -25,7 +25,12 @@ categories:
     verification:
       state: 済
       date: '2026-11-15'
-      detail: 作業ツリーで `npm ci` が終了コード 0 で通り、tmux の中で `claude --plugin-dir {worktree}` を起動すると `.claude-plugin/types/` が書き出され、`npm run typecheck` が終了コード 0 で通ることを確認した（2026-10-25）。actionlint の導入コマンドが終了コード 0 で `~/.local/bin/actionlint` を書き出し、`actionlint -version` が `1.7.12` を出すことを確認した（2026-11-15）
+      detail: |-
+        作業ツリーで `npm ci` が終了コード 0 で通ることを確認した。
+        tmux の中で `claude --plugin-dir {worktree}` を起動すると `.claude-plugin/types/` が書き出され、
+        `npm run typecheck` が終了コード 0 で通ることを確認した（2026-10-25）。
+        actionlint の導入コマンドが終了コード 0 で `~/.local/bin/actionlint` を書き出し、
+        `actionlint -version` が `1.7.12` を出すことを確認した（2026-11-15）
   - name: 取り込み後の追従（pull 後）
     commands: |-
       1. 依存を lock に合わせる
@@ -53,7 +58,9 @@ categories:
     verification:
       state: 済
       date: '2026-10-25'
-      detail: 作業ツリーの複製で `npm uninstall typescript` と `npm install --save-dev --save-exact typescript@5.9.3` がどちらも終了コード 0 で通り、`package.json` の `devDependencies` が元どおり `5.9.3` に戻ることを確認した
+      detail: |-
+        作業ツリーの複製で `npm uninstall typescript` と `npm install --save-dev --save-exact typescript@5.9.3` を実行し、どちらも終了コード 0 で通った。
+        `package.json` の `devDependencies` が元どおり `5.9.3` に戻ることを確認した
   - name: 起動・停止
     commands: 未確定
   - name: テスト
@@ -69,13 +76,16 @@ categories:
         when: 静的検査を実行する際に、lint の前提とコマンドを確認する。
   - name: ビルド・生成
     commands: |-
-      1. `schemas/aliases.schema.yaml`・`schemas/settings.schema.yaml` を書き換えた後に、hooks モジュールが import する `hooks/lib/aliases-schema.ts`・`hooks/lib/settings-schema.ts` を再生成する
+      1. `schemas/` のスキーマを書き換えた後に、hooks モジュールが import する次のファイルを再生成する
+         - `hooks/lib/aliases-schema.ts`（`schemas/aliases.schema.yaml` から）
+         - `hooks/lib/settings-schema.ts`（`schemas/settings.schema.yaml` から）
 
       ```bash
       node scripts/gen-schemas.mjs
       ```
 
-      2. ESLint の違反が減って `npm run lint` が `There are suppressions left that do not occur anymore` で失敗した場合に、`eslint-suppressions.json` から発生しなくなった違反を削除する
+      2. ESLint の違反が減った場合に、`eslint-suppressions.json` から発生しなくなった違反を削除する
+         （`npm run lint` が `There are suppressions left that do not occur anymore` で失敗する）
 
       ```bash
       npm run lint:prune
@@ -83,7 +93,12 @@ categories:
     verification:
       state: 済
       date: '2026-12-18'
-      detail: '作業 PR #154 の worktree で `node scripts/gen-schemas.mjs` を実行し、書き出した 2 つのファイルが `node scripts/gen-schemas.mjs --check` と一致することを確認した（2026-12-08）。作業 PR #175 の worktree で `npm run lint:prune` が終了コード 0 で通り、違反が減っていない状態では `eslint-suppressions.json` を変えないことを確認した。違反が減った場合に `--prune-suppressions` が記録を減らすことは LIB-5 の確認の記録のとおり（2026-12-18）'
+      detail: |-
+        作業 PR #154 の worktree で `node scripts/gen-schemas.mjs` を実行した。
+        書き出した 2 つのファイルが `node scripts/gen-schemas.mjs --check` と一致することを確認した（2026-12-08）。
+        作業 PR #175 の worktree で `npm run lint:prune` が終了コード 0 で通ることを確認した。
+        違反が減っていない状態では、`eslint-suppressions.json` を変えないことを確認した。
+        違反が減った場合に `--prune-suppressions` が記録を減らすことは LIB-5 の確認の記録のとおり（2026-12-18）
   - name: 取り込み前の検査
     commands: 未確定
   - name: 管理作業

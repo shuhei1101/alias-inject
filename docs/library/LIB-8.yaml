@@ -20,8 +20,14 @@ version:
   source: package.json
   pinning: devDependencies で完全一致で固定する
 selection:
-  candidates: '`@eslint-community/eslint-plugin-eslint-comments` 4.8.1 の `require-description`、ESLint のコアの `sourceCode.getDisableDirectives()` で記載する自作の規則、`arui-presets-lint` 12.0.0 の `disable-comments/require-description`。'
-  decision: 日本語だけの理由を受け付け、規則名の無い `eslint-disable` のコメントにも自身の報告を抑止されないのはこの候補だけ。自作の規則は規則名の無い `eslint-disable` に自身の報告を抑止され、`noInlineConfig` の 2 回目の lint が要る。`arui-presets-lint` は理由をラテン文字・キリル文字でしか認めない。
+  candidates: |-
+    - `@eslint-community/eslint-plugin-eslint-comments` 4.8.1 の `require-description`
+    - ESLint のコアの `sourceCode.getDisableDirectives()` で記載する自作の規則
+    - `arui-presets-lint` 12.0.0 の `disable-comments/require-description`
+  decision: |-
+    日本語だけの理由を受け付け、規則名の無い `eslint-disable` のコメントにも自身の報告を抑止されないのはこの候補だけ。
+    自作の規則は規則名の無い `eslint-disable` に自身の報告を抑止され、`noInlineConfig` の 2 回目の lint が要る。
+    `arui-presets-lint` は理由をラテン文字・キリル文字でしか認めない。
   consequences: peerDependencies は `eslint ^6.0.0 || ^7.0.0 || ^8.0.0 || ^9.0.0 || ^10.0.0`。ESLint を 11 以上へ上げるときは、対応するバージョンへ上げる。
 catalogs:
   - name: 設定
@@ -29,8 +35,11 @@ catalogs:
     entries:
       - name: configs.recommended
         kind: 設定
-        purpose: ディレクティブのコメントの推奨の規則（`disable-enable-pair`・`no-aggregating-enable`・`no-duplicate-disable`・`no-unlimited-disable`・`no-unused-enable`）を有効にする
-        description: '`@eslint-community/eslint-plugin-eslint-comments/configs` から import する flat config の要素。'
+        purpose: ディレクティブのコメントの推奨の規則を有効にする
+        description: |-
+          有効にする規則は次のとおり。
+          `disable-enable-pair`・`no-aggregating-enable`・`no-duplicate-disable`・`no-unlimited-disable`・`no-unused-enable`。
+          `@eslint-community/eslint-plugin-eslint-comments/configs` から import する flat config の要素。
         verification_state: verified
         verified_at: '2026-12-18T12:30:00+09:00'
   - name: 規則
@@ -46,9 +55,11 @@ catalogs:
             required: false
             default: '[]'
             description: 検査しないディレクティブの種類
-            notes: このリポジトリは `['eslint-enable', 'eslint-env', 'exported', 'global', 'globals']` を指定し、`eslint-disable` の 3 種と規則を切る設定のコメント（`eslint`）を検査する
             verification_state: verified
             verified_at: '2026-12-18T12:30:00+09:00'
+            constraints: |-
+              このリポジトリは `['eslint-enable', 'eslint-env', 'exported', 'global', 'globals']` を指定する。
+              `eslint-disable` の 3 種と規則を切る設定のコメント（`eslint`）を検査する
         verification_state: verified
         verified_at: '2026-12-18T12:30:00+09:00'
       - name: '@eslint-community/eslint-comments/no-unlimited-disable'
@@ -59,7 +70,14 @@ catalogs:
 verification:
   state: 済
   date: '2026-12-18'
-  detail: '一時のフォルダに eslint 10.16.0・typescript-eslint 8.75.0・typescript 5.9.3・本パッケージ 4.8.1 を完全一致で入れ、`configs.recommended` と `require-description`（`ignore` は規則の一覧の指定）で `eslint` を実行した。理由の無い `// eslint-disable-next-line`・`// eslint-disable-line`・`/* eslint-disable-next-line */`・`/* eslint-disable */`・`/* eslint no-console: "off" */` を報告し、`-- 日本語の理由` を付けると `require-description` は報告しなかった。規則名の無い `/* eslint-disable */`・`// eslint-disable-line` も `require-description`・`no-unlimited-disable` で報告した'
+  detail: |-
+    一時のフォルダに eslint 10.16.0・typescript-eslint 8.75.0・typescript 5.9.3・本パッケージ 4.8.1 を完全一致で入れ、
+    `configs.recommended` と `require-description`（`ignore` は規則の一覧の指定）で `eslint` を実行した。
+    理由の無い次のコメントを報告した。
+    `// eslint-disable-next-line`・`// eslint-disable-line`・`/* eslint-disable-next-line */`・
+    `/* eslint-disable */`・`/* eslint no-console: "off" */`。
+    `-- 日本語の理由` を付けると `require-description` は報告しなかった。
+    規則名の無い `/* eslint-disable */`・`// eslint-disable-line` も `require-description`・`no-unlimited-disable` で報告した
 install: |-
   ```bash
   npm install --save-dev --save-exact @eslint-community/eslint-plugin-eslint-comments@4.8.1

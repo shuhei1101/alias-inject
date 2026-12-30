@@ -161,6 +161,7 @@ export async function readConfigPath($: EngineInterface, { location }: { locatio
   try {
     await $.fs.stat(defaultPath)
   } catch {
+    // ファイルが無い場合と権限が無い場合を見分けられない。既定のパスは利用者の指定ではないため、どちらも設定なしにする
     return null
   }
   return defaultPath

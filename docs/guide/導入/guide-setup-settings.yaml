@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/shuhei1101/knowledge/design-schemas/v14.1.0/schemas/guide.schema.yaml
+# yaml-language-server: $schema=https://raw.githubusercontent.com/shuhei1101/knowledge/design-schemas/v17.0.0/schemas/guide.schema.yaml
 id: guide-setup-settings
 kind: guide
 name: 設定ファイルを作成する
@@ -70,7 +70,7 @@ tips:
       プラグインの再インストールの後と、端末を移行した後に、同じスキルを再実行できます。
       今の構造の設定ファイルがある場合は、書き換えずに動作のみを確認します。
   - title: 設定のキーを確認する
-    body: キーの一覧・既定値・記載例は、[設定](id:CFG-1) を参照してください。
+    body: キーの一覧は [設定](id:CFG-1)、既定値は [設定ファイルのスキーマ](id:schemas/settings.schema.yaml)、記載例は [サンプル](id:settings.sample.yaml) を参照してください。
   - title: 参照するリポジトリを追加する
     body: 設定ファイルの `global.repositories` に、`config` で `project-index.yaml` のパスを持つ行を追加してください。
 troubleshooting:

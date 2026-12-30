@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/shuhei1101/knowledge/design-schemas/v8.3.0/schemas/knowledge-files.schema.yaml
+# yaml-language-server: $schema=https://raw.githubusercontent.com/shuhei1101/knowledge/design-schemas/v17.0.0/schemas/knowledge-files.schema.yaml
 files:
 - path: .claude-plugin/marketplace.json
   name: マーケットプレイスの定義
@@ -112,22 +112,16 @@ files:
   - topic:スキーマ
 - path: scripts/gen-schemas.mjs
   name: スキーマのオブジェクトの生成のスクリプト
-  description: エイリアスの元の行と設定ファイルのスキーマから同梱するスキーマのオブジェクトを生成し、引用の種類の定義とスキーマ・設計書の表の一致を確認する処理を受け持ち、スキーマや引用の種類を書き換えた後に生成し直すときに参照する。
+  description: エイリアスの元の行と設定ファイルのスキーマから同梱するスキーマのオブジェクトを生成し、引用の種類の定義・設定のキーと設計書の一致を確認する処理を受け持ち、スキーマや引用の種類を書き換えた後に生成し直すときに参照する。
   tags:
   - topic:エイリアス
   - topic:設定ファイル
-  related:
-  - to: MOD-4
-    type: implements
 - path: scripts/guide-markdown.mjs
   name: 手順書の変換のスクリプト
   description: 手順書の YAML を開発ドキュメントの画面に表示する Markdown にする処理を受け持ち、手順書の表示を修正する際に参照する。
   tags:
   - topic:手順
   - action:変換
-  related:
-  - to: MOD-183-1
-    type: implements
 - path: settings.sample.yaml
   name: 設定ファイルのサンプル
   description: 端末の設定ファイルのキーと既定値の書き方の例を受け持ち、設定ファイルを用意するときやキーを追加するときに参照する。
@@ -148,7 +142,7 @@ files:
   name: 状態の型
   description: プラグインが `$.state` に配置する値の型の契約を受け持ち、状態に持つ値を追加・修正するときに参照する。
   related:
-  - to: MOD-12
+  - to: IF-3
     type: implements
 - path: version.ini
   name: プラグインの版

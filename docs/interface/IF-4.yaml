@@ -63,7 +63,7 @@ flows:
       - name: Mock
         description: 正常系と同じ。テストの `on` の `tool.call` は `text` が「term-b」の結果を返却する
       - name: セッションの記録
-        description: 「term-a とは」を送信し、メインの会話で term-a が記録済み。`agentId` が `agent-1` の `tool.call` で term-b が agent-1 の記録に記録済み
+        description: メインの会話に term-a が、`agentId` が `agent-1` の記録に term-b が記録済み
       - name: 圧縮
         description: '`trigger` が `auto` で `agentId` が `agent-1`'
     flow: |-
@@ -113,8 +113,9 @@ constraints:
   - item: 削除する範囲
     constraint: '`agentId` が無いときはそのセッション ID（`$.session.id()`）の記録だけ、あるときはセッション ID と `agentId` の組の記録だけ'
   - item: 処理時間
-    constraint: 制限なし
-    notes: '`$.state` への書き込み 1 回だけ'
+    constraint: |-
+      制限なし。
+      `$.state` への書き込み 1 回だけ
 refs:
   - to: SC-4
     type: references

@@ -9,7 +9,8 @@ flows:
     summary: 初めて出た単語の文脈を追加し、メインの会話の記録に入れる
     setup:
       - name: Mock
-        description: '[入力への引用の文脈の追加](id:IF-3) の正常系と同じファイル表。テストの `on` の `tool.call` は本文を含む結果を返却する。`process.run` の呼ばれた回数を記録する'
+        description: '[入力への引用の文脈の追加](id:IF-3) の正常系と同じファイル表'
+        notes: '`tool.call` は本文を含む結果を返却する。`process.run` の呼ばれた回数を記録する'
       - name: ツールの呼び出し
         description: '`e.tool` が `Read`、`e.file_path` が `/work/note.md`'
       - name: ツールの結果
@@ -74,8 +75,8 @@ flows:
       - name: Mock
         description: 正常系と同じ
       - name: ツールの呼び出し
-        description: '1 回目は `e.tool` が `Read` で `e.file_path` が `/repo/knowledge/terms/term-a.yaml`。2 回目は別のセッションで `e.tool` が `mcp__plugin_project-index_project-index__search_docs` で `e.filter` が `{ field: id, op: eq, values: [term-a] }`'
-        notes: ID が入れ子の並びの中にある呼び方
+        description: '1 回目は `Read`、2 回目は別のセッションで project-index の `search_docs`'
+        notes: どちらも term-a を指す。2 回目は `e.filter` の `values` の中に ID がある
       - name: ツールの結果
         description: どちらも `text` が「Term-A と term-b」
     flow: |-
@@ -131,7 +132,8 @@ flows:
       - name: セッションの記録
         description: '`prompt.submit` に「term-a とは」を送信し、メインの会話で term-a が記録済み'
       - name: ツールの呼び出し
-        description: '`e.agentId` が `agent-1`。結果の `text` が「term-a と term-b」。続けて同じ `agentId` で同じ結果をもう 1 回'
+        description: '`e.agentId` が `agent-1` で、同じ結果を 2 回返却する'
+        notes: 結果の `text` は「term-a と term-b」
     flow: |-
       sequenceDiagram
         participant CC as Claude Code
@@ -160,7 +162,8 @@ flows:
       - name: Mock
         description: 正常系と同じ
       - name: ツールの結果
-        description: '`isError` が `true` で `text` に term-a を含む結果と、`deny` が入った結果を呼び出しごとに返却する。どちらの呼び出しも `e.tool` が `Bash` で `e.command` が「echo term-a の説明」'
+        description: '`isError` が `true` で term-a を含む結果と、`deny` が入った結果を順に返却する'
+        notes: どちらも `e.tool` が `Bash` で `e.command` が「echo term-a の説明」
     flow: |-
       sequenceDiagram
         participant CC as Claude Code
@@ -232,7 +235,7 @@ flows:
     setup:
       - name: Mock
         description: 正常系と同じ。ただし設定ファイルの中身が YAML の書式の誤ったもの。`ui.log` は届いた行を記録する
-        notes: '`ALIAS_INJECT_CONFIG` でこの設定ファイルを指し、既定のパス `~/.config/alias-inject/settings.yaml` に term-a を照合できる設定ファイルを配置し、既定のパスへ切り替えないことを固定する'
+        notes: '既定のパスに、term-a を照合できる設定ファイルを配置する（切り替えないことを固定する）'
       - name: ツールの結果
         description: 正常系と同じ
     flow: |-
@@ -258,7 +261,8 @@ flows:
     summary: ifVersion が 3 回続けて一致しなかったら引用の文脈を追加せずに返却する
     setup:
       - name: Mock
-        description: '正常系と同じ。ただしテストの `on` の `state.set` は `ifVersion` を付けた書き込みに常に `isSet: false` を返却する。`ui.log` は届いた行を記録する'
+        description: '正常系と同じ。`state.set` は `ifVersion` 付きの書き込みに常に `isSet: false` を返却する'
+        notes: '`ui.log` は届いた行を記録する'
       - name: ツールの結果
         description: 正常系と同じ
     flow: |-
@@ -344,8 +348,8 @@ flows:
     summary: 作業場所が scope.cwd の glob に該当しない行の単語を、ツールの結果の本文に出ても追加しない
     setup:
       - name: Mock
-        description: 正常系と同じファイル表に、[入力への引用の文脈の追加](id:IF-3) の正常系（作業場所で絞った行）の設定ファイル・URL の YAML と起動したプロジェクトの直下を加える
-        notes: '-'
+        description: 正常系に、IF-3 の正常系（作業場所で絞った行）の設定ファイルと URL の YAML を加える
+        notes: '起動したプロジェクトの直下も同じにする'
       - name: ツールの結果
         description: '`text` が「term-a と link-a と link-b」'
         notes: '-'
@@ -369,10 +373,11 @@ flows:
       - name: Mock
         description: 正常系と同じ
       - name: ツールの呼び出し
-        description: '1 回目は `e.tool` が `Write`、`e.file_path` が `/work/note.md`、`e.content` が「用語エーの説明」。2 回目は同じセッションで `e.tool` が `Edit`、`e.file_path` が `/work/note.md`、`e.new_string` が「term-b の説明」。3 回目は別のセッションで `e.tool` が `mcp__plugin_project-index_project-index__write_docs`、`e.operations` が `[{ op: update, set: { description: term-b の説明 } }]`'
-        notes: 入れ子の並びとオブジェクトの中の文字列に単語を配置する
+        description: '1 回目は `Write`、2 回目は同じセッションで `Edit`、3 回目は別のセッションで `write_docs`'
+        notes: 書き込む値は、順に「用語エーの説明」「term-b の説明」「term-b の説明」。入れ子の並びとオブジェクトの中の文字列に単語を配置する
       - name: ツールの結果
-        description: '1 回目は `text` が「File created successfully at: /work/note.md」。2 回目は `text` が「term-b の説明に更新した」。3 回目は `text` が無い'
+        description: '1 回目は作成したパスの文、2 回目は「term-b の説明に更新した」'
+        notes: 3 回目は `text` が無い
     flow: |-
       sequenceDiagram
         participant CC as Claude Code
@@ -448,7 +453,8 @@ flows:
     summary: 作業場所が scope.read に該当しない配信元のリポジトリの単語を、ツールの結果の本文に出ても追加しない
     setup:
       - name: Mock
-        description: 正常系と同じファイル表に、[入力への引用の文脈の追加](id:IF-3) の正常系（配信元の scope で絞った行）の設定ファイル・project-index の端末の設定・用語の YAML と起動したプロジェクトの直下・`mock.env` を加える
+        description: 正常系に、IF-3 の正常系（配信元の scope で絞った行）のファイル表を加える
+        notes: 起動したプロジェクトの直下と `mock.env` も同じにする
       - name: ツールの結果
         description: '`text` が「term-a と term-r と term-n」'
     flow: |-
@@ -473,7 +479,8 @@ flows:
       - name: 入力
         description: '`prompt.submit` に「こんにちは」を送信した後、term-c の YAML（`name` が `Term-C`）を用語のフォルダへ追加する'
       - name: ツールの結果
-        description: '`text` が「term-a と term-c」。続けて `prompt.submit` に「次へ」を送信し、同じ結果の `tool.call` をもう 1 回実行する'
+        description: '`text` が「term-a と term-c」の結果を 2 回返却する'
+        notes: 2 回目の前に、`prompt.submit` に「次へ」を送信する
     flow: |-
       sequenceDiagram
         participant CC as Claude Code
@@ -497,16 +504,25 @@ flows:
 lead: ツールの結果の本文を照合し、その会話で初めて出た単語の引用の文脈を `context` に追加する `tool.call` の処理の入出力とフローを定め、ツールの結果への引用の文脈の追加を修正するときに参照する。
 test_file: tests/integration/hooks/tool-call.test.ts
 idempotent: false
-side_effects: 追加した単語を `$.state` の会話の記録（メインの会話はセッション、サブエージェントはセッションと `agentId` の組）に入れる。読み込んだ設定と単語の一覧をモジュールの中に持つ。引用の文脈を追加した回は、追加した単語を `$.ui.log` で利用者の画面に 1 行表示する（`show_added` が false のときは表示しない）。ファイルへの書き込みと外への送信はしない
+side_effects: |-
+  追加した単語を `$.state` の会話の記録（メインの会話はセッション、サブエージェントはセッションと `agentId` の組）に入れる。
+  読み込んだ設定と単語の一覧をモジュールの中に持つ。
+  引用の文脈を追加した回は、追加した単語を `$.ui.log` で利用者の画面に 1 行表示する（`show_added` が false のときは表示しない）。
+  ファイルへの書き込みと外への送信はしない
 callers:
   - LIB-1#
-exclusivity: 並列に呼ばれた `tool.call` と `prompt.submit` が同じ記録へ書き込むため、記録は `$.state.set` の `ifVersion` で書き込み、一致しなかったら再読み込みして照合の結果から記録済みの単語を再除外する。この記載方法は `prompt.submit` と共有する
+exclusivity: |-
+  並列に呼ばれた `tool.call` と `prompt.submit` が同じ記録へ書き込む。
+  記録は `$.state.set` の `ifVersion` で書き込み、
+  一致しなければ再読み込みして照合の結果から記録済みの単語を再除外する。
+  この記載方法は `prompt.submit` と共有する
 request:
   - name: e.tool
     type: string
     required: true
     location: argument
-    description: ツールの名前（`Read`・`Bash`・`mcp__{サーバー}__{ツール}` など）。照合から除外するツール（`exclude_tools` と `Write`・`Edit`）の判定に使用する
+    description: ツールの名前（`Read`・`Bash`・`mcp__{サーバー}__{ツール}` など）
+    constraints: 照合から除外するツール（`exclude_tools` と `Write`・`Edit`）の判定に使用する
   - name: e.file_path
     type: string
     required: false
@@ -518,8 +534,15 @@ request:
     required: false
     default: なし（引数の無いツール）
     location: argument
-    description: ツールの引数。`e` の直下に展開されて入る。`tool`・`tool_use_id`・`agentId`・`requestMeta` を除いた引数の、入れ子のオブジェクトと並びまで辿った全ての文字列の値を、結果の本文と合わせて照合する（`Write`・`Edit` は照合しない）。`mcp__` で始まるツールのとき、入れ子のオブジェクトと並びまで辿った全ての文字列の値を、参照している文書の ID の判定に使用する
-    notes: dev-docs の `search_docs` は ID を `filter` の条件の `values` に入れる。ID でない文字列（`source`・`op` など）が単語の ID と一致したときはその単語を除外する
+    description: ツールの引数。`e` の直下に展開されて入る
+    constraints: |-
+      `tool`・`tool_use_id`・`agentId`・`requestMeta` を除いた引数の、全ての文字列の値を使用する（入れ子のオブジェクトと並びまで辿る）。
+
+      - 結果の本文と合わせて照合する（`Write`・`Edit` は照合しない）
+      - `mcp__` で始まるツールでは、参照している文書の ID の判定にも使用する
+
+      dev-docs の `search_docs` は ID を `filter` の条件の `values` に入れる。
+      ID でない文字列（`source`・`op` など）が単語の ID と一致したときはその単語を除外する
   - name: e.agentId
     type: string
     required: false
@@ -556,83 +579,133 @@ response:
     description: '`next(e)` の結果を広げたもの。`context` だけを替え、`ref`・`result`・`text` はそのまま'
   - name: context
     type: readonly string[]
-    description: 受け取った `context` の末尾に、引用の文脈を 1 要素で追加したもの。変数参照の値の行があるときは、引用の文脈の後ろに配置する。追加する単語が無いときは受け取ったまま
-    constraints: 引用の文脈の要素は `max_chars` 文字まで
+    description: 受け取った `context` の末尾に、引用の文脈を 1 要素で追加したもの
+    constraints: |-
+      変数参照の値の行がある場合は、引用の文脈の後ろに配置する。
+      追加する単語が無い場合は、受け取ったまま返却する。
+      引用の文脈の要素は `max_chars` 文字まで
 response_notes: 文脈の書式（見出し・`alias_type` ごとのセクション・単語ごとの箇条書き）は [入力への引用の文脈の追加](id:IF-3) と同じ
 exceptions:
   - name: なし（正常終了）
     condition: 照合して文脈を追加したか、追加する単語が無い・照合しない結果のため受け取ったまま返却した
   - name: なし（設定ファイルを読み込めない）
-    condition: '`ALIAS_INJECT_CONFIG` が指す設定ファイルが無いか、設定ファイルを読み込めない・書式が誤っている'
-    notes: '例外を外へ出さず、`$.ui.log(text, { to: "debug" })` で設定ファイルのパスと理由を debug log に出し、引用の文脈を追加せずに返却する。`ALIAS_INJECT_CONFIG` が無く、既定のパスにも設定ファイルが無いときはログを出さない'
+    condition: |-
+      `ALIAS_INJECT_CONFIG` が指す設定ファイルが無いか、設定ファイルを読み込めない・書式が誤っている。
+      例外を外へ出さず、`$.ui.log(text, { to: "debug" })` で設定ファイルのパスと理由を debug log に出し、引用の文脈を追加せずに返却する。
+      `ALIAS_INJECT_CONFIG` が無く、既定のパスにも設定ファイルが無いときはログを出さない
   - name: なし（YAML・project-index.yaml を読み込めない・スキーマに合わない行・照合条件が誤っている文書）
-    condition: '[入力への引用の文脈の追加](id:IF-3) の同じ名前の行と同じ'
-    notes: その YAML・リポジトリ・行・文書だけを照合から除外する。読み込みを `prompt.submit` と共有するため、結合テストは入力への引用の文脈の追加のフローで確認する
+    condition: |-
+      [入力への引用の文脈の追加](id:IF-3) の同じ名前の行と同じ。
+      その YAML・リポジトリ・行・文書だけを照合から除外する。
+      読み込みを `prompt.submit` と共有するため、結合テストは入力への引用の文脈の追加のフローで確認する
   - name: なし（記録の書き込みが再試行の上限まで一致しなかった）
-    condition: '`ifVersion` を付けた `$.state.set` が 3 回続けて一致しなかった'
-    notes: 例外を外へ出さず、debug log に出し、引用の文脈を追加せずに返却する
+    condition: |-
+      `ifVersion` を付けた `$.state.set` が 3 回続けて一致しなかった。
+      例外を外へ出さず、debug log に出し、引用の文脈を追加せずに返却する
   - name: なし（想定しない例外）
-    condition: 照合・記録の途中で想定しない例外が起きた
-    notes: 例外を外へ出さず、debug log に例外の理由を出し、引用の文脈を追加せずに返却する。変数参照の値の行は追加する
+    condition: |-
+      照合・記録の途中で想定しない例外が起きた。
+      例外を外へ出さず、debug log に例外の理由を出し、引用の文脈を追加せずに返却する。
+      変数参照の値の行は追加する
   - name: なし（表示に失敗する）
-    condition: '追加した単語を表示する `$.ui.log(text, { to: "transcript" })` が失敗した'
-    notes: 'テストの道具では Claude Code が失敗を受け止めて自身の debug log に `$.ui.log dropped` を出し、プラグインへ例外を返さない（LIB-1 の `$.ui.log`）。例外が返ったときは、例外を外へ出さず `$.ui.log(text, { to: "debug" })` で理由を debug log に出す。どちらも文脈を追加して返却し、記録は戻さない'
+    condition: |-
+      追加した単語を表示する `$.ui.log(text, { to: "transcript" })` が失敗した。
+      テストの道具では Claude Code が失敗を受け止めて自身の debug log に `$.ui.log dropped` を出し、プラグインへ例外を返さない（LIB-1 の `$.ui.log`）。
+      例外が返ったときは、例外を外へ出さず `$.ui.log(text, { to: "debug" })` で理由を debug log に出す。
+      どちらも文脈を追加して返却し、記録は戻さない
 constraints:
   - item: 処理時間
-    constraint: ツールの呼び出しで増える待ち時間は 200ms まで
+    constraint: |-
+      ツールの呼び出しで増える待ち時間は 200ms まで。
+      ファイルを参照せず、制約『再読み込み』のとおり直前の `prompt.submit` が読み込んだ設定と単語の一覧を使用する
     decided_by: NFR-1#requirements[ツールの呼び出しで増える待ち時間]
-    notes: ファイルを参照せず、制約『再読み込み』のとおり直前の `prompt.submit` が読み込んだ設定と単語の一覧を使用する
   - item: 照合
-    constraint: '[入力への引用の文脈の追加](id:IF-3) の照合と同じ（同じ設定ファイル・`project-index.yaml`・YAML・`exclude`）'
-    notes: 設定と単語の読み込みは `prompt.submit` と共有する
+    constraint: |-
+      [入力への引用の文脈の追加](id:IF-3) の照合と同じ（同じ設定ファイル・`project-index.yaml`・YAML・`exclude`）。
+      設定と単語の読み込みは `prompt.submit` と共有する
   - item: 並び
-    constraint: 単語ごとに本文に出た回数を数え、回数の多い順に並べる。同じ回数なら本文に最初に出た位置の早い順、同じ位置なら長い単語を先にする
-    notes: '`prompt.submit` は今の最初に出た位置の順のまま'
+    constraint: |-
+      単語ごとに本文に出た回数を数え、回数の多い順に並べる。
+      同じ回数なら本文に最初に出た位置の早い順、同じ位置なら長い単語を先にする。
+      `prompt.submit` は今の最初に出た位置の順のまま
   - item: 照合条件
-    constraint: '[入力への引用の文脈の追加](id:IF-3) の照合条件と同じ。`field` の `text` は照合する本文（ツールの結果の本文と引数の文字列の値）を指す'
-    notes: 照合条件で除外した後に、出た回数の順に並べる
+    constraint: |-
+      [入力への引用の文脈の追加](id:IF-3) の照合条件と同じ。
+      `field` の `text` は照合する本文（ツールの結果の本文と引数の文字列の値）を指す。
+      照合条件で除外した後に、出た回数の順に並べる
   - item: 単語の数の上限
     constraint: '`max_items` 単語まで（既定 20）。並べた順に選ぶ'
     decided_by: CFG-1#settings[global.max_items]
   - item: 文字数の上限
-    constraint: 見出しを含む引用の文脈全体で `max_chars` 文字まで（既定 4,000）。追加すると上限を超える単語は飛ばして、後ろの単語で収まるものを続けて追加する
+    constraint: |-
+      見出しを含む引用の文脈全体で `max_chars` 文字まで（既定 4,000）。
+      追加すると上限を超える単語は飛ばして、後ろの単語で収まるものを続けて追加する。
+      上限で除外された単語は記録に入れない
     decided_by: CFG-1#settings[global.max_chars]
-    notes: 上限で除外された単語は記録に入れない
   - item: 照合から除外するツール
-    constraint: '`e.tool` が設定の `exclude_tools` の名前のどれかと完全に一致するとき照合しない。既定は空。`e.tool` が `Write`・`Edit` のときは `exclude_tools` によらず結果の本文も引数も照合せず、引用の文脈を追加せず記録にも入れない（変数参照の値の行は追加する）'
+    constraint: |-
+      `e.tool` が設定の `exclude_tools` の名前のどれかと完全に一致するとき照合しない。
+      既定は空。
+      `e.tool` が `Write`・`Edit` のときは `exclude_tools` によらず結果の本文も引数も照合せず、引用の文脈を追加せず記録にも入れない（変数参照の値の行は追加する）
     decided_by: CFG-1#settings[global.exclude_tools]
   - item: 参照している文書そのもの
-    constraint: '`e.tool` が `Read` のとき、文書のパスが `e.file_path` と一致する単語を除外する。`e.tool` が `mcp__` で始まるとき、`e` を入れ子まで辿った文字列の値が文書の `id` と一致する単語を除外する'
-    notes: 文書のパスは、`records` を記載しない行では単語を取り出した YAML、`records` と `body_file` を記載した行では `body_file` の列の値のパス（単語を取り出した YAML のフォルダから解決）、`records` だけを記載した行では単語を取り出した YAML（その YAML の全ての単語を除外する）
+    constraint: |-
+      `e.tool` が `Read` のとき、文書のパスが `e.file_path` と一致する単語を除外する。
+      `e.tool` が `mcp__` で始まるとき、`e` を入れ子まで辿った文字列の値が文書の `id` と一致する単語を除外する。
+      文書のパスは、行の記載によって次のとおり決まる。
+
+      - `records` が無い行: 単語を取り出した YAML
+      - `records` と `body_file` がある行: `body_file` の列の値のパス（単語を取り出した YAML のフォルダから解決する）
+      - `records` のみがある行: 単語を取り出した YAML（その YAML の全ての単語を除外する）
   - item: 照合しない結果
     constraint: '`result.isError` が `true`・`result.deny` が入っている結果は、引数も結果も照合しない。`result.text` が文字列でない結果は、引数だけを照合する'
   - item: 記録の単位
-    constraint: '`e.agentId` が無いときはセッション ID（`$.session.id()`）、あるときはセッション ID と `agentId` の組ごとに記録する。メインの会話の記録は `prompt.submit` と共有する'
-    notes: ワークフローのエージェント・エンジンのフォーク（圧縮・メモリ）も `agentId` があればサブエージェントと同じに扱う
+    constraint: |-
+      `e.agentId` が無いときはセッション ID（`$.session.id()`）、あるときはセッション ID と `agentId` の組ごとに記録する。
+      メインの会話の記録は `prompt.submit` と共有する。
+      ワークフローのエージェント・エンジンのフォーク（圧縮・メモリ）も `agentId` があればサブエージェントと同じに扱う
   - item: 記録の書き込みの再試行
-    constraint: '`ifVersion` が一致しなかったら記録を再読み込みし、選んだ単語から記録済みの単語を除いて文脈を再作成する。3 回まで'
-    notes: 一致しなくなるのは同じ記録へ同時に書き込んだときだけで、並列のツールの呼び出しが続けて競合することはまれ
+    constraint: |-
+      `ifVersion` が一致しなかったら記録を再読み込みし、選んだ単語から記録済みの単語を除いて文脈を再作成する。
+      3 回まで。
+      一致しなくなるのは同じ記録へ同時に書き込んだときだけで、並列のツールの呼び出しが続けて競合することはまれ
   - item: 出所
-    constraint: '`origins` で絞らない'
+    constraint: |-
+      `origins` で絞らない。
+      `origins` は入力の出所の設定で、ツールの結果は出所を持たない
     decided_by: CFG-1#settings[global.origins]
-    notes: '`origins` は入力の出所の設定で、ツールの結果は出所を持たない'
   - item: 変数参照の値との並び
-    constraint: 引用の文脈の要素を先に、変数参照の値の行の要素を後に追加する。片方が失敗しても、もう片方は追加する
-    notes: '[参照した本文への変数参照の値の追加](id:IF-5)'
+    constraint: |-
+      引用の文脈の要素を先に、変数参照の値の行の要素を後に追加する。
+      片方が失敗しても、もう片方は追加する。
+      [参照した本文への変数参照の値の追加](id:IF-5)
   - item: 作業場所の絞り
-    constraint: '[入力への引用の文脈の追加](id:IF-3) の作業場所の絞りと同じ'
+    constraint: |-
+      [入力への引用の文脈の追加](id:IF-3) の作業場所の絞りと同じ。
+      サブエージェントのツールの結果も、セッションを起動したプロジェクトの直下で判定する
     decided_by: CFG-1#settings[global.aliases[].scope.cwd]
-    notes: サブエージェントのツールの結果も、セッションを起動したプロジェクトの直下で判定する
   - item: 照合する本文
-    constraint: ツールの結果の本文（`result.text`）の後ろに、ツールの引数（`tool`・`tool_use_id`・`agentId`・`requestMeta` を除く）の文字列の値を引数の並びの順に改行でつないだものを照合する。`Write`・`Edit` は結果の本文も引数も照合しない
-    notes: 照合は `next(e)` の後に 1 回だけ行い、文脈は結果の `context` に追加する。変数参照の値は結果の本文だけから取り出す
+    constraint: |-
+      ツールの結果の本文（`result.text`）の後ろに、ツールの引数（`tool`・`tool_use_id`・`agentId`・`requestMeta` を除く）の文字列の値を引数の並びの順に改行でつないだものを照合する。
+      `Write`・`Edit` は結果の本文も引数も照合しない。
+      照合は `next(e)` の後に 1 回だけ行い、文脈は結果の `context` に追加する。
+      変数参照の値は結果の本文だけから取り出す
   - item: 表示
-    constraint: '[入力への引用の文脈の追加](id:IF-3) の制約『表示』と同じ書式・条件で表示する。変数参照の値は表示せず、変数参照の値の行だけを追加した回（引用の文脈の単語が 0 個）は行を出さない。サブエージェントの呼び出し（`agentId` あり）で追加した単語も表示する'
+    constraint: |-
+      [入力への引用の文脈の追加](id:IF-3) の制約『表示』と同じ書式・条件で表示する。
+      変数参照の値は表示せず、変数参照の値の行だけを追加した回（引用の文脈の単語が 0 個）は行を出さない。
+      サブエージェントの呼び出し（`agentId` あり）で追加した単語も表示する。
+      サブエージェントの呼び出しで出した行も、メインの会話の画面と記録に出る
     decided_by: CFG-1#settings[global.show_added]
-    notes: サブエージェントの呼び出しで出した行も、メインの会話の画面と記録に出る
   - item: 再読み込み
-    constraint: 設定ファイル・project-index の端末の設定・`project-index.yaml`・YAML の更新時刻とフォルダの一覧を確認せず、同じセッションで直前の `prompt.submit` が読み込んだ設定と単語の一覧で照合する。直前の `prompt.submit` が設定を読み込めなかったときは引用の文脈を追加しない。そのセッションでまだ読み込んでいないときだけ、[入力への引用の文脈の追加](id:IF-3) の制約『再読み込み』と同じく読み込み、その結果を次の入力の送信まで使用する
-    notes: 設定と YAML の変更は次の入力の送信から反映する。ファイルの一覧の確認は単語の数に比例して時間がかかるため、ツールの呼び出しごとに行わない
+    constraint: |-
+      ファイルの更新時刻とフォルダの一覧は確認しない。
+      同じセッションで直前の `prompt.submit` が読み込んだ設定と単語の一覧で照合する。
+      直前の `prompt.submit` が設定を読み込めなかったときは引用の文脈を追加しない。
+      そのセッションでまだ読み込んでいない場合のみ、[入力への引用の文脈の追加](id:IF-3) の制約『再読み込み』と同じく読み込み、
+      その結果を次の入力の送信まで使用する。
+      設定と YAML の変更は次の入力の送信から反映する。
+      ファイルの一覧の確認は単語の数に比例して時間がかかるため、ツールの呼び出しごとに行わない
 refs:
   - to: SC-2
     type: references

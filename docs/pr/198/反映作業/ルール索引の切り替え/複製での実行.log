@@ -1,0 +1,151 @@
+==> 置き換えた箇所
+/home/shuhei2441/repo/knowledge/.claude/worktrees/develop -> 索引ごとに複製したクローン
+origin -> 索引ごとに複製した bare リポジトリ
+
+# 現在の develop の索引
+==> 実行
+前提確認: ok
+切り替えた索引の照合: ok（348 件の操作）
+検証: ok
+ルール索引の書き換え: changed
+端末の worktree への取り込み: changed
+終了コード: 0
+==> 確認
+案内される文書: ok（348 件の操作）
+origin の索引: ok
+終了コード: 0
+==> 実行（適用済み）
+前提確認: ok
+切り替えた索引の照合: ok（348 件の操作）
+検証: ok
+ルール索引の書き換え: skipped
+端末の worktree への取り込み: skipped
+終了コード: 0
+==> 切り戻し
+前提確認: ok
+検証: ok
+ルール索引の書き戻し: changed
+端末の worktree への取り込み: changed
+終了コード: 0
+==> 切り戻し（戻し済み）
+前提確認: ok
+検証: ok
+ルール索引の書き戻し: skipped
+端末の worktree への取り込み: skipped
+終了コード: 0
+==> 切り戻しの後の比較
+rules.yaml: ok（元の内容と一致）
+
+# 一部のエントリのみに alias-inject の条件がある索引
+==> 実行
+前提確認: failed
+一部のエントリのみに alias-inject の条件がある
+終了コード: 1
+==> 失敗の後の比較
+rules.yaml: ok（変更なし）
+
+# knowledge#817 のブランチの索引
+==> 実行
+前提確認: ok
+切り替えた索引の照合: ok（556 件の操作）
+検証: ok
+ルール索引の書き換え: changed
+端末の worktree への取り込み: changed
+終了コード: 0
+==> 確認
+案内される文書: ok（556 件の操作）
+origin の索引: ok
+終了コード: 0
+==> 実行（適用済み）
+前提確認: ok
+切り替えた索引の照合: ok（556 件の操作）
+検証: ok
+ルール索引の書き換え: skipped
+端末の worktree への取り込み: skipped
+終了コード: 0
+==> 切り戻し
+前提確認: ok
+検証: ok
+ルール索引の書き戻し: changed
+端末の worktree への取り込み: changed
+終了コード: 0
+==> 切り戻し（戻し済み）
+前提確認: ok
+検証: ok
+ルール索引の書き戻し: skipped
+端末の worktree への取り込み: skipped
+終了コード: 0
+==> 切り戻しの後の比較
+rules.yaml: ok（元の内容と一致）
+
+# knowledge#817 に加えて、dev-docs の条件の追加と、変更後のモジュール構成のエントリの削除が先に入った索引
+==> 実行
+前提確認: ok
+切り替えた索引の照合: ok（556 件の操作）
+検証: ok
+ルール索引の書き換え: changed
+端末の worktree への取り込み: changed
+終了コード: 0
+==> 確認
+案内される文書: ok（556 件の操作）
+origin の索引: ok
+終了コード: 0
+==> 実行（適用済み）
+前提確認: ok
+切り替えた索引の照合: ok（556 件の操作）
+検証: ok
+ルール索引の書き換え: skipped
+端末の worktree への取り込み: skipped
+終了コード: 0
+==> 切り戻し
+前提確認: ok
+検証: ok
+ルール索引の書き戻し: changed
+端末の worktree への取り込み: changed
+終了コード: 0
+==> 切り戻し（戻し済み）
+前提確認: ok
+検証: ok
+ルール索引の書き戻し: skipped
+端末の worktree への取り込み: skipped
+終了コード: 0
+==> 切り戻しの後の比較
+rules.yaml: ok（元の内容と一致）
+
+# 切り替えの後に、ほかのリポジトリ（dev-docs）の条件が追加された索引
+==> 実行
+前提確認: ok
+切り替えた索引の照合: ok（348 件の操作）
+検証: ok
+ルール索引の書き換え: changed
+端末の worktree への取り込み: changed
+終了コード: 0
+==> 確認
+案内される文書: ok（348 件の操作）
+origin の索引: ok
+終了コード: 0
+==> 実行（適用済み）
+前提確認: ok
+切り替えた索引の照合: ok（348 件の操作）
+検証: ok
+ルール索引の書き換え: skipped
+端末の worktree への取り込み: skipped
+終了コード: 0
+==> 切り戻し（ほかのリポジトリの条件が、切り替えの後に追加された索引）
+前提確認: ok
+検証: ok
+ルール索引の書き戻し: changed
+端末の worktree への取り込み: changed
+終了コード: 0
+==> 切り戻し（戻し済み）
+前提確認: ok
+検証: ok
+ルール索引の書き戻し: skipped
+端末の worktree への取り込み: skipped
+終了コード: 0
+==> 切り戻しの後の比較
+rules.yaml: ok（ほかのリポジトリの条件のみが残る）
+
+==> 実行後の片付け
+/tmp/ai198（複製のフォルダ）: 削除済み
+本物の rules.yaml と worktree の commit: 変更なし

@@ -166,6 +166,7 @@ async function kindOf($: EngineInterface, path: string): Promise<string | undefi
   }
 }
 
+// `$.session.repo()` はセッションの作業場所のみを返却し、任意のフォルダを判定できない
 /** フォルダから上のフォルダへたどって最初に見つかる `.git` から、worktree の間で共有する Git の共通のフォルダを求める */
 export async function findGitCommonDir($: EngineInterface, { dir, home }: { dir: string; home: string }): Promise<string | null> {
   for (let current = dir; ; current = parentDir(current)) {

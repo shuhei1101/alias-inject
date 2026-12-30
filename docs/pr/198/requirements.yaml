@@ -1,0 +1,117 @@
+docs:
+  - page: project-index.yaml
+    new: false
+    change: 設計書のスキーマの ref 17 か所を design-schemas/v17.0.0 に変更し、nav のグループ「モジュール構成」を削除する。種類 module の行は残す
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T07:38:15.469593+00:00'
+  - page: docs/module
+    new: false
+    change: 設計書 23 件と目次を全て削除し、コードから確認できない理由・制約を実装のコメントへ移す
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T07:38:15.469593+00:00'
+  - page: docs/interface
+    new: false
+    change: 廃止された項目・長文・文字数の超過を修正する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T07:38:15.469593+00:00'
+  - page: docs/scenario
+    new: false
+    change: 廃止された項目・長文・文字数の超過を修正する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T07:38:15.469593+00:00'
+  - page: docs/library
+    new: false
+    change: 廃止された項目・長文・文字数の超過を修正する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T07:38:15.469593+00:00'
+  - page: docs/config/CFG-1.yaml
+    new: false
+    change: default・廃止された項目・設定の記載例を削除し、長文と文字数の超過を修正する。「引用の種類ごとの定義」の表は、任意のキーと用途の列を削除する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T07:38:15.469593+00:00'
+  - page: docs/nonfunctional/NFR-1.yaml
+    new: false
+    change: 廃止された項目・長文・文字数の超過を修正する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T07:38:15.469593+00:00'
+  - page: docs/architecture/ARCH-1.yaml
+    new: false
+    change: 廃止された項目・長文を修正する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T07:38:15.469593+00:00'
+  - page: docs/test-procedure/TP-1.yaml
+    new: false
+    change: スキーマの違反を修正し、lint の説明を照合の内容に合わせる
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T07:38:15.469593+00:00'
+  - page: docs/dev-command/CMD-1.yaml
+    new: false
+    change: スキーマの違反を修正する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T07:38:15.469593+00:00'
+  - page: docs/layout/LAY-1.yaml
+    new: false
+    change: スキーマの違反を修正し、フォルダ module の定義を削除する。反映作業のフォルダに、複製での実行・事前の実行・起動確認のログの名前を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T07:38:15.469593+00:00'
+  - page: docs/index.yaml
+    new: false
+    change: module/ の行を削除する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T07:38:15.469593+00:00'
+  - page: docs/guide
+    new: false
+    change: 手順書 7 件のスキーマの URL を更新し、設定のキー・既定値・記載例の案内を、それぞれの原本への案内に変更する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T07:38:15.469593+00:00'
+  - page: README.md
+    new: false
+    change: リファレンスの行から、CFG-1 に無くなる既定値などの記載を修正する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T07:38:15.469593+00:00'
+  - page: files.yml
+    new: false
+    change: 削除した設計書への implements を、実装しているインターフェース定義に変更するか削除し、スキーマの URL のタグを更新する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T07:38:15.469593+00:00'
+  - page: hooks/files.yml
+    new: false
+    change: 削除した設計書への implements を、実装しているインターフェース定義か設定の設計書に変更し、スキーマの URL のタグを更新する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T07:38:15.469593+00:00'
+  - page: tests/files.yml
+    new: false
+    change: スキーマの URL のタグを更新する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T07:38:15.469593+00:00'
+scope_out:
+  - item: knowledge の rules.yaml の design-schemas/v16.0.2 を指定するエントリの統合（タグの固定の解除）
+    reason: 全リポジトリの移行の完了後に、起票済みの shuhei1101/knowledge#816 で扱う
+    plan: none
+  - item: knowledge の rules.yaml への、除外するプロジェクト（projects.exclude）の追加
+    reason: 起票済みの shuhei1101/knowledge#815 で、移行済みのプロジェクトをまとめて記載する
+    plan: none
+  - item: '#142 で作成するスキルの設計書の変換'
+    reason: '#142 は停止中で、設計書が未作成のため変換の対象が無い。再開後は、変更後のスキーマで作成する'
+    plan: '#142'
+  - item: 変更履歴.md と docs/pr/ にある、削除する設計書の ID の記載
+    reason: 過去の経緯の記録のため変更しない
+    plan: none
+use_cases: []

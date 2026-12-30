@@ -298,7 +298,8 @@ const resolveFile = (text: string, file: FileStamp, alias: ResolvedAlias): Saved
   return { mtimeMs: file.mtimeMs, ...resolveDocuments(extracted.documents, alias) }
 }
 
-// 行ごとに解決した文書。キーは行の origin・id とパス、row は行の値（alias を JSON にした文字列）
+// 行ごとに解決した文書。パースした値の全ては、YAML の合計と同じ規模になるため持たない。
+// キーは行の origin・id とパス、row は行の値（alias を JSON にした文字列）
 const resolvedCache = createKeyedCache<{ row: string; file: SavedFile }>()
 
 // 行の保存を読み込んだ行。キーは行の origin と id、値は読み込んだときの行の値

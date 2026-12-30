@@ -79,17 +79,12 @@ repository:
   style: モノレポ
   repositories:
     - name: shuhei1101/alias-inject
-  notes: |-
-    リポジトリ自身をマーケットプレイスにして配る。
-    mdmark・dev-docs は、リリースのタグを指定して `schemas/aliases.schema.yaml`（エイリアスの元の行のスキーマ）のみを取り込み、取り込んだタグを記録する。alias-inject のコードには依存しない。
-    スキーマのバージョンはリリースのタグ（`v{バージョン}`）で、スキーマのファイルに独自のバージョンは無い。
-    スキーマのルートは行の並びで、行の定義は `$defs` にある。取り込む側は、エイリアスの元の行を並べるキーからルートを `$ref` で指し、行の `id` が一意かを確認する。
-    スキーマの変更は、alias-inject に Issue を起票して実施する。
-    プラグイン自身も、設定ファイルの `aliases` の行と、参照する `project-index.yaml` の `documents` のうち `alias_type` を持つ行を検証する。検証に使用するのは、`schemas/aliases.schema.yaml` から生成して同梱する `hooks/lib/aliases-schema.ts`。
 subsystems:
   - name: プラグイン
     scope: plugin
-    role: Claude Code の hooks モジュールとして入力のイベントを受け、設定の YAML の用語・エイリアスと照合した引用の文脈をモデルにだけ追加する。ツールで参照した本文・ツールの引数（Write・Edit を除く）・モデルの応答の文も同じ用語・エイリアスと照合した引用の文脈と、本文の `!{名前}` と同じ名前の環境変数の値を文脈として追加する
+    role: |-
+      Claude Code の hooks モジュールとして入力のイベントを受け、設定の YAML の用語・エイリアスと照合した引用の文脈をモデルにだけ追加する。
+      ツールで参照した本文・ツールの引数（Write・Edit を除く）・モデルの応答の文も同じ用語・エイリアスと照合した引用の文脈と、本文の `!{名前}` と同じ名前の環境変数の値を文脈として追加する
     runtime: TypeScript（Claude Code の mod のランタイムで動く）
     runs_on: 利用者の手元の Claude Code（CLI）。ユーザースコープで入れる
     status: implemented
@@ -101,21 +96,35 @@ external_systems:
     protocol: mod の hooks モジュール（`hooks/hooks.json` の `modules`）
     cost: なし
     status: implemented
-    notes:
-      事前確認: 要らない。プラグインは Claude Code に読み込まれる側で、到達を確認する相手ではない。設定ファイルと照合に使用する YAML を読み込めないときは、文脈を追加せずに入力をそのまま返却する。
     detail: LIB-1#
+    reason: '事前確認: 不要（プラグインは Claude Code に読み込まれる側で、到達を確認する相手ではないため）'
   - name: GitHub Actions
     purpose: 開発で、単体テストと結合テストの全件をランナーで回す。プラグインの利用者の手元では使用しない
     direction: 双方向
     protocol: workflow（`.github/workflows/test.yml`）を `gh workflow run` で起動し、`gh run view --log` でログを取得する
     cost: なし（public のリポジトリの標準ランナー）
     status: implemented
-    notes:
-      事前確認: 要らない。起動に失敗すれば `gh workflow run` が終了コード 1 で終わり、そのときは手元の全件実行で回す
     detail: LIB-4#
+    reason: '事前確認: 不要（起動に失敗すると `gh workflow run` が終了コード 1 で終わり、手元の全件実行に切り替えるため）'
 constraints: |-
   - MCP サーバーと常駐するサーバーは持たない
-  - 設定は `ALIAS_INJECT_CONFIG` が指すファイルか、無ければ `${XDG_CONFIG_HOME:-~/.config}/alias-inject/settings.yaml`（`global`・`projects`）から参照する
+  - 設定は `ALIAS_INJECT_CONFIG` が指すファイルから参照する。
+    無ければ `${XDG_CONFIG_HOME:-~/.config}/alias-inject/settings.yaml` から参照する
+crosscutting: |-
+  リポジトリ自身をマーケットプレイスにして配布する。
+
+  mdmark・dev-docs は、リリースのタグを指定して `schemas/aliases.schema.yaml`（エイリアスの元の行のスキーマ）のみを取り込む。
+
+  - 取り込む側は、取り込んだタグを記録し、alias-inject のコードには依存しない
+  - スキーマのバージョンはリリースのタグ（`v{バージョン}`）で、スキーマのファイルに独自のバージョンは無い
+  - スキーマのルートは行の並びで、行の定義は `$defs` にある
+  - 取り込む側は、エイリアスの元の行を並べるキーからルートを `$ref` で指し、行の `id` が一意かを確認する
+  - スキーマの変更は、alias-inject に Issue を起票して実施する
+
+  プラグイン自身も、同じスキーマから生成して同梱する `hooks/lib/aliases-schema.ts` で、次の行を検証する。
+
+  - 設定ファイルの `aliases` の行
+  - 参照する `project-index.yaml` の `documents` のうち `alias_type` を持つ行
 tags:
   - name: topic:構成
     main: true

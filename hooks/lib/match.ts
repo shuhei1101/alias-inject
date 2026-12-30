@@ -1,3 +1,4 @@
+// entry.ts が normalize を使用するため、entry.ts からは型のみを import する
 import type { Entry } from './entry'
 
 /** 入力に該当した単語と、最初に出た位置 */

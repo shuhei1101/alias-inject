@@ -1,39 +1,48 @@
 id: CFG-1
 visibility: internal
 title: "プラグイン"
-lead: プラグインが参照する設定ファイルのパスの環境変数と、設定ファイルのキー・既定値を定め、設定のキーや既定値を追加・修正するときに参照する。
+lead: プラグインが参照する設定ファイルのパスの環境変数と、設定ファイルのキーを定め、設定のキーを追加・修正するときに参照する。
 files:
   - file: ~/.claude/settings.json
-    manages: 設定ファイルのパス（`env` の `ALIAS_INJECT_CONFIG`）
-    notes: 'ユーザースコープだけを参照する（`$.settings.read({ source: "user" })`）'
+    manages: |-
+      設定ファイルのパス（`env` の `ALIAS_INJECT_CONFIG`）。
+      ユーザースコープのみを参照する（`$.settings.read({ source: "user" })`）
   - file: ~/.config/alias-inject/settings.yaml
-    manages: 参照するリポジトリ・端末だけのエイリアス・対象の出所・上限・見出し・利用者の画面への表示
-    notes: 既定の配置場所は `${XDG_CONFIG_HOME:-~/.config}/alias-inject/settings.yaml` で、`ALIAS_INJECT_CONFIG` の値で変えられる。最上位は `global` と `projects`
+    manages: |-
+      参照するリポジトリ・端末だけのエイリアス・対象の出所・上限・見出し・利用者の画面への表示。
+      既定の配置場所は `${XDG_CONFIG_HOME:-~/.config}/alias-inject/settings.yaml` で、`ALIAS_INJECT_CONFIG` の値で変えられる。
+      最上位は `global` と `projects`。
+      キー・型・既定値の原本は `schemas/settings.schema.yaml`
   - file: project-index.yaml
-    manages: リポジトリのエイリアス（`documents` のうち `alias_type` を持つ行だけを参照する）
-    notes: 参照するリポジトリごとに 1 つ。パスは `repositories[].config` で指定する。`alias_type` を持つ `documents` の行以外は参照しない
+    manages: |-
+      リポジトリのエイリアス（`documents` のうち `alias_type` を持つ行だけを参照する）。
+      参照するリポジトリごとに 1 つ。パスは `repositories[].config` で指定する
   - file: settings.sample.yaml
-    manages: 設定ファイルの全キーのサンプル（実値を入れない）
-    notes: プラグインの直下に配置する
+    manages: |-
+      設定ファイルの全キーのサンプル（実値を入れない）。
+      プラグインの直下に配置する
   - file: ~/.config/project-index/settings.yaml
-    manages: project-index の端末の設定。`sources[].config` と `sources[].scope.read` だけを参照する
-    notes: 既定の配置場所は `${XDG_CONFIG_HOME:-~/.config}/project-index/settings.yaml` で、`PROJECT_INDEX_CONFIG` の値で変えられる。project-index が持つファイルで、プラグインは書き込まない
+    manages: |-
+      project-index の端末の設定。`sources[].config` と `sources[].scope.read` だけを参照する。
+      既定の配置場所は `${XDG_CONFIG_HOME:-~/.config}/project-index/settings.yaml` で、`PROJECT_INDEX_CONFIG` の値で変えられる。
+      project-index が持つファイルで、プラグインは書き込まない
 settings:
   - key: env.ALIAS_INJECT_CONFIG
     title: 設定ファイルのパス
     file: ~/.claude/settings.json
     type: string
     required: false
-    description: 設定ファイルの絶対パス。先頭の `~` はホーム（`$.env.get("HOME")`）に展開する。ユーザースコープの settings に値が無いときは、環境変数 `ALIAS_INJECT_CONFIG`（`$.env.get`）を参照する。この環境変数にはプロジェクトスコープの settings の `env` の値も入る
+    description: 設定ファイルの絶対パス
     missing: 既定のパスを参照する。既定のパスに設定ファイルが無ければ、何も追加せず、入力をそのまま返却する
     reload: immediate
-    notes:
-      反映: 入力の送信ごとにユーザースコープの settings を再読み込みするので、次の入力から有効になる
+    allowed: |-
+      先頭の `~` はホーム（`$.env.get("HOME")`）に展開する。
+      ユーザースコープの settings に値が無い場合は、環境変数 `ALIAS_INJECT_CONFIG`（`$.env.get`）を参照する。
+      この環境変数には、プロジェクトスコープの settings の `env` の値も入る
   - key: global.enabled
     title: 全体のオンオフ
     file: ~/.config/alias-inject/settings.yaml
     type: boolean
-    default: 'true'
     description: false のとき何も追加しない
     reload: immediate
   - key: global.repositories
@@ -41,30 +50,40 @@ settings:
     file: ~/.config/alias-inject/settings.yaml
     type: object[]
     required: false
-    default: '[]'
-    description: 参照するリポジトリの `project-index.yaml` の並び。各リポジトリの `documents` のうち `alias_type` を持つ行が照合の定義になる。`alias_type` を持たず `metadata.alias_type` を持つ行は旧構造として照合から除外し、移し替えが要ることが分かる理由を debug log に出す。`documents` を持たない `project-index.yaml` は、定義が 0 件のリポジトリとして扱い、トップレベルの `aliases` は参照しない。読み込めない `project-index.yaml` は、そのリポジトリの定義だけを照合から除外し、理由を debug log に出す
-    notes:
-      再読み込み: '`project-index.yaml` も、更新時刻が変わったときだけ再読み込みするので、書き換えは次の入力から有効になる'
+    description: 参照するリポジトリの `project-index.yaml` の並び
+    allowed: |-
+      各リポジトリの `documents` のうち、`alias_type` を持つ行が照合の定義になる。
+
+      - `alias_type` を持たず `metadata.alias_type` を持つ行は、旧構造として照合から除外し、移し替えが要ることが分かる理由を debug log に出す
+      - `documents` を持たないリポジトリは、定義が 0 件として扱う。トップレベルの `aliases` は参照しない
+      - `project-index.yaml` を読み込めないリポジトリは、その定義のみを照合から除外し、理由を debug log に出す
   - key: global.repositories[].config
     title: 参照する project-index.yaml
     file: ~/.config/alias-inject/settings.yaml
     type: string
     required: true
-    description: 参照するリポジトリの `project-index.yaml` のパス。このファイルの `documents` のうち `alias_type` を持つ行を参照する。先頭の `~` はホームに展開し、`global` の中の相対パスは設定ファイルのフォルダから、`projects` の中の相対パスは起動したプロジェクトの直下から解決する
+    description: 参照するリポジトリの `project-index.yaml` のパス
     missing: その要素を参照しない
+    allowed: |-
+      先頭の `~` はホームに展開する。
+      相対パスは、`global` では設定ファイルのフォルダから、`projects` では起動したプロジェクトの直下から解決する
   - key: global.repositories[].enabled
     title: リポジトリの有効
     file: ~/.config/alias-inject/settings.yaml
     type: boolean
-    default: 'true'
     description: false のとき、このリポジトリの `project-index.yaml` を参照しない
   - key: global.aliases
     title: 端末のエイリアス
     file: ~/.config/alias-inject/settings.yaml
     type: object[]
     required: false
-    default: '[]'
-    description: 端末だけのエイリアスの行の並び。要素は `schemas/aliases.schema.yaml` の「エイリアスの元の行」と同じ構造で、各要素をそのスキーマで検証する。スキーマに合わない要素（旧い `type`・`fields` の構造と、`metadata.alias_type` や判別子つきの `metadata` の値を持つ構造を含む）と、先の要素と `id` が重なる要素は、照合から除外して理由を debug log に出す
+    description: 端末のみのエイリアスの行の並び
+    allowed: |-
+      要素は `schemas/aliases.schema.yaml` の「エイリアスの元の行」と同じ構造で、各要素をそのスキーマで検証する。
+      次の要素は、照合から除外して理由を debug log に出す。
+
+      - スキーマに合わない要素（旧い `type`・`fields` の構造と、`metadata.alias_type` を持つ構造を含む）
+      - 先の要素と `id` が重なる要素
   - key: global.aliases[].id
     title: 要素の ID
     file: ~/.config/alias-inject/settings.yaml
@@ -76,61 +95,84 @@ settings:
     title: 要素の有効
     file: ~/.config/alias-inject/settings.yaml
     type: boolean
-    default: 'true'
     description: false のとき、この要素を使用しない
   - key: global.aliases[].paths
     title: 参照する YAML
     file: ~/.config/alias-inject/settings.yaml
     type: string[]
     required: true
-    description: 参照する YAML のパスか glob（`*` はフォルダの区切りを除く任意の文字列、`**` は任意の深さのフォルダ）。ファイルと glob を混ぜてよい。先頭の `~` はホームに展開し、`global` の中の相対パスは設定ファイルのフォルダから、`projects` の中の相対パスは起動したプロジェクトの直下から解決する。`project-index.yaml` の `documents` の行では、その `project-index.yaml` のフォルダ（リポジトリの直下）から解決する
+    description: 参照する YAML のパスか glob の並び
     missing: その要素を照合から除外する
-    allowed: 1 件以上
-    notes:
-      YAML の中身: '`records` を記載しない行は、該当した各ファイルを 1 件の文書（最上位のマッピング）にする。複数の文書を 1 ファイルに記載するときは `records` を記載する'
+    allowed: |-
+      1 件以上。ファイルと glob を混ぜてよい。
+      `*` はフォルダの区切りを除く任意の文字列、`**` は任意の深さのフォルダに該当する。
+      先頭の `~` はホームに展開する。相対パスの基準は次のとおり。
+
+      - `global` の行: 設定ファイルのフォルダ
+      - `projects` の行: 起動したプロジェクトの直下
+      - `project-index.yaml` の `documents` の行: その `project-index.yaml` のフォルダ
   - key: global.aliases[].records
     title: 文書の並びのキー
     file: ~/.config/alias-inject/settings.yaml
     type: string
     required: false
-    description: 文書の並びを持つ配列のキー。記載したとき、該当した各ファイルの最上位のそのキーの配列の各要素（マッピング）を 1 件の文書にする。記載しないとき、該当した各ファイルを 1 件の文書にする。配列が無い YAML は、その YAML だけを照合から除外し、理由を debug log に出す
-    missing: 該当した各ファイルを 1 件の文書にする
+    description: 文書の並びを持つ、YAML の最上位の配列のキー
+    missing: 該当した各ファイル（最上位のマッピング）を 1 件の文書にする
+    allowed: |-
+      配列の各要素（マッピング）を 1 件の文書にする。
+      配列が無い YAML は、その YAML のみを照合から除外し、理由を debug log に出す
   - key: global.aliases[].metadata
     title: エイリアスのキーの対応
     file: ~/.config/alias-inject/settings.yaml
     type: object
     required: false
-    description: 'エイリアスのキーごとに、値を取る文書の列の名前。キーは `id`・`name`・`aliases`・`description`・`related`・`command`・`cwd`・`url`・`avoid`・`skill`・`tool`・`path`・`port`・`replacement`・`inject_when`。各キーの値は列名の文字列（`name: title`）で、入れ子の列は `meta.summary` のように `.` でつなぐ。記載しないキーは、同じ名前の列から取る。`tags`・`status` など他のキーは検証で弾かず、照合にも文脈にも使用しない'
+    description: 'エイリアスのキーごとに、値を取る文書の列の名前'
     missing: すべてのキーを同じ名前の列から取る
+    allowed: |-
+      値は列名の文字列（`name: title`）で、入れ子の列は `meta.summary` のように `.` でつなぐ。
+      記載しないキーは、同じ名前の列から取る。
+
+      キーは `id`・`name`・`aliases`・`description`・`related`・`command`・`cwd`・`url`・`avoid`・
+      `skill`・`tool`・`path`・`port`・`replacement`・`inject_when`。
+      `tags`・`status` など他のキーは検証で弾かず、照合にも文脈にも使用しない
   - key: global.aliases[].alias_type
     title: 引用の種類
     file: ~/.config/alias-inject/settings.yaml
     type: string
     required: true
-    description: 引用の種類。行の全文書に同じ種類を使用する。追加する列・必須のキー・セクションの見出しは、補足の『引用の種類ごとの定義』の表で決定する
+    description: 引用の種類。行の全文書に同じ種類を使用する
     missing: その要素を照合から除外する
-    allowed: 補足の『引用の種類ごとの定義』の表の種類のどれか。それ以外の値の要素は、スキーマに合わない要素として照合から除外し、理由を debug log に出す
+    allowed: |-
+      補足の『引用の種類ごとの定義』の表の種類のどれか。
+      それ以外の値の要素は、スキーマに合わない要素として照合から除外し、理由を debug log に出す
   - key: global.aliases[].metadata.id
     title: 文書の ID
     file: ~/.config/alias-inject/settings.yaml
     type: string
     required: false
-    description: '文書の ID を取る列の名前。`id` の列を持たない要素の並び（`files.yaml`）を参照する行は、`id: path` のように ID にする列を記載する'
+    description: '文書の ID を取る列の名前'
     missing: その文書を照合から除外する
+    allowed: '`id` の列を持たない要素の並び（`files.yaml`）を参照する行は、`id: path` のように記載する'
   - key: global.aliases[].metadata.name
     title: 文脈に出す単語
     file: ~/.config/alias-inject/settings.yaml
     type: string
     required: false
-    description: 文脈に出す単語を取る列の名前。`aliases` と合わせて、照合する単語にもなる。値が空の文書は、`records` を記載しない行ではファイル名（拡張子を除く）、`records` の要素では行の `body_file` が指す列の値のファイル名（拡張子を除く）、それも空なら `id` の値を使用する
+    description: 文脈に出す単語を取る列の名前。照合する単語にもなる
     missing: 補った後も空なら、その文書を照合から除外する
+    allowed: |-
+      値が空の文書は、次の値で補う。
+
+      - `records` が無い行: ファイル名（拡張子を除く）
+      - `records` がある行: `body_file` が指す列の値のファイル名（拡張子を除く）。それも空なら `id` の値
   - key: global.aliases[].metadata.aliases
     title: 別名
     file: ~/.config/alias-inject/settings.yaml
     type: string
     required: false
-    description: 照合する単語（別名）を取る列の名前。列の値は文字列か文字列の並びで、並びなら要素ごとに照合する。文脈には出さない。全ての `alias_type` で任意
+    description: 照合する単語（別名）を取る列の名前。文脈には出さない
     missing: 別名で照合しない
+    allowed: 列の値は文字列か文字列の並び。並びの場合は、要素ごとに照合する
   - key: global.aliases[].metadata.description
     title: 説明
     file: ~/.config/alias-inject/settings.yaml
@@ -143,8 +185,11 @@ settings:
     file: ~/.config/alias-inject/settings.yaml
     type: string
     required: false
-    description: '`alias_type` が term のとき、関連する文書の並び（各要素の `to` が ID）を取る列の名前。ID と、同じ行でその ID を持つ文書の名前を追加する'
+    description: '`alias_type` が term のとき、関連する文書の並びを取る列の名前'
     missing: 関連する文書を追加しない
+    allowed: |-
+      並びの各要素の `to` が文書の ID。
+      ID と、同じ行でその ID を持つ文書の名前を追加する
   - key: global.aliases[].metadata.command
     title: コマンド
     file: ~/.config/alias-inject/settings.yaml
@@ -171,7 +216,13 @@ settings:
     file: ~/.config/alias-inject/settings.yaml
     type: string
     required: false
-    description: '`alias_type` が term のとき、用語ごとのやめた言い方を取る列の名前。値は文字列か文字列の並び。やめた言い方を照合し、該当したら `使用しない単語` のセクションにやめた言い方を並べ、`replacement` に用語の単語を追加する。用語の `inject_when` でも評価する。一般的な単語のやめた言い方は `exclude` で照合から除外する'
+    description: '`alias_type` が term のとき、用語ごとのやめた言い方を取る列の名前'
+    allowed: |-
+      列の値は文字列か文字列の並び。
+
+      - 該当したやめた言い方を `使用しない単語` のセクションに並べ、`replacement` に用語の単語を追加する
+      - 用語の `inject_when` でも評価する
+      - 一般的な単語のやめた言い方は、`exclude` で照合から除外する
   - key: global.aliases[].metadata.skill
     title: スキル
     file: ~/.config/alias-inject/settings.yaml
@@ -212,20 +263,29 @@ settings:
     file: ~/.config/alias-inject/settings.yaml
     type: string
     required: false
-    description: 文書の照合条件（AND・OR・NOT の束と条件）を取る列の名前。全ての `alias_type` で任意。照合条件を持つ文書は、`name`・`aliases` がヒットし、かつ照合条件にも該当したときだけ追加する。構造はインターフェース定義『入力への引用の文脈の追加』の制約の照合条件
+    description: 文書の照合条件（AND・OR・NOT の束と条件）を取る列の名前
     missing: 照合条件を持たず、`name`・`aliases` が該当すれば追加する
+    allowed: |-
+      全ての `alias_type` で任意。
+      `name`・`aliases` がヒットし、かつ照合条件にも該当した文書のみを追加する。
+      構造はインターフェース定義『入力への引用の文脈の追加』の制約の照合条件に従う
   - key: global.origins
     title: 対象にする入力の出所
     file: ~/.config/alias-inject/settings.yaml
     type: ('user' | 'plugin')[]
-    default: なし（通知を除くすべての出所が対象）
-    description: 文脈を追加する入力の出所。バックグラウンドの通知（`e.origin.kind` が `task-notification`）の入力は、この設定によらず対象にしない。記載しないときは、通知を除くすべての出所（他のセッション・予約の実行などを含む）の入力が対象。記載したときは、挙げた出所の入力だけが対象になる。ツールの結果と応答の文は、この設定で絞らない。`user` は利用者の入力（`e.origin.kind` が `composer`・`bridge`・`sdk`。tmux から送信する ai-monitor の指示を含む）、`plugin` はプラグインが送信した入力（`plugin`）
-    allowed: user / plugin。それ以外の値は無視する。空の並びや、許す値が 1 つも無い並びは記載しないときと同じ（通知を除くすべての出所が対象）
+    description: 文脈を追加する入力の出所
+    allowed: |-
+      - `user`: 利用者の入力（`e.origin.kind` が `composer`・`bridge`・`sdk`。tmux から送信する ai-monitor の指示を含む）
+      - `plugin`: プラグインが送信した入力（`e.origin.kind` が `plugin`）
+
+      - 記載しない場合は、通知を除く全ての出所の入力（他のセッション・予約の実行などを含む）が対象になる
+      - それ以外の値は無視する。空の並びと、許す値が 1 つも無い並びは、記載しない場合と同じ
+      - バックグラウンドの通知（`task-notification`）の入力は、この設定によらず対象にしない
+      - ツールの結果と応答の文は、この設定で絞らない
   - key: global.max_items
     title: 1 回に追加する単語の上限
     file: ~/.config/alias-inject/settings.yaml
     type: integer
-    default: '20'
     description: 1 回の入力に文脈を追加する単語の数の上限
     allowed: 1 以上の整数。それ以外の値は既定を使用する
     refs:
@@ -237,59 +297,69 @@ settings:
     title: 1 回に追加する文脈の文字数の上限
     file: ~/.config/alias-inject/settings.yaml
     type: integer
-    default: '4000'
     description: 1 回の入力に追加する文脈（見出しを含む文字列全体）の文字数の上限
     allowed: 1 以上の整数。それ以外の値は既定を使用する
   - key: global.exclude
     title: 照合しない単語
     file: ~/.config/alias-inject/settings.yaml
     type: string[]
-    default: '[]'
-    description: 照合から除外する単語。`exclude_common_words` が true のときは、プラグインが同梱する一般の単語の既定の一覧と合わせて除外する。入力・単語と同じ正規化（NFKC・英字の小文字・前後の空白の除去）をしてから比べる
+    description: 照合から除外する単語
+    allowed: |-
+      入力・単語と同じ正規化（NFKC・英字の小文字・前後の空白の除去）をしてから比べる。
+      `exclude_common_words` が true の場合は、一般の単語の既定の一覧と合わせて除外する
   - key: global.heading
     title: 文脈の先頭の見出し
     file: ~/.config/alias-inject/settings.yaml
     type: string
-    default: この発言に出る用語
     description: 追加する文脈の先頭に配置する見出し
   - key: projects[].match
     title: プロジェクトの一致の条件
     file: ~/.config/alias-inject/settings.yaml
     type: string
     required: true
-    description: 絶対パスかプロジェクト名。絶対パスは起動したプロジェクトの直下がそのパスかその配下のとき、プロジェクト名はリポジトリのフォルダ名が一致したときに該当する。worktree は本体のパス・フォルダ名で判定する
+    description: 要素を適用するプロジェクト（絶対パスかプロジェクト名）
     missing: その要素を使用しない
-    notes:
-      重ね方: '`projects[]` の要素は `global` と同じキーを持てる。該当した要素は並びの順に `global` へ重ね、`repositories`・`aliases`・`exclude`・`exclude_tools` は後ろに追加し、`timeouts` は記載したキーのみを置き換え、それ以外は置き換える。同じ `project-index.yaml` を `global` と `projects` の両方が指す場合は 1 回のみ参照し、`id` が先の要素と重なる `aliases` の要素は除外する'
+    allowed: |-
+      - 絶対パス: 起動したプロジェクトの直下が、そのパスかその配下の場合に該当する
+      - プロジェクト名: リポジトリのフォルダ名が一致した場合に該当する
+      - worktree は本体のパス・フォルダ名で判定する
   - key: projects[].repositories
     title: プロジェクトの参照するリポジトリ
     file: ~/.config/alias-inject/settings.yaml
     type: object[]
     required: false
-    default: '[]'
-    description: '`match` がヒットしたときに `global.repositories` の後ろへ重ねる参照するリポジトリ。要素のキーは `global.repositories[]` と同じ。他のキーの重ね方は `projects[].match` の「重ね方」'
+    description: '`match` が該当した場合に、`global.repositories` の後ろへ重ねるリポジトリの並び'
+    allowed: 要素のキーは `global.repositories[]` と同じ
   - key: projects[].aliases
     title: プロジェクトのエイリアス
     file: ~/.config/alias-inject/settings.yaml
     type: object[]
     required: false
-    default: '[]'
-    description: '`match` がヒットしたときに `global.aliases` の後ろへ重ねるエイリアス。要素のキーは `global.aliases[]` と同じ。他のキーの重ね方は `projects[].match` の「重ね方」'
+    description: '`match` が該当した場合に、`global.aliases` の後ろへ重ねるエイリアスの並び'
+    allowed: 要素のキーは `global.aliases[]` と同じ
   - key: global.aliases[].body_file
     title: 本文のファイルの列
     file: ~/.config/alias-inject/settings.yaml
     type: string
     required: false
-    description: '`records` の要素の本文のファイルのパスを持つ列の名前。`name` が空の要素の名前に、この列の値のファイル名（拡張子を除く）を使用する。`records` を記載しない行では使用しない'
+    description: '`records` の要素の、本文のファイルのパスを持つ列の名前'
     missing: '`name` が空の要素は `id` の値を名前にする'
+    allowed: |-
+      `name` が空の要素の名前に、この列の値のファイル名（拡張子を除く）を使用する。
+      `records` を記載しない行では使用しない
   - key: global.exclude_tools
     title: 照合しないツール
     file: ~/.config/alias-inject/settings.yaml
     type: string[]
-    default: '[]'
-    description: 結果の本文と引数を照合から除外するツールの名前（`Bash`・`Agent`・`mcp__{サーバー}__{ツール}` など）。`tool.call` の `e.tool` と完全に一致するとき除外する。`Write`・`Edit` はこの設定によらず照合しない。記載しないときは `Write`・`Edit` を除く全てのツールの結果と引数を照合する。応答の文はこの設定で絞らない
+    description: 結果の本文と引数を照合から除外するツールの名前
     reload: immediate
-    allowed: 文字列でない要素は無視する
+    allowed: |-
+      `tool.call` の `e.tool` と完全に一致する場合に除外する（`Bash`・`Agent`・`mcp__{サーバー}__{ツール}` など）。
+      文字列でない要素は無視する。
+
+      - `Write`・`Edit` はこの設定によらず照合しない
+      - 記載しない場合は、`Write`・`Edit` を除く全てのツールの結果と引数を照合する
+      - 応答の文はこの設定で絞らない
     refs:
       - to: IF-2
         item: constraints[照合から除外するツール]
@@ -307,28 +377,36 @@ settings:
     file: ~/.config/alias-inject/settings.yaml
     type: string[]
     required: false
-    description: 行を照合に使用する作業場所の glob の並び。セッションを起動したプロジェクトの直下（worktree のセッションは worktree のパス）がどれかの glob に該当するときだけ、行の YAML を読み込んで照合する。`/**` で終わる glob はそのフォルダと配下のフォルダ、`/**` を付けないパスはそのフォルダだけに該当する。`*` はフォルダの区切りを除く任意の文字列。先頭の `~` はホームに展開し、相対パスは `paths` と同じ基準で解決する
+    description: 行を照合に使用する作業場所の glob の並び
     missing: '`scope` を記載した行で `cwd` が無いときは、スキーマに合わない行として照合から除外し、理由を debug log に出す'
-    allowed: 1 件以上の空でない文字列。空の並び・並びでない値・文字列でない要素の行は、スキーマに合わない行として照合から除外し、理由を debug log に出す
-    notes:
-      書式: dev-docs の端末の設定の `sources[].scope` と同じ glob の書式
-      projects との違い: '`projects[].match` は設定のキー全体を起動したプロジェクトごとに重ねる。`scope.cwd` は 1 つの行を複数の作業場所に絞る'
-      metadata.cwd との違い: '`metadata.cwd` は command のコマンドを実行するフォルダを取る列の名前で、行の絞りには使用しない'
+    allowed: |-
+      1 件以上の空でない文字列。
+      空の並び・並びでない値・文字列でない要素の行は、スキーマに合わない行として照合から除外し、理由を debug log に出す。
+
+      - 起動したプロジェクトの直下（worktree のセッションは worktree のパス）がどれかに該当する場合のみ、行を使用する
+      - `/**` で終わる glob はそのフォルダと配下のフォルダ、`/**` を付けないパスはそのフォルダのみに該当する
+      - `*` はフォルダの区切りを除く任意の文字列に該当する
+      - 先頭の `~` はホームに展開し、相対パスは `paths` と同じ基準で解決する
+      - 書式は dev-docs の端末の設定の `sources[].scope` と同じ
+      - `metadata.cwd` は command のコマンドを実行するフォルダの列の名前で、行の絞りには使用しない
   - key: XDG_CONFIG_HOME
     title: 設定のフォルダの基準
     file: 環境変数
     type: string
     required: false
-    default: ~/.config
-    description: 既定のパス `{XDG_CONFIG_HOME}/alias-inject/settings.yaml` と `{XDG_CONFIG_HOME}/project-index/settings.yaml` の基準のフォルダ。`$.env.get` で参照する
-    missing: 空のときも `~/.config` を使用する
+    description: 設定ファイルと project-index の端末の設定の、既定のパスの基準のフォルダ
+    missing: '`~/.config` を使用する（空の場合も同じ）'
+    allowed: |-
+      既定のパスは `{XDG_CONFIG_HOME}/alias-inject/settings.yaml` と `{XDG_CONFIG_HOME}/project-index/settings.yaml`。
+      `$.env.get` で参照する
   - key: global.show_added
     title: 追加した単語の表示
     file: ~/.config/alias-inject/settings.yaml
     type: boolean
-    default: 'true'
-    description: 入力・ツールの結果・応答の文で引用の文脈を追加したとき、追加した単語を選んだ順に `, ` でつないで利用者の画面に 1 行表示するか。false のときは表示せず、文脈の追加だけをする
-    allowed: true / false。それ以外の値は既定を使用する
+    description: 引用の文脈を追加したとき、追加した単語を利用者の画面に 1 行表示するか
+    allowed: |-
+      true / false。それ以外の値は既定を使用する。
+      false の場合は表示せず、文脈の追加のみをする
     reload: immediate
     refs:
       - to: IF-3
@@ -348,11 +426,9 @@ settings:
     file: ~/.claude/settings.json
     type: string
     required: false
-    description: project-index の端末の設定の絶対パス。先頭の `~` はホームに展開する。ユーザースコープの settings に値が無いときは、環境変数 `PROJECT_INDEX_CONFIG`（`$.env.get`）を参照する。端末の設定の `sources` で、配信元のリポジトリの行を `scope.read` で絞る。`scope.read` が無い・空の配信元の行は使用しない。`sources[].config` に無いリポジトリの行と、設定ファイルの `aliases` の行は絞らない
+    description: project-index の端末の設定の絶対パス
     missing: 既定のパスを参照する。既定のパスにファイルが無ければ、配信元で絞らずに照合する
     reload: immediate
-    notes:
-      反映: 入力の送信ごとにパスを再決定し、ファイルの `mtimeMs` が変わったときだけ再読み込みする
     refs:
       - to: IF-3
         item: constraints[project-index の端末の設定のパス]
@@ -362,13 +438,23 @@ settings:
         item: constraints[配信元の絞り]
         type: references
         when: 端末の設定で絞る対象を変える際に、配信元の絞りの条件を確認する。
+    allowed: |-
+      先頭の `~` はホームに展開する。
+      ユーザースコープの settings に値が無い場合は、環境変数 `PROJECT_INDEX_CONFIG`（`$.env.get`）を参照する。
+      端末の設定の `sources` は、次のとおり使用する。
+
+      - 配信元のリポジトリの行を `scope.read` で絞る。`scope.read` が無い・空の配信元の行は使用しない
+      - `sources[].config` に無いリポジトリの行と、設定ファイルの `aliases` の行は絞らない
   - key: global.exclude_common_words
     title: 一般の単語の除外
     file: ~/.config/alias-inject/settings.yaml
     type: boolean
-    default: 'true'
-    description: true のとき、プラグインが同梱する一般の単語の既定の一覧（タブ・キー・スキーマ・バージョン・プレビュー・tab・key・schema・version・preview）を `exclude` と合わせて照合から除外する。false のときは `exclude` の単語だけを除外する。一般の単語を用語として照合するプロジェクトは `projects[]` で false にする
-    allowed: true / false。それ以外の値は既定を使用する
+    description: プラグインが同梱する一般の単語の既定の一覧を、照合から除外するか
+    allowed: |-
+      true / false。それ以外の値は既定を使用する。
+      一覧の単語は、タブ・キー・スキーマ・バージョン・プレビュー・tab・key・schema・version・preview。
+      false の場合は `exclude` の単語のみを除外する。
+      一般の単語を用語として照合するプロジェクトは、`projects[]` で false にする
     reload: immediate
     refs:
       - to: SC-3
@@ -396,7 +482,6 @@ settings:
     file: ~/.config/alias-inject/settings.yaml
     type: integer
     required: false
-    default: '10000'
     description: 変数参照の値を取得する `env` の子プロセスを待つ上限（ミリ秒）。超えた場合は、値を追加せずにツールの結果をそのまま返却する
     allowed: 1 以上の整数。それ以外の値は既定を使用する
     reload: immediate
@@ -410,7 +495,6 @@ settings:
     file: ~/.config/alias-inject/settings.yaml
     type: integer
     required: false
-    default: '500'
     description: フォルダの一覧を取得する `find` の子プロセスを待つ上限（ミリ秒）。超えた場合は `$.fs.list` でフォルダの一覧を取る
     allowed: 1 以上の整数。それ以外の値は既定を使用する
     reload: immediate
@@ -432,27 +516,27 @@ tags:
   - name: topic:キー
   - name: topic:タイムアウト
 notes:
-  引用の種類ごとの定義: |
-    `global.aliases[].alias_type`（と `project-index.yaml` の `documents[].alias_type`）の種類ごとに、文脈のセクションの見出し・文書で値が空であってはならない必須のキー・文脈の箇条書きの子に並べるキーを決める。
-    セクションは表の行の順に並べ、同じ種類の単語は、リポジトリや行が違っても 1 つのセクションにまとめる。
-    どの種類でも単語と `id` を並べ、並べるキーは値のあるものだけを並べ、インラインコードの列のキーは値をバッククォートで囲む。
-    表に無いキーは、照合にも文脈にも使用しない（`inject_when` はどの種類でも任意）。
+  引用の種類ごとの定義: |-
+    | 種類 | 見出し | 必須のキー | 並べるキー | インラインコード |
+    | --- | --- | --- | --- | --- |
+    | term | 用語 | `id`・`name`・`description` | `description`・`related` | - |
+    | doc | 文書 | `id`・`name`・`description` | `description` | - |
+    | command | コマンド | `id`・`name`・`command` | `command`・`cwd`・`description` | `command` |
+    | url | URL | `id`・`name`・`url` | `url`・`description` | - |
+    | skill | スキル | `id`・`name`・`skill` | `skill`・`description` | `skill` |
+    | tool | ツール | `id`・`name`・`tool` | `tool`・`description` | `tool` |
+    | path | パス | `id`・`name`・`path` | `path`・`description` | `path` |
+    | env | 環境 | `id`・`name` と、`url`・`port` の 1 つ以上 | `url`・`port`・`description` | - |
+    | avoid | 使用しない単語 | `id`・`name`・`replacement` | `replacement` | - |
 
-    <!-- table: {"kind": "data"} -->
-
-    | 種類 | 見出し | 必須のキー | 並べるキー | インラインコード | 任意のキー | 用途 |
-    | --- | --- | --- | --- | --- | --- | --- |
-    | term | 用語 | `id`・`name`・`description` | `description`・`related` | - | `aliases`・`related`・`avoid` | 用語。`related` は関連する文書の ID と名前 |
-    | doc | 文書 | `id`・`name`・`description` | `description` | - | `aliases` | 文書 |
-    | command | コマンド | `id`・`name`・`command` | `command`・`cwd`・`description` | `command` | `aliases`・`description`・`cwd` | コマンド |
-    | url | URL | `id`・`name`・`url` | `url`・`description` | - | `aliases`・`description` | URL |
-    | skill | スキル | `id`・`name`・`skill` | `skill`・`description` | `skill` | `aliases`・`description` | 使用するスキル名と説明 |
-    | tool | ツール | `id`・`name`・`tool` | `tool`・`description` | `tool` | `aliases`・`description` | 使用する MCP のツール名と説明 |
-    | path | パス | `id`・`name`・`path` | `path`・`description` | `path` | `aliases`・`description` | ファイルやフォルダのパスと説明 |
-    | env | 環境 | `id`・`name` と、`url`・`port` の 1 つ以上 | `url`・`port`・`description` | - | `aliases`・`description` | 環境の URL・ポートと説明 |
-    | avoid | 使用しない単語 | `id`・`name`・`replacement` | `replacement` | - | `aliases` | 用語集に無いやめた言い方と、代わりに使用する正しい単語の組。term の `avoid` のやめた言い方も、このセクションに並ぶ |
-
-    <!-- /table -->
+    - 必須のキーは、文書で値が空であってはならない
+    - 並べるキーは、文脈の箇条書きの子に値のあるもののみを並べる。単語と `id` は全ての種類で並べる
+  引用の種類ごとのセクション: |-
+    - 『引用の種類ごとの定義』の表のインラインコードのキーは、値をバッククォートで囲む
+    - セクションは表の行の順に並べる
+    - 同じ種類の単語は、リポジトリや行が違っても 1 つのセクションにまとめる
+    - 用語（term）の `avoid` のやめた言い方も、`使用しない単語` のセクションに並べる
+    - 表に無いキーは、照合する単語の `aliases` と、任意の `inject_when`・`avoid` を除き、照合にも文脈にも使用しない
   設定ファイルの読み込み: |
     <!-- table: {"kind": "data"} -->
 
@@ -466,7 +550,7 @@ notes:
 
     <!-- /table -->
 
-    キー・型・既定値のスキーマは `schemas/settings.schema.yaml`、`aliases` の行のスキーマは `schemas/aliases.schema.yaml` にある。
+    `aliases` の行のスキーマは `schemas/aliases.schema.yaml` にある。
     行と `metadata` は、スキーマに無いキー（`type`・`schema`・`tags` など）を持っていても除外しない。
   照合条件の記載例: |
     照合条件の構造は [入力への引用の文脈の追加](id:IF-3#constraints[照合条件]) の制約に従う。
@@ -485,40 +569,16 @@ notes:
           op: not_contains
           values: [Python]
     ```
-  設定の記載例: |
-    ```yaml
-    global:
-      repositories:
-        - config: ~/repo/knowledge/project-index.yaml
-      aliases:
-        - id: glossary
-          paths:
-            - ~/notes/term/*.yaml
-          alias_type: term
-          metadata:
-            name: title
-        - id: talk-terms
-          paths: [~/repo/tmp/talk/terms.yaml]
-          alias_type: term
-          records: terms
-          scope:
-            cwd: [~/repo/tmp/talk/**, ~/repo/aituber/**]
-      max_items: 20
-      max_chars: 4000
-      exclude: [それ]
-      exclude_common_words: true
-    projects:
-      - match: sample
-        aliases:
-          - id: commands
-            paths:
-              - docs/command.yaml
-            alias_type: command
-            records: commands
-    ```
+  プロジェクトごとの設定の重ね方: |-
+    `projects[]` の要素は `global` と同じキーを持てる。
+    該当した要素は、並びの順に `global` へ重ねる。
 
-    | 行 | 取り出す文書 |
+    | キー | 重ね方 |
     | --- | --- |
-    | `glossary` | `~/notes/term/` の各 YAML を 1 件の用語にし、`name` のみを `title` の列から取る |
-    | `talk-terms` | `terms.yaml` の `terms` の各要素を 1 件の用語にし、`scope.cwd` に該当する作業場所の会話でのみ照合する |
-    | `commands` | 起動したプロジェクトの `docs/command.yaml` の `commands` の各要素を 1 件のコマンドにする |
+    | `repositories`・`aliases`・`exclude`・`exclude_tools` | 後ろに追加する |
+    | `timeouts` | 記載したキーのみを置き換える |
+    | ほかのキー | 置き換える |
+
+    - 同じ `project-index.yaml` を `global` と `projects` の両方が指す場合は、1 回のみ参照する
+    - `id` が先の要素と重なる `aliases` の要素は除外する
+    - 1 つの行のみを複数の作業場所に絞る場合は、`scope.cwd` を使用する

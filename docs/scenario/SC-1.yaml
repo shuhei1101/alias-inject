@@ -6,11 +6,11 @@ scenarios:
     setup:
       - name: Mock
         description: 差し替えない。tmux で `claude --plugin-dir {プラグインのフォルダ}` を起動し、`send-keys` で入力する
-        notes: '`CLAUDE_CONFIG_DIR` を一時のフォルダにし、その settings.json の `env` に `ALIAS_INJECT_CONFIG` を配置する'
+        notes: 'settings.json は一時の `CLAUDE_CONFIG_DIR` に配置し、`env` に `ALIAS_INJECT_CONFIG` を持つ'
       - name: 設定ファイル
         description: '`global.repositories` に、一時のリポジトリの `project-index.yaml` を指す要素を 1 つ持つ'
       - name: project-index.yaml
-        description: '`documents` に、`alias_type` が `term` で `records: terms` の行を 1 つ持ち、`paths` が用語の YAML に該当する'
+        description: '`documents` に、用語の YAML を指す `alias_type: term`・`records: terms` の行を 1 つ持つ'
       - name: 用語の YAML
         description: 配列 `terms` に単語 `term-a`・`term-b`・`term-d` を持つ
         notes: 後の手順で単語 `term-c` を追加する
@@ -18,7 +18,8 @@ scenarios:
         description: 本文に `!{ALIAS_INJECT_E2E_VALUE}` と term-b を含むテキストファイル
         notes: '`claude` の起動時に環境変数 `ALIAS_INJECT_E2E_VALUE` を `value-a` で設定する'
       - name: 書き込ませる・回答させる入力
-        description: 入力の文に term-c・term-d を含めず、`term-` の後に 1 文字を続けてモデルに単語を組み立てさせる。Write は途中の文を出さずに呼ばせ、Write の結果を受けた後は単語を含まない「完了」だけを回答させる
+        description: 入力の文に term-c・term-d を含めず、`term-` の後に 1 文字を続けた単語を組み立てさせる
+        notes: Write は途中の文を出さずに呼ばせ、結果を受けた後は単語を含まない「完了」のみを回答させる
     flow: |-
       <!-- map -->
 
@@ -68,7 +69,11 @@ trigger: 利用者が alias-inject を入れた Claude Code の対話のセッ�
 preconditions:
   - ユーザースコープの settings.json の `env` の `ALIAS_INJECT_CONFIG` が設定ファイルを指している
   - 設定ファイルの `global.repositories` が `project-index.yaml` を指し、その `documents` の `alias_type` を持つ行が照合する用語の YAML を指している
-success_guarantee: 入力の文は変わらず、初めて出た単語の引用の文脈だけがモデルに追加される。ツールで参照した本文も変わらず、本文に初めて出た単語の引用の文脈と本文の変数参照の値がツールの結果の後ろの文脈としてモデルに届く。応答の文に初めて出た単語の引用の文脈も、入力・ツールの結果と同じ記録で 1 回だけモデルに届く。Claude Code が Write・Edit で書き込ませた内容には引用の文脈を追加せず、記録にも入れない。
+success_guarantee: |-
+  入力の文は変わらず、初めて出た単語の引用の文脈だけがモデルに追加される。
+  ツールで参照した本文も変わらず、本文に初めて出た単語の引用の文脈と本文の変数参照の値がツールの結果の後ろの文脈としてモデルに届く。
+  応答の文に初めて出た単語の引用の文脈も、入力・ツールの結果と同じ記録で 1 回だけモデルに届く。
+  Claude Code が Write・Edit で書き込ませた内容には引用の文脈を追加せず、記録にも入れない。
 minimal_guarantee: 設定ファイルや YAML を読み込めないときも、入力はそのままモデルに届く。
 test_file: tests/e2e/複合ユースケース/test_session_flow.py
 tags:

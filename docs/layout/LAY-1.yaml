@@ -212,7 +212,7 @@ entries:
     children:
       - type: file
         name: gen-schemas.mjs
-        contents: '`schemas/` のスキーマから `hooks/lib/aliases-schema.ts`・`hooks/lib/settings-schema.ts` を書き出し、`--check` で一致と引用の種類の定義の一致を確認するスクリプト'
+        contents: '同梱するスキーマを `schemas/` から生成し、`--check` で一致を確認するスクリプト'
         content_types:
           - script
       - type: file
@@ -338,14 +338,6 @@ entries:
           - IF-{n}.yaml
           - index.yaml
       - type: folder
-        name: module
-        contents: モジュール構成
-        content_types:
-          - design_doc
-        naming:
-          - MOD-{n}.{lang}.yaml
-          - index.yaml
-      - type: folder
         name: config
         contents: 設定と環境変数のキー定義
         content_types:
@@ -455,7 +447,7 @@ entries:
                 children:
                   - type: folder
                     name: '{work}'
-                    contents: 1 つの反映作業のスクリプトと dry-run のログ
+                    contents: 1 つの反映作業のスクリプトと、dry-run・複製での実行・事前の実行・起動確認のログ
                     content_types:
                       - pr_doc
                     naming:
@@ -465,6 +457,9 @@ entries:
                       - common.sh
                       - dry-run.log
                       - 対象一覧.tsv
+                      - 複製での実行.log
+                      - 事前の実行.log
+                      - 起動確認.log
               - type: folder
                 name: 画面
                 contents: 作業 PR で撮った画面の画像

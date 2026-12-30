@@ -1,13 +1,16 @@
 id: IF-7
 visibility: internal
 title: 応答の文への引用の文脈の追加
-lead: モデルへの要求ごとの応答の文を照合し、その会話で初めて出た単語の引用の文脈を `$.session.append` で会話に追加する `turn.step` の処理の入出力とフローを定め、応答の文への引用の文脈の追加を修正するときに参照する。
+lead: モデルへの要求ごとの応答の文を照合し、初めて出た単語の引用の文脈を会話に追加する `turn.step` の処理の入出力とフローを定め、応答の文への引用の文脈の追加を修正するときに参照する。
 entry:
   kind: trigger
   value: '`turn.step`（モデルへの要求ごと。ストリームのイベント）'
 test_file: tests/integration/hooks/turn-step.test.ts
 idempotent: false
-side_effects: 追加した単語を `$.state` の会話の記録に入れ、引用の文脈を `$.session.append` でその会話に 1 行追加する。行を追加した回は、追加した単語を `$.ui.log` で利用者の画面に 1 行表示する（`show_added` が false のときは表示しない）。ファイルへの書き込みと外への送信はしない
+side_effects: |-
+  追加した単語を `$.state` の会話の記録に入れ、引用の文脈を `$.session.append` でその会話に 1 行追加する。
+  行を追加した回は、追加した単語を `$.ui.log` で利用者の画面に 1 行表示する（`show_added` が false のときは表示しない）。
+  ファイルへの書き込みと外への送信はしない
 callers:
   - LIB-1#
 exclusivity: 並列に呼ばれた `tool.call`・`prompt.submit` と同じ記録へ書き込むため、[ツールの結果への引用の文脈の追加](id:IF-2) と同じく `$.state.set` の `ifVersion` で書き込む
@@ -27,7 +30,8 @@ request:
     required: false
     default: なし（メインの会話）
     location: argument
-    description: サブエージェントの要求のときに入る。入っているときはセッションと `agentId` の組の記録で照合し、`$.session.append` にも同じ `agentId` を指定する
+    description: サブエージェントの ID。サブエージェントの要求のときに入る
+    constraints: 入っている場合は、セッションと `agentId` の組の記録で照合し、`$.session.append` にも同じ `agentId` を指定する
   - name: next(e)
     type: HookStream<TurnStepChunk, TurnStepResult>
     required: true
@@ -38,22 +42,30 @@ request:
     required: true
     location: argument
     description: 応答の見える文。ここを照合する。ツールだけを呼んだ・考えただけ・要求が無かったときは空の文字列
-    notes: ツールの呼び出しの引数は `answer` に入らず `toolUses` に入る（型の宣言と PoC の記録）。引数は [ツールの結果への引用の文脈の追加](id:IF-2) が照合する
+    constraints: |-
+      ツールの呼び出しの引数は `answer` に入らず `toolUses` に入る（型の宣言と PoC の記録）。
+      引数は [ツールの結果への引用の文脈の追加](id:IF-2) が照合する
 response:
   - name: '-'
     type: TurnStepResult
     description: '`next(e)` の結果をそのまま返却する。応答の文とチャンクは変えない'
   - name: $.session.append の行
     type: SessionAppendArgs
-    description: '`message` が `{ type: user, content: [{ type: text, text: 引用の文脈 }] }`。サブエージェントのときは `agentId` を付ける。追加する単語が無いときは呼ばない'
-    constraints: 引用の文脈は `max_chars` 文字まで
-response_notes: 文脈の書式（見出し・`alias_type` ごとのセクション・単語ごとの箇条書き）は [入力への引用の文脈の追加](id:IF-3) と同じ。追加した行は、その会話の次のモデルへの要求（ターンの最後の文なら次のターン、途中の文なら同じターンのツールの結果の後ろ）でモデルに届く
+    description: '引用の文脈を持つ `user` の行。追加する単語が無い場合は呼ばない'
+    constraints: |-
+      `message` は `{ type: user, content: [{ type: text, text: 引用の文脈 }] }`。
+      サブエージェントの場合は `agentId` を付ける。
+      引用の文脈は `max_chars` 文字まで
+response_notes: |-
+  文脈の書式（見出し・`alias_type` ごとのセクション・単語ごとの箇条書き）は [入力への引用の文脈の追加](id:IF-3) と同じ。
+  追加した行は、その会話の次のモデルへの要求（ターンの最後の文なら次のターン、途中の文なら同じターンのツールの結果の後ろ）でモデルに届く
 flows:
   - name: 正常系
     summary: 応答の文に初めて出た単語の文脈を会話に追加し、メインの会話の記録に入れる
     setup:
       - name: Mock
-        description: '[入力への引用の文脈の追加](id:IF-3) の正常系と同じファイル表。`mock.session(on)` で追加された行を参照する。テストの `on` の `turn.step` はテキストのチャンクを 1 つ送信し、結果を返却する'
+        description: '[入力への引用の文脈の追加](id:IF-3) の正常系と同じファイル表'
+        notes: '`turn.step` はテキストのチャンクを 1 つ送信する。追加された行は `mock.session(on)` で参照する'
       - name: 要求
         description: '`e.turnId` が `turn-1`、`e.index` が 0、`e.agentId` が無い'
       - name: 応答
@@ -188,7 +200,8 @@ flows:
     summary: $.session.append が deny を返却したときは debug log に出して返却する
     setup:
       - name: Mock
-        description: '正常系と同じ。ただしテストの `on` の `session.append` が `{ deny: 拒否 }` を返却する。`ui.log` は届いた行を記録する'
+        description: '正常系と同じ。`session.append` は `{ deny: 拒否 }` を返却する'
+        notes: '`ui.log` は届いた行を記録する'
       - name: 応答
         description: 正常系と同じ
     flow: |-
@@ -297,7 +310,8 @@ flows:
     summary: 作業場所が scope.read に該当しない配信元のリポジトリの単語を、応答の文に出ても会話に追加しない
     setup:
       - name: Mock
-        description: '[入力への引用の文脈の追加](id:IF-3) の正常系（配信元の scope で絞った行）と同じファイル表・起動したプロジェクトの直下・`mock.env`。`mock.session(on)` で追加された行を参照する'
+        description: 'IF-3 の正常系（配信元の scope で絞った行）と同じファイル表・直下・`mock.env`'
+        notes: 追加された行は `mock.session(on)` で参照する
       - name: 要求
         description: 正常系と同じ
       - name: 応答
@@ -327,7 +341,8 @@ flows:
       - name: 入力
         description: '`prompt.submit` に「こんにちは」を送信した後、term-c の YAML（`name` が `Term-C`）を用語のフォルダへ追加する'
       - name: 応答
-        description: '`answer` が「term-a と term-c」。続けて `prompt.submit` に「次へ」を送信し、同じ応答の `turn.step` をもう 1 回実行する'
+        description: '`answer` が「term-a と term-c」の応答を 2 回返却する'
+        notes: 2 回目の前に、`prompt.submit` に「次へ」を送信する
     flow: |-
       sequenceDiagram
         participant CC as Claude Code
@@ -354,22 +369,31 @@ exceptions:
   - name: なし（正常終了）
     condition: 照合して行を追加したか、追加する単語が無い・照合しない応答のため追加せずに返却した
   - name: なし（設定ファイル・YAML を読み込めない・記録の書き込みが再試行の上限まで一致しない）
-    condition: '[ツールの結果への引用の文脈の追加](id:IF-2) の同じ名前の行と同じ'
-    notes: 例外を外へ出さず、debug log に出し、行を追加せずに返却する
+    condition: |-
+      [ツールの結果への引用の文脈の追加](id:IF-2) の同じ名前の行と同じ。
+      例外を外へ出さず、debug log に出し、行を追加せずに返却する
   - name: なし（行の追加を拒まれた）
-    condition: '`$.session.append` が `deny` を返却した'
-    notes: debug log に理由を出す。記録に入れた単語は残る。行を追加できなかった単語は画面に表示しない
+    condition: |-
+      `$.session.append` が `deny` を返却した。
+      debug log に理由を出す。
+      記録に入れた単語は残る。
+      行を追加できなかった単語は画面に表示しない
   - name: なし（想定しない例外）
-    condition: 照合・記録・行の追加の途中で想定しない例外が起きた
-    notes: 例外を外へ出さず、debug log に例外の理由を出し、応答の結果をそのまま返却する
+    condition: |-
+      照合・記録・行の追加の途中で想定しない例外が起きた。
+      例外を外へ出さず、debug log に例外の理由を出し、応答の結果をそのまま返却する
   - name: なし（表示に失敗する）
-    condition: '追加した単語を表示する `$.ui.log(text, { to: "transcript" })` が失敗した'
-    notes: '[ツールの結果への引用の文脈の追加](id:IF-2) の同じ名前の行と同じ。行の追加と記録は戻さない'
+    condition: |-
+      追加した単語を表示する `$.ui.log(text, { to: "transcript" })` が失敗した。
+      [ツールの結果への引用の文脈の追加](id:IF-2) の同じ名前の行と同じ。
+      行の追加と記録は戻さない
 constraints:
   - item: 処理時間
-    constraint: モデルへの要求ごとに増える待ち時間は 200ms まで
+    constraint: |-
+      モデルへの要求ごとに増える待ち時間は 200ms まで。
+      照合は応答を読み切った後に行い、チャンクの表示を遅らせない。
+      読み込みは `prompt.submit`・`tool.call` と共有する
     decided_by: NFR-1#requirements[モデルへの要求ごとに増える待ち時間]
-    notes: 照合は応答を読み切った後に行い、チャンクの表示を遅らせない。読み込みは `prompt.submit`・`tool.call` と共有する
   - item: 照合
     constraint: '[入力への引用の文脈の追加](id:IF-3) の照合と同じ（同じ設定ファイル・`project-index.yaml`・YAML・`exclude`・作業場所の絞り）'
   - item: 並び・上限
@@ -382,21 +406,32 @@ constraints:
   - item: 記録の単位
     constraint: '[ツールの結果への引用の文脈の追加](id:IF-2) と同じ。`e.agentId` が無いときはセッション ID、あるときはセッション ID と `agentId` の組ごとに記録し、入力・ツールの結果と記録を共有する'
   - item: 記録と行の追加の順
-    constraint: 記録に入れた後に `$.session.append` で行を追加する
-    notes: 並列の要求が同じ単語を 2 回追加しないように、記録の `ifVersion` の書き込みを先にする。表示は行の追加の後に行う
+    constraint: |-
+      記録に入れた後に `$.session.append` で行を追加する。
+      並列の要求が同じ単語を 2 回追加しないように、記録の `ifVersion` の書き込みを先にする。
+      表示は行の追加の後に行う
   - item: サブエージェントの最後の文
-    constraint: サブエージェントの最後の文で追加した行は、そのループが終わるためモデルに届かない。そのまま追加する
-    notes: 記録はそのサブエージェントのもので、メインの会話の記録には影響しない
+    constraint: |-
+      サブエージェントの最後の文で追加した行は、そのループが終わるためモデルに届かない。
+      そのまま追加する。
+      記録はそのサブエージェントのもので、メインの会話の記録には影響しない
   - item: 出所・除外するツール
-    constraint: '`origins` と `exclude_tools` で絞らない'
-    notes: どちらも入力とツールの結果の設定で、応答の文は出所もツールの名前も持たない
+    constraint: |-
+      `origins` と `exclude_tools` で絞らない。
+      どちらも入力とツールの結果の設定で、応答の文は出所もツールの名前も持たない
   - item: 表示
-    constraint: '[入力への引用の文脈の追加](id:IF-3) の制約『表示』と同じ書式・条件で、`$.session.append` が行を追加した回だけ表示する。`deny` を返却した回は表示しない。サブエージェントの要求（`agentId` あり）で追加した単語も表示する'
+    constraint: |-
+      [入力への引用の文脈の追加](id:IF-3) の制約『表示』と同じ書式・条件で、`$.session.append` が行を追加した回だけ表示する。
+      `deny` を返却した回は表示しない。
+      サブエージェントの要求（`agentId` あり）で追加した単語も表示する。
+      表示の行はモデルに文脈が届いたことを示すため、行を追加できなかった回は出さない。
+      サブエージェントの要求で出した行も、メインの会話の画面と記録に出る
     decided_by: CFG-1#settings[global.show_added]
-    notes: 表示の行はモデルに文脈が届いたことを示すため、行を追加できなかった回は出さない。サブエージェントの要求で出した行も、メインの会話の画面と記録に出る
   - item: 再読み込み
-    constraint: '[ツールの結果への引用の文脈の追加](id:IF-2) の制約『再読み込み』と同じ。同じセッションで直前の `prompt.submit` が読み込んだ設定と単語の一覧で照合し、ファイルの更新時刻とフォルダの一覧を確認しない'
-    notes: 設定と YAML の変更は次の入力の送信から反映する
+    constraint: |-
+      [ツールの結果への引用の文脈の追加](id:IF-2) の制約『再読み込み』と同じ。
+      同じセッションで直前の `prompt.submit` が読み込んだ設定と単語の一覧で照合し、ファイルの更新時刻とフォルダの一覧を確認しない。
+      設定と YAML の変更は次の入力の送信から反映する
 refs:
   - to: SC-8
     type: references
