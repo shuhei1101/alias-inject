@@ -1,0 +1,12 @@
+docs:
+  - page: project-index.yaml
+    new: false
+    change: 'documents[] の id: module の行と、direct_commit.kinds の module を削除する'
+    status: todo
+scope_out:
+  - item: 変更履歴.md と docs/pr/ にある、モジュール構成の記載
+    reason: 過去の経緯の記録のため変更しない
+    plan: none
+  - item: 端末の設定にある、ほかの配信元の write_api_kinds の module
+    reason: 種類 module の削除はリポジトリごとの Issue（shuhei1101/rule-inject#304 など）で扱うため、この作業 PR では対応しない
+    plan: none
