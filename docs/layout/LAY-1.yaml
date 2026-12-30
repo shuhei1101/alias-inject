@@ -447,7 +447,7 @@ entries:
                 children:
                   - type: folder
                     name: '{work}'
-                    contents: 1 つの反映作業のスクリプトと dry-run のログ
+                    contents: 1 つの反映作業のスクリプトと、dry-run・複製での実行・事前の実行・起動確認のログ
                     content_types:
                       - pr_doc
                     naming:
@@ -457,6 +457,9 @@ entries:
                       - common.sh
                       - dry-run.log
                       - 対象一覧.tsv
+                      - 複製での実行.log
+                      - 事前の実行.log
+                      - 起動確認.log
               - type: folder
                 name: 画面
                 contents: 作業 PR で撮った画面の画像
