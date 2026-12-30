@@ -1,0 +1,2 @@
+$ PYTHONPATH=/home/shuhei2441/repo/ai-monitor/.claude/worktrees/develop/src python3 -m ai_monitor.design_docs validate --root .
+exit=0
