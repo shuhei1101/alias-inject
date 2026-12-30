@@ -1,0 +1,14 @@
+$ python3 docs/pr/200/反映作業/端末の設定の種類 module の削除/疎通確認.py
+配信元の設定: ok
+端末の設定: ok
+端末の設定の API: ok（alias-inject の write_api_kinds は 15 件）
+終了コード: 0
+
+$ python3 docs/pr/200/反映作業/端末の設定の種類 module の削除/確認.py
+module の削除: failed
+write_api_kinds: ['docs', 'repo', 'hooks', 'tests', 'architecture', 'interface', 'scenario', 'test_procedure', 'module', 'library', 'config', 'dev_command', 'nonfunctional', 'layout', 'index']
+alias-inject の配信: ok（serving）
+終了コード: 1
+
+$ python3 docs/pr/200/反映作業/端末の設定の種類 module の削除/切り戻し-import.py
+終了コード: 0

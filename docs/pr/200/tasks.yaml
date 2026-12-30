@@ -85,16 +85,20 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-30T19:36:21.280250+00:00'
   - process: ドキュメント修正
-    status: todo
+    status: done
     note: project-index.yaml の種類 module の記載の削除
+    updated_by: planner
+    updated_at: '2026-12-30T19:46:18.730562+00:00'
   - process: 単体テスト作成
     status: skipped
     reason: プラグインのコードを変えない。配信元の設定は check_project で確認する
     updated_by: planner
     updated_at: '2026-12-30T19:36:21.280250+00:00'
   - process: 実装
-    status: todo
+    status: done
     note: 反映作業『端末の設定の種類 module の削除』のスクリプトの作成
+    updated_by: planner
+    updated_at: '2026-12-30T19:46:18.730562+00:00'
   - process: 結合テスト作成
     status: skipped
     reason: 入出力とフローを変えない。変更する project-index.yaml を参照する結合テストが無い

@@ -1,14 +1,16 @@
 端末の設定の種類 module の削除:
-  説明: "端末の設定 `~/.config/project-index/settings.yaml` で、配信元 alias-inject の `direct_commit.write_api_kinds` から `module` を削除し、稼働中の project-index に反映する。develop の `project-index.yaml` に種類 `module` が無い状態を前提にする。書き換えの前に、端末の設定のバックアップを `~/.config/project-index/bk/` に取得する。必ず満たす値は、alias-inject の `write_api_kinds` に `module` が無いこと。端末の設定は反映作業の外でも更新されるため、alias-inject の `write_api_kinds` への種類の追加と、ほかの配信元の行の変更は許容する"
+  説明: "端末の設定 `~/.config/project-index/settings.yaml` で、配信元 alias-inject の `direct_commit.write_api_kinds` から `module` を削除する。変更する本物の対象は、端末の設定と、稼働中の project-index にある alias-inject の配信元の設定。端末の設定の API（`PATCH /settings/sources/alias-inject`）で変更し、alias-inject の配信元のみを再読み込みさせる。develop の `project-index.yaml` に種類 `module` が無い状態を前提にする。書き換えの前に、端末の設定のバックアップを `~/.config/project-index/bk/` に取得する。必ず満たす値は、alias-inject の `write_api_kinds` に `module` が無いこと。端末の設定は反映作業の外でも更新されるため、alias-inject の `write_api_kinds` への種類の追加と、ほかの配信元の行の変更は許容する。切り戻しは `module` のみを元の位置へ戻す"
   タグ: [端末の設定, project-index]
   実行者: planner
   時期: マージの後
   回数: 1 回限り
   可逆: true
-  疎通確認: null
-  実行: null
-  確認: null
-  切り戻し: null
+  疎通確認: 端末の設定の種類 module の削除/疎通確認.py
+  実行: 端末の設定の種類 module の削除/実行.py
+  確認: 端末の設定の種類 module の削除/確認.py
+  切り戻し: 端末の設定の種類 module の削除/切り戻し.py
   失敗時: 既定の対処を 1 回、2 回連続で失敗したら依頼元へ返却する
-  確認方法: "端末の設定にある alias-inject の `direct_commit.write_api_kinds` に `module` が無く、稼働中の project-index が alias-inject を配信し、`module` を使用しない旨の警告を出さない"
+  確認方法: "稼働中の project-index の `GET /settings/sources` で、alias-inject の `directCommit.writeApiKinds` に `module` が無く、`status` が `serving` である"
+  事前の実行: 対象外
+  確認の範囲: 目的の全て
   状態: skipped

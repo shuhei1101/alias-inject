@@ -2,7 +2,9 @@ docs:
   - page: project-index.yaml
     new: false
     change: 'documents[] の id: module の行と、direct_commit.kinds の module を削除する'
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T19:46:17.685213+00:00'
 scope_out:
   - item: 変更履歴.md と docs/pr/ にある、モジュール構成の記載
     reason: 過去の経緯の記録のため変更しない

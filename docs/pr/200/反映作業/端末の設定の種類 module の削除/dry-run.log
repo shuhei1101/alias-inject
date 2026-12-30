@@ -1,0 +1,13 @@
+前提確認: failed
+種類 module の記載が残っています: /home/shuhei2441/repo/alias-inject/.claude/worktrees/develop/project-index.yaml
+--- /home/shuhei2441/.config/project-index/settings.yaml（alias-inject の write_api_kinds）
++++ /home/shuhei2441/.config/project-index/settings.yaml（alias-inject の write_api_kinds）
+@@ -6,7 +6,6 @@
+ interface
+ scenario
+ test_procedure
+-module
+ library
+ config
+ dev_command
+種類 module の削除: changed
