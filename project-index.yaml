@@ -18,7 +18,6 @@ direct_commit:
     - interface
     - scenario
     - test_procedure
-    - module
     - library
     - config
     - dev_command
@@ -143,20 +142,6 @@ documents:
     schema:
       source: knowledge
       path: schemas/design/test_procedure.schema.yaml
-      ref: design-schemas/v17.0.0
-    metadata:
-      name: title
-      description: lead
-      visibility: visibility
-      tags: tags[].name
-      main_tags: tags[main].name
-  - id: module
-    title: モジュール構成
-    paths: ["docs/module/*.yaml"]
-    exclude: [index.yaml]
-    schema:
-      source: knowledge
-      path: schemas/design/module.schema.yaml
       ref: design-schemas/v17.0.0
     metadata:
       name: title
