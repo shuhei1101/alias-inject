@@ -1,0 +1,40 @@
+==> 一時の常駐サーバー
+$ PROJECT_INDEX_CONFIG=/tmp/ai-pr200.Wu79/settings.yaml PROJECT_INDEX_PORT=18786 PROJECT_INDEX_STATE_DIR=/tmp/ai-pr200.Wu79/state /home/shuhei2441/repo/project-index/.claude/worktrees/develop/.venv/bin/python -m project_index serve
+配信元は、一時フォルダに複製した alias-inject（種類 module を削除した commit e4a0e12）と knowledge の 2 件
+==> 置き換えた箇所
+/home/shuhei2441/.config/project-index/settings.yaml -> /tmp/ai-pr200.Wu79/settings.yaml
+/home/shuhei2441/.config/project-index/bk -> /tmp/ai-pr200.Wu79/bk
+/home/shuhei2441/repo/alias-inject/.claude/worktrees/develop/project-index.yaml -> /tmp/ai-pr200.Wu79/alias-inject/project-index.yaml
+http://127.0.0.1:8786 -> http://127.0.0.1:18786
+==> 複製に加えた別の作業のバックアップ
+settings.yaml.bak-20990101-000000（write_api_kinds: docs）
+settings.yaml.bak-20990101-000000-pr999（write_api_kinds: docs, module）
+==> 実行
+前提確認: ok
+--- /tmp/ai-pr200.Wu79/settings.yaml（alias-inject の write_api_kinds）
++++ /tmp/ai-pr200.Wu79/settings.yaml（alias-inject の write_api_kinds）
+@@ -6,7 +6,6 @@
+ interface
+ scenario
+ test_procedure
+-module
+ library
+ config
+ dev_command
+端末の設定のバックアップ: changed（/tmp/ai-pr200.Wu79/bk/settings.yaml.bak-20261231-044432-pr200）
+種類 module の削除: changed
+終了コード: 0
+==> 確認
+module の削除: ok（write_api_kinds: docs, repo, hooks, tests, architecture, interface, scenario, test_procedure, library, config, dev_command, nonfunctional, layout, index）
+alias-inject の配信: ok（serving）
+終了コード: 0
+==> 切り戻し
+退避したファイル: ok（/tmp/ai-pr200.Wu79/bk/settings.yaml.bak-20261231-044432-pr200）
+種類 module の書き戻し: changed
+終了コード: 0
+==> 切り戻しの後の比較
+端末の設定の全ての値: ok
+==> 実行後の片付け
+一時の常駐サーバー: 停止済み
+/tmp/ai-pr200.Wu79: 削除済み
+本物の端末の設定の alias-inject の write_api_kinds とバックアップ: 変更なし
