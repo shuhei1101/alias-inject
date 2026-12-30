@@ -1,0 +1,2 @@
+$ python3 -m ai_monitor.design_docs validate --root /home/shuhei2441/repo/alias-inject/.claude/worktrees/chore-docs-remove-file-level-module-docs
+exit=0

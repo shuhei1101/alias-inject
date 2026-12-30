@@ -4,14 +4,12 @@ $ npm run typecheck
 > tsc -p tsconfig.json --noEmit
 
 exit=0
-
 $ npm run lint
 
 > lint
 > eslint .
 
 exit=0
-
 $ claude plugin validate .
 Validating marketplace manifest: /home/shuhei2441/repo/alias-inject/.claude/worktrees/chore-docs-remove-file-level-module-docs/.claude-plugin/marketplace.json
 
@@ -76,10 +74,7 @@ The directory also runs a safety scan and a policy review that this command does
 
 ✔ Validation passed with warnings
 exit=0
-
 $ node scripts/gen-schemas.mjs --check
 exit=0
-
 $ actionlint
 exit=0
-

@@ -1,19 +1,13 @@
 docs:
   - page: project-index.yaml
     new: false
-    change: 設計書のスキーマの ref 17 か所を design-schemas/v17.0.0 に変更し、nav から削除したページを除外して全体構成のページを追加する
+    change: 設計書のスキーマの ref 17 か所を design-schemas/v17.0.0 に変更し、nav のグループ「モジュール構成」を削除する。種類 module の行は残す
     status: done
     updated_by: planner
     updated_at: '2026-12-30T07:38:15.469593+00:00'
   - page: docs/module
     new: false
-    change: ファイル単位の設計書 23 件を削除し、目次を全体構成に合わせる
-    status: done
-    updated_by: planner
-    updated_at: '2026-12-30T07:38:15.469593+00:00'
-  - page: docs/module/MOD-198-1.yaml
-    new: true
-    change: プラグインの全体構成（依存の向きと分割の方針）を新規作成する
+    change: 設計書 23 件と目次を全て削除し、コードから確認できない理由・制約を実装のコメントへ移す
     status: done
     updated_by: planner
     updated_at: '2026-12-30T07:38:15.469593+00:00'
@@ -67,13 +61,13 @@ docs:
     updated_at: '2026-12-30T07:38:15.469593+00:00'
   - page: docs/layout/LAY-1.yaml
     new: false
-    change: スキーマの違反を修正し、フォルダ module の命名を全体構成に合わせる
+    change: スキーマの違反を修正し、フォルダ module の定義を削除する
     status: done
     updated_by: planner
     updated_at: '2026-12-30T07:38:15.469593+00:00'
   - page: docs/index.yaml
     new: false
-    change: module/ の概要を全体構成に合わせる
+    change: module/ の行を削除する
     status: done
     updated_by: planner
     updated_at: '2026-12-30T07:38:15.469593+00:00'
@@ -91,13 +85,13 @@ docs:
     updated_at: '2026-12-30T07:38:15.469593+00:00'
   - page: files.yml
     new: false
-    change: 削除した設計書への implements を MOD-198-1 に変更し、スキーマの URL のタグを更新する
+    change: 削除した設計書への implements を、実装しているインターフェース定義に変更するか削除し、スキーマの URL のタグを更新する
     status: done
     updated_by: planner
     updated_at: '2026-12-30T07:38:15.469593+00:00'
   - page: hooks/files.yml
     new: false
-    change: implements の参照先を MOD-198-1 に変更し、スキーマの URL のタグを更新する
+    change: 削除した設計書への implements を、実装しているインターフェース定義か設定の設計書に変更し、スキーマの URL のタグを更新する
     status: done
     updated_by: planner
     updated_at: '2026-12-30T07:38:15.469593+00:00'
