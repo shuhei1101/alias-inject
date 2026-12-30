@@ -95,8 +95,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-30T07:11:44.420075+00:00'
   - process: 実装
-    status: todo
+    status: done
     note: 反映作業『ルール索引の切り替え』のスクリプトの作成
+    updated_by: planner
+    updated_at: '2026-12-30T08:10:03.556200+00:00'
   - process: 結合テスト作成
     status: skipped
     reason: 入出力とフローを変えない。hooks/ の変更はコメントのみのため、影響する結合テストが無い
