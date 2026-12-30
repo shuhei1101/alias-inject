@@ -104,13 +104,13 @@ $defs:
             description: 変数参照の値を取得する env の子プロセスを待つ上限（ミリ秒）。超えた場合は、値を追加しない。
             type: integer
             minimum: 1
-            default: 10000 # 実測の最大の 10 倍と 10 秒の長い方（NFR-1）
+            default: 10000 # 実測の最大の 10 倍と 10 秒の長い方
           folder_listing_ms:
             title: フォルダの一覧を取得する待ちの上限
             description: フォルダの一覧を取得する find の子プロセスを待つ上限（ミリ秒）。超えた場合は、別の方法で一覧を取得する。
             type: integer
             minimum: 1
-            default: 500 # 超えた場合は別の方法へ切り替えるため、実測の最大の 10 倍（NFR-1）
+            default: 500 # 超えた場合は別の方法へ切り替えるため、実測の最大の 10 倍
   project_key:
     title: プロジェクトの一致の条件
     description: projects の要素が持つ、共通のキー以外のキー。

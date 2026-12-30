@@ -111,8 +111,6 @@ constraints: |-
   - 設定は `ALIAS_INJECT_CONFIG` が指すファイルから参照する。
     無ければ `${XDG_CONFIG_HOME:-~/.config}/alias-inject/settings.yaml` から参照する
 crosscutting: |-
-  **スキーマの配布**
-
   リポジトリ自身をマーケットプレイスにして配布する。
 
   mdmark・dev-docs は、リリースのタグを指定して `schemas/aliases.schema.yaml`（エイリアスの元の行のスキーマ）のみを取り込む。
@@ -122,8 +120,6 @@ crosscutting: |-
   - スキーマのルートは行の並びで、行の定義は `$defs` にある
   - 取り込む側は、エイリアスの元の行を並べるキーからルートを `$ref` で指し、行の `id` が一意かを確認する
   - スキーマの変更は、alias-inject に Issue を起票して実施する
-
-  **スキーマの検証**
 
   プラグイン自身も、同じスキーマから生成して同梱する `hooks/lib/aliases-schema.ts` で、次の行を検証する。
 
